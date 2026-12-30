@@ -1,0 +1,2 @@
+# Preserve each verified Commons image byte-for-byte on every platform.
+public/brands/*.svg binary

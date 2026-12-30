@@ -1,0 +1,393 @@
+{
+  "n383507544": {
+    "place": {
+      "name": "Pinecrest Diner",
+      "detail": "Pinecrest Diner, 401 Geary Street, San Francisco",
+      "lat": 37.787,
+      "lon": -122.40999
+    },
+    "id": "n383507544",
+    "image": "/storefronts/pinecrest.jpg",
+    "name": "Pinecrest Diner",
+    "address": "401 Geary Street",
+    "city": "san-francisco",
+    "uv": [
+      [
+        0.201563,
+        0.59375
+      ],
+      [
+        0.467187,
+        0.589583
+      ],
+      [
+        0.467187,
+        0.872917
+      ],
+      [
+        0.204687,
+        0.85625
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.082812,
+        0.466667
+      ],
+      [
+        0.209375,
+        0.470833
+      ],
+      [
+        0.209375,
+        0.570833
+      ],
+      [
+        0.08125,
+        0.566667
+      ]
+    ],
+    "width": 5.1,
+    "height": 3.65,
+    "url": "https://commons.wikimedia.org/wiki/File:Pinecrest_Diner.jpg",
+    "author": "Simon Cobb",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2018-12-01",
+    "title": "Pinecrest Diner.jpg",
+    "osm": "https://www.openstreetmap.org/node/383507544",
+    "building": "https://www.openstreetmap.org/way/71504436",
+    "note": "Geary Street section and projecting diner sign. The adjoining ACT box office is excluded.",
+    "sha256": "e2c7e32a55ea6f5a9069a0b0dd366d6db14a516cba8397fadf29e8dd694a3c1f"
+  },
+  "n317081652": {
+    "place": {
+      "name": "John's Grill Live Jazz",
+      "detail": "John's Grill Live Jazz, 63 Ellis Street, San Francisco",
+      "lat": 37.78546,
+      "lon": -122.40715
+    },
+    "id": "n317081652",
+    "image": "/storefronts/johns-grill.jpg",
+    "name": "John's Grill Live Jazz",
+    "address": "63 Ellis Street",
+    "city": "san-francisco",
+    "uv": [
+      [
+        0.128125,
+        0.70936
+      ],
+      [
+        0.832812,
+        0.708128
+      ],
+      [
+        0.832812,
+        0.94335
+      ],
+      [
+        0.129688,
+        0.945813
+      ]
+    ],
+    "width": 7.9,
+    "height": 3.5,
+    "url": "https://commons.wikimedia.org/wiki/File:John%27s_Grill_exterior_2.jpg",
+    "author": "Mx. Granger",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2017-02-10",
+    "title": "John's Grill exterior 2.jpg",
+    "osm": "https://www.openstreetmap.org/node/317081652",
+    "building": "https://www.openstreetmap.org/way/35174751",
+    "note": "Ellis Street doors and green awning.",
+    "sha256": "770b96f68364a2cbc740015f46808b1c09dfd1d3ad1ef4d8002b1c4e115ad9c6"
+  },
+  "n1486061262": {
+    "place": {
+      "name": "Lori's Diner",
+      "detail": "Lori's Diner, 500 Sutter Street, San Francisco",
+      "lat": 37.78932,
+      "lon": -122.40879
+    },
+    "id": "n1486061262",
+    "image": "/storefronts/loris.jpg",
+    "name": "Lori's Diner",
+    "address": "500 Sutter Street",
+    "city": "san-francisco",
+    "uv": [
+      [
+        0.292187,
+        0.28125
+      ],
+      [
+        0.542188,
+        0.304167
+      ],
+      [
+        0.542188,
+        0.664583
+      ],
+      [
+        0.292187,
+        0.675
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.578125,
+        0.308333
+      ],
+      [
+        0.660937,
+        0.302083
+      ],
+      [
+        0.660937,
+        0.454167
+      ],
+      [
+        0.579688,
+        0.45625
+      ]
+    ],
+    "width": 5,
+    "height": 4.35,
+    "url": "https://commons.wikimedia.org/wiki/File:Lori%27s_Diner,_San_Francisco.JPG",
+    "author": "Michael Rivera",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2012-09-07",
+    "title": "Lori's Diner, San Francisco.JPG",
+    "osm": "https://www.openstreetmap.org/node/1486061262",
+    "building": "https://www.openstreetmap.org/way/32946882",
+    "note": "Sutter Street entry at Powell. The date follows the photographer’s correction to EXIF. The curbside bicycle is visible.",
+    "sha256": "b695ebbe82338ed461750c42b81559b45db39406f1743a2b1eaf18d7f277f81c"
+  },
+  "n2397461017": {
+    "place": {
+      "name": "Starbucks",
+      "detail": "Starbucks, 1912 Pike Place, Seattle",
+      "lat": 47.61001,
+      "lon": -122.3425801
+    },
+    "id": "n2397461017",
+    "image": "/storefronts/pike-starbucks.jpg",
+    "name": "Starbucks",
+    "address": "1912 Pike Place",
+    "city": "seattle",
+    "uv": [
+      [
+        0.045312,
+        0.276671
+      ],
+      [
+        0.976563,
+        0.286049
+      ],
+      [
+        0.976563,
+        0.996483
+      ],
+      [
+        0.035937,
+        0.996483
+      ]
+    ],
+    "width": 6.3,
+    "height": 3.12,
+    "url": "https://commons.wikimedia.org/wiki/File:Starbucks_Seattle_PikePlace_1912.jpg",
+    "author": "SilentDeath",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2016-11-11",
+    "title": "Starbucks Seattle PikePlace 1912.jpg",
+    "osm": "https://www.openstreetmap.org/node/2397461017",
+    "building": "https://www.openstreetmap.org/way/367894553",
+    "note": "Pike Place entrance with the original siren emblem. Visitors are visible inside the store.",
+    "sha256": "6d990254aafd9f85bf18c69cf1a65e95f95ef00f6483cb89206a53895484390e"
+  },
+  "n2397461019": {
+    "place": {
+      "name": "Maíz",
+      "detail": "Maíz, 1914 Pike Place, Seattle",
+      "lat": 47.61004,
+      "lon": -122.34264
+    },
+    "id": "n2397461019",
+    "image": "/storefronts/maiz.jpg",
+    "name": "Maíz",
+    "address": "1914 Pike Place",
+    "city": "seattle",
+    "uv": [
+      [
+        0.210938,
+        0.073814
+      ],
+      [
+        0.746875,
+        0.289397
+      ],
+      [
+        0.746875,
+        0.560047
+      ],
+      [
+        0.209375,
+        0.793204
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.764062,
+        0.255419
+      ],
+      [
+        0.892188,
+        0.247217
+      ],
+      [
+        0.892188,
+        0.304628
+      ],
+      [
+        0.765625,
+        0.31283
+      ]
+    ],
+    "width": 4.85,
+    "height": 3.22,
+    "url": "https://commons.wikimedia.org/wiki/File:Ma%C3%ADz,_Seattle_(2022)_-_01.jpg",
+    "author": "Another Believer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-10-19",
+    "title": "Maíz, Seattle (2022) - 01.jpg",
+    "osm": "https://www.openstreetmap.org/node/2397461019",
+    "building": "https://www.openstreetmap.org/way/367894553",
+    "note": "Pike Place display windows, recessed entrance and projecting Maíz sign.",
+    "sha256": "3ad7092567211a2bb5087fa7d384364cae8ccec6e6e11bb8df8e09a15d7fed42"
+  },
+  "n2169291733": {
+    "place": {
+      "name": "Turkish Delight",
+      "detail": "Turkish Delight, 1930 Pike Place, Seattle",
+      "lat": 47.61034,
+      "lon": -122.34312
+    },
+    "id": "n2169291733",
+    "image": "/storefronts/turkish-delight.jpg",
+    "name": "Turkish Delight",
+    "address": "1930 Pike Place",
+    "city": "seattle",
+    "uv": [
+      [
+        0.371875,
+        0.608758
+      ],
+      [
+        0.832812,
+        0.51687
+      ],
+      [
+        0.835938,
+        0.964824
+      ],
+      [
+        0.367188,
+        0.828428
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.248438,
+        0.399139
+      ],
+      [
+        0.517188,
+        0.433597
+      ],
+      [
+        0.514062,
+        0.547021
+      ],
+      [
+        0.240625,
+        0.528356
+      ]
+    ],
+    "width": 5.85,
+    "height": 3.1,
+    "url": "https://commons.wikimedia.org/wiki/File:Seattle,_Washington,_October_2022_-_088_(cropped).jpg",
+    "author": "Another Believer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-10-19",
+    "title": "Seattle, Washington, October 2022 - 088 (cropped).jpg",
+    "osm": "https://www.openstreetmap.org/node/2169291733",
+    "building": "https://www.openstreetmap.org/way/367894556",
+    "note": "Pike Place display windows, red window logo and projecting illuminated sign.",
+    "sha256": "22f66353b9f7feb936e7dc4403092d37a8ac284ac3d22e6be64de93dcbfddca2"
+  },
+  "n2397497110": {
+    "place": {
+      "name": "Mee Sum Pastry",
+      "detail": "Mee Sum Pastry, 1526 Pike Place, Seattle",
+      "lat": 47.60931,
+      "lon": -122.34136
+    },
+    "id": "n2397497110",
+    "image": "/storefronts/mee-sum.jpg",
+    "name": "Mee Sum Pastry",
+    "address": "1526 Pike Place",
+    "city": "seattle",
+    "uv": [
+      [
+        0.096875,
+        0.0875
+      ],
+      [
+        0.620313,
+        0.36875
+      ],
+      [
+        0.620313,
+        0.785417
+      ],
+      [
+        0.085938,
+        0.995833
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.69375,
+        0.247917
+      ],
+      [
+        0.8875,
+        0.229167
+      ],
+      [
+        0.8875,
+        0.347917
+      ],
+      [
+        0.692187,
+        0.375
+      ]
+    ],
+    "width": 5.45,
+    "height": 3.2,
+    "url": "https://commons.wikimedia.org/wiki/File:Mee_Sum_Pastry,_Pike_Place_Seattle-_sidewalk_view.jpg",
+    "author": "Thayne Tuason",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "date": "2020-10-07",
+    "title": "Mee Sum Pastry, Pike Place Seattle- sidewalk view.jpg",
+    "osm": "https://www.openstreetmap.org/node/2397497110",
+    "building": "https://www.openstreetmap.org/way/1190291980",
+    "note": "Open counter on Pike Place and separate sign under the arcade.",
+    "sha256": "470ce6244f9fbd2e5848edeb1e9155e06a4c3c465be975993db1325558f9ecec"
+  }
+}

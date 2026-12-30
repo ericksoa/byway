@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Rasterize land boundaries once per neighborhood. At street level a much
 // denser mesh samples the DEM, including through slopes on either curb.
-export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, plant, coastal }) {
+export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) {
   if (!city) return
   const canvas =
     typeof OffscreenCanvas === 'function'
@@ -72,6 +72,47 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
       }
     return hit
   }
+
+  // A separate sub-meter mask distinguishes sidewalks from wall footprints
+  // and side roads. Mask-only fallback roads never seed new vegetation.
+  const occ =
+    typeof OffscreenCanvas === 'function'
+      ? new OffscreenCanvas(1024, 1024)
+      : document.createElement('canvas')
+  occ.width = occ.height = 1024
+  const mask = occ.getContext('2d')
+  mask.setTransform(1.125, 0, 0, 1.125, 512 - x * 1.125, 512 - z * 1.125)
+  mask.strokeStyle = '#00ff00'
+  mask.lineCap = 'round'
+  for (const { line, width, brunnel } of city.roads) {
+    if (brunnel === 'tunnel' || brunnel === 'bridge' || !line?.length) continue
+    if (!line.some(([u, v]) => Math.abs(u - x) < 520 && Math.abs(v - z) < 520)) continue
+    mask.lineWidth = Math.max(2, Math.min(22, Number(width) || 5)) + 0.4
+    mask.beginPath()
+    for (const [u, v] of line) mask.lineTo(u, v)
+    mask.stroke()
+  }
+  mask.fillStyle = '#ff0000'
+  for (const buildings of [city.buildings, extra || []])
+    for (const b of buildings) {
+      if (b.base > 7 || !b.outline.length) continue
+      const [u, v] = b.outline[0]
+      if (Math.abs(u - x) > 640 || Math.abs(v - z) > 640) continue
+      mask.beginPath()
+      for (const pt of b.outline) mask.lineTo(...pt)
+      mask.fill()
+    }
+  const hard = mask.getImageData(0, 0, 1024, 1024).data
+  function blocked(a, b, r, mapped) {
+    const i = Math.floor((a - x) * 1.125 + 512),
+      j = Math.floor((b - z) * 1.125 + 512)
+    for (let u = i - Math.ceil(r); u <= i + Math.ceil(r); u++)
+      for (let v = j - Math.ceil(r); v <= j + Math.ceil(r); v++) {
+        const k = (v * 1024 + u) * 4
+        if (hard[k] > 88 || (!mapped && hard[k + 1] > 80)) return true
+      }
+    return false
+  }
   const intervals = [0]
   while (intervals.at(-1) < reach) {
     const n = intervals.at(-1)
@@ -95,7 +136,8 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
         v = z + b,
         kind = type(u, v)
       const ground = city.ground(u, v)
-      let y = ground - 0.32
+      let y = ground - 0.32,
+        verge = false
       if (!kind) y = ground < 2 ? Math.min(-3, ground - 0.65) : ground - 0.65
       // The mapped connector provides its own tunnel shell and island mesh.
       if (coastal && city.id === 'us/san-francisco') {
@@ -107,6 +149,13 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
         if (p && !p.bay) {
           const off = Math.abs((u - p.x) * p.dx + (v - p.z) * p.dz)
           const along = (u - p.x) * p.dz - (v - p.z) * p.dx
+          verge =
+            city.tiled &&
+            p.freeway &&
+            off > p.half - 1 &&
+            off < p.half + 18 &&
+            Math.abs(along) < 9 &&
+            !blocked(u, v, 0, true)
           if (off < p.half + 13 && Math.abs(along) < 8) {
             const target = p.y + along * p.grade - 0.24
             if (y > target)
@@ -116,8 +165,13 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
       }
       pos.push(u, y, v)
       uv.push(u / 6, v / 6)
-      if (kind === 1) colors.push(0.74, 0.7, 0.64)
-      else colors.push(0.17, 0.35, 0.085)
+
+      // Green excess stores the mapped park / woodland cover for the shader.
+      if (verge) colors.push(0.34, 0.78, 0.13)
+      else if (kind === 3) colors.push(0.21, 0.63, 0.1)
+      else if (kind === 2) colors.push(0.27, 0.76, 0.12)
+      else if (city.tiled && kind && city.buildings.length < 20) colors.push(0.39, 0.64, 0.29)
+      else colors.push(0.74, 0.7, 0.64)
       const k = pos.length / 3 - 1
       if (k >= axis.length && k % axis.length)
         index.push(k - axis.length - 1, k - 1, k, k - axis.length - 1, k, k - axis.length)
@@ -130,30 +184,80 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
   geo.computeVertexNormals()
   const mesh = { geometry: geo, material: city.buildings.length ? 'terrain' : 'earth' }
   group.add(mesh)
-  if (city.tiled && city.woods.length) {
-    // Populate only mapped forest polygons, using stable world positions.
-    for (let a = Math.floor((x - 340) / 9); a < (x + 340) / 9; a++)
-      for (let b = Math.floor((z - 340) / 9); b < (z + 340) / 9; b++) {
-        const u = a * 9 + 4 * Math.cos(b + 7 * a),
-          v = b * 9 + 4 * Math.sin(a * 7 - b)
-        if (type(u, v) !== 3) continue
-        const p = closest(u, v)
-        if (p && Math.hypot(p.x - u, p.z - v) < p.half + 3) continue
-        plant(u, v, 9 + Math.sin(a + b * 8) * 5)
-      }
+  // Interpolate the exact triangle under the root instead of querying
+  // the higher-resolution DEM a second time. This follows road cuts, too.
+  const locate = (value) => {
+    let lo = 0,
+      hi = axis.length - 1
+    while (hi - lo > 1) {
+      const i = (hi + lo) >> 1
+      if (axis[i] < value) lo = i
+      else hi = i
+    }
+    return lo
   }
+  function ground(a, b) {
+    const u = a - x,
+      v = b - z,
+      i = locate(u),
+      j = locate(v),
+      n = axis.length
+    const tx = (u - axis[i]) / (axis[i + 1] - axis[i]),
+      tz = (v - axis[j]) / (axis[j + 1] - axis[j])
+    const k = (j * n + i) * 3 + 1
+    const y00 = pos[k],
+      y10 = pos[k + 3],
+      y01 = pos[k + n * 3],
+      y11 = pos[k + n * 3 + 3]
+    return tx > tz
+      ? y00 + (y10 - y00) * tx + (y11 - y10) * tz
+      : y00 + (y01 - y00) * tz + (y11 - y01) * tx
+  }
+  return { ground, type, blocked, closest }
 }
 
 // Keep geometry resident if an aerial image arrives after the mesh.
 // Only the material and its coordinate attributes need to be updated.
 export function applyPhoto(mesh, aerial) {
   const geo = mesh.geometry
-  const { position, uv, color } = geo.attributes
+  const { position, uv } = geo.attributes
   const { radius, x = 0, z = 0 } = aerial
   for (let i = 0; i < position.count; i++) {
     uv.setXY(i, 0.5 + (position.getX(i) - x) / (2 * radius), 0.5 - (position.getZ(i) - z) / (2 * radius))
-    color.setXYZ(i, 0.91, 0.9, 0.88)
   }
-  color.needsUpdate = uv.needsUpdate = true
-  mesh.material = aerial.material
+
+  uv.needsUpdate = true
+  const detail = mesh.material.userData.meadow
+  const m = aerial.material
+  if (detail && !m.userData.meadow) {
+    m.userData.meadow = detail
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.groundDetail = { value: detail }
+      shader.vertexShader =
+        'varying vec2 soilXY;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nsoilXY=position.xz;',
+        )
+      shader.fragmentShader =
+        'varying vec2 soilXY;uniform sampler2D groundDetail;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+        float cover=smoothstep(.03,.4,vColor.g-vColor.r);
+        vec3 turf=texture2D(groundDetail,soilXY*.29).rgb;
+        vec3 variation=texture2D(groundDetail,mat2(.81,-.57,.57,.81)*soilXY*.093).rgb;
+        float nearWeight=1.-smoothstep(35.,290.,length(vViewPosition));
+        vec3 blades=(variation*.45+turf*.55)*vec3(.36,.54,.23);
+        float rough=clamp(dot(blades,vec3(1.3,4.,.75)),.22,1.75);
+        vec3 earth=diffuseColor.rgb*mix(vec3(.91),vec3(.82,.93,.69),cover);
+        earth*=mix(1.,.61+.57*rough,nearWeight);
+        diffuseColor.rgb=mix(earth,blades,.74*cover*nearWeight);
+      `,
+        )
+    }
+    m.customProgramCacheKey = () => 'byway-aerial-grass'
+    m.needsUpdate = true
+  }
+  mesh.material = m
 }

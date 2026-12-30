@@ -19,3 +19,13 @@ The extractor checks the geometry of consecutive route points against ordered OS
 Run `node scripts/signs.mjs --sf` after refreshing the OpenCities sign extracts to rebuild the [San Francisco sign and block data](../../public/signs/cities/sources.html). The script filters for in-service street name blades and active street centerlines. It joins unique intersections where both names and nearby geometry agree. [SFMTA](https://data.sfgov.org/d/m48z-6ji4) and [San Francisco Public Works](https://data.sfgov.org/d/3psu-pn9h) publish their source datasets under the [PDDL](https://opendatacommons.org/licenses/pddl/1-0/). The derived data linked to OpenStreetMap nodes uses the ODbL.
 
 Use this information for simulated sightseeing only. The data can be incomplete or out of date.
+
+## Crosswalk paint
+
+The sign snapshots also retain 219 marked crossings across eight drive directions. A crossing qualifies only at an OpenStreetMap crossing node shared by the incoming and outgoing road segments. Byway reads `crossing:markings` from that node and any connected crossing footways. It accepts the explicit `zebra`, `zebra:paired`, `ladder` and `lines` conventions. Conflicting, unspecified and unmarked records are left without paint. A junction, signal or stop sign by itself never generates a crosswalk. OpenStreetMap node and way links are included in each row.
+
+Where available the renderer uses the mapped crossing angle and width. Stripe counts, individual stripe wear, the stop line before a control, curb ramps, repairs, utility covers and drainage are visual approximations. Their appearance does not establish a surveyed location or dimensions. Both the live and bundled routes use the same extraction logic.
+
+## Diverging ramps
+
+A non-taken exit can carry a `branch` record with the observed OSM connector way, ordered coordinates, and lane count and width if mapped. The source links already include that exact way. The eight extracts contain 138 candidate geometries. The simulator uses only the locally supported subset. It omits ambiguous intersections, unknown continuations, bridge and tunnel branches, flat projections without terrain, blocked footprints and steep cuts. The branch tapers and nose markings are illustrative. The vehicle always follows the selected route.

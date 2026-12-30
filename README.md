@@ -16,7 +16,7 @@ npm start
 
 Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` instead. The Node server handles routing and narration and binds to the loopback interface. A static file host alone cannot run the app.
 
-**Explore drives** includes four curated trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
+**Explore drives** includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
 
 | Trip | Destination | Highlights |
 | --- | --- | --- |
@@ -27,7 +27,23 @@ Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` inst
 
 For a custom drive, enter place names, street addresses, landmarks or latitude and longitude. You can also choose **Use my location** in either field. **Pick on map** lets you pan, zoom, search the world, and drop a start and destination pin. When the closest drivable street is more than 20 m from a custom pin, the planner shows the offset. Select a local catalog suggestion, choose Search for possible matches, or submit a name directly to use the top match. Click the atlas to zoom and pan. A connected drivable route and an internet connection are required for new trips. The planner's time is a routing estimate. Simulation time varies with speed, curves and playback rate.
 
-![Driving along Powell Street in San Francisco](docs/drive.jpg)
+## Find a restaurant
+
+Try **Explore drives → Pike Place storefronts**. This short online route runs from Mee Sum Pastry to Turkish Delight in Seattle. Select the business name above the map to see nearby places. When a matched storefront faces the car within 32 m, **View storefront in 3D** pauses the drive and focuses on its sign. **Return to road** restores the camera. You can also search either endpoint field for a photographed business or its address.
+
+![Maíz on Pike Place, with its hanging sign and display windows](docs/restaurant.jpg)
+
+The business panel distinguishes three kinds of evidence.
+
+- **Photographed exterior** uses a dated [Wikimedia Commons photograph](public/storefronts/credits.html). The OpenStreetMap object, name and address must match. Byway corrects the perspective of selected parts of the image and places them on the building and, where available, a projecting sign. Seven exteriors are bundled, four in Seattle and three in San Francisco. Photos date from 2012 to 2022. The date, author, license, original and map record appear in the panel. Positions, widths, lighting and sign supports are estimates.
+- **Brand mark** uses a [verified logo](public/brands/README.md). The local set covers 172 OpenStreetMap nodes and 15 brand identities. Custom drives also check live restaurant, cafe, bakery and other food business nodes for these same Wikidata brand IDs. A chain logo identifies the brand. The lettering and mounting at that branch may differ.
+- **Reconstructed storefront** uses the mapped business name and an illustrative design. A restaurant’s name alone never selects a logo or another location’s photograph.
+
+The camera button or **Nearby street photos** opens a separate, paused [Panoramax](https://panoramax.xyz) view. It sends the selected coordinates to Panoramax only on request. Drag to turn, scroll to zoom and use HD where available. Check the distance and capture date. A photograph within 170 m can show another street. It stays outside the 3D recording.
+
+In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%C3%ADz,_Seattle_(2022)_-_01.jpg) and [Turkish Delight](https://commons.wikimedia.org/wiki/File:Seattle,_Washington,_October_2022_-_088_(cropped).jpg) images are by Another Believer. The [Starbucks photograph](https://commons.wikimedia.org/wiki/File:Starbucks_Seattle_PikePlace_1912.jpg) is by SilentDeath. The adaptations retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [full storefront credits](public/storefronts/index.json) for individual sources and licenses. When sharing clips, keep credits and the applicable licenses with them.
+
+![Pinecrest Diner at 401 Geary Street, using Simon Cobb’s CC0 photograph from 2018](docs/pinecrest.jpg)
 
 ## On the road
 
@@ -39,7 +55,13 @@ For a custom drive, enter place names, street addresses, landmarks or latitude a
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
 - The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Both local and ElevenLabs narration feed the same recorder.
 
-![Driving west on the upper deck](docs/upper-deck.jpg)
+![A multi-panel approach to exits 8A and 8B on I-80](docs/highway.jpg)
+
+The [roadside inventory](data/roadside/README.md) includes 300 observations across eight drive directions. The Oakland approach has 12 mapped panels on three gantries. Recorded destinations and distances take priority. Where the map identifies a junction but lacks a sign, Byway can calculate advance distances along a continuous freeway. The sign panel explains the source. Lane restrictions require directional lane evidence. The road surface uses tire tracks, patches, weathered stripes and cracks. Crossing paint requires mapped markings. The [road extracts](data/signs/README.md) include 219 marked crossings and 138 possible branches. The renderer omits branches with insufficient clearance or elevation evidence.
+
+Advertising sites include 25 distinct mapped billboards. The [four original campaigns](public/roadside/campaigns.webp) are generated artwork. Small posters are drawn in the browser. Neither establishes which ad was displayed at a location. Use the elevation button to inspect nearby roadside records.
+
+![A forest section on the way to Mount Rainier](docs/forest.jpg)
 
 ![Bay Bridge after nightfall](docs/night.jpg)
 
@@ -57,7 +79,8 @@ For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `EL
 - Road geometry preserves the full returned OSRM polyline. The mesh subdivides segments while keeping every bend. Lane offsets and camera pitch follow the road profile. No synthetic link is drawn between disconnected endpoints. Mapped OpenCities bridge decks are matched by proximity and alignment. Where structural elevation is unavailable, the road profile interpolates between bridge and tunnel approaches. The [Bay Bridge model](public/bridge/README.md) adds surveyed support locations and engineering-based grade estimates for two overlapping decks. Other bridges rely on available map data. Missing widths, lane counts and heights use estimates.
 - Beyond catalog coverage, the app streams nearby OpenFreeMap building, business, road and land-cover features and [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Ground textures include [USDA and USGS The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) and [EOxCloudless by EOX IT Services GmbH](https://maps.eox.at), modified Copernicus Sentinel data 2016, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It resamples the imagery onto the live terrain mesh. Remote layers load asynchronously. Coverage, resolution and freshness vary. The route can continue with reduced detail if any of these layers is unavailable.
 - The [business data](public/businesses/sources.html) contains 13,498 named places and 48,226 address-only records in the six bundled areas. A shop is attached to a specific building using OSM IDs or unambiguous geometric matches. A building address is marked separately from an address confirmed for a business. [Street furniture](public/furniture/sources.html) covers mapped benches, bins, hydrants, planters and postboxes. Locations and opening hours can change.
-- The moving view is a simulation. Entrances, finishes, lettering, sky, traffic and signal timing are illustrative. Complex interchanges and gaps between data sources can still produce clipping, elevation seams or repeated materials. The planner uses scenic artwork and a rendered view of the bridge. Tree textures and the facade and storefront texture sheets are generated artwork. See [sky photography](public/surface/skies.md), [PBR materials](public/surface/PBR.md) and [water shader license](public/surface/ripples.md).
+- In Japan, Byway looks up [308 textured PLATEAU building datasets](public/survey/sources.html). It requests nearby survey meshes on demand and checks for clearance before replacing corresponding building footprints. Coverage varies within each survey. These buildings may predate current tenants.
+- The moving view is a simulation. Most entrances, finishes, lettering, sky, traffic, pedestrians and signal timing are illustrative. Complex interchanges and gaps between data sources can still produce clipping, elevation seams or repeated materials. The planner uses scenic artwork and a rendered view of the bridge. The [vegetation](public/vegetation/README.md) combines Poly Haven photography with estimated geometry and a simplified distant canopy. The fallback facade and storefront texture sheets are generated artwork. See [sky photography](public/surface/skies.md), [PBR materials](public/surface/PBR.md) and [water shader license](public/surface/ripples.md).
 - Custom trips send searches, coordinates or route geometry to public map and knowledge services. The services are shared and may throttle or reject requests. This is a single-user local app. For greater traffic, configure suitable providers and review their usage policies. The server supports overrides in [the example environment file](.env.example).
 
 ## Motion and architecture
@@ -68,7 +91,7 @@ Footprints are checked against the road width and height along the route. Buried
 
 Where supplied, buildings use the original roof, colors, window types and taper profiles. Missing details are estimates, including the window interiors, trim, balconies, lighting and some small residential roofs. Street placards use the crossing's [municipality](public/signs/cities/sources.html) independently of the active 3D scene. In San Francisco the street blade uses dark lettering on white. Only matched block ranges get a number tab. Highway guides use their own conventions.
 
-[Compare old and new views](docs/drive-comparison/index.html) by opening the file locally. The longest observed frame across three 406-meter sample runs fell from 166.7 to 33.3 ms. The old 22-meter benchmark below measures steady rendering only. Both tests use a 1280 × 720 Chrome viewport on an M2 Pro. Results depend on hardware, route and network cache.
+The [current drive sample](docs/drive-sample.json) covers the first 406 m of three routes at 1280 × 720 in Chrome. It averaged 59.5–59.8 fps, with a longest frame of 50 ms. The test advances 1.127 m per frame after loading. It includes neighborhood changes and excludes startup, online downloads and recording. It cannot predict a full drive on other hardware. The [earlier motion comparison](docs/drive-comparison/index.html) and the lighting study below reflect earlier versions.
 
 ```sh
 npm run test:clearance

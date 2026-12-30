@@ -18,6 +18,15 @@
         <div class="brand"><img src="/mark.svg" alt="" />Byway</div>
         <div class="tools">
           <button
+            hidden
+            title="Street photos"
+            aria-label="Street photos"
+            id="streetLens"
+            class="glass circle"
+          >
+            <i data-icon="Camera"></i>
+          </button>
+          <button
             id="clock"
             class="glass pill"
             title="Change time of day"
@@ -131,6 +140,7 @@
         </div>
       </main>
       <section id="driving" hidden>
+        <button id="returnView" hidden class="glass pill">Return to road</button>
         <div id="navigation" class="glass">
           <button id="back" class="circle small" title="End drive" aria-label="End drive">
             <i data-icon="ArrowLeft"></i>

@@ -1,3 +1,8 @@
+import { restaurantRecords } from './restaurant-records.js'
+import { reflectionProbe } from './reflection-probe.js'
+import { applyIdentities } from './storefronts.js'
+import { createPedestrians } from './pedestrians.js'
+import { surveyTiles } from './survey-tiles.js'
 import { finishes } from './finishes.js'
 import { Batch, polygon } from './batch.js'
 import { createClearance } from './clearance.js'
@@ -7,14 +12,16 @@ import { loadBusinesses } from './businesses.js'
 import { roadProfile } from './profile.js'
 import { roadRibbon, roadPoints, pos } from './roadway.js'
 import { projection, loadNeighborhood, loadHeights, aerialPatch } from './geography.js'
-import { inBay, addBayBridge } from './bay-bridge.js'
+import { onBayBridge, addBayBridge } from './bay-bridge.js'
 import { daylight } from './daylight.js'
 import { makeRidges } from './ridges'
 import { enableReflections } from './reflections'
 import { upgradeMaterials } from './pbr'
 import { photography } from './photography'
 import { signLayer } from './signs'
-import { car } from './car'
+import { createTraffic } from './traffic.js'
+import { vegetationMaterials } from './vegetation.js'
+import { roadSurfaces } from './road-surface.js'
 
 import * as T from 'three'
 import { findCity, loadCity, landmarks } from './cities'
@@ -144,8 +151,6 @@ export function makeWorld(host, route, track, status, stage = 5) {
     urban = new T.Group(),
     road = new T.Group()
   scene.add(backdropLand, landmarksGroup, urban, road)
-  const cars = [0x8a4e37, 0xbcc4c7, 0x263343, 0xcccbc5].map(car)
-  scene.add(...cars)
   const ground = mesh(
     scene,
     new T.PlaneGeometry(5000, 5000),
@@ -176,28 +181,27 @@ export function makeWorld(host, route, track, status, stage = 5) {
     lastCity = -1e6,
     anchor,
     project
-  // Mix a second scale and angle of the same surveyed asphalt surface
-  // so a single tar seam cannot run down an entire road.
-  asphalt.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
-      #include <map_fragment>
-      vec2 grainUV=mat2(.798,-.612,.612,.798)*vMapUv*1.37;
-      float variation=sin(vMapUv.y*.67+vMapUv.x*.31)*.15;
-      vec3 second=texture2D(map,grainUV).rgb;
-      diffuseColor.rgb=mix(diffuseColor.rgb,second*vColor.rgb,.49+variation);
-    `,
-    )
-  }
+  roadSurfaces({ asphalt, paint: pavementInk, concrete, trim, stage })
+  const vegetation = vegetationMaterials({ trees, soil, stage, renderer })
   const masonry = ['brick_wall_001', 'concrete_wall_007'].map((name) =>
     mat({ map: map(name), roughness: 0.89 }),
   )
   const architecture = finishes(map, walls, stage)
+  const retailerPhotos = Promise.all(
+    ['/storefronts/index.json', '/brands/index.json'].map((path) =>
+      fetch(path)
+        .then((r) => r.json())
+        .catch(() => ({})),
+    ),
+  )
   const stream = () =>
     districtStream({
       group: urban,
       architecture,
+      refresh: () => {
+        redraw = true
+      },
+      vegetation,
       walls,
       masonry,
       trim,
@@ -235,10 +239,20 @@ export function makeWorld(host, route, track, status, stage = 5) {
     stage >= 3 ? enableReflections({ scene, ground, waterGroup: backdropLand, sun, renderer }) : null
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
   const profile = roadProfile(route, track)
+  const traffic = createTraffic(scene, track, profile)
+  const probe = reflectionProbe(renderer, scene, architecture.materials.glazing, traffic, stage)
+  const pedestrians = createPedestrians(scene)
+  let elapsed = 0,
+    survey,
+    landmarkSkip,
+    lookAt
   const sample = profile.sample
   let furniture = [],
     removeFurniture = () => {},
     records,
+    localRecords,
+    restaurants = [],
+    assets,
     cleanupLights = () => {},
     bay,
     driver,
@@ -252,7 +266,6 @@ export function makeWorld(host, route, track, status, stage = 5) {
     .then((r) => r.json())
     .catch(() => ({}))
   const originFor = (lon, lat) => lat >= 37.75 && lat <= 37.86 && lon >= -122.43 && lon <= -122.285
-  const betweenCities = (lon, lat) => inBay(lon, lat) && lon > -122.378 && lon < -122.315 && lat > 37.79
 
   const unavailable = new Set()
   function checkCity(d) {
@@ -261,9 +274,8 @@ export function makeWorld(host, route, track, status, stage = 5) {
     return findCity(lat, lon).then(async (info) => {
       if (!alive || token !== serial) return
       const connector =
-        betweenCities(lon, lat) &&
         !info &&
-        /^I[- ]80/.test(route.roads.findLast((r) => r.at <= d)?.name || '')
+        onBayBridge(lon, lat, track.bearing(d, 3), route.roads.findLast((r) => r.at <= d)?.name || '')
       if (connector) {
         if (requested !== 'connector') {
           requested = 'connector'
@@ -312,6 +324,11 @@ export function makeWorld(host, route, track, status, stage = 5) {
           aerialIndex,
         ])
         if (!alive || requested !== key) return
+        assets = await retailerPhotos
+        if (!alive || requested !== key) return
+        applyIdentities(shops, ...assets)
+        const corridor = restaurants
+        const enriched = restaurantRecords(next, shops, corridor, ...assets)
         const img = images[next.id]
         // Keep the previous scenery live while preparing the next patch and
         // its cutouts in the new projection. Never accept stale preloads.
@@ -325,7 +342,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
           road.events(wayData)
           road.build(d)
           const loaded = await following.stage(
-            { city: next, records: shops, skip: new Set() },
+            { city: next, records: enriched, skip: new Set() },
             {
               p: road.sample(d),
               points: roadPoints(track, road.sample, d),
@@ -337,15 +354,22 @@ export function makeWorld(host, route, track, status, stage = 5) {
             return
           }
           staging = null
-          if (loaded && dataVersion === version && Math.abs(d - lastCity) < 160) {
+          if (
+            loaded &&
+            restaurants === corridor &&
+            dataVersion === version &&
+            Math.abs(d - lastCity) < 160
+          ) {
             districts.dispose()
             districts = following
             prepared = true
             stagedAt = d
           } else following.dispose()
         }
-        const signReady = install(next, prepared)
-        records = shops
+        const signReady = install(next, prepared, lat, lon)
+        localRecords = shops
+        records =
+          restaurants === corridor ? enriched : restaurantRecords(next, shops, restaurants, ...assets)
         furniture = items
         requested = next.id
         await signReady
@@ -413,7 +437,9 @@ export function makeWorld(host, route, track, status, stage = 5) {
       delete city.aerial
     }
   }
-  function install(next, prepared = false) {
+  function install(next, prepared = false, lat, lon) {
+    survey?.dispose()
+    survey = null
     freeAerial()
     clear(landmarksGroup, true)
     clear(backdropLand)
@@ -422,7 +448,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       districts.reset()
       stagedAt = undefined
     }
-    records = null
+    localRecords = records = null
     furniture = []
     anchor = null
     dirty = true
@@ -441,7 +467,8 @@ export function makeWorld(host, route, track, status, stage = 5) {
       if (!/bridge|pier/i.test(model.name)) model.position.y = city.ground(center.x, center.z)
     }
     landmarksGroup.add(detailed.group)
-    skip = detailed.skip
+    landmarkSkip = detailed.skip
+    skip = landmarkSkip
     const blue = new Batch()
     for (const outline of city.water) {
       if (!outline.length) continue
@@ -459,6 +486,22 @@ export function makeWorld(host, route, track, status, stage = 5) {
       lake.name = 'lake-water'
       lake.geometry.computeBoundingBox()
     }
+    if (lon >= 120 && lon <= 158 && lat >= 15 && lat <= 49) {
+      const layer = (survey = surveyTiles(city, {
+        lat,
+        lon,
+        track,
+        changed() {
+          if (!alive || survey !== layer) return
+          creditFor = null
+          if (layer.credits.length) status(city.name + ' · PLATEAU · OpenCities')
+          districts.invalidate()
+          dirty = true
+        },
+      }))
+      scene.add(layer.group)
+      layer.load().catch(() => {})
+    }
     return signReady
   }
   function resetOrigin(d) {
@@ -475,13 +518,26 @@ export function makeWorld(host, route, track, status, stage = 5) {
   }
   function streets(p, points) {
     removeFurniture(!!city)
-    if (!city) return
-    const clearance = createClearance(points, city)
-    for (const landmark of landmarksGroup.children[0]?.children || []) {
-      landmark.visible = !clearance.landmark(landmark)
+    if (!city) {
+      pedestrians.build(null)
+      return
     }
+    const clearance = createClearance(points, city)
+    if (survey) {
+      survey.applyClearance(clearance)
+      const nextSkip = new Set([...landmarkSkip, ...survey.skip])
+      if (nextSkip.size !== skip.size || [...skip].some((k) => !nextSkip.has(k))) {
+        skip = nextSkip
+        districts.invalidate()
+      }
+    }
+    for (const landmark of landmarksGroup.children[0]?.children || []) {
+      landmark.visible = !survey?.skip.has(landmark.userData.id) && !clearance.landmark(landmark)
+    }
+    pedestrians.build({ city, records, points, clearance, p, signs, furniture })
     removeFurniture = addFurniture(urban, city, furniture, p, points)
     districts.show({ city, records, skip }, { p, points, coastal })
+    creditFor = null
   }
   const ridges = makeRidges(false)
   scene.add(ridges)
@@ -504,8 +560,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
       const label = document.createElement('canvas')
       const names = (city?.sources || []).map((s) => s.name).filter((n) => !n.includes('OpenStreetMap'))
       if (city?.aerial?.source) names.push(city.aerial.source)
+      if (survey) names.push(...survey.credits)
       const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
       if (names.length) lines.push(names.join(' · '))
+      for (const r of districts.images()) {
+        const p = r.photo
+        if (p) lines.push([p.name, p.author, p.license, 'adapted', p.url].filter(Boolean).join(' · '))
+      }
       label.width = 1400
       label.height = lines.length * 34 + 10
       const ctx = label.getContext('2d')
@@ -565,6 +626,9 @@ export function makeWorld(host, route, track, status, stage = 5) {
         sample,
         signs,
         d: station,
+        events: wayData,
+        extra: records?.additionalBuildings,
+        project,
         city,
         route,
         materials: { asphalt, paint: pavementInk, solid, trim, concrete },
@@ -591,6 +655,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       signs.draw(d, sample(d).half)
     }
     districts.advance()
+    survey?.update(lon, lat)
     const p = (driver = profile.pose(d))
     p.elevationKnown = p.bay || !!city?.elevated
     const dir = p.dir
@@ -603,6 +668,19 @@ export function makeWorld(host, route, track, status, stage = 5) {
       z + back * Math.cos(dir),
     )
     camera.rotation.set([slope - 0.024, slope - 0.18, -1.075][mode], -dir, 0, 'YXZ')
+    const fov = lookAt
+      ? Math.min(70, Math.max(16, 400 / Math.max(5, lookAt.distance)))
+      : host.clientWidth < host.clientHeight
+        ? 79
+        : 60
+    if (camera.fov !== fov) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
+    }
+    if (lookAt && city) {
+      camera.position.set(p.x, p.y + 1.67, p.z)
+      camera.lookAt(lookAt.frontX, city.ground(lookAt.frontX, lookAt.frontZ) + 1.87, lookAt.frontZ)
+    }
     ridges.visible = !coastal && !city?.elevated
     ridges.position.set(p.x, p.y - 3, p.z)
     night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir)
@@ -611,39 +689,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
     cleanupLights.night?.(night)
     architecture.night(night)
     districts.night(night)
-    const carAt = (i, along, kind) => {
-      const c = cars[i],
-        q = i <= 1 ? profile.pose(along) : sample(along)
-      const parallel = kind === 'passing'
-      const opposite = kind === 'opposite'
-      const offset =
-        i <= 1
-          ? 0
-          : opposite
-            ? q.divider - q.direction * q.lane * 0.5
-            : parallel
-              ? q.offset - q.direction * q.lane
-              : q.offset
-      c.visible =
-        along >= 0 &&
-        along <= track.distance &&
-        (!parallel || q.oneway) &&
-        (!opposite || (!q.oneway && q.lanes > 1)) &&
-        Math.abs(offset) < q.half - 0.72
-      if (!c.visible) return
-      c.userData.roll(opposite ? -along : along)
-      c.position.set(...pos(q, offset, 0.018))
-      c.rotation.set((opposite ? -1 : 1) * Math.atan(q.grade), -q.dir + (opposite ? PI : 0), 0, 'YXZ')
-    }
-    cars[0].visible = mode !== 0
-    if (mode !== 0) carAt(0, d, 'driver')
-    carAt(1, d + 34 + Math.sin(d * 0.012) * 4, 'ahead')
-    for (let i = 2; i < 4; i++) {
-      if (p.oneway) carAt(i, d + 125 - ((d * 0.13 + 101 * i) % 195), 'passing')
-      else carAt(i, d + 210 - ((d * 1.88 + 137 * i) % 312), 'opposite')
-    }
+    traffic.update(d, mode, night)
+    pedestrians.update(d, mode, night, elapsed)
+    vegetation.update(d, elapsed)
     reflections?.update({ active: coastal, coast: nearBay && p.bay, d, time: performance.now() / 1000 })
-    if (cameraFx) cameraFx.draw(mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33, night)
+    if (!dirty) probe.tick(p, d, hour)
+    if (cameraFx)
+      cameraFx.draw(lookAt?.distance ?? (mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33), night)
     else renderer.render(scene, camera)
     if (creditOn) creditLayer()
     redraw = false
@@ -658,8 +710,18 @@ export function makeWorld(host, route, track, status, stage = 5) {
         if (!city?.elevated || !city.aerial)
           throw Error('Map or aerial imagery unavailable at benchmark position')
       } else await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, 14500))])
+      if (alive) await vegetation.prepare(scene, camera)
     },
     signs,
+    restaurants(nodes) {
+      restaurants = nodes
+      if (!city || !assets) return
+      const next = restaurantRecords(city, localRecords, nodes, ...assets)
+      if (next === records) return
+      records = next
+      districts.invalidate()
+      dirty = true
+    },
     events(rows) {
       wayData = rows
       dataVersion++
@@ -667,6 +729,22 @@ export function makeWorld(host, route, track, status, stage = 5) {
       profile.events(rows)
       signs.events(rows)
       dirty = true
+    },
+    setElapsed(seconds) {
+      elapsed = seconds
+    },
+    lookAt(place) {
+      lookAt = place
+      redraw = true
+    },
+    get focused() {
+      return lookAt
+    },
+    get storefronts() {
+      return districts.images()
+    },
+    get surveyCredits() {
+      return survey?.credits || []
     },
     setTime(value) {
       hour = value
@@ -693,6 +771,11 @@ export function makeWorld(host, route, track, status, stage = 5) {
       removeFurniture()
       staging?.dispose()
       districts.dispose()
+      survey?.dispose()
+      pedestrians.dispose()
+      probe.dispose()
+      traffic.dispose()
+      vegetation.dispose()
       architecture.dispose()
       skyCycle.dispose()
       freeAerial()

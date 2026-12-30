@@ -7,6 +7,8 @@ import { applyPhoto } from './terrain.js'
 export function districtStream({
   group,
   architecture,
+  refresh,
+  vegetation,
   walls,
   masonry,
   trim,
@@ -17,6 +19,40 @@ export function districtStream({
   soil,
   renderer,
 }) {
+  const retailers = new Map()
+  function store(name) {
+    if (!retailers.has(name)) {
+      const path = name.slice('store:'.length)
+      if (!/^\/(?:storefronts|brands)\/[a-zA-Z0-9._-]+$/.test(path))
+        throw Error('Unexpected storefront image')
+      const map = new T.Texture()
+      const image = new Image()
+      image.onload = () => {
+        const c = document.createElement('canvas')
+        const ratio = Math.min(1, 1536 / Math.max(image.naturalWidth, image.naturalHeight))
+        c.width = Math.max(1, Math.round(image.naturalWidth * ratio))
+        c.height = Math.max(1, Math.round(image.naturalHeight * ratio))
+        c.getContext('2d').drawImage(image, 0, 0, c.width, c.height)
+        map.image = c
+        map.needsUpdate = true
+        refresh()
+      }
+      image.src = path
+      map.colorSpace = T.SRGBColorSpace
+      map.anisotropy = 8
+      const material = new T.MeshStandardMaterial({
+        map,
+        emissiveMap: map,
+        emissive: 0xfff4e4,
+        emissiveIntensity: 0.24,
+        roughness: 0.64,
+        side: T.DoubleSide,
+        alphaTest: 0.32,
+      })
+      retailers.set(name, material)
+    }
+    return retailers.get(name)
+  }
   const materials = {
     ...architecture.materials,
     trim,
@@ -30,6 +66,7 @@ export function districtStream({
     brick: masonry[0],
     stone: masonry[1],
     roof: solid,
+    ...vegetation.materials,
   }
   walls.forEach((m, i) => (materials['wall' + i] = m))
   const placards = new T.MeshStandardMaterial({
@@ -121,7 +158,10 @@ export function districtStream({
       }
       if (part.index) geo.setIndex(new T.BufferAttribute(part.index, 1))
       geo.boundingSphere = new T.Sphere(new T.Vector3(...part.sphere), part.sphere[3])
-      const mesh = new T.Mesh(geo, materials[part.material])
+      const mesh = new T.Mesh(
+        geo,
+        part.material.startsWith('store:') ? store(part.material) : materials[part.material],
+      )
       mesh.castShadow = !!part.castShadow
       mesh.receiveShadow = true
       mesh.name = part.material
@@ -138,6 +178,7 @@ export function districtStream({
     if (
       currentSource?.city === source.city &&
       currentSource.records === source.records &&
+      currentSource.skip === source.skip &&
       currentSource.dem === source.city.dem
     )
       return
@@ -213,15 +254,21 @@ export function districtStream({
       active = next
       invalidate()
     },
+    images() {
+      return found.filter((r) => r.photo || r.logo)
+    },
     nearby(p) {
       const nearby = []
       for (const r of found) {
         const x = r.frontX - p.x,
           z = r.frontZ - p.z,
           distance = Math.hypot(x, z),
-          ahead = x * p.dz - z * p.dx
+          ahead = x * p.dz - z * p.dx,
+          // The front of the wall must face the driver. Looking through a
+          // corner of the building would reveal the wrong storefront.
+          viewable = distance < 32 && -(x * r.nx + z * r.nz) > Math.max(0.5, distance * 0.12)
         if (distance <= 90 && ahead > -24)
-          nearby.push({ ...r, distance, ahead, right: x * p.dx + z * p.dz > 0 })
+          nearby.push({ ...r, distance, ahead, viewable, right: x * p.dx + z * p.dz > 0 })
       }
       return nearby.sort((a, b) => a.distance - b.distance)
     },
@@ -230,6 +277,7 @@ export function districtStream({
       if (ready?.batch.userData.ground) applyPhoto(ready.batch.userData.ground, image)
     },
     night(level) {
+      for (const m of retailers.values()) m.emissiveIntensity = 0.15 + level * 0.64
       const labels = active?.getObjectByName('placards')
       if (labels) labels.material.emissiveIntensity = 0.22 + 1.1 * level
     },
@@ -238,6 +286,11 @@ export function districtStream({
     dispose() {
       reset()
       disable()
+      for (const m of retailers.values()) {
+        m.map.dispose()
+        m.dispose()
+      }
+      retailers.clear()
       hidden.dispose()
       placards.dispose()
     },

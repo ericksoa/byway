@@ -1,0 +1,113 @@
+.street-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(58svh, 610px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #101513;
+  color: #d2d8d1;
+  text-align: center;
+  font-size: 15px;
+}
+.street-photo[role='status'] {
+  padding: 18px;
+}
+.street-photo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.street-photo canvas:active {
+  cursor: grabbing;
+}
+.street-photo canvas:focus-visible {
+  outline-offset: -4px;
+}
+.street-photo > div {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  display: flex;
+  gap: 6px;
+}
+.street-photo button,
+.street-photo > span {
+  background: #101512d9;
+  color: #fffdf8;
+  border: 1px solid #ffffff40;
+  box-shadow: 0 4px 12px #0002;
+  border-radius: 50%;
+  backdrop-filter: blur(9px);
+}
+.street-photo button {
+  width: 41px;
+  height: 41px;
+}
+.street-photo button:hover {
+  background: #28332fee;
+}
+.street-photo > span {
+  position: absolute;
+  left: 15px;
+  bottom: 15px;
+  border-radius: 24px;
+  padding: 10px 15px;
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.street-photo-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  line-height: 1.5;
+  font-size: 13px;
+  color: #c6cec7;
+}
+.street-photo-details:not(:empty) {
+  margin-top: 15px;
+}
+.street-photo-details strong {
+  font-size: 16px;
+  color: #fffaf3;
+}
+.street-photo-details div {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .street-photo {
+    height: 49svh;
+  }
+  .street-photo > div {
+    right: 9px;
+    bottom: 9px;
+  }
+  .street-photo > span {
+    left: 9px;
+    bottom: 9px;
+  }
+  .street-photo-details span {
+    display: none;
+  }
+}
+.street-photo button {
+  font-size: 13px;
+  font-weight: 700;
+}
+.street-photo button:disabled {
+  opacity: 1;
+  color: var(--amber);
+  cursor: default;
+}
+@media (max-width: 420px) {
+  .street-photo > span {
+    bottom: auto;
+    top: 9px;
+  }
+}

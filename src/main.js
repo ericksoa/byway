@@ -1,5 +1,6 @@
 import {
   createElement,
+  Camera,
   Mountain,
   Sun,
   Moon,
@@ -39,6 +40,7 @@ import { DriveAudio } from './audio'
 
 const $ = (s) => document.querySelector(s)
 const icons = {
+  Camera,
   Mountain,
   Building2,
   CircleDot,
@@ -264,6 +266,13 @@ const choose = (i) => plan(presets[i].from, presets[i].to)
 $('#prev').onclick = () => choose((active + presets.length - 1) % presets.length)
 $('#next').onclick = () => choose((active + 1) % presets.length)
 $('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
+let storefronts = {}
+const restaurantsReady = fetch('/storefronts/index.json')
+  .then((r) => r.json())
+  .then((data) => {
+    storefronts = data
+  })
+  .catch(() => {})
 const catalog = fetch('/cities/catalog.json')
   .then((r) => r.json())
   .then(({ places }) => {
@@ -357,6 +366,12 @@ function suggestions(input, focus = false) {
       },
       Search,
     )
+  if (query.length > 1) {
+    for (const { place } of Object.values(storefronts)) {
+      if (fold(place.detail).includes(fold(query)))
+        candidate(place.detail, () => pick(input, place), Camera)
+    }
+  }
   if (input === fields[1] && !query) {
     for (const p of presets) candidate(p.to, () => pick(input, p.to), MapPin)
   }
@@ -429,7 +444,7 @@ modal.onclose = () => {
   resume = false
 }
 $('#explore').onclick = async () => {
-  await catalog
+  await Promise.all([catalog, restaurantsReady])
   popup('Explore drives')
   presets.forEach((p, i) => {
     const card = btn(
@@ -448,6 +463,26 @@ $('#explore').onclick = async () => {
     card.append(img, name)
     content.append(card)
   })
+  const market = storefronts.n2397497110?.place,
+    end = storefronts.n2169291733?.place
+  if (market && end) {
+    const card = btn(
+      '',
+      () => {
+        modal.close()
+        plan(market, end)
+      },
+      'tourCard',
+    )
+    card.id = 'marketDrive'
+    const image = new Image()
+    image.src = storefronts.n2397497110.image
+    image.alt = ''
+    const title = el('span', 'Pike Place storefronts')
+    title.append(el('small', 'Seattle · Four photographed exteriors'))
+    card.append(image, title)
+    content.append(card)
+  }
   content.append(el('p', 'Or choose a starting point from ' + cities.length + ' OpenCities locations.'))
   const filter = el('input', ''),
     list = el('div', '')
@@ -639,11 +674,13 @@ $('#credit').onclick = () => {
   content.innerHTML = `<p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. <a href="/cities/credits.html">All local data sources and downloads</a>.</p>
   <p>Road atlas by Byway with <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and OpenStreetMap. Place search by <a href="https://nominatim.org/">Nominatim</a>. Routing by <a href="https://project-osrm.org/">OSRM</a>.</p>
   <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT, SFMTA, SF Public Works and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
+  <p><a href="/storefronts/credits.html">Restaurant photography</a> and <a href="/brands/index.json">brand records</a> are matched by exact map IDs. The views can show historic signs. Other shopfronts are interpretations.</p>
   <p><a href="/businesses/sources.html">Business and address records</a> are matched to footprints. Graphics, exact entrances, traffic and signal phases are simulated. The planner uses scenic illustrations.</p>
   <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
   <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p>Sky and asphalt textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
+  <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data with original illustrative ad designs.</p>
+  <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
     a.rel = 'noopener'
@@ -700,7 +737,11 @@ $('#settings').onclick = async () => {
 function setCamera(n) {
   camera = prefs.camera = n
   save()
-  if (trip) trip.world.render(trip.at, camera)
+  if (trip) {
+    trip.world.lookAt(null)
+    $('#returnView').hidden = true
+    trip.world.render(trip.at, camera)
+  }
 }
 $('#view').onclick = () => {
   setCamera((camera + 1) % 3)
@@ -869,6 +910,23 @@ function sourceLink(text, url) {
   link.rel = 'noopener'
   content.append(link)
 }
+async function streetLens(place) {
+  if (!trip) return
+  const [lon, lat] = place?.location || trip.track.point(trip.at)
+  const heading = trip.track.bearing(trip.at)
+  const title = place?.name || roadAt(route, trip.at)
+  popup('Street photos', true)
+  const root = el('div', '')
+  content.append(root)
+  try {
+    const { openStreetPhoto } = await import('./street-photos.js')
+    if (!root.isConnected) return
+    await openStreetPhoto(root, { lat, lon, title, heading, faceSite: !!place })
+  } catch {
+    root.textContent = 'No street photos available here.'
+  }
+}
+$('#streetLens').onclick = () => streetLens()
 $('#nearby').onclick = () => {
   popup('Along the street')
   content.append(
@@ -877,7 +935,16 @@ $('#nearby').onclick = () => {
       'Places near this stretch of road. Shop positions are estimated along the mapped building wall.',
     ),
   )
-  for (const place of trip.world.nearby().slice(0, 12)) {
+  const sites = trip.world
+    .nearby()
+    .sort(
+      (a, b) =>
+        Number(!!b.photo) - Number(!!a.photo) ||
+        Number(b.viewable) - Number(a.viewable) ||
+        Number(!!b.logo) - Number(!!a.logo) ||
+        a.distance - b.distance,
+    )
+  for (const place of sites.slice(0, 12)) {
     const row = el('div', place.name || place.address)
     row.className = 'row'
     const dist = prefs.metric
@@ -897,9 +964,45 @@ $('#nearby').onclick = () => {
               : 'Building · ') + address,
         ),
       )
+    if (place.photo || place.logo) {
+      const item = place.photo || place.logo
+      const figure = el('figure', '')
+      figure.className = 'restaurantPhoto'
+      const img = new Image()
+      img.src = item.image
+      img.alt = item.name
+      const caption = el(
+        'figcaption',
+        [place.photo ? 'Photographed exterior' : 'Brand mark', item.date, item.author, item.license]
+          .filter(Boolean)
+          .join(' · '),
+      )
+      figure.append(img, caption)
+      content.append(figure)
+      sourceLink(place.photo ? 'Photo source' : 'Mark source', item.url)
+      sourceLink('License', item.licenseUrl)
+    } else if (place.name) content.append(el('small', 'Reconstructed storefront · '))
+    if ((place.photo || place.logo) && place.viewable) {
+      const look = btn(
+        'View storefront in 3D',
+        () => {
+          resume = false
+          modal.close()
+          trip.world.lookAt(place)
+          trip.world.render(trip.at, camera)
+          hud()
+          $('#returnView').hidden = false
+        },
+        'mapChoice',
+      )
+      content.append(look)
+    }
     if (place.hours) content.append(el('p', 'Listed hours · ' + place.hours))
     if (place.sourceDate) content.append(el('small', 'Map record · ' + place.sourceDate + ' '))
     sourceLink(place.source || 'OpenStreetMap', place.url)
+    if (place.photoUrl) sourceLink('Photo linked by OpenStreetMap', place.photoUrl)
+    if (place.location)
+      content.append(btn('Nearby street photos', () => streetLens(place), 'streetLink'))
     if (place.buildingUrl && place.buildingUrl !== place.url) sourceLink('Building', place.buildingUrl)
   }
 }
@@ -945,6 +1048,56 @@ $('#elevation').onclick = () => {
     source?.sources?.[0] ||
       'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=18/' + lat + '/' + lon,
   )
+  if (trip.world.surveyCredits.length) content.append(el('p', trip.world.surveyCredits.join(' · ')))
+  const features = [
+    ...trip.world.signs.roadsideDetails(trip.at),
+    ...trip.world.signs.crossingPaint(trip.at - 20, trip.at + 160),
+  ]
+  if (features.length) content.append(el('h3', 'Roadside features'))
+  for (const s of features.slice(0, 14)) {
+    const title =
+      s.type === 'advertising'
+        ? 'Advertising · ' + s.kind
+        : s.type === 'crossing'
+          ? 'Marked crossing'
+          : [
+              s.exit ? 'Exit ' + s.exit : s.ref || s.kind || s.type,
+              s.dest?.replaceAll(';', ' · '),
+              s.advance,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+    content.append(el('p', title))
+    if (s.type === 'advertising') content.append(el('small', 'Mapped site, illustrative campaign. '))
+    else if (s.evidence === 'advance')
+      content.append(el('small', 'Distance calculated along the road. '))
+    for (const src of s.sources?.slice(0, 3) || []) sourceLink('Map record', src)
+  }
+}
+async function roadsideData(t) {
+  if (!t || t.roadsidePending || performance.now() < (t.nextRoadside || 0)) return
+  const { at } = t,
+    current = t.roadside
+  if (current && at >= current.start && (at < current.end - 950 || current.end >= route.distance - 1))
+    return
+  t.roadsidePending = true
+  try {
+    const response = await api('roadside', {
+      id: route.preset,
+      reverse: route.reverse,
+      from: route.from,
+      to: route.to,
+      at,
+    })
+    if (trip !== t && !(t.preparing && t.id === routeId)) return
+    t.roadside = Array.isArray(response) ? { start: 0, end: route.distance, rows: response } : response
+    t.world.signs.roadside(t.roadside.rows)
+    if (t.roadside.restaurants) t.world.restaurants(t.roadside.restaurants)
+  } catch {
+    t.nextRoadside = performance.now() + 30000
+  } finally {
+    t.roadsidePending = false
+  }
 }
 async function roadData(t = trip) {
   if (!t || t.pending || performance.now() < (t.retry ?? 0)) return
@@ -975,6 +1128,7 @@ function hud() {
   const { at } = trip
   const frac = at / route.distance
   roadData()
+  roadsideData(trip)
   const p = trip.world.driver
   $('#clock span').textContent = formatClock(trip.hour)
   const dark = trip.hour < 6 || trip.hour >= 18
@@ -991,15 +1145,27 @@ function hud() {
         (p.grade * 100).toFixed(1) +
         '%'
     const places = trip.world.nearby()
-    const name = places.find((r) => r.name)?.name || places[0]?.address
+    const name =
+      trip.world.focused?.name ||
+      places.find((r) => r.photo && r.viewable)?.name ||
+      places.find((r) => r.photo)?.name ||
+      places.find((r) => r.name)?.name ||
+      places[0]?.address
     $('#nearby').hidden = !name
     if (name) $('#nearby span').textContent = name
   }
   showSign(trip.world.signs.next(at))
   $('#currentRoad').textContent = frac >= 1 ? 'You’ve arrived' : roadAt(route, at)
   $('#towards').textContent = route.to.name
-  $('#elapsed').textContent = distance(at)
-  $('#left').textContent = distance(Math.max(0, route.distance - at)) + ' left'
+  const remaining = Math.max(0, route.distance - at)
+  const localDistance = (meters) =>
+    meters < (prefs.metric ? 100 : 161)
+      ? prefs.metric
+        ? Math.round(meters) + ' m'
+        : Math.round(meters * 3.28084) + ' ft'
+      : distance(meters)
+  $('#elapsed').textContent = localDistance(at)
+  $('#left').textContent = localDistance(remaining) + ' left'
   $('#seek').value = Math.round(frac * 10000)
   $('#speed strong').textContent = paused
     ? '0'
@@ -1008,6 +1174,12 @@ function hud() {
   draw()
   chapterAt()
 }
+$('#returnView').onclick = () => {
+  trip.world.lookAt(null)
+  trip.world.render(trip.at, camera)
+  hud()
+  $('#returnView').hidden = true
+}
 function pause(value) {
   if (!trip) return
   if (!value && trip.at >= route.distance) {
@@ -1015,6 +1187,10 @@ function pause(value) {
     seek(0)
   }
   if (!value) trip.last = performance.now()
+  if (!value) {
+    trip.world.lookAt(null)
+    $('#returnView').hidden = true
+  }
   paused = value
   audio.pause(value)
   const b = $('#play')
@@ -1025,6 +1201,8 @@ function pause(value) {
 }
 function seek(frac) {
   if (!trip) return
+  trip.world.lookAt(null)
+  $('#returnView').hidden = true
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
   trip.velocity = speed()
   trip.world.render(trip.at, camera)
@@ -1036,6 +1214,8 @@ function frame(t) {
   trip.last = t
   if (!paused) {
     const elapsed = Math.max(0, dt) * trip.rate
+    trip.elapsed = (trip.elapsed || 0) + elapsed
+    trip.world.setElapsed(trip.elapsed)
     // Respect a change of speed over time, even at an abrupt way boundary.
     // Never try to catch up half a second of loading in a single frame.
     const target = speed()
@@ -1084,6 +1264,8 @@ async function start() {
     // driving side are available before placing the driver in the first lane.
     const preparing = { id, preparing: true, at: 0, world, track }
     const roads = roadData(preparing)
+    if (route.preset) roadsideData(preparing)
+    else roads.then(() => roadsideData(preparing))
     await Promise.all([
       world.prepare(),
       Promise.race([roads, new Promise((resolve) => setTimeout(resolve, 3500))]),
@@ -1102,6 +1284,7 @@ async function start() {
     })
     world.setTime(trip.hour)
     $('#clock').hidden = false
+    $('#streetLens').hidden = false
     $('#nearby').hidden = true
     if (!$('#source').textContent) $('#source').textContent = '· Scenic simulation'
     $('#rate').textContent = '1×'
@@ -1141,6 +1324,7 @@ function end() {
   $('#explore').hidden = false
   $('#driving').hidden = true
   $('#clock').hidden = true
+  $('#streetLens').hidden = true
   draw()
 }
 $('#start').onclick = start
@@ -1204,18 +1388,37 @@ $('#sign').onclick = () => {
         ? 'SFMTA record ' +
             s.inventoryId +
             ' supplies the legend and dimensions. The pole position and orientation are estimated from the intersection.'
-        : s.evidence === 'inventory'
-          ? 'Seattle Department of Transportation record ' +
-            s.id +
-            '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
-          : 'Reconstructed from OpenStreetMap ' +
-            (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
-            ' The lettering, dimensions and pole position are simulated.',
+        : s.evidence === 'mapped-panel'
+          ? (s.gantryId
+              ? 'OpenStreetMap records this gantry and the wording on the sign.'
+              : 'OpenStreetMap records this guide sign.') +
+            ' The lettering, dimensions and lighting are simulated.'
+          : s.evidence === 'inventory'
+            ? 'Seattle Department of Transportation record ' +
+              s.id +
+              '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
+            : 'Reconstructed from OpenStreetMap ' +
+              (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
+              ' The lettering, dimensions and pole position are simulated.',
     ),
   )
   if (s.block)
     content.append(el('p', 'Block ' + s.block + ' and its direction use DataSF street address ranges.'))
   if (s.boundary) sourceLink('Municipal boundary', s.boundary)
+  if (s.exclusive && !s.international)
+    content.append(
+      el(
+        'p',
+        'The exit-only marking reflects a mapped outside lane with only a turn to the named destination.',
+      ),
+    )
+  if (s.evidence === 'advance')
+    content.append(
+      el(
+        'p',
+        'This advance panel is a reconstruction. The distance is calculated along the mapped approach.',
+      ),
+    )
   for (const href of s.sources) {
     const a = el(
       'a',

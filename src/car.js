@@ -149,7 +149,17 @@ function wheel() {
   return w.geometry()
 }
 
-function body() {
+// The four profiles share a lower body and running gear. Each has a
+// different roofline, rear opening, window layout, wheelbase and lamps.
+function body(kind) {
+  const wagon = kind === 'wagon',
+    van = kind === 'van',
+    sedan = kind === 'sedan'
+  const rearBase = van ? 2.154 : wagon ? 2.012 : sedan ? 1.62 : 1.865
+  const rearRoof = van ? 2.105 : wagon ? 1.79 : sedan ? 0.9 : 1.19
+  const nose = van ? -1.56 : -1.102
+  const roofHeight = van ? 2.071 : wagon ? 1.66 : sedan ? 1.315 : 1.436
+  const roofHalf = van ? 0.798 : wagon ? 0.735 : sedan ? 0.666 : 0.688
   const paint = new Panels(),
     glass = new Panels(),
     rubber = new Panels()
@@ -158,11 +168,19 @@ function body() {
   const dark = 0x141619,
     satin = 0x393b3e,
     silver = 0xa7afb5
-  const windowTint = 0x1e2e37
+  const windowTint = van ? 0x2b3b42 : sedan ? 0x253038 : 0x1e2e37
   const cabin = (side, u, v, extra = 0) => {
-    const z = mix(mix(-1.102, 1.865, u), mix(-0.375, 1.19, u), v)
-    const x = mix(0.852 - 0.015 * u, 0.688 + 0.024 * curve(u), v) + 0.018 * curve(v)
-    return [side * (x + extra), mix(belt(z), 1.436 + 0.043 * curve(u), v), z]
+    const z = mix(mix(nose, rearBase, u), mix(van ? -0.73 : -0.375, rearRoof, u), v)
+    const x = mix(0.852 - 0.015 * u, roofHalf + 0.024 * curve(u), v) + 0.018 * curve(v)
+    return [side * (x + extra), mix(belt(z), roofHeight + (van ? 0.018 : 0.043) * curve(u), v), z]
+  }
+  // A shallow line where the two glazed side openings meet the pillars.
+  function seam(side, u0, u1, v, depth, thickness, tint) {
+    rubber.tube(
+      samples(10, (t) => cabin(side, mix(u0, u1, t), v, depth)),
+      thickness,
+      tint,
+    )
   }
   // Slight bow to the hood, rising beltline and a fastback roof.
   function hoodHeight(z, x) {
@@ -176,7 +194,7 @@ function body() {
   })
   paint.patch(16, 18, (u, v) => {
     const [x, y, z] = cabin(1, v, 1)
-    return [x * (2 * u - 1), y + 0.06 * curve(u), z + mix(-0.08, 0.055, v) * curve(u)]
+    return [x * (2 * u - 1), y + 0.06 * curve(u), z + mix(-0.08, van ? 0.012 : 0.055, v) * curve(u)]
   })
   rubber.patch(1, 1, (u, v) => [1.62 * (u - 0.5), 0.217, 4.11 * (v - 0.5)], dark)
   for (const side of [-1, 1]) {
@@ -220,11 +238,17 @@ function body() {
         dark,
       )
     }
-    for (const [top, bottom, low] of [
-      [-1.02, -0.909, 0.315],
-      [0.18, 0.105, 0.315],
-      [1.26, 1.015, 0.548],
-    ]) {
+    for (const [top, bottom, low] of van
+      ? [
+          [-1.33, -1.16, 0.68],
+          [-0.26, -0.28, 0.315],
+          [1.53, 1.724, 0.66],
+        ]
+      : [
+          [-1.02, -0.909, 0.315],
+          [0.18, 0.105, 0.315],
+          [1.26, 1.015, 0.548],
+        ]) {
       rubber.tube(
         samples(12, (t) => {
           const z = mix(bottom, top, t)
@@ -234,30 +258,75 @@ function body() {
         dark,
       )
     }
-    for (const z of [-0.03, 1.003]) {
+    for (const z of van ? [-0.45, -0.06] : [-0.03, 1.003]) {
       const y = belt(z) - 0.122
       rubber.tube([door(z - 0.082, y, 0.008), door(z + 0.077, y, 0.008)], 0.022, dark)
       metal.tube([door(z - 0.076, y + 0.009, 0.022), door(z + 0.076, y + 0.009, 0.022)], 0.014, silver)
     }
     paint.patch(20, 6, (u, v) => cabin(side, u, v))
-    rubber.patch(22, 6, (u, v) => cabin(side, mix(0.029, 0.942, u), mix(0.037, 0.957, v), 0.008), dark)
-    for (const [start, end] of [
-      [0.047, 0.391],
-      [0.438, 0.766],
-      [0.789, 0.915],
-    ]) {
+    const glassEnd = van ? 0.332 : sedan ? 0.925 : wagon ? 0.97 : 0.942
+    rubber.patch(
+      22,
+      6,
+      (u, v) => cabin(side, mix(0.029, glassEnd, u), mix(0.037, van ? 0.823 : 0.957, v), 0.008),
+      dark,
+    )
+    if (van) {
+      // Pressed cargo panels, recessed tracks and contrasting sill guard.
+      paint.patch(20, 6, (u, v) => cabin(side, 0.38 + 0.54 * u, 0.131 + 0.604 * v, 0.012), 0xe5e6e4)
+      for (const v of [0.11, 0.75]) seam(side, 0.38, 0.925, v, 0.019, 0.01, 0x585961)
+      for (const u of [0.354, 0.939])
+        rubber.tube(
+          samples(10, (t) => cabin(side, u, t, 0.019)),
+          0.006,
+          dark,
+        )
+      metal.tube(
+        samples(18, (t) => door(1.9 * t, 0.827, 0.026)),
+        0.016,
+        satin,
+      )
+      rubber.patch(20, 1, (u, v) => door(mix(-0.976, 0.966, u), 0.311 + 0.092 * v, 0.006), satin)
+      seam(side, 0.08, 0.95, 0.95, 0.012, 0.015, satin)
+    }
+    for (const [start, end] of van
+      ? [[0.044, 0.306]]
+      : sedan
+        ? [
+            [0.047, 0.454],
+            [0.513, 0.908],
+          ]
+        : wagon
+          ? [
+              [0.048, 0.39],
+              [0.445, 0.717],
+              [0.749, 0.94],
+            ]
+          : [
+              [0.047, 0.391],
+              [0.438, 0.766],
+              [0.789, 0.915],
+            ]) {
       glass.patch(
         12,
         5,
-        (u, v) => cabin(side, mix(start, end, u), mix(0.07, 0.928, v), 0.014),
+        (u, v) => cabin(side, mix(start, end, u), mix(0.07, van ? 0.806 : 0.928, v), 0.014),
         windowTint,
       )
     }
     metal.tube(
-      samples(18, (t) => cabin(side, mix(0.028, 0.943, t), 0.038, 0.012)),
+      samples(18, (t) => cabin(side, mix(0.028, glassEnd, t), 0.038, 0.012)),
       0.011,
       silver,
     )
+    if (sedan || van) {
+      // Polished trim rises slightly at the rear quarter.
+      metal.tube(
+        samples(9, (t) => cabin(side, mix(0.028, glassEnd, t), van ? 0.83 : 0.956, 0.012)),
+        0.007,
+        silver,
+      )
+    }
     // Mirror stalk, sculpted shell and rear-facing mirror glass.
     rubber.tube(
       [
@@ -282,11 +351,28 @@ function body() {
       ],
       0x566777,
     )
-    metal.tube(
-      samples(10, (t) => [side * 0.622, 1.455 + 0.043 * curve(t), mix(-0.305, 1.145, t)]),
-      0.014,
-      satin,
-    )
+    if (!sedan && !van) {
+      metal.tube(
+        samples(12, (t) => [
+          side * 0.61,
+          roofHeight + 0.032 + (wagon ? 0.079 : 0.052) * curve(t),
+          mix(-0.306, rearRoof - 0.04, t),
+        ]),
+        wagon ? 0.031 : 0.018,
+        satin,
+      )
+      if (wagon)
+        for (const z of [0.105, 1.396])
+          metal.tube(
+            [
+              [-0.638, 1.77, z],
+              [0, 1.815, z],
+              [0.638, 1.77, z],
+            ],
+            0.026,
+            satin,
+          )
+    }
   }
   for (const end of [-1, 1]) {
     const rear = end === 1
@@ -295,38 +381,73 @@ function body() {
       return [
         x * (2 * u - 1),
         y + mix(0.043, 0.06, v) * curve(u) + extra,
-        z + end * (mix(0.128, rear ? 0.055 : 0.08, v) * curve(u) + extra),
+        z +
+          end *
+            (mix(
+              van && rear ? 0.008 : wagon && rear ? 0.052 : 0.128,
+              rear ? (van ? 0.012 : 0.055) : 0.08,
+              v,
+            ) *
+              curve(u) +
+              extra),
       ]
     }
     paint.patch(16, 6, windshield)
-    rubber.patch(16, 6, (u, v) => windshield(mix(0.037, 0.963, u), mix(0.025, 0.991, v), 0.008), dark)
-    glass.patch(
-      16,
-      6,
-      (u, v) => windshield(mix(0.053, 0.947, u), mix(0.06, 0.966, v), 0.013),
-      rear ? 0x11232d : windowTint,
-    )
-    if (rear) {
-      rubber.tube(
-        samples(8, (t) => windshield(mix(0.38, 0.817, t), 0.108, 0.026)),
-        0.009,
-        dark,
-      )
-      paint.patch(18, 2, (u, v) => [
-        1.4 * (u - 0.5),
-        1.438 + 0.06 * curve(u) - 0.045 * v,
-        1.179 + 0.06 * curve(u) + 0.201 * v,
-      ])
-      rubber.tube(
-        samples(15, (t) => [1.398 * (t - 0.5), 1.379 + 0.06 * curve(t), 1.375 + 0.06 * curve(t)]),
-        0.023,
-        dark,
-      )
+    if (rear && van) {
+      // Flush waterproof seals, dark bumper handles and a double-door rear.
+      for (const u of [0.042, 0.5, 0.958])
+        rubber.tube(
+          samples(10, (t) => windshield(u, t, 0.009)),
+          0.008,
+          satin,
+        )
+      for (const u of [0.068, 0.538]) {
+        rubber.patch(9, 6, (s, t) => windshield(u + s * 0.395, 0.15 + t * 0.62, 0.012), satin)
+        glass.patch(9, 6, (s, t) => windshield(u + 0.023 + s * 0.347, 0.18 + t * 0.56, 0.024), 0x1a2530)
+      }
       lights.tube(
-        samples(8, (t) => [0.535 * (t - 0.5), 1.436 - 0.009 * (2 * t - 1) ** 2, 1.455]),
-        0.011,
-        0xff2417,
+        samples(6, (t) => windshield(0.4 + 0.2 * t, 0.88, 0.018)),
+        0.018,
+        0xff180a,
       )
+    } else {
+      rubber.patch(16, 6, (u, v) => windshield(mix(0.037, 0.963, u), mix(0.025, 0.991, v), 0.008), dark)
+      glass.patch(
+        16,
+        6,
+        (u, v) => windshield(mix(0.053, 0.947, u), mix(0.06, 0.966, v), 0.013),
+        rear ? 0x11232d : windowTint,
+      )
+      if (rear && !sedan) {
+        rubber.tube(
+          samples(8, (t) => windshield(mix(0.38, 0.817, t), 0.108, 0.026)),
+          0.009,
+          dark,
+        )
+        paint.patch(18, 2, (u, v) => [
+          1.4 * (u - 0.5),
+          roofHeight + 0.002 + 0.06 * curve(u) - 0.045 * v,
+          rearRoof - 0.011 + 0.06 * curve(u) + 0.201 * v,
+        ])
+        rubber.tube(
+          samples(15, (t) => [
+            1.398 * (t - 0.5),
+            roofHeight - 0.057 + 0.06 * curve(t),
+            rearRoof + 0.185 + 0.06 * curve(t),
+          ]),
+          0.023,
+          dark,
+        )
+        lights.tube(
+          samples(8, (t) => [
+            0.535 * (t - 0.5),
+            roofHeight - 0.009 * (2 * t - 1) ** 2,
+            rearRoof + 0.265,
+          ]),
+          0.011,
+          0xff2417,
+        )
+      }
     }
     const z = end * 2.18
     function face(x, y, lift = 0) {
@@ -341,18 +462,74 @@ function body() {
     )
     if (rear) {
       // Recessed tailgate panel, continuous LED light strip and wraparound tips.
-      rubber.patch(32, 2, (u, v) => face(2 * u - 1, 0.81 + 0.13 * v + 0.034 * curve(u), 0.009), 0x29161b)
-      lights.patch(
-        32,
-        1,
-        (u, v) => face(2 * u - 1, 0.899 + 0.024 * v + 0.035 * curve(u), 0.018),
-        0xff2513,
-      )
+      if (!van && !sedan)
+        rubber.patch(
+          32,
+          2,
+          (u, v) => face(2 * u - 1, 0.81 + 0.13 * v + 0.034 * curve(u), 0.009),
+          0x29161b,
+        )
+      if (!van && !sedan && !wagon)
+        lights.patch(
+          32,
+          1,
+          (u, v) => face(2 * u - 1, 0.899 + 0.024 * v + 0.035 * curve(u), 0.018),
+          0xff2513,
+        )
+      if (van)
+        rubber.tube(
+          [
+            [0, 0.362, 2.189],
+            [0, 1.019, 2.189],
+          ],
+          0.008,
+          dark,
+        )
+      if (sedan)
+        lights.tube(
+          samples(8, (t) => windshield(0.36 + 0.28 * t, 0.086, 0.019)),
+          0.014,
+          0xff2513,
+        )
+      for (const s of [-1, 1]) {
+        const a = van ? 0.825 : 0.484
+        lights.patch(
+          9,
+          2,
+          (u, v) =>
+            face(s * mix(a, 0.99, u), van ? 0.55 + 0.409 * v : 0.878 + 0.038 * v + 0.031 * u, 0.018),
+          0xff2820,
+        )
+        if (wagon || van)
+          lights.patch(
+            4,
+            5,
+            (u, v) => {
+              const y = van ? 1.014 + v * 0.4 : 1.02 + v * 0.3
+              const pt = windshield(
+                s === 1 ? 0.961 - u * 0.048 : 0.039 + u * 0.048,
+                v * (van ? 0.39 : 0.45),
+                0.019,
+              )
+              pt[1] = y
+              return pt
+            },
+            0xff2717,
+          )
+        // The opaque plate is intentionally anonymous. Dark marks simulate
+        // hardware and reflectors without attributing a registration or brand.
+        metal.patch(2, 1, (u, v) => face(s * (0.24 + u * 0.02), 0.58 + v * 0.046, 0.027), satin)
+        rubber.patch(6, 1, (u, v) => face(s * mix(0.47, 0.72, u), 0.236 + 0.045 * v, 0.022), dark)
+      }
       for (const [w, h, y, depth, color] of [
         [0.671, 0.19, 0.62, 0.009, dark],
         [0.588, 0.145, 0.617, 0.017, 0xd7d5c9],
       ]) {
         rubber.patch(8, 2, (u, v) => face(w * (u - 0.5), y + h * (v - 0.5), depth), color)
+      }
+      for (const side of [-1, 1]) {
+        rubber.patch(1, 1, (u, v) => face(side * (0.194 + 0.014 * u), 0.654 + 0.014 * v, 0.023), satin)
+        lights.patch(3, 1, (u, v) => face(side * (0.12 + 0.054 * u), 0.702 + 0.009 * v, 0.019), 0xfff4cc)
       }
       rubber.tube(
         samples(20, (t) => face(1.49 * (t - 0.5), 0.478 - 0.018 * curve(t), 0.011)),
@@ -360,13 +537,14 @@ function body() {
         dark,
       )
     } else {
-      rubber.patch(
-        18,
-        6,
-        (u, v) => face((u - 0.5) * mix(1.38, 1.22, v), mix(0.344, 0.713, v), 0.012),
-        dark,
-      )
-      for (let i = 0; i < 6; i++) {
+      if (!sedan)
+        rubber.patch(
+          18,
+          6,
+          (u, v) => face((u - 0.5) * mix(1.38, 1.22, v), mix(0.344, 0.713, v), 0.012),
+          dark,
+        )
+      for (let i = 0; i < (sedan ? 2 : 6); i++) {
         metal.tube(
           samples(10, (t) => face((t - 0.5) * (1.32 - 0.026 * i), 0.367 + 0.061 * i, 0.02)),
           0.009,
@@ -443,7 +621,6 @@ function body() {
     metal: metal.geometry(),
     rubber: rubber.geometry(),
     lights: lights.geometry(),
-    wheel: wheel(),
   }
 }
 
@@ -460,46 +637,51 @@ function contactShadow() {
   return g
 }
 
-let template
-export function car(tint) {
-  template ??= { ...body(), shadow: contactShadow() }
-  const group = new T.Group()
-  const finish = (roughness, metalness, color = 0xffffff) =>
-    new T.MeshStandardMaterial({
-      vertexColors: true,
-      side: T.DoubleSide,
-      roughness,
-      metalness,
-      color,
-    })
-  function attach(geometry, material, casts = true) {
-    const mesh = new T.Mesh(geometry, material)
-    mesh.castShadow = casts
-    mesh.receiveShadow = casts
-    group.add(mesh)
-    return mesh
-  }
-  attach(template.paint, finish(0.24, 0.43, tint))
-  attach(template.glass, finish(0.114, 0.51))
-  attach(template.rubber, finish(0.64, 0.08))
-  attach(template.metal, finish(0.245, 0.69))
-  attach(template.lights, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), false)
-  attach(
-    template.shadow,
-    new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
-    false,
-  )
-  const wheels = [],
-    alloy = finish(0.47, 0.28)
-  for (const side of [-1, 1])
-    for (const z of axles) {
-      const tire = attach(template.wheel, alloy)
-      tire.position.set(side * 0.803, radius, z)
-      tire.scale.x = side
-      wheels.push(tire)
-    }
-  group.userData.roll = (distance) => {
-    for (const wheel of wheels) wheel.rotation.x = -distance / radius
-  }
-  return group
+// GPU geometry includes the panel finish so a single vehicle shell requires
+// only one instanced draw. The pivot stays on the road in the lane center.
+export const profiles = {
+  sedan: { length: 1.066, width: 0.967 },
+  crossover: { length: 1, width: 1 },
+  wagon: { length: 1.082, width: 1.012 },
+  van: { length: 1.177, width: 1.036 },
 }
+export function vehicleBody(kind) {
+  const parts = body(kind)
+  const positions = [],
+    normals = [],
+    colors = [],
+    finishes = [],
+    indices = []
+  for (const [i, part] of Object.values(parts).entries()) {
+    const offset = positions.length / 3
+    for (const p of part.attributes.position.array) positions.push(p)
+    for (const p of part.attributes.normal.array) normals.push(p)
+    for (const p of part.attributes.color.array) colors.push(p)
+    for (let j = 0; j < part.attributes.position.count; j++) {
+      // 0 paint, 1 glass, 2 unpainted trim, 3 metal, 4 headlamp,
+      // 5 rear LED. The pale panel on the rear is the plate light.
+      const z = part.attributes.position.getZ(j)
+      finishes.push(i === 4 && z > 0 ? 5 : i)
+    }
+    for (const index of part.index.array) indices.push(offset + index)
+    part.dispose()
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.setAttribute('finish', new T.Float32BufferAttribute(finishes, 1))
+  g.setIndex(indices)
+  const cfg = profiles[kind]
+  // Stretch only the wheelbase and overhangs. Keep the wheel arches round.
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const z = p.getZ(i),
+      axle = z < 0 ? axles[0] : axles[1]
+    const reach = Math.sign(z) * Math.min(abs(z) * 1.5, abs(axle))
+    p.setXYZ(i, p.getX(i) * cfg.width, p.getY(i), z + (cfg.length - 1) * reach)
+  }
+  return g
+}
+
+export { axles, radius, contactShadow, wheel }

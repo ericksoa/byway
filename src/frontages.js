@@ -1,3 +1,4 @@
+import { photoFront } from './storefronts.js'
 import { archetype, modelWall, detailBatches } from './architecture.js'
 import { roofline } from './roofs.js'
 import { isBaySupport } from './bay-bridge.js'
@@ -97,6 +98,11 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   function build(city, records, skip, x, z, roofs, polygon, clearance) {
     found.length = 0
     const features = detailBatches(Batch, group)
+    const photos = new Map()
+    function realSurface(asset) {
+      if (!photos.has(asset.image)) photos.set(asset.image, new Batch())
+      return photos.get(asset.image)
+    }
     const surfaces = walls.map(() => new Batch()),
       lower = masonry.map(() => new Batch())
     const edges = new Batch(),
@@ -288,15 +294,39 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             const end = k + 1 < sections.length ? (loc(sections[k + 1]) + t) / 2 : 1
             const space = (end - start) * width
             if (space < 1.2) return
-            const span = (r.name ? Math.min(14, space * 0.92) : Math.min(1.05, space * 0.7)) / width
+            const span =
+              (r.name ? Math.min(r.photo?.width || 14, space * 0.92) : Math.min(1.05, space * 0.7)) /
+              width
             const center = clamp(t, start + span * 0.51, end - span * 0.51)
             const l = center - span / 2,
               rr = center + span / 2
             const [fx, fz] = along(a, e, center),
               ground = city.ground(fx, fz)
-            const h = Math.min(lobby - ground - 0.13, 3.5)
+            const h = Math.min(lobby - ground - 0.13, r.photo?.height || 3.5)
             if (h < 1.5) return
-            found.push({ ...r, frontX: fx, frontZ: fz })
+            found.push({
+              ...r,
+              frontX: fx,
+              frontZ: fz,
+              nx,
+              nz,
+              location: city.unproject(fx, fz).reverse(),
+            })
+            if (r.photo) {
+              photoFront({
+                batch: realSurface(r.photo),
+                photo: r.photo,
+                x: fx,
+                z: fz,
+                nx,
+                nz,
+                ground,
+                width: span * width,
+                height: h,
+                trim: edges,
+              })
+              return
+            }
             const canopy =
               r.name && h > 2.78 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
             if (r.name) {
@@ -341,6 +371,22 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             const height = r.name ? clamp(w / 5.35, 0.42, canopy ? 0.55 : 0.83) : 0.42
             const q = pt(center, y, canopy ? 1.073 : 0.13)
             const dist = Math.hypot(fx - x, fz - z)
+            if (r.logo && dist < 200) {
+              const xo = canopy ? 1.078 : 0.14
+              const corner = (a, b) => [fx + nz * a + nx * xo, y + b, fz - nx * a + nz * xo]
+              const sw = Math.min(
+                w / 2,
+                Math.max(0.49, height * (r.logo.width / r.logo.height || 2.4) * 0.5),
+              )
+              const halfH = Math.min(0.58, sw / (r.logo.width / r.logo.height || 2.4))
+              realSurface(r.logo).quad(
+                corner(-sw, -halfH),
+                corner(sw, -halfH),
+                corner(sw, halfH),
+                corner(-sw, halfH),
+              )
+              return
+            }
             if (dist < 145) queued.push({ r, seed, dist, q, nx, nz, w, height })
           })
         }
@@ -367,6 +413,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           1 - (row + 1) / count + 0.008 / count,
         )
       })
+    for (const [image, batch] of photos) batch.draw(group, 'store:' + image, true)
     features.flush()
     surfaces.forEach((b, i) => b.draw(group, walls[i], true))
     lower.forEach((b, i) => b.draw(group, masonry[i], true))

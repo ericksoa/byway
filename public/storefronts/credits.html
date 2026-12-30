@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="/mark.svg" />
+  <title>Storefront photography · Byway</title>
+  <style>
+    :root {
+      color: #20372f;
+      background: #faf7ed;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    body {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 3rem 5% 5rem;
+    }
+    h1,
+    h2 {
+      font:
+        normal 2.8rem/1 Georgia,
+        serif;
+      letter-spacing: -0.03em;
+      margin: 0.75em 0;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin: 0 0 0.3rem;
+    }
+    a {
+      color: #12574d;
+      text-underline-offset: 0.16em;
+    }
+    section {
+      padding: 1.4rem 0;
+      border-top: 1px solid #32493f44;
+      display: flex;
+      gap: 22px;
+      align-items: start;
+    }
+    section img {
+      width: 210px;
+      max-width: 100%;
+      height: 148px;
+      object-fit: cover;
+      border-radius: 11px;
+    }
+    section p {
+      margin: 0.35rem 0;
+    }
+    footer {
+      font-size: 0.9rem;
+    }
+    @media (max-width: 590px) {
+      section {
+        display: block;
+      }
+      section img {
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+  <main>
+    <a href="/">← Byway</a>
+    <h1>Storefront photography</h1>
+    <p>
+      These archival photographs show particular businesses in Seattle and San Francisco. Select a photo
+      to inspect its source and license on Wikimedia Commons. The date is the date of the photo. A sign,
+      building or tenant may have changed since then.
+    </p>
+    <p>
+      Byway selects part of each photograph, corrects its perspective and applies it to a mapped wall or
+      projecting sign. The wall position, dimensions, cropping and lighting are estimates. Each
+      photographic adaptation retains its source photo’s license. Any trademarks shown belong to their
+      respective owners.
+    </p>
+    <div id="photos"></div>
+    <footer>
+      <p>
+        Locations from <a href="https://opencities.dev">OpenCities</a>, ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See
+        <a href="/businesses/sources.html">business matching</a> and the
+        <a href="index.json">photography manifest</a>.
+      </p>
+    </footer>
+  </main>
+  <script type="module">
+    function link(label, url) {
+      const a = document.createElement('a')
+      a.textContent = label
+      a.href = url
+      return a
+    }
+    const shots = await (await fetch('index.json')).json()
+    for (const shot of Object.values(shots)) {
+      const section = document.createElement('section')
+      section.id = shot.id
+      const image = new Image()
+      image.alt = shot.title
+      image.src = shot.image
+      image.loading = 'lazy'
+      const thumb = link('', shot.url)
+      thumb.append(image)
+      const body = document.createElement('div')
+      const heading = document.createElement('h2')
+      heading.textContent = shot.name
+      const address = document.createElement('p')
+      address.append(
+        link(shot.address, shot.osm),
+        shot.city === 'seattle' ? ', Seattle' : ', San Francisco',
+      )
+      const attribution = document.createElement('p')
+      attribution.append(
+        link(shot.title, shot.url),
+        ' by ' + shot.author + ' · ' + shot.date + ' · ',
+        link(shot.license, shot.licenseUrl),
+      )
+      const note = document.createElement('p')
+      note.textContent = shot.note
+      body.append(heading, address, attribution, note)
+      section.append(thumb, body)
+      document.getElementById('photos').append(section)
+    }
+  </script>
+</html>

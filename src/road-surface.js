@@ -1,0 +1,151 @@
+// Road UVs are in six-meter increments along the actual polyline. Sample
+// markings and pavement in that space so bends, seeks and district swaps
+// leave cracks, tire paths and patches fixed on the ground.
+const vertex = `
+attribute vec4 roadSection;
+varying vec4 section;
+varying vec2 meters;
+`
+const common = `
+varying vec4 section;
+varying vec2 meters;
+
+float cellHash(vec2 p) {
+  vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+float grain(vec2 p) {
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(cellHash(i),cellHash(i+vec2(1,0)),f.x),
+             mix(cellHash(i+vec2(0,1)),cellHash(i+1.),f.x),f.y);
+}
+float joint(float x, float width) {
+  float aa=max(.001,fwidth(x)*.62);
+  return (1.-smoothstep(width-aa,width+aa,abs(x)))*min(1.,width*2./aa);
+}
+`
+
+// Texture mixing is applied to the PBR albedo before lighting, so the
+// worn and unworn areas share physical shadows, reflections and normals.
+const asphalt = `
+#include <map_fragment>
+vec2 m=meters;
+float coarse=grain(m*vec2(.48,.17));
+float mottled=grain(m*vec2(1.95,.63));
+float fine=grain(m*vec2(4.2,2.1));
+vec2 rot=mat2(.788,-.616,.616,.788)*vMapUv*1.163;
+vec3 secondary=texture2D(map,rot+vec2(.133,.475)).rgb;
+float mixAmount=smoothstep(.15,.81,mottled);
+diffuseColor.rgb=mix(diffuseColor.rgb,secondary,mixAmount);
+float sectionWidth=max(1.7,section.z);
+float lane=(m.x-section.y)/sectionWidth;
+float pitch=fract(lane+.5)-.5;
+float distanceFromCurb=section.x-abs(m.x);
+float lateral=pitch*sectionWidth;
+float sway=(grain(vec2(floor(lane+.5),m.y*.087))-.5)*.25;
+float wheel=(1.-smoothstep(.068,.41,abs(abs(lateral+sway)-.79)));
+float rubber=wheel*(.36+.64*coarse);
+float inLane=1.-smoothstep(.57,1.5,abs(lateral));
+float edge=1.-smoothstep(.02,.64,distanceFromCurb);
+float closeRange=1.-smoothstep(17.,70.,length(vViewPosition));
+float route=step(.1,section.x);
+float deck=step(1.5,section.w)*route;
+float gutter=step(.5,section.w)*(1.-deck)*route;
+float uneven=.86+.23*coarse+.18*(mottled-.5)+.1*(fine-.5);
+float groove=joint(abs(pitch)-.499,.0051);
+float seal=joint(m.x+.049*(mottled-.5)+.013*fine,.014);
+float jointLine=joint(mod(m.y+2.4,4.8)-2.4,.018);
+float bitumen=smoothstep(.36,.72,coarse)*(.9+.1*mottled);
+float concreteJoint=max(groove,jointLine);
+float repaired=max(groove,seal)*bitumen;
+vec2 grid=vec2(floor(lane+.5),floor(m.y/12.));
+vec2 local=vec2(lateral,mod(m.y,12.)-6.);
+float seed=cellHash(grid);
+vec2 box=abs(local-vec2((seed-.65)*2.,(cellHash(grid+3.)-.5)*4.))-vec2(.41+seed*.34,.37+seed*.88);
+float gap=max(box.x,box.y)+(fine-.5)*.055;
+float repairZone=step(.785,seed)*route*(1.-deck)*closeRange;
+float patchIn=(1.-smoothstep(-.01,.01,gap))*repairZone;
+float patchSeam=joint(gap,.019)*repairZone;
+float pan=(1.-smoothstep(.225,.256,distanceFromCurb))*gutter;
+float lip=joint(distanceFromCurb-.254,.012)*gutter;
+float dirt=1.-smoothstep(.002,.105,distanceFromCurb);
+vec3 tar=diffuseColor.rgb*uneven;
+tar*=1.+route*(.16*edge-.09*inLane-.19*rubber);
+tar*=1.-.33*patchIn;
+tar=mix(tar,vec3(.225,.216,.195)*(.79+.25*fine),pan*.72);
+tar*=1.-.63*max(max(patchSeam,lip),route*mix(.64*repaired,concreteJoint,deck));
+tar*=1.-.56*gutter*dirt;
+#ifdef ROAD_DETAIL
+// Flush cast-metal utility covers, contributing only a material response.
+// Limit them to curb-lined streets, independent of traffic directions.
+float cell=floor(m.y/53.);
+float rnd=cellHash(vec2(cell,4.));
+float mx=(rnd-.48)*1.32;
+vec2 delta=vec2(m.x-mx,mod(m.y,53.)-13.-rnd*24.);
+float r=length(delta);
+float aa=max(.002,.6*fwidth(r));
+float cover=(1.-smoothstep(.37-aa,.37+aa,r))*gutter*closeRange;
+float ring=joint(r-.332,.014)+joint(r-.26,.007);
+float tread=clamp((.049-aa)/.045,0.,1.)*joint(abs(fract((delta.x+delta.y)*19.)-.5)-.45,.065);
+vec3 iron=vec3(.039,.04,.039)*(.84+fine*.5+.56*tread-.75*ring);
+tar=mix(tar,iron,cover);
+#endif
+
+diffuseColor.rgb=tar;
+`
+
+const marking = `
+#include <map_fragment>
+float grit=grain(meters*vec2(13.,8.));
+float chips=grain(meters*vec2(79.,48.));
+float edgeDistance=1.-abs(section.w);
+float glaze=smoothstep(.11,.84,grain(meters*vec2(2.9,.59)));
+float distress=grit*.45+chips*.55;
+float nearPaint=1.-smoothstep(8.,39.,length(vViewPosition));
+if(nearPaint>.01 && (edgeDistance<((grit-.32)*.18+chips*.12)*nearPaint ||
+   distress+glaze*.17<.30*nearPaint))discard;
+diffuseColor.rgb*=mix(.83,.55+.35*distress+.27*glaze,nearPaint);
+`
+
+function customize(material, albedo, finish) {
+  // Unrouted side roads still use the shared asphalt material, with no
+  // lane-specific marks or width data.
+  material.defaultAttributeValues = { roadSection: [0, 0, 0, 0] }
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      vertex +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nsection=roadSection;meters=uv*6.;',
+      )
+    shader.fragmentShader =
+      common +
+      shader.fragmentShader
+        .replace('#include <map_fragment>', albedo)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + finish)
+  }
+  // Distinct shader keys prevent Three from reusing the paint program
+  // for asphalt when the two temporarily have identical defines.
+  material.customProgramCacheKey = () => albedo
+  material.needsUpdate = true
+}
+
+export function roadSurfaces({ asphalt: road, paint, stage = 5 }) {
+  if (stage >= 2) road.defines.ROAD_DETAIL = 1
+  customize(
+    road,
+    asphalt,
+    `
+    // Wheel traffic burnishes the asphalt. Joints, loose grit and the
+    // concrete gutter scatter the specular lobe rather than acting as glass.
+    roughnessFactor=clamp(.165+.82*roughnessFactor+.13*(mottled-.5)+.075*(fine-.5)
+      +route*(.074*edge-.094*rubber+.12*pan+.085*deck)-.045*patchIn,.34,.84);
+#ifdef ROAD_DETAIL
+ roughnessFactor=mix(roughnessFactor,.56-.11*ring,cover);
+#endif
+  `,
+  )
+  customize(paint, marking, 'roughnessFactor=clamp(roughnessFactor+.08+.09*(grit-.5),.39,.76);')
+}

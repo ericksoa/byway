@@ -1,4 +1,5 @@
 import { routeBetween } from '../server/routes.mjs'
+import { roadsideFor, roadsideWindow } from '../server/roadside.mjs'
 import { signsWindow } from '../server/signs.mjs'
 // Profile full moving sections, including scene rebuilds and intersections.
 // With no arguments only local map fixtures are used. Passing two places
@@ -53,10 +54,11 @@ try {
     const signs = custom
       ? (await signsWindow(route)).rows
       : JSON.parse(await readFile('data/signs/' + id + '.json')).signs
+    const supplemental = custom ? await roadsideWindow(route) : { rows: await roadsideFor(id) }
     if (route.distance < 406) throw Error('Choose a route longer than 406 m.')
     const steps = custom ? Math.min(800, Math.floor(route.distance / 1.127)) : 360
     const measure = await page.evaluate(
-      async ({ route, signs, start, hour, steps }) => {
+      async ({ route, signs, start, hour, steps, supplemental }) => {
         const { makeWorld } = await import('/src/world.js')
         const { trackFor } = await import('/src/trip.js')
         const host = document.querySelector('main')
@@ -65,6 +67,8 @@ try {
         await world.prepare(start, true)
         world.setTime(hour)
         world.events(signs)
+        world.signs.roadside(supplemental.rows)
+        if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
         const intervals = [],
           costs = [],
           stalls = [],
@@ -87,6 +91,7 @@ try {
         for (let i = 1; i <= steps; i++) {
           const d = start + i * 1.127
           const begin = performance.now()
+          world.setElapsed(i / 60)
           world.render(d, 0)
           const cost = performance.now() - begin
           const t = await frame()
@@ -115,7 +120,7 @@ try {
           stalls,
         }
       },
-      { route, signs, start, hour, steps },
+      { route, signs, start, hour, steps, supplemental },
     )
     const { images, ...metrics } = measure
     for (let i = 0; i < images.length; i++)

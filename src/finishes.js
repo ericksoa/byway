@@ -57,8 +57,8 @@ function glazing(darkness, reflection) {
         float slat=.58+.22*cos(168.*q.y)*clamp(1.-aa.y*36.,0.,1.);
         vec2 reflected=vec2(atan(ray.x),atan(ray.y))*.23+vec2(suite*.049,.32);
         vec3 skyline=texture2D(neighbors,reflected).rgb;
-        float bounce=.46+.48*pow(1.-normalize(localView).z,1.4);
-        diffuseColor.rgb=mix(diffuseColor.rgb*(.25+.19*wall),skyline*1.26,bounce);
+        float bounce=.27+.32*pow(1.-normalize(localView).z,1.4);
+        diffuseColor.rgb=mix(diffuseColor.rgb*(.25+.19*wall),skyline*.94,bounce);
         diffuseColor.rgb+=vec3(.32,.31,.28)*blinds*slat;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.049,.051),frame);
       `,

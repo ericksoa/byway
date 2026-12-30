@@ -144,6 +144,7 @@ async function decode(place) {
     trees.push({
       x: data.trees[i] / 2,
       z: -data.trees[i + 1] / 2,
+      shape: Math.floor(data.trees[i + 2] / 1000),
       height: (data.trees[i + 2] % 1000) / 10,
     })
   }
@@ -236,6 +237,7 @@ export function landmarks(city) {
     })
     const mesh = new THREE.Mesh(geometry, material)
     mesh.name = model.name
+    mesh.userData.id = model.id
     mesh.castShadow = mesh.receiveShadow = true
     group.add(mesh)
     if (model.id) skip.add(model.id)

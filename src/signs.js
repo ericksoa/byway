@@ -1,3 +1,5 @@
+import { highwayPlan } from './guides.js'
+import { roadsideLayer } from './roadside.js'
 import '@fontsource/overpass/latin-700.css'
 import * as T from 'three'
 import { matchSigns } from './sign-match'
@@ -209,17 +211,38 @@ function shield(p, ref, x, y, height) {
   g.restore()
 }
 
+function toShield(p, ref, x, y, width) {
+  p.write('TO', x - width * 0.25, y, 49, white, width * 0.22)
+  shield(p, ref, x + width * 0.08, y, Math.min(width * 0.36, 146))
+}
 function guideFace(s) {
   const refs = s.ref?.split(';').filter(Boolean) || []
-  const destinations = [...new Set((s.dest || s.name || '').split(';').filter(Boolean).map(abbreviate))]
+  if (s.refTo) refs.push('TO ' + s.refTo)
+  const destinations = []
+  for (const title of new Set((s.dest || s.name || '').split(';').filter(Boolean).map(abbreviate))) {
+    let line = ''
+    for (const word of title.split(' ')) {
+      if (line.length + word.length > 17 && line.length) {
+        destinations.push(line)
+        line = ''
+      }
+      line += (line ? ' ' : '') + word
+    }
+    if (line) destinations.push(line)
+  }
   const number = s.exit ? (s.international ? '' : 'EXIT ') + s.exit : ''
   const board = s.international ? '#11478b' : green
-  const onlyNumber = !refs.length && !destinations.length
+  const onlyNumber = !refs.length && !destinations.length && !s.advance
   const left = s.side === 'left',
-    arrow = s.side != null
+    arrow = s.side != null && !s.advance
   const top = number && !onlyNumber ? 94 : 4
+  const only = s.exclusive && !s.international && !s.advance && !s.gore
+  const extra = s.advance || only ? 112 : 0
   const w = onlyNumber ? 615 : 1024
-  const h = Math.min(2560, top + 72 + (refs.length ? 174 : 0) + Math.max(1, destinations.length) * 112)
+  const h = Math.min(
+    2560,
+    extra + top + 72 + (refs.length ? 174 : 0) + Math.max(1, destinations.length) * 112,
+  )
   const p = panel(w, h)
   const { round, g, write, bolt } = p
   if (top > 4) {
@@ -228,27 +251,58 @@ function guideFace(s) {
     write(number, x + 193, 55, 66, white, 342)
   }
   round(5, top, w - 10, h - top - 5, board, white, 21, 9)
-  const center = w / 2 + (arrow ? (left ? 60 : -60) : 0)
-  const safeWidth = w - (arrow ? 202 : 76)
+  const center = w / 2 + (arrow && !only ? (left ? 60 : -60) : 0)
+  const safeWidth = w - (arrow && !only ? 202 : 76)
   if (refs.length) {
     const spacing = safeWidth / refs.length
     refs.forEach((ref, i) =>
-      s.international || (ref.startsWith('SR-') && !s.washington)
-        ? write(ref, center + (i - (refs.length - 1) / 2) * spacing, top + 118, 98, white, spacing - 12)
-        : shield(
-            p,
-            ref,
-            center + (i - (refs.length - 1) / 2) * spacing,
-            top + 118,
-            Math.min(152, spacing * 0.4),
-          ),
+      ref.startsWith('TO ')
+        ? toShield(p, ref.slice(3), center + (i - (refs.length - 1) / 2) * spacing, top + 117, spacing)
+        : s.international || (ref.startsWith('SR-') && !s.washington)
+          ? write(
+              ref,
+              center + (i - (refs.length - 1) / 2) * spacing,
+              top + 118,
+              98,
+              white,
+              spacing - 12,
+            )
+          : shield(
+              p,
+              ref,
+              center + (i - (refs.length - 1) / 2) * spacing,
+              top + 118,
+              Math.min(152, spacing * 0.4),
+            ),
     )
   }
   if (onlyNumber) destinations.push(number)
+  if (s.advance) write(s.advance, center, h - 65, 83, white, safeWidth)
   destinations.forEach((txt, i) =>
     write(txt, center, top + (refs.length ? 174 : 0) + 92 + 112 * i, 102, white, safeWidth),
   )
-  if (arrow) {
+  if (s.symbol === 'airport') {
+    g.save()
+    g.translate(104, top + 98)
+    g.fillStyle = white
+    g.fill(
+      new Path2D(
+        'M0,-61 Q8,-60 8,-42 L8,-13 L53,13 L53,26 L8,11 L6,42 L20,53 L20,60 L0,55 L-20,60 L-20,53 L-6,42 L-8,11 L-53,26 L-53,13 L-8,-13 L-8,-42 Q-8,-60 0,-61Z',
+      ),
+    )
+    g.restore()
+  }
+  if (only) {
+    round(10, h - 121, w - 20, 108, '#ffc831', '#142023', 9, 5)
+    write('EXIT', w * 0.305, h - 67, 83, '#121b1b', w * 0.37)
+    write('ONLY', w * 0.696, h - 67, 83, '#121b1b', w * 0.37)
+    g.save()
+    g.translate(w / 2, h - 69)
+    g.fillStyle = '#121b1b'
+    g.fill(new Path2D('M-10 -37 L10 -37 L10 4 L33 -6 L0 40 L-33 -6 L-10 4Z'))
+    g.restore()
+  }
+  if (arrow && !only) {
     g.save()
     g.translate(left ? 91 : w - 91, h - 96)
     g.rotate(((left ? -1 : 1) * Math.PI) / 4)
@@ -264,6 +318,19 @@ export function face(sign) {
   const { type } = sign
   if (type === 'street') return streetFace(sign)
   if (type === 'exit') return guideFace(sign)
+  if (type === 'reassurance') {
+    const p = panel(352, 364)
+    if (
+      (!sign.international && /^(I-|CA-|US-)/.test(sign.ref)) ||
+      (sign.washington && sign.ref.startsWith('SR-'))
+    )
+      shield(p, sign.ref, 176, 183, 322)
+    else {
+      p.round(4, 4, 344, 356, '#174584', white, 19, 7)
+      p.write(sign.ref, 176, 180, 110, white, 305)
+    }
+    return p.finish()
+  }
   const { g, round, write, bolt, finish } = panel(400, type === 'speed' ? 500 : 400)
   if (type === 'stop') {
     for (const [radius, color] of [
@@ -508,6 +575,9 @@ export function signLayer(scene, route, track, sample, changed) {
   const layer = new T.Group()
   scene.add(layer)
   const hardware = fixtures(layer)
+  const roadsides = roadsideLayer(scene, sample, track, face)
+  let supplements = [],
+    plan = null
   // Retain only faces in the current window. A moving sign keeps its
   // texture and material when the road is rebuilt at another station.
   const plates = new Map()
@@ -587,15 +657,26 @@ export function signLayer(scene, route, track, sample, changed) {
   }
   return {
     update(value = 0) {
+      roadsides.update(value)
       if (value === night) return
       night = value
       for (const plate of plates.values()) plate.material.emissiveIntensity = 0.17 + night * 0.47
     },
     events(rows) {
+      plan = null
       events = rows
       changed()
     },
+    roadside(rows) {
+      supplements = rows
+      plan = null
+      changed()
+    },
+    roadsideDetails(at) {
+      return roadsides.details(at)
+    },
     city(city) {
+      plan = null
       localCity = city
       controls = []
       crossings = []
@@ -606,6 +687,7 @@ export function signLayer(scene, route, track, sample, changed) {
       ])
         .then(([faces, intersections, index]) => {
           if (localCity !== city || !live) return
+          plan = null
           borders = index
           controls = faces
           crossings = intersections
@@ -631,9 +713,11 @@ export function signLayer(scene, route, track, sample, changed) {
       active = local.map(localize)
       for (const evt of events) {
         if (
+          evt.type === 'exit' ||
           evt.at < d - 210 ||
           evt.at > d + 800 ||
           evt.evidence === 'maxspeed' ||
+          evt.type === 'crossing' ||
           evt.type === 'road' ||
           evt.type === 'route'
         )
@@ -649,10 +733,28 @@ export function signLayer(scene, route, track, sample, changed) {
         if (located.international && !['street', 'exit', 'signal'].includes(evt.type)) continue
         active.push(located)
       }
-      active.sort((a, b) => a.at - b.at)
-      for (const s of active) if (s.at >= d - 165 && s.at < d + 450) place(s, wide)
+      plan ??= highwayPlan(events, supplements, localize)
+      const ahead = plan.boards.filter((s) => s.at >= d - 210 && s.at <= d + 880)
+      roadsides.draw(d, localCity, ahead, supplements, plan)
+      for (const b of ahead) if (b.type === 'exit' && !b.gore) active.push(b)
+      active.sort(
+        (a, b) =>
+          a.at - b.at || Number(!!b.taken) - Number(!!a.taken) || Number(!!b.exit) - Number(!!a.exit),
+      )
+      for (const s of active) if (s.type !== 'exit' && s.at >= d - 165 && s.at < d + 450) place(s, wide)
       hardware.flush()
       purge()
+    },
+    junctions(from, to) {
+      return events.filter(
+        (e) =>
+          (e.type === 'signal' || e.type === 'street' || e.type === 'stop') &&
+          e.at >= from &&
+          e.at <= to,
+      )
+    },
+    crossingPaint(from, to) {
+      return events.filter((e) => e.type === 'crossing' && e.at >= from && e.at <= to)
     },
     junction(at) {
       return events.some((s) => s.type === 'signal' && Math.abs(s.at - at) < 7)
@@ -671,6 +773,7 @@ export function signLayer(scene, route, track, sample, changed) {
       live = false
       reset()
       purge()
+      roadsides.dispose()
       hardware.dispose()
       scene.remove(layer)
     },

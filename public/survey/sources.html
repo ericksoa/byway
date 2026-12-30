@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · Surveyed buildings</title>
+  <style>
+    :root {
+      color: #21332e;
+      background: #faf7ed;
+      font:
+        16px/1.58 system-ui,
+        sans-serif;
+    }
+    body {
+      max-width: 700px;
+      margin: auto;
+      padding: 3rem 1.6rem;
+    }
+    h1,
+    h2 {
+      font:
+        400 2.7rem Georgia,
+        serif;
+    }
+    h2 {
+      font-size: 1.7rem;
+    }
+    a {
+      color: #115249;
+    }
+  </style>
+  <a href="/">← Byway</a>
+  <h1>Surveyed buildings</h1>
+  <p>
+    Source: Japan’s Ministry of Land, Infrastructure, Transport and Tourism (MLIT),
+    <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU</a>, and the respective municipal data
+    owners. The
+    <a href="https://api.plateauview.mlit.go.jp/datacatalog/plateau-datasets">official data catalog</a>
+    identifies the source surveys. MLIT publishes
+    <a href="https://www.mlit.go.jp/plateau/site-policy/"
+      >usage conditions and attribution requirements</a
+    >
+    under the Public Data License 1.0, compatible with
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  </p>
+  <p>
+    Byway indexes the geographic coverage of 308 textured Level of Detail 2 building datasets. Coverage
+    is partial within each area. Actual mesh and image data are requested from the PLATEAU host when
+    viewing a matching neighborhood.
+  </p>
+  <p>
+    Byway converts the original coordinate system to the local scene, anchors buildings to the simulated
+    ground, reduces texture size where necessary and adjusts materials for simulated lighting. Matching
+    building footprints are suppressed while a replacement is visible. Ambiguous or conflicting features
+    can be omitted. Appearance, coordinates and survey date can differ from the present day. This
+    presentation and its adaptations are by Byway and have not been reviewed by MLIT.
+  </p>
+  <p>
+    出典：国土交通省「<a href="https://www.mlit.go.jp/plateau/">Project PLATEAU</a
+    >」および各自治体の3D都市モデルを加工して作成。
+  </p>
+  <h2>Coverage and original tilesets</h2>
+  <a href="index.json" download>Download the coverage index</a>
+  <ul id="catalog"></ul>
+  <script type="module">
+    const { items } = await (await fetch('index.json')).json()
+    for (const { name, url, year, id } of items) {
+      const li = document.createElement('li'),
+        a = document.createElement('a')
+      a.href = url
+      a.textContent = name + ' · ' + year + ' · ' + id
+      li.append(a)
+      document.querySelector('#catalog').append(li)
+    }
+  </script>
+</html>

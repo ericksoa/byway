@@ -1,3 +1,4 @@
+import { roadsideFor, roadsideWindow } from './roadside.mjs'
 import { signsFor, signsWindow } from './signs.mjs'
 import http from 'node:http'
 import { createVoiceService } from './voice.mjs'
@@ -13,6 +14,7 @@ const { ELEVENLABS_API_KEY: apiKey, ELEVENLABS_VOICE_ID: voice } = process.env
 const narration = createVoiceService({ apiKey, voice })
 const dist = resolve('dist')
 const mime = {
+  '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -39,6 +41,18 @@ const server = http.createServer(async (req, res) => {
     const host = req.headers.host
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(host?.replace(/:\d+$/, '')))
       return res.writeHead(403).end()
+    // Serve only Three's bundled Draco runtime, never the dependency tree.
+    const decoder = /^\/draco\/(draco_wasm_wrapper\.js|draco_decoder\.(?:js|wasm))$/.exec(req.url)
+    if (decoder) {
+      res.setHeader(
+        'Content-Type',
+        decoder[1].endsWith('.wasm') ? 'application/wasm' : 'text/javascript',
+      )
+      res.setHeader('Cache-Control', 'private, max-age=86400')
+      return createReadStream(resolve('node_modules/three/examples/jsm/libs/draco/gltf', decoder[1]))
+        .on('error', () => res.destroy())
+        .pipe(res)
+    }
     if (!req.url.startsWith('/api/')) return middleware(req, res)
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
@@ -60,6 +74,12 @@ const server = http.createServer(async (req, res) => {
     switch (req.url) {
       case '/api/search':
         return ok(await searchPlaces(data.query))
+      case '/api/roadside':
+        return ok(
+          data.id
+            ? await roadsideFor(data.id, data.reverse)
+            : await roadsideWindow(await routeBetween(data.from, data.to), data.at),
+        )
       case '/api/signs':
         return ok(
           data.id

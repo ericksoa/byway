@@ -1,16 +1,13 @@
+import { districtGrade } from './ramps.js'
+import { vegetation } from './vegetation.js'
 import { createFrontages } from './frontages.js'
 import { createClearance } from './clearance.js'
 import { terrainPatch } from './terrain.js'
 import { Batch, polygon } from './batch.js'
 
-const PI = Math.PI
-const hash = (n) => {
-  const u = Math.sin(n * 47.4731) * 43758.5453
-  return u - Math.floor(u)
-}
 const gray = (n) => [n, n, n]
 const clamped = (v, min, max) => Math.max(min, Math.min(max, v))
-function line(batch, a, b, width, y, color, h = y) {
+function line(batch, a, b, width, y, color, h, grade) {
   const [x, z] = a,
     [u, v] = b
   const len = Math.hypot(x - u, z - v)
@@ -18,34 +15,15 @@ function line(batch, a, b, width, y, color, h = y) {
   const dz = ((u - x) * width) / len / 2,
     dx = ((z - v) * width) / len / 2
   batch.quad(
-    [x + dx, y, z + dz],
-    [u + dx, h, v + dz],
-    [u - dx, h, v - dz],
-    [x - dx, y, z - dz],
+    [x + dx, grade(x + dx, z + dz, y), z + dz],
+    [u + dx, grade(u + dx, v + dz, h), v + dz],
+    [u - dx, grade(u - dx, v - dz, h), v - dz],
+    [x - dx, grade(x - dx, z - dz, y), z - dz],
     len / 6,
     width / 6,
     color,
   )
 }
-function tileTree(batch, x, z, h, broad, tint = 1, ground = 0) {
-  const size = h * (broad ? 0.87 : 0.64)
-  const a = hash(x + z) * PI
-  for (let k = 0; k < 3; k++) {
-    const dx = (size * Math.cos(a + (k * PI) / 3)) / 2,
-      dz = (size * Math.sin(a + (k * PI) / 3)) / 2
-    batch.quad(
-      [x - dx, ground - 0.18, z - dz],
-      [x + dx, ground - 0.18, z + dz],
-      [x + dx, h + ground, z + dz],
-      [x - dx, h + ground, z - dz],
-      broad ? 0.565 : 0.426,
-      1,
-      gray(tint),
-      broad ? 0.433 : 0.002,
-    )
-  }
-}
-
 // Only numeric buffers, signs and nearby-place records cross the thread
 // boundary. Materials and WebGL resources live on the rendering thread.
 export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
@@ -70,18 +48,15 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   const walls = Array.from({ length: 12 }, (_, i) => 'wall' + i),
     masonry = ['brick', 'stone']
   const asphalt = 'asphalt',
-    concrete = 'concrete',
-    trees = 'trees',
-    soil = 'soil',
     trim = 'trim',
     solid = 'solid'
   const clearance = createClearance(points, city)
   const roofs = new Batch(),
-    side = new Batch(),
-    leaves = new Batch()
+    side = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering } = frontages.build(city, records, skip, p.x, p.z, roofs, polygon, clearance)
   const greyRoad = gray(0.49)
+  const grade = districtGrade(points)
   const height = (x, z) => city.ground(x, z)
   const near = (x, z, r) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r
   for (const road of city.roads) {
@@ -103,36 +78,24 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
           height(...last) - 0.135,
           greyRoad,
           height(...next) - 0.135,
+          grade,
         )
         last = next
       }
     }
   }
-  for (const t of city.trees)
-    if (near(t.x, t.z, 335) && !clearance.point(t.x, t.z, height(t.x, t.z), 0.6, t.height))
-      tileTree(
-        leaves,
-        t.x,
-        t.z,
-        clamped(t.height, 3, 21),
-        true,
-        0.61 + hash(t.x) * 0.44,
-        height(t.x, t.z),
-      )
-  terrainPatch({
+  const surface = terrainPatch({
     group: urban,
     city,
     x: p.x,
     z: p.z,
     roadPoints: points,
-    soil,
-    concrete,
     coastal,
-    plant: (u, v, h) => tileTree(leaves, u, v, h, false, 0.5 + hash(u) * 0.4, height(u, v)),
+    extra: records?.additionalBuildings,
   })
+  vegetation(urban, city, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
-  leaves.draw(urban, trees, true)
 
   return { parts, found, lettering }
 }

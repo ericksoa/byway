@@ -117,7 +117,20 @@ void main(){
   float beam=texture2D(scatterMap,vUv).r*.4;
   beam+=.15*(texture2D(scatterMap,vUv+stepUV).r+texture2D(scatterMap,vUv-stepUV).r+
     texture2D(scatterMap,vUv+vec2(stepUV.x,-stepUV.y)).r+texture2D(scatterMap,vUv+vec2(-stepUV.x,stepUV.y)).r);
-  color+=vec3(1.,.63,.27)*beam*solarStrength;
+  float facingSun=max(0.,dot(normalize(ray),sunView));
+  color+=vec3(1.,.65,.31)*beam*solarStrength*(.66+.24*facingSun);
+  // Energy-conserving highlight shoulder, with a small warm multiple-scatter
+  // halo around bright details sampled on a spiral in screen space.
+  #ifdef CINEMA_LENS
+  vec3 halation=vec3(0.);
+  for(int i=0;i<12;i++){
+    float theta=2.399963*float(i);
+    vec2 o=vec2(cos(theta),sin(theta))*pixel.xy*float(i+1)*1.83;
+    vec3 light=texture2D(sceneColor,vUv+o).rgb;
+    halation+=min(vec3(1.65),max(light-.82,vec3(0.)));
+  }
+  color+=vec3(1.,.68,.44)*halation*.0095;
+  #endif
   // Small amber blooms around night-time streetlights and headlamps.
   if(darkness>.01){
     vec3 bloom=vec3(0.);
@@ -131,9 +144,14 @@ void main(){
   }
   // Preserve texture and hue in grazing reflections instead of clipping
   // all three channels to white at the display boundary.
-  vec3 high=max(color-.49,vec3(0.));
-  color=min(color,vec3(.49))+.51*high/(high+.51);
-  color*=1.-.19*dot(vUv-.5,vUv-.5);
+  float luminance=dot(color,vec3(.2126,.7152,.0722));
+  color=mix(color, color*vec3(.84,.96,1.09),.43*(1.-smoothstep(.0,.26,luminance)));
+  color=mix(vec3(luminance),color,1.09);
+  color=max(color,vec3(.0));
+  vec3 high=max(color-.37,vec3(0.));
+  color=min(color,vec3(.37))+.63*high/(high+.63);
+  color=pow(color,vec3(1.055-.04*darkness));
+  color*=1.02-.31*dot(vUv-.5,vUv-.5);
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }

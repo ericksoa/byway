@@ -1324,3 +1324,53 @@ dialog.lighting::backdrop {
     margin: auto auto 15px;
   }
 }
+#returnView {
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.restaurantPhoto {
+  margin: 9px 0 12px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff09;
+}
+.restaurantPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+}
+.restaurantPhoto figcaption {
+  color: #dce1da;
+  line-height: 1.5;
+  font-size: 12px;
+  padding: 10px 12px;
+}
+.streetLink {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  background: #ffffff12;
+  margin: 2px 10px 12px 0;
+}
+#content > .row:has(+ .restaurantPhoto) {
+  font-size: 18px;
+}
+#content > small {
+  display: block;
+  color: var(--muted);
+  margin: 6px 0;
+}
+@media (max-width: 760px) {
+  .moving #full {
+    display: none;
+  }
+  #returnView {
+    top: 24%;
+  }
+}

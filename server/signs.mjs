@@ -50,7 +50,8 @@ export async function querySigns(route) {
     '[out:json][timeout:45];node(around:2,' +
     points +
     ')->.path;' +
-    '(node.path["highway"~"^(motorway_junction|traffic_signals|stop)$"];' +
+    '(node.path["highway"~"^(motorway_junction|traffic_signals|stop|crossing)$"];' +
+    'way(bn.path)["footway"="crossing"];' +
     'node.path[~"^(traffic_sign|maxspeed)(:forward|:backward)?$"~"."];' +
     'way(bn.path)["highway"!~"^(path|footway|cycleway|pedestrian|steps|bridleway|track|construction|proposed)$"]["highway"];);out geom;'
   const response = await fetch(process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', {
@@ -70,6 +71,7 @@ export async function querySigns(route) {
 function indexMap(elements) {
   const edges = new Map(),
     nodes = new Map(),
+    crossingWays = new Map(),
     touching = new Map()
   function add(map, key, value) {
     if (!map.has(key)) map.set(key, [])
@@ -82,6 +84,12 @@ function indexMap(elements) {
       continue
     }
     if (w.type !== 'way' || !w.geometry || w.geometry.length !== w.nodes.length) continue
+    // A crossing footway may run beside, over, or even along a driving
+    // segment. Only a shared OSM node proves that the two meet.
+    if (w.tags.footway === 'crossing') {
+      for (const node of w.nodes) add(crossingWays, node, w)
+      continue
+    }
     const one = w.tags.oneway ?? (w.tags.highway === 'motorway' ? 'yes' : 'no')
     const forward = one !== '-1',
       backward = !['yes', 'true', '1'].includes(one)
@@ -108,7 +116,7 @@ function indexMap(elements) {
       }
     return found
   }
-  return { nodes, touching, match }
+  return { nodes, touching, crossingWays, match }
 }
 
 function speed(tags, dir) {
@@ -173,8 +181,53 @@ function turnLane(approach, dest) {
   }
   if (found.size !== 1) return
   const [[side, targets]] = found
-  return { side, dest: targets.size === 1 ? [...targets][0] : undefined }
+  // A turn from a shared lane is not an exit-only lane. The outer lane
+  // must name this destination AND permit only the indicated turn.
+  const outer = side === 'left' ? 0 : lanes.split('|').length - 1
+  const turns = lanes.split('|')[outer].split(';')
+  const labels = names?.split('|')[outer]?.split(';') || []
+  const exclusive =
+    !!dest &&
+    turns.length === 1 &&
+    /^(slight_|sharp_)?(left|right)$/.test(turns[0]) &&
+    turns[0].endsWith(side) &&
+    dest.split(';').some((label) => labels.includes(label))
+  return {
+    side,
+    exclusive: exclusive || undefined,
+    dest: targets.size === 1 ? [...targets][0] : undefined,
+  }
 }
+// Keep the actual OSM slip road when a unique, drivable branch leaves
+// the selected carriageway. Never fabricate its continuation or apply it
+// to an exit being taken, even when the neighboring road has the same ref.
+function alternateRamp(node, ramp, outgoing) {
+  if (!outgoing || !ramp || outgoing.id === ramp.id) return
+  const t = ramp.tags
+  if (
+    !['motorway_link', 'trunk_link'].includes(t.highway) ||
+    !['yes', '1', 'true', '-1'].includes(t.oneway)
+  )
+    return
+  if (
+    flag(t.tunnel) ||
+    flag(t.bridge) ||
+    ['private', 'no'].includes(t.access) ||
+    t.motorcar === 'no' ||
+    ramp.geometry.length < 2
+  )
+    return
+  const coords = t.oneway === '-1' ? ramp.geometry.toReversed() : ramp.geometry
+  if (!same(node, [coords[0].lon, coords[0].lat]) || coords.some((p) => !Number.isFinite(p.lon + p.lat)))
+    return
+  return {
+    id: ramp.id,
+    coordinates: coords.map((p) => [p.lon, p.lat]),
+    lanes: laneCount(t.lanes),
+    width: meters(t.width),
+  }
+}
+
 function exit(node, ways, outgoing, approach) {
   // A freeway fork can be two motorway ways, with no motorway_link at all.
   // A numbered branch is authoritative even if the drive stays on the mainline.
@@ -214,11 +267,43 @@ function exit(node, ways, outgoing, approach) {
     ref: highway,
     dest: dest || (!ramp && arrow?.dest) || undefined,
     side: arrow?.side,
+    exclusive: arrow?.exclusive,
     name: node.tags.name,
     taken: ramp && outgoing ? ramp === outgoing : undefined,
     evidence: 'motorway_junction',
+    branch: alternateRamp(node, ramp, outgoing),
     sources,
   }
+}
+
+// The presence of a signal or pedestrian crossing alone says nothing
+// about its paint. Preserve unknown, unmarked or conflicting records as
+// gaps rather than inventing a zebra crossing or directional markings.
+function crossingPaint(node, footways) {
+  const tags = [node, ...footways].map((e) => e.tags)
+  if (tags.some((t) => t.crossing === 'unmarked' || t.crossing === 'no')) return
+  const markings = new Set(tags.map((t) => t['crossing:markings']).filter((m) => m && m !== 'yes'))
+  if (markings.size !== 1) return
+  const [pattern] = markings
+  if (!['zebra', 'lines', 'ladder', 'zebra:paired'].includes(pattern)) return
+  const way = footways.length === 1 ? footways[0] : null
+  const width = meters(node.tags.width || way?.tags.width)
+  const record = {
+    type: 'crossing',
+    pattern,
+    evidence: 'crossing:markings',
+    sources: [url(node), ...footways.map(url)],
+  }
+  if (width >= 1 && width <= 9) record.width = width
+  if (way) {
+    const i = way.nodes.indexOf(node.id)
+    const a = way.geometry[Math.max(0, i - 1)],
+      b = way.geometry[Math.min(i + 1, way.geometry.length - 1)]
+    const east = (b.lon - a.lon) * Math.cos((node.lat * Math.PI) / 180),
+      north = b.lat - a.lat
+    if (Math.hypot(east, north) > 1e-7) record.bearing = tenth((Math.atan2(east, north) * 180) / Math.PI)
+  }
+  return record
 }
 
 export function extractSigns(route, osm) {
@@ -230,7 +315,7 @@ export function extractSigns(route, osm) {
     throw Error('Incomplete or unattributed Overpass response.')
   }
   const offsets = distances(route)
-  const { nodes, touching, match } = indexMap(osm.elements)
+  const { nodes, touching, crossingWays, match } = indexMap(osm.elements)
   const edges = route.coordinates.slice(1).map((c, i) => match(route.coordinates[i], c))
   const results = []
   let lastLimit, lastRef, lastStreet, lastRoad
@@ -252,6 +337,10 @@ export function extractSigns(route, osm) {
       const direction = t?.['traffic_signals:direction'] || t?.['traffic_sign:direction'] || t?.direction
       const applies = !direction || direction === 'both' || direction === approach.dir
       const linked = edge && edge.w.nodes[edge.i] === key
+      if (linked && t?.highway === 'crossing' && same(node, place)) {
+        const crossing = crossingPaint(node, crossingWays.get(key) || [])
+        if (crossing) add(crossing)
+      }
       if (t && same(node, place) && applies) {
         if (t.highway === 'motorway_junction') {
           const record = exit(node, ways, linked ? edge.w : null, approach)
