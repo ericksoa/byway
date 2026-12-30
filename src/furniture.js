@@ -238,8 +238,15 @@ function closestSegment(row, points) {
     freeway: a.freeway,
   }
 }
+const furnitureMaterials = new WeakMap()
 export function addFurniture(group, city, rows, p, roadPoints) {
-  if (!city || !rows?.length) return () => {}
+  const release = (reuse = false) => {
+    if (!reuse) {
+      furnitureMaterials.get(group)?.dispose()
+      furnitureMaterials.delete(group)
+    }
+  }
+  if (!city || !rows?.length) return release
   const batches = new Map(),
     country = city.id.split('/')[0]
   for (const row of rows) {
@@ -278,7 +285,10 @@ export function addFurniture(group, city, rows, p, roadPoints) {
       yaw: row.bearing == null ? nearest.angle : Math.PI - (row.bearing * Math.PI) / 180,
     })
   }
-  const material = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.58 })
+  const material =
+    furnitureMaterials.get(group) ??
+    new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.58 })
+  furnitureMaterials.set(group, material)
   const objects = []
   for (const { kind, tint, items } of batches.values()) {
     const mesh = new T.InstancedMesh(geometry(kind, tint), material, items.length)
@@ -291,12 +301,12 @@ export function addFurniture(group, city, rows, p, roadPoints) {
     group.add(mesh)
     objects.push(mesh)
   }
-  return () => {
+  return (reuse = false) => {
     for (const mesh of objects) {
       mesh.removeFromParent()
       mesh.dispose()
       mesh.geometry.dispose()
     }
-    material.dispose()
+    release(reuse)
   }
 }

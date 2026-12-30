@@ -373,6 +373,8 @@ async function load(city) {
     ['street', 'about', 'facts'].map((k) => json(base + k + '.json')),
   )
   // Yield regularly while matching large cities so a long drive keeps moving.
+  city.buried = street.buried
+  city.raised = street.raised
   const stepper = derive(city, { street, about, facts })
   for (let step; ;) {
     step = stepper.next()

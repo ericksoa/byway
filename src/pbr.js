@@ -63,6 +63,14 @@ function facadeZones(i, w, h) {
     bay(863, 18, 1190, 308, 4)
     rect(480, 89, 787, 98, 1)
   }
+  if (i >= 8) {
+    // Display atlas has three glazed shop bays per strip, with a recessed
+    // entry door and different sill heights depending on the display.
+    const ledge = [234, 291, 246, 226][i - 8]
+    bay(60, 15, 476, ledge, 4)
+    bay(521, 17, 732, 298, 2)
+    bay(791, 14, 1198, ledge, 4)
+  }
   return zones
 }
 

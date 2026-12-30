@@ -70,6 +70,9 @@ export async function loadHeights(lat, lon) {
   const tiles = await grid(lat, lon, z, 3200, elevation),
     n = 2 ** z
   if (!tiles.length) return null
+  return heightSampler(tiles, n)
+}
+export function heightSampler(tiles, n) {
   function height(y, x) {
     const u = xTile(x, n),
       v = yTile(y, n)
@@ -89,7 +92,7 @@ export async function loadHeights(lat, lon) {
     const sample = (k) => tile.h[k] * (1 - col + a) + tile.h[k + 1] * (col - a)
     return sample(i) * (1 - row + b) + sample(i + 256) * (row - b)
   }
-  return height
+  return Object.assign(height, { grid: { tiles, n } })
 }
 
 async function vector(z, x, y) {
@@ -191,8 +194,10 @@ export async function loadNeighborhood(lat, lon) {
     pois: [],
     ground: (x, z) => dem?.(...frame.unproject(x, z)) ?? 0,
     elevated: !!dem,
+    dem: dem?.grid,
     sources: [{ name: 'OpenFreeMap · OpenMapTiles' }, { name: 'Terrain Tiles · Mapzen' }],
   }
+  let sliceStart = performance.now()
   const seen = new Set()
   for (const { x, y, z, layers } of tiles) {
     for (const name of [
@@ -207,6 +212,13 @@ export async function loadNeighborhood(lat, lon) {
       const layer = layers[name]
       if (!layer) continue
       for (let i = 0; i < layer.length; i++) {
+        // Dense vector tiles can contain tens of thousands of objects.
+        // Yield between batches so replacing map coverage does not freeze input.
+        if ((i & 127) === 0 && performance.now() - sliceStart > 4) {
+          if (globalThis.scheduler?.yield) await scheduler.yield()
+          else await new Promise((r) => setTimeout(r, 0))
+          sliceStart = performance.now()
+        }
         const f = layer.feature(i),
           p = f.properties
         if (name === 'transportation' && !Object.hasOwn(classes, p.class)) continue
@@ -250,7 +262,12 @@ export async function loadNeighborhood(lat, lon) {
           const [u, v] = outline[0]
           if (name === 'building') {
             if (Math.hypot(u, v) > 1450) continue
-            const key = Math.round(u) + ':' + Math.round(v) + ':' + p.render_height
+            // Local meters change when the tile center moves. Geographic
+            // coordinates keep architecture and palette stable across seams.
+            const [lng, latitude] = shape[0][0]
+            const key = [lng.toFixed(6), latitude.toFixed(6), p.render_height, p.render_min_height].join(
+              ':',
+            )
             if (seen.has(key)) continue
             seen.add(key)
             const base = +p.render_min_height || 0

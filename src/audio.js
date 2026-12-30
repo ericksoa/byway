@@ -1,9 +1,8 @@
-// Road and wind noise use filtered random samples, with a short gain ramp
-// so pausing and muting never introduce a click.
+// All narration runs in the same Web Audio mix as the road ambience. This
+// keeps mute, pause and clip recording identical across voice providers.
 export class DriveAudio {
   constructor(notice) {
     this.notice = notice
-    this.sequence = 0
     this.level = 40
     this.muted = false
     this.paused = false
@@ -24,9 +23,11 @@ export class DriveAudio {
     const filter = ctx.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = 440
-    // Keep listening and recording on separate outputs of the same mix.
     this.mix = ctx.createGain()
     this.mix.connect(ctx.destination)
+    this.voiceGain = ctx.createGain()
+    this.voiceGain.gain.value = this.muted ? 0 : 1
+    this.voiceGain.connect(this.mix)
     source.connect(filter).connect(this.gain).connect(this.mix)
     source.start()
   }
@@ -37,10 +38,12 @@ export class DriveAudio {
     const output = this.ctx.createMediaStreamDestination()
     this.mix.connect(output)
     this.recording = true
-    if (this.speech) this.notice('Device speech cannot be recorded. The clip will include road sounds.')
+    let closed = false
     return {
       stream: output.stream,
       close: () => {
+        if (closed) return
+        closed = true
         this.mix.disconnect(output)
         for (const track of output.stream.getTracks()) track.stop()
         this.recording = false
@@ -58,94 +61,114 @@ export class DriveAudio {
   mute(value) {
     this.muted = value
     this.volume(this.level)
-    if (this.player) this.player.muted = value
-    this.update()
+    if (this.voiceGain) this.voiceGain.gain.value = value ? 0 : 1
   }
   pause(value) {
     this.paused = value
     this.volume(this.level)
-    this.update()
+    if (value) this.hold()
+    else this.playNext()
   }
-  update() {
-    if (this.player) {
-      if (this.paused) this.player.pause()
-      else if (!this.player.ended) this.player.play().catch(() => {})
+  hold() {
+    const current = this.current
+    if (!current?.source) return
+    current.offset += Math.max(0, this.ctx.currentTime - current.started)
+    const node = current.source
+    current.source = null
+    node.onended = null
+    node.stop()
+    node.disconnect()
+  }
+  playNext() {
+    const current = this.current
+    if (!current || this.paused || current.source) return
+    while (current.queue.length && current.offset >= current.queue[0].duration) {
+      current.queue.shift()
+      current.offset = 0
     }
-    if (this.speech) {
-      if (this.paused || this.muted) speechSynthesis.pause()
-      else speechSynthesis.resume()
+    if (!current.queue.length) return
+    const node = this.ctx.createBufferSource()
+    node.buffer = current.queue[0]
+    node.connect(this.voiceGain)
+    node.onended = () => {
+      node.disconnect()
+      if (this.current !== current || current.source !== node) return
+      current.source = null
+      current.queue.shift()
+      current.offset = 0
+      this.playNext()
     }
+    current.source = node
+    current.started = this.ctx.currentTime
+    node.start(0, current.offset)
   }
   cancel() {
-    this.sequence++
-    if (this.player) {
-      this.player.pause()
-      this.player = null
-    }
-    if (this.guideNode) {
-      this.guideNode.disconnect()
-      this.guideNode = null
-    }
-    if (this.speech) {
-      speechSynthesis.cancel()
-      this.speech = null
-    }
-    if (this.blob) {
-      URL.revokeObjectURL(this.blob)
-      this.blob = null
-    }
+    this.hold()
+    this.current?.abort.abort()
+    this.current = null
   }
   async read(chapter, eleven) {
     this.cancel()
     if (!chapter) return
-    const seq = this.sequence
-    let url = chapter.audio
-    if (eleven && chapter.voice) {
+    const unavailable = () => this.notice('Narration unavailable. Open the chapter to read it.')
+    if (!this.ctx) return unavailable()
+    const current = (this.current = { abort: new AbortController(), queue: [], offset: 0 })
+    const { signal } = current.abort
+    let started = false
+    const load = async (url, id) => {
+      const options = id
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id }),
+          }
+        : {}
+      const response = await fetch(url, { ...options, signal })
+      if (!response.ok) throw Error('Voice request failed.')
+      const bytes = await response.arrayBuffer()
+      if (signal.aborted) return
+      const buffer = await this.ctx.decodeAudioData(bytes)
+      if (signal.aborted) return
+      current.queue.push(buffer)
+      started = true
+      this.playNext()
+    }
+    if (eleven) {
+      if (chapter.voice) {
+        try {
+          return await load('/api/voice', chapter.voice)
+        } catch {
+          if (signal.aborted) return
+        }
+      }
+      this.notice('ElevenLabs unavailable. Using Kokoro for this chapter.')
+    }
+    if (chapter.audio) {
       try {
-        const r = await fetch('/api/voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: chapter.voice }),
-        })
-        if (!r.ok) throw Error()
-        const blob = await r.blob()
-        if (seq !== this.sequence) return
-        url = this.blob = URL.createObjectURL(blob)
+        return await load(chapter.audio)
       } catch {
-        if (seq !== this.sequence) return
-        this.notice('ElevenLabs unavailable. Using the standard guide.')
+        if (signal.aborted) return
       }
     }
-    if (url) {
-      this.player = new Audio(url)
-      this.player.muted = this.muted
-      if (this.mix) {
-        this.guideNode = this.ctx.createMediaElementSource(this.player)
-        this.guideNode.connect(this.mix)
+    if (!chapter.localVoice?.length) return unavailable()
+    // Fetch one sentence at a time, allowing the first to play while the
+    // next renders. A seek cancels all remaining work immediately.
+    const timer = setTimeout(
+      () => {
+        if (!signal.aborted && !started) this.notice('Preparing local Kokoro narration…')
+      },
+      eleven ? 5500 : 2000,
+    )
+    try {
+      for (const id of chapter.localVoice) {
+        if (signal.aborted) return
+        await load('/api/voice', id)
       }
-      if (this.paused) return
-      try {
-        await this.player.play()
-        return
-      } catch {
-        if (seq !== this.sequence) return
-      }
+    } catch {
+      if (!signal.aborted) unavailable()
+    } finally {
+      clearTimeout(timer)
     }
-    if (!('speechSynthesis' in window))
-      return this.notice('Audio unavailable. Open the chapter to read it.')
-    // Device speech bypasses the Web Audio graph. It stays audible locally.
-    if (this.recording) this.notice('Device speech cannot be included in a recorded clip.')
-    const speech = (this.speech = new SpeechSynthesisUtterance(chapter.text))
-    speech.onend = () => {
-      if (this.speech === speech) this.speech = null
-    }
-    speech.lang = 'en-US'
-    speech.rate = 0.94
-    speech.onerror = () => {
-      if (seq === this.sequence) this.notice('No device voice available. Open the chapter to read it.')
-    }
-    speechSynthesis.speak(speech)
-    this.update()
   }
   stop() {
     this.cancel()

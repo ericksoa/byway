@@ -104,11 +104,12 @@ function glowMaterial() {
   })
 }
 
+// Hold one set of GPU resources across synchronous road-section swaps.
+const lampSets = new WeakMap()
 let template
 export function addLights(group, sites) {
-  if (!sites.length) return Object.assign(() => {}, { night: () => {} })
   template ??= makeLamp()
-  const materials = [
+  const materials = lampSets.get(group) ?? [
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.52 }),
     new T.MeshStandardMaterial({
       color: 0xffdeb2,
@@ -118,26 +119,32 @@ export function addLights(group, sites) {
     }),
     glowMaterial(),
   ]
-  const fixtures = materials.map((material, i) => {
-    const mesh = new T.InstancedMesh(template[i].clone(), material, sites.length)
-    mesh.castShadow = mesh.receiveShadow = i === 0
-    const matrix = new T.Matrix4()
-    sites.forEach(({ x, y = 0, z, dx, dz, side, grade = 0 }, index) => {
-      matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, y, z)
-      // The local Z axis points along the road on the right side. Tilt
-      // the projected light pool while keeping its pole upright.
-      if (i === 2) matrix.elements[9] = grade * side
-      mesh.setMatrixAt(index, matrix)
-    })
-    group.add(mesh)
-    return mesh
-  })
-  function dispose() {
+  lampSets.set(group, materials)
+  const fixtures = !sites.length
+    ? []
+    : materials.map((material, i) => {
+        const mesh = new T.InstancedMesh(template[i].clone(), material, sites.length)
+        mesh.castShadow = mesh.receiveShadow = i === 0
+        const matrix = new T.Matrix4()
+        sites.forEach(({ x, y = 0, z, dx, dz, side, grade = 0 }, index) => {
+          matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, y, z)
+          // The local Z axis points along the road on the right side. Tilt
+          // the projected light pool while keeping its pole upright.
+          if (i === 2) matrix.elements[9] = grade * side
+          mesh.setMatrixAt(index, matrix)
+        })
+        group.add(mesh)
+        return mesh
+      })
+  function dispose(reuse = false) {
     for (const mesh of fixtures) {
       mesh.removeFromParent()
       mesh.dispose()
       mesh.geometry.dispose()
-      mesh.material.dispose()
+    }
+    if (!reuse) {
+      lampSets.delete(group)
+      for (const material of materials) material.dispose()
     }
   }
 
@@ -145,7 +152,7 @@ export function addLights(group, sites) {
     const power = T.MathUtils.smoothstep(value, 0.01, 0.65)
     materials[1].emissiveIntensity = 2.1 * power
     materials[2].uniforms.darkness.value = power
-    fixtures[2].visible = power > 0.005
+    if (fixtures.length) fixtures[2].visible = power > 0.005
   }
   dispose.night(0)
   return dispose

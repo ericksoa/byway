@@ -98,6 +98,83 @@ export function section(route, at, row, bay) {
       : divider + direction * lane * 0.5
   return { bay, lanes, half, lane, divider, offset, oneway, forward, freeway, left, direction, row }
 }
+
+// Sample cross sections on a fixed two-meter grid tied to the route origin.
+// The taper must not move when the street chunk is rebuilt. Metadata remains
+// discrete (for signs and details); only the rendered dimensions interpolate.
+const smooth = (t) => t * t * (3 - 2 * t)
+const mix = (a, b, t) => a + (b - a) * t
+function shapeRoad(samples) {
+  const last = samples.length - 1
+  const index = (i) => samples[clamp(i, 0, last)]
+  for (let i = 0; i <= last; i++) {
+    const s = samples[i]
+    let highway = 16,
+      deck = 32,
+      join
+    for (let j = Math.max(0, i - 32); j <= Math.min(last, i + 32); j++) {
+      const r = samples[j],
+        delta = Math.abs(j - i)
+      if (r.cs.freeway || r.row?.highway?.endsWith('_link')) highway = Math.min(highway, delta)
+      if (r.bay && delta <= deck) {
+        deck = delta
+        join = r.cs
+      }
+    }
+    // A one-lane ramp can meet a five-lane deck. The slab is fixed, so
+    // finish widening on the approach rather than shifting the deck rails.
+    const radius = 7 + 9 * smooth(1 - highway / 16)
+    let sum = 0,
+      half = 0,
+      offset = 0,
+      lane = 0
+    for (let k = -Math.floor(radius); k <= radius; k++) {
+      const r = index(i + k)
+      if (r.bay) continue
+      const w = 1 + Math.cos((Math.PI * k) / radius)
+      sum += w
+      half += w * r.cs.half
+      offset += w * r.cs.offset
+      lane += w * r.cs.lane
+    }
+    const t = smooth(clamp((32 - deck) / 31, 0, 1))
+    s.half = mix(sum ? half / sum : s.cs.half, join?.half ?? 0, t)
+    s.offset = mix(sum ? offset / sum : s.cs.offset, join?.offset ?? 0, t)
+    s.lane = mix(sum ? lane / sum : s.cs.lane, join?.lane ?? 0, t)
+
+    // Average unit vectors, not compass angles that wrap at ±180°. Widen
+    // the support on broad roads to avoid inverted curbs at sharp corners.
+    const turn = Math.max(5, Math.min(16, s.half * 1.9))
+    let dx = 0,
+      dz = 0
+    for (let k = -Math.floor(turn); k <= turn; k++) {
+      const dir = index(i + k).dir
+      const w = 1 + Math.cos((Math.PI * k) / turn)
+      dx += Math.cos(dir) * w
+      dz += Math.sin(dir) * w
+    }
+    const heading = Math.atan2(dz, dx)
+    s.dx = Math.cos(heading)
+    s.dz = Math.sin(heading)
+    s.laneX = s.x + s.dx * s.offset
+    s.laneZ = s.z + s.dz * s.offset
+  }
+  // Vehicle suspension and steering follow a fair curve between the lane
+  // centers. The pavement itself still passes through every source vertex.
+  for (let i = 0; i <= last; i++) {
+    const s = samples[i]
+    const fair = (key) => {
+      if (i === 0 || i === last) return s[key]
+      const near = (index(i - 1)[key] + index(i + 1)[key]) / 2
+      if (i === 1 || i === last - 1) return (s[key] + near) * 0.5
+      const far = (index(i - 2)[key] + index(i + 2)[key]) / 2
+      return (3 * s[key] + 4 * near + far) / 8
+    }
+    s.driveX = fair('laneX')
+    s.driveZ = fair('laneZ')
+  }
+}
+
 export function roadProfile(route, track) {
   let city,
     project,
@@ -136,7 +213,7 @@ export function roadProfile(route, track) {
     const bay = onBayBridge(lon, lat, angle, name)
     const specialized = bayHeight(lon, lat, angle, name, city ? ground : undefined)
     const crossing = specialized ?? (!row?.tunnel ? deck(x, z, dir) : null)
-    return { d, x, z, ground, dir, angle, bay, row, crossing, y: crossing ?? ground }
+    return { d, x, z, dir, bay, row, crossing, y: crossing ?? ground, cs: section(route, d, row, bay) }
   }
   function build(d) {
     start = Math.max(0, Math.floor((d - 660) / 2) * 2)
@@ -176,6 +253,7 @@ export function roadProfile(route, track) {
         s = samples[i]
       if (!s.bay) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
     }
+    shapeRoad(samples)
     const elevations = samples.map((s) => s.y)
     samples.forEach((s, i) => {
       let sum = 0,
@@ -189,33 +267,38 @@ export function roadProfile(route, track) {
       s.y = sum / weight + 0.075
     })
   }
-  function height(d) {
-    if (!samples.length) return 0
-    const at = clamp((d - start) / 2, 0, samples.length - 1),
-      i = Math.floor(at)
-    return samples[i].y + ((samples[i + 1]?.y ?? samples[i].y) - samples[i].y) * (at - i)
+
+  // Cubic Hermite interpolation with centered tangents gives matching first
+  // derivatives across grid boundaries. Do not integrate from the last frame:
+  // the pose at one station must also be identical when seeking or recording.
+  function curve(d, key) {
+    const last = samples.length - 1
+    if (last <= 0) return samples[0]?.[key] ?? 0
+    const u = clamp((d - start) / 2, 0, last)
+    const i = Math.min(last - 1, Math.floor(u)),
+      t = u - i
+    const a = samples[i][key],
+      b = samples[i + 1][key]
+    const m = i === 0 ? b - a : (b - samples[i - 1][key]) / 2
+    const n = i + 1 === last ? b - a : (samples[i + 2][key] - a) / 2
+    return mix(a, b, smooth(t)) + t * (1 - t) * ((1 - t) * m - t * n)
   }
+  const height = (d) => curve(d, 'y')
   function sample(d) {
     const m = clamp(d, 0, track.distance)
     const [lon, lat] = track.point(m),
       [x, z] = project(lat, lon)
-    const angle = track.bearing(m, 3.5),
-      dir = angle * radians
+    const angle = track.bearing(m, 3.5)
     const row = rowAt(rows, m),
       bay = onBayBridge(lon, lat, angle, roadAt(route, m))
     const cs = section(route, m, row, bay)
-    // Blend the lateral camera offset on lane-count changes, preserving
-    // the surveyed centerline even when a lane starts or ends abruptly.
-    if (!bay) {
-      let sum = 0,
-        weight = 0
-      for (let k = -3; k <= 3; k++) {
-        const at = clamp(m + k * 2, 0, track.distance)
-        const w = 4 - Math.abs(k)
-        sum += section(route, at, rowAt(rows, at), false).offset * w
-        weight += w
-      }
-      cs.offset = clamp(sum / weight, -cs.half + 1, cs.half - 1)
+    let dir = angle * radians
+    if (samples.length) {
+      dir = Math.atan2(curve(m, 'dz'), curve(m, 'dx'))
+      cs.half = curve(m, 'half')
+      cs.offset = curve(m, 'offset')
+      cs.lane = curve(m, 'lane')
+      cs.divider = cs.offset - cs.direction * cs.lane * 0.5
     }
     return {
       d: m,
@@ -229,5 +312,26 @@ export function roadProfile(route, track) {
       ...cs,
     }
   }
-  return { setMap, events, build, sample, height }
+  function pose(d) {
+    const p = sample(d),
+      m = p.d
+    if (!samples.length) return p
+    // A short look-ahead begins steering into the turn. Endpoint clamping
+    // prevents a vehicle or camera from driving past the actual route.
+    const a = Math.max(0, m - 7),
+      b = Math.min(track.distance, m + 11)
+    const east = curve(b, 'driveX') - curve(a, 'driveX')
+    const north = curve(a, 'driveZ') - curve(b, 'driveZ')
+    const dir = Math.hypot(east, north) > 0.01 ? Math.atan2(east, north) : p.dir
+    return {
+      ...p,
+      x: curve(m, 'driveX'),
+      z: curve(m, 'driveZ'),
+      dir,
+      dx: Math.cos(dir),
+      dz: Math.sin(dir),
+      pitch: Math.atan2(height(b) - height(a), b - a),
+    }
+  }
+  return { setMap, events, build, sample, pose, height }
 }

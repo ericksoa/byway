@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · Drive comparison</title>
+  <style>
+    :root {
+      background: #101613;
+      color: #fff9ef;
+      font:
+        16px system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    body {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 3vw;
+    }
+    h1 {
+      font:
+        normal clamp(30px, 4.4vw, 56px) Georgia,
+        serif;
+      letter-spacing: -1.3px;
+      margin: 14px 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 18px;
+    }
+    figure {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      margin: 0;
+      overflow: hidden;
+      border-radius: 17px;
+      --split: 50%;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure:after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      border-left: 2px solid white;
+      pointer-events: none;
+    }
+    span {
+      position: absolute;
+      background: #101613cf;
+      top: 16px;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    #left {
+      left: 16px;
+    }
+    #right {
+      right: 16px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #ffffff29;
+      border-radius: 24px;
+      background: #202621;
+      padding: 9px 16px;
+    }
+    button[aria-pressed='true'] {
+      background: #ffb45f;
+      color: #18201d;
+    }
+    p {
+      color: #cbd3cd;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    input {
+      width: 100%;
+      margin: 20px 0 4px;
+      accent-color: #ffb45f;
+    }
+  </style>
+
+  <header>
+    <h1>Byway · Street views</h1>
+    <select id="scene" aria-label="Street view">
+      <option value="sf-oakland-2">Powell Street · afternoon</option>
+      <option value="seattle-snoqualmie-0">Cherry Street · afternoon</option>
+      <option value="sf-monterey-2">Geary Street · night</option>
+    </select>
+  </header>
+  <p>Drag the slider to compare the same route position in the original and updated renderers.</p>
+  <figure>
+    <img id="after" alt="Updated drive" /><img id="before" alt="Previous drive" />
+    <span id="left">Before</span><span id="right">After</span>
+  </figure>
+  <input type="range" id="split" value="50" aria-label="Split between the two views" />
+  <p id="timing"></p>
+  <p>
+    Each test drove 406 meters over 360 frames, crossing two scenery updates at 1280 × 720 in Chrome on
+    an Apple M2 Pro. The time shown is the slowest frame, in milliseconds. Lower is smoother. Site data
+    is from <a style="color: inherit" href="https://opencities.dev">OpenCities</a> and ©
+    <a style="color: inherit" href="https://www.openstreetmap.org/copyright"
+      >OpenStreetMap contributors</a
+    >
+    under the <a style="color: inherit" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.
+    Sign sources include SDOT, SFMTA and San Francisco Public Works. See
+    <a style="color: inherit" href="../../README.md">credits and limitations</a>.
+  </p>
+  <script>
+    const data = [
+      {
+        'sf-oakland': {
+          fps: 57.6,
+          frames: { p95: 16.8, p99: 16.8, max: 150 },
+          cpu: { p95: 3.5, p99: 4, max: 160.3 },
+          stalls: [
+            { at: 165.669, frame: 150, cpu: 160.3 },
+            { at: 331.338, frame: 133.3, cpu: 147.9 },
+          ],
+        },
+        'seattle-snoqualmie': {
+          fps: 57.91,
+          frames: { p95: 16.8, p99: 16.8, max: 133.3 },
+          cpu: { p95: 3.5, p99: 4, max: 134.3 },
+          stalls: [
+            { at: 165.669, frame: 133.3, cpu: 134.3 },
+            { at: 331.338, frame: 116.6, cpu: 119.6 },
+          ],
+        },
+        'sf-monterey': {
+          fps: 57.45,
+          frames: { p95: 16.8, p99: 16.8, max: 166.7 },
+          cpu: { p95: 3.8, p99: 4.2, max: 172.2 },
+          stalls: [
+            { at: 165.669, frame: 133.4, cpu: 135.6 },
+            { at: 331.338, frame: 166.7, cpu: 172.2 },
+          ],
+        },
+      },
+      {
+        'sf-oakland': {
+          steps: 360,
+          fps: 59.84,
+          frames: { p95: 16.8, p99: 16.8, max: 33.3 },
+          cpu: { p95: 4, p99: 8.5, max: 37.2 },
+          stalls: [],
+        },
+        'seattle-snoqualmie': {
+          steps: 360,
+          fps: 59.84,
+          frames: { p95: 16.7, p99: 16.8, max: 33.3 },
+          cpu: { p95: 4, p99: 5, max: 38.6 },
+          stalls: [],
+        },
+        'sf-monterey': {
+          steps: 360,
+          fps: 60,
+          frames: { p95: 16.8, p99: 16.8, max: 16.8 },
+          cpu: { p95: 4.2, p99: 11.7, max: 26.1 },
+          stalls: [],
+        },
+      },
+    ]
+    const select = document.querySelector('select'),
+      split = document.querySelector('input')
+    function update() {
+      const file = select.value
+      for (const key of ['before', 'after']) document.getElementById(key).src = file + '-' + key + '.jpg'
+      const id = file.slice(0, -2)
+      const ms = data.map((r) => r[id].frames.max)
+      document.getElementById('timing').textContent =
+        'The longest frame fell from ' + ms[0] + ' ms to ' + ms[1] + ' ms on this drive.'
+    }
+    split.oninput = () =>
+      document.querySelector('figure').style.setProperty('--split', split.value + '%')
+    select.onchange = update
+    update()
+  </script>
+</html>

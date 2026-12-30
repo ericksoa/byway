@@ -72,7 +72,7 @@ async function geometry({ id, local, trees }) {
 }
 
 // The heights grid is encoded as decimeter deltas, starting in the northwest.
-function terrain(hills) {
+export function terrain(hills) {
   if (!hills) return () => 0
   const { half, across, steps } = hills
   const scale = (across - 1) / (2 * half)
@@ -121,7 +121,12 @@ async function decode(place) {
       height: (row[0] - row[1]) / 2,
       base: row[1] / 2,
       outline: points(row, 10),
+      roofShape: row[2],
+      rise: row[3] / 2,
+      turn: row[4],
+      look: row[5],
       color: row[6] || undefined,
+      roofColor: row[7] || undefined,
     })
   }
   for (const { levels, color } of data.tapers ?? []) {
@@ -130,6 +135,7 @@ async function decode(place) {
       height: levels.at(-1)[0] / 2,
       base: 0,
       outline: points(levels[0], 1),
+      tapers: levels.map((level) => ({ height: level[0] / 2, outline: points(level, 1) })),
       color,
     })
   }
@@ -145,6 +151,7 @@ async function decode(place) {
     ...place,
     ...projection(place.center, place.reach),
     sources: credits[place.id],
+    hills: data.hills,
     ground: terrain(data.hills),
     elevated: !!data.hills,
     buildings,

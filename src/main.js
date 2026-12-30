@@ -643,7 +643,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
   <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p>Sky and asphalt textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard featured voice by Kokoro. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
+  <p>Sky and asphalt textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
     a.rel = 'noopener'
@@ -687,7 +687,7 @@ $('#settings').onclick = async () => {
   }
   $('#voiceNote').textContent = elevenLabs
     ? 'ElevenLabs uses your configured voice. Each new chapter uses your ElevenLabs credits.'
-    : 'Standard narration uses a local recording or your device voice. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
+    : 'Standard narration uses Kokoro. The first custom trip downloads a verified 92 MB model once, then synthesizes on this computer. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
   $('#graphics').value = prefs.stage ?? 5
   $('#graphics').onchange = (e) => {
     prefs.stage = Number(e.target.value)
@@ -946,11 +946,11 @@ $('#elevation').onclick = () => {
       'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=18/' + lat + '/' + lon,
   )
 }
-async function roadData() {
-  const t = trip
+async function roadData(t = trip) {
   if (!t || t.pending || performance.now() < (t.retry ?? 0)) return
   const { at } = t
-  if (t.coverage && at >= t.coverage.start && at <= t.coverage.end) return
+  const edge = t.coverage?.end
+  if (t.coverage && at >= t.coverage.start && (at < edge - 650 || edge >= route.distance - 1)) return
   t.pending = true
   const preset = presets[active]
   try {
@@ -961,7 +961,7 @@ async function roadData() {
       to: route.to,
       at,
     })
-    if (trip !== t) return
+    if (trip !== t && !(t.preparing && t.id === routeId)) return
     const coverage = Array.isArray(reply) ? { start: 0, end: route.distance, rows: reply } : reply
     t.coverage = coverage
     t.world.events(coverage.rows)
@@ -1001,7 +1001,9 @@ function hud() {
   $('#elapsed').textContent = distance(at)
   $('#left').textContent = distance(Math.max(0, route.distance - at)) + ' left'
   $('#seek').value = Math.round(frac * 10000)
-  $('#speed strong').textContent = paused ? '0' : Math.round(speed() * (prefs.metric ? 3.6 : 2.23694))
+  $('#speed strong').textContent = paused
+    ? '0'
+    : Math.round((trip.velocity ?? speed()) * (prefs.metric ? 3.6 : 2.23694))
   $('#speed small').textContent = prefs.metric ? 'KM/H' : 'MPH'
   draw()
   chapterAt()
@@ -1012,6 +1014,7 @@ function pause(value) {
     if (narration) narration.current = null
     seek(0)
   }
+  if (!value) trip.last = performance.now()
   paused = value
   audio.pause(value)
   const b = $('#play')
@@ -1023,16 +1026,22 @@ function pause(value) {
 function seek(frac) {
   if (!trip) return
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
+  trip.velocity = speed()
   trip.world.render(trip.at, camera)
   hud()
 }
 function frame(t) {
   if (!trip) return
-  const dt = Math.min(0.2, (t - trip.last) / 1000)
+  const dt = Math.min(0.05, (t - trip.last) / 1000)
   trip.last = t
   if (!paused) {
     const elapsed = Math.max(0, dt) * trip.rate
-    trip.at = Math.min(route.distance, trip.at + elapsed * speed())
+    // Respect a change of speed over time, even at an abrupt way boundary.
+    // Never try to catch up half a second of loading in a single frame.
+    const target = speed()
+    const v = trip.velocity ?? target
+    trip.velocity = v + Math.max(-5.6 * elapsed, Math.min(2.4 * elapsed, target - v))
+    trip.at = Math.min(route.distance, trip.at + elapsed * (v + trip.velocity) * 0.5)
     trip.hour = (trip.hour + (elapsed * (prefs.cycle ?? 48)) / 3600) % 24
     trip.world.setTime(trip.hour)
   }
@@ -1071,21 +1080,26 @@ async function start() {
       (text) => ($('#source').textContent = '· ' + text),
       prefs.stage ?? 5,
     )
-    await world.prepare()
+    // Fetch the way data concurrently with the map so lane counts and the
+    // driving side are available before placing the driver in the first lane.
+    const preparing = { id, preparing: true, at: 0, world, track }
+    const roads = roadData(preparing)
+    await Promise.all([
+      world.prepare(),
+      Promise.race([roads, new Promise((resolve) => setTimeout(resolve, 3500))]),
+    ])
+    preparing.preparing = false
     if (routeId !== id) {
       world.dispose()
       audio.stop()
       return
     }
-    trip = {
-      world,
-      track,
-      at: 0,
+    trip = Object.assign(preparing, {
       rate: 1,
       last: performance.now(),
       update: 0,
       hour: prefs.hour ?? 16.75,
-    }
+    })
     world.setTime(trip.hour)
     $('#clock').hidden = false
     $('#nearby').hidden = true
@@ -1097,9 +1111,10 @@ async function start() {
     $('#explore').hidden = true
     window.scrollTo(0, 0)
     audio.volume(prefs.ambient ?? 40)
+    world.render(0, camera)
     pause(false)
     loadGuide()
-    world.render(0, camera)
+    trip.last = performance.now()
     trip.frame = requestAnimationFrame(frame)
   } catch (error) {
     console.error(error)
@@ -1200,6 +1215,7 @@ $('#sign').onclick = () => {
   )
   if (s.block)
     content.append(el('p', 'Block ' + s.block + ' and its direction use DataSF street address ranges.'))
+  if (s.boundary) sourceLink('Municipal boundary', s.boundary)
   for (const href of s.sources) {
     const a = el(
       'a',

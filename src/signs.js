@@ -1,7 +1,8 @@
 import '@fontsource/overpass/latin-700.css'
 import * as T from 'three'
 import { matchSigns } from './sign-match'
-import { cityControls, citySigns } from './city-signs'
+import { cityControls, citySigns, cityBorders } from './city-signs.js'
+import { locateSign, sfBlade } from './placards.js'
 
 const white = '#fffef6',
   red = '#ba2028',
@@ -84,15 +85,14 @@ function panel(w, h) {
   return { g, w, h, round, write, bolt, finish }
 }
 
-function sfBlade(s) {
-  return s.style === 'san-francisco' && !s.code?.startsWith('D3-2')
-}
 function streetFace(s) {
   const title = s.legend || (s.evidence === 'inventory' ? s.name : abbreviate(s.name))
   if (sfBlade(s)) {
     // San Francisco's white post-mounted blades commonly omit the suffix.
     // The small upper tab is a separate Public Works address-range match.
-    const label = title.toUpperCase().replace(/ (ST|AVE|DR|BLVD|RD|PL|LN)$/, '')
+    const label = abbreviate(title)
+      .toUpperCase()
+      .replace(/ (ST|AVE|DR|BLVD|RD|PL|LN)$/, '')
     const tab = s.block ? 90 : 0
     const { g, w, round, write, bolt, finish } = panel(900, 200 + tab)
     const ink = '#18202a',
@@ -347,12 +347,13 @@ function fixtures(group) {
   const rod = (x1, y1, x2, y2, d, z = 0, c) =>
     bar(new T.Vector3(x1, y1, z), new T.Vector3(x2, y2, z), d, c)
   return {
-    mount(s, p, wide, attached) {
+    mount(s, p, wide, attached, previous) {
       const exit = s.type === 'exit',
         traffic = s.type === 'signal',
         street = s.type === 'street'
       const blade = street && sfBlade(s)
-      const texture = traffic ? null : face(s)
+      const overhead = blade && s.code?.startsWith('D3-2') && s.support?.includes('MAST ARM')
+      const texture = traffic ? null : (previous ?? face(s))
       const mass = traffic || exit
       const number = exit && !s.dest && !s.ref && !s.name
       const h = traffic
@@ -382,9 +383,11 @@ function fixtures(group) {
         : traffic
           ? 5.65
           : street
-            ? attached
-              ? 4.55
-              : 2.77
+            ? overhead
+              ? 5.32
+              : attached
+                ? 4.55
+                : 2.77
             : 2.16 + h / 2
       const side = exit && s.side ? (s.side === 'left' ? -1 : 1) : (p.left ?? s.left) ? -1 : 1
       const width = p.half ?? wide
@@ -449,7 +452,8 @@ function fixtures(group) {
         for (const dx of [-w * 0.41, 0, w * 0.41])
           box(reach + dx, frameY, 0.105, 0.068, h * 0.89, 0.105, 0x6c706f)
       }
-      const mount = blade ? -(w / 2 + tube / 2 + 0.03) : reach
+      const mount = overhead ? -side * (w / 2 + 0.38) : blade ? -side * (w / 2 + tube / 2 + 0.03) : reach
+      if (overhead) rod(0, frameY, mount - (side * w) / 2, frameY, 0.098, -0.04)
       if (street || exit || s.type === 'speed') {
         const pane = exit && s.exit && !number ? (h * (texture.height - 94)) / texture.height : h
         box(mount, frameY - (h - pane) / 2, fg - 0.026, w * 0.998, pane * 0.99, 0.043, 0x777d7b)
@@ -503,8 +507,13 @@ function fixtures(group) {
 export function signLayer(scene, route, track, sample, changed) {
   const layer = new T.Group()
   scene.add(layer)
-  const hardware = fixtures(layer),
-    faces = []
+  const hardware = fixtures(layer)
+  // Retain only faces in the current window. A moving sign keeps its
+  // texture and material when the road is rebuilt at another station.
+  const plates = new Map()
+  let generation = 0,
+    fontReady = false
+  let borders
   let night = 0
   let events = [],
     controls = [],
@@ -514,21 +523,22 @@ export function signLayer(scene, route, track, sample, changed) {
     live = true
   const pending = document.fonts.load('700 50px Overpass')
   pending.then(() => {
+    fontReady = true
     if (live) changed()
   })
   function reset() {
-    layer.traverse((mesh) => {
-      if (!mesh.isMesh) return
-      if (mesh.isInstancedMesh) {
-        mesh.dispose()
-        return
-      }
-      mesh.material.map?.dispose()
-      mesh.material.dispose()
-      mesh.geometry.dispose()
-    })
+    for (const mesh of layer.children) if (mesh.isInstancedMesh) mesh.dispose()
     layer.clear()
-    faces.length = 0
+    generation++
+  }
+  function purge() {
+    for (const [key, plate] of plates) {
+      if (plate.generation === generation) continue
+      plate.material.map.dispose()
+      plate.material.dispose()
+      plate.geometry.dispose()
+      plates.delete(key)
+    }
   }
   function place(s, wide) {
     const exit = s.type === 'exit',
@@ -547,24 +557,29 @@ export function signLayer(scene, route, track, sample, changed) {
       (exit && events.some((e) => e.type === 'road' && e.tunnel && e.at <= at && e.until > at))
     )
       return
-    const mount = hardware.mount(s, p, wide, attached)
+    const key = JSON.stringify([fontReady, s])
+    let plate = plates.get(key)
+    const mount = hardware.mount(s, p, wide, attached, plate?.material.map.image)
     if (!mount) return
-    const texture = new T.CanvasTexture(mount.texture)
-    texture.colorSpace = T.SRGBColorSpace
-    texture.anisotropy = 8
-    const mat = new T.MeshStandardMaterial({
-      map: texture,
-      alphaTest: 0.42,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -2,
-      roughness: 0.4,
-      emissiveMap: texture,
-      emissive: 0xffffff,
-      emissiveIntensity: 0.17 + night * 0.47,
-    })
-    faces.push(mat)
-    const plate = new T.Mesh(new T.PlaneGeometry(mount.w, mount.h), mat)
+    if (!plate) {
+      const texture = new T.CanvasTexture(mount.texture)
+      texture.colorSpace = T.SRGBColorSpace
+      texture.anisotropy = 8
+      const mat = new T.MeshStandardMaterial({
+        map: texture,
+        alphaTest: 0.42,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -2,
+        roughness: 0.4,
+        emissiveMap: texture,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.17 + night * 0.47,
+      })
+      plate = new T.Mesh(new T.PlaneGeometry(mount.w, mount.h), mat)
+      plates.set(key, plate)
+    }
+    plate.generation = generation
     plate.rotation.y = mount.bearing
     plate.position.copy(mount.position)
     plate.castShadow = true
@@ -574,7 +589,7 @@ export function signLayer(scene, route, track, sample, changed) {
     update(value = 0) {
       if (value === night) return
       night = value
-      for (const mat of faces) mat.emissiveIntensity = 0.17 + night * 0.47
+      for (const plate of plates.values()) plate.material.emissiveIntensity = 0.17 + night * 0.47
     },
     events(rows) {
       events = rows
@@ -584,10 +599,14 @@ export function signLayer(scene, route, track, sample, changed) {
       localCity = city
       controls = []
       crossings = []
-      if (!city) return
-      Promise.all([cityControls(city), citySigns(city)])
-        .then(([faces, intersections]) => {
+      return Promise.all([
+        cityControls(city).catch(() => []),
+        citySigns(city).catch(() => []),
+        cityBorders(),
+      ])
+        .then(([faces, intersections, index]) => {
           if (localCity !== city || !live) return
+          borders = index
           controls = faces
           crossings = intersections
           changed()
@@ -608,7 +627,8 @@ export function signLayer(scene, route, track, sample, changed) {
         washington: route.from.detail?.includes('Washington') || localCity?.region === 'Washington',
         left: /^(gb|au|nz|jp|sg|ie|th|za|in|my|id|hk)$/.test(country),
       }
-      active = local.map((s) => ({ ...location, ...s }))
+      const localize = (s) => locateSign(s, localCity, track, borders, location)
+      active = local.map(localize)
       for (const evt of events) {
         if (
           evt.at < d - 210 ||
@@ -625,12 +645,14 @@ export function signLayer(scene, route, track, sample, changed) {
           continue
         if (evt.type === 'stop' && local.some((a) => a.type === 'stop' && Math.abs(a.at - evt.at) < 22))
           continue
-        if (!us && !['street', 'exit', 'signal'].includes(evt.type)) continue
-        active.push({ ...location, ...evt, style: localCity?.id.split('/')[1] })
+        const located = localize(evt)
+        if (located.international && !['street', 'exit', 'signal'].includes(evt.type)) continue
+        active.push(located)
       }
       active.sort((a, b) => a.at - b.at)
       for (const s of active) if (s.at >= d - 165 && s.at < d + 450) place(s, wide)
       hardware.flush()
+      purge()
     },
     junction(at) {
       return events.some((s) => s.type === 'signal' && Math.abs(s.at - at) < 7)
@@ -648,6 +670,7 @@ export function signLayer(scene, route, track, sample, changed) {
     dispose() {
       live = false
       reset()
+      purge()
       hardware.dispose()
       scene.remove(layer)
     },

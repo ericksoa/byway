@@ -1,7 +1,8 @@
+import { municipalIndex } from './placards.js'
 // The OpenCities and SDOT sources have distinct meanings and licenses.
 // See /signs/cities/sources.html for credits, downloads and limitations.
 const root = '/signs/cities/'
-let index
+let index, borders, sfInventory
 const signs = new WeakMap()
 const controls = new WeakMap()
 
@@ -28,6 +29,15 @@ function cached(cache, city, load) {
   return cache.get(city)
 }
 
+export function cityBorders() {
+  return (borders ??= data(root + 'boundaries.json.gz')
+    .then(({ rows }) => municipalIndex(rows))
+    .catch(() => {
+      borders = null
+      return null
+    }))
+}
+
 // OpenCities crossings use street axes clockwise from north. These are road
 // names at a mapped crossing. Plate position, size and design are simulated.
 export function citySigns(city) {
@@ -38,8 +48,15 @@ export function citySigns(city) {
       ? root + city.id.replace('/', '-') + '.json.gz'
       : `https://raw.githubusercontent.com/william-wei-zhu/opencities/${catalog.revision}/places/${city.id}/signs.json`
     const { names, nodes, corners, style, read } = await data(path)
+    // Adjacent streaming sections share OSM node IDs. Join the inventory
+    // by intersection rather than losing its block range at a tile change.
     const inventory =
-      city.id === 'us/san-francisco' ? await data(root + 'sf-blades.json.gz').catch(() => null) : null
+      city.region === 'California' || city.id === 'us/san-francisco'
+        ? await (sfInventory ??= data(root + 'sf-blades.json.gz').catch(() => {
+            sfInventory = null
+            return null
+          }))
+        : null
     return corners.flatMap(([lat, lon, a, bearingA, b, bearingB, generic], i) => {
       const nodeId = nodes?.[i]
       if (!nodeId || !names[a]?.[0] || !names[b]?.[0]) return []

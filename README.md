@@ -37,7 +37,7 @@ For a custom drive, enter place names, street addresses, landmarks or latitude a
 - C switches between driver, chase and aerial cameras. M toggles sound. Escape ends the drive.
 - Select a chapter to read its transcript and sources or jump to another chapter. Use the circular arrow to replay it. Choose History, Food, Economy or Off under Audio guide.
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
-- The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Device speech cannot be captured through Web Audio.
+- The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Both local and ElevenLabs narration feed the same recorder.
 
 ![Driving west on the upper deck](docs/upper-deck.jpg)
 
@@ -45,9 +45,9 @@ For a custom drive, enter place names, street addresses, landmarks or latitude a
 
 ## Narration
 
-The default guide uses a stock Kokoro voice for the featured trips. See [voice credits and rebuild instructions](public/guide/README.md) and [chapter text and sources](data/stories.json). Custom routes use nearby English Wikipedia extracts with device speech. Article selection favors the chosen topic, and coverage varies. A chapter's source opens the full article. Wikipedia material is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit those articles when sharing a custom guide.
+The default guide uses a stock Kokoro voice for the featured trips. See [voice credits and rebuild instructions](public/guide/README.md) and [chapter text and sources](data/stories.json). Custom routes use nearby English Wikipedia extracts and local [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) narration. The first custom chapter downloads and verifies about 92 MB of model files. Run `npm run voice:prepare` to do that ahead of time. The local engine uses the same Michael voice as the bundled clips. Short phrases are cached on this computer. There is no browser or OS speech fallback. When audio fails, the chapter transcript remains available. Article selection favors the chosen topic, and coverage varies. A chapter's source opens the full article. Wikipedia material is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit those articles when sharing a custom guide.
 
-For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, restart the server and select **Settings → Narrator → ElevenLabs**. This sends chapter text to ElevenLabs and uses account credits. The server keeps the key private and caches synthesized clips in `.cache/` by text and voice. Neither file is tracked. No personal voice samples are included.
+For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, restart the server and select **Settings → Narrator → ElevenLabs**. This sends chapter text to ElevenLabs and uses account credits. If ElevenLabs fails, you will see a notice before Kokoro takes over. The server keeps the key private and caches synthesized clips in `.cache/` by text and voice. Neither file is tracked. No personal voice samples are included.
 
 ## Data coverage and limits
 
@@ -60,11 +60,29 @@ For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `EL
 - The moving view is a simulation. Entrances, finishes, lettering, sky, traffic and signal timing are illustrative. Complex interchanges and gaps between data sources can still produce clipping, elevation seams or repeated materials. The planner uses scenic artwork and a rendered view of the bridge. Tree textures and the facade and storefront texture sheets are generated artwork. See [sky photography](public/surface/skies.md), [PBR materials](public/surface/PBR.md) and [water shader license](public/surface/ripples.md).
 - Custom trips send searches, coordinates or route geometry to public map and knowledge services. The services are shared and may throttle or reject requests. This is a single-user local app. For greater traffic, configure suitable providers and review their usage policies. The server supports overrides in [the example environment file](.env.example).
 
+## Motion and architecture
+
+The asphalt retains the full route polyline. The driver travels along an interpolated lane path with gradual changes in lateral position, width, heading and grade. A worker prepares upcoming terrain, streets and facades while the current neighborhood stays visible. The renderer uploads new buffers over several frames. Seeking, switching coverage areas, very fast playback or browsers without worker canvas support can still involve synchronous reconstruction.
+
+Footprints are checked against the road width and height along the route. Buried records are removed from the scene. The renderer trims conflicting footprints and keeps shops only on surviving wall segments. The audit found six conflicting footprints and no remaining overlaps in 504 sampled local map windows. The audit checks bundled coverage and cannot certify every map.
+
+Where supplied, buildings use the original roof, colors, window types and taper profiles. Missing details are estimates, including the window interiors, trim, balconies, lighting and some small residential roofs. Street placards use the crossing's [municipality](public/signs/cities/sources.html) independently of the active 3D scene. In San Francisco the street blade uses dark lettering on white. Only matched block ranges get a number tab. Highway guides use their own conventions.
+
+[Compare old and new views](docs/drive-comparison/index.html) by opening the file locally. The longest observed frame across three 406-meter sample runs fell from 166.7 to 33.3 ms. The old 22-meter benchmark below measures steady rendering only. Both tests use a 1280 × 720 Chrome viewport on an M2 Pro. Results depend on hardware, route and network cache.
+
+```sh
+npm run test:clearance
+npm run test:drive
+npm run test:drive -- "Tokyo Station, Japan" "Tokyo Tower, Japan"
+```
+
+The last command exercises live map providers for a custom trip. Use two connected places at least 406 meters apart and set `OUTPUT` to save results in another directory.
+
 ## Rendering and verification
 
 **Cinematic** uses shadow-tested volumetric scattering, physically based materials, planar reflections, atmospheric perspective and depth-dependent lens blur. **Deep focus** keeps the first four effects. **Performance** skips those effects while preserving route and elevation data. The graphics choice applies to the next drive.
 
-Open [the comparison viewer](docs/rendering/index.html) locally to drag between screenshots of the same three road positions. The [benchmark](scripts/compare.mjs) runs in Chrome and records 1280 × 720 frames and timing samples. The benchmark loads the selected neighborhood, elevation grid and aerial imagery before timing. Each step includes the preceding changes.
+Open [the earlier five-pass comparison viewer](docs/rendering/index.html) locally to view the earlier lighting and material study, captured before the motion and architecture update. The [benchmark](scripts/compare.mjs) runs in Chrome and records 1280 × 720 frames and timing samples. The benchmark loads the selected neighborhood, elevation grid and aerial imagery before timing. Each step includes the preceding changes.
 
 | Stage | Seattle | Forest | Coast |
 | --- | ---: | ---: | ---: |

@@ -4,7 +4,10 @@ import * as T from 'three'
 // denser mesh samples the DEM, including through slopes on either curb.
 export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, plant, coastal }) {
   if (!city) return
-  const canvas = document.createElement('canvas')
+  const canvas =
+    typeof OffscreenCanvas === 'function'
+      ? new OffscreenCanvas(1024, 1024)
+      : document.createElement('canvas')
   const size = 1024,
     reach = city.tiled ? 1300 : 2350
   canvas.width = canvas.height = size
@@ -125,25 +128,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(index)
   geo.computeVertexNormals()
-  const mesh = new T.Mesh(geo, city.aerial?.material || (city.buildings.length ? concrete : soil))
-  // Keep geometry resident if an aerial image arrives after the mesh.
-  // Only the material and its coordinate attributes need to be updated.
-  function applyPhoto(aerial) {
-    const { position, uv, color } = geo.attributes
-    const { radius, x = 0, z = 0 } = aerial
-    for (let i = 0; i < position.count; i++) {
-      uv.setXY(
-        i,
-        0.5 + (position.getX(i) - x) / (2 * radius),
-        0.5 - (position.getZ(i) - z) / (2 * radius),
-      )
-      color.setXYZ(i, 0.91, 0.9, 0.88)
-    }
-    color.needsUpdate = uv.needsUpdate = true
-    mesh.material = aerial.material
-  }
-  if (city.aerial) applyPhoto(city.aerial)
-  mesh.receiveShadow = true
+  const mesh = { geometry: geo, material: city.buildings.length ? 'terrain' : 'earth' }
   group.add(mesh)
   if (city.tiled && city.woods.length) {
     // Populate only mapped forest polygons, using stable world positions.
@@ -157,5 +142,18 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
         plant(u, v, 9 + Math.sin(a + b * 8) * 5)
       }
   }
-  return applyPhoto
+}
+
+// Keep geometry resident if an aerial image arrives after the mesh.
+// Only the material and its coordinate attributes need to be updated.
+export function applyPhoto(mesh, aerial) {
+  const geo = mesh.geometry
+  const { position, uv, color } = geo.attributes
+  const { radius, x = 0, z = 0 } = aerial
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, 0.5 + (position.getX(i) - x) / (2 * radius), 0.5 - (position.getZ(i) - z) / (2 * radius))
+    color.setXYZ(i, 0.91, 0.9, 0.88)
+  }
+  color.needsUpdate = uv.needsUpdate = true
+  mesh.material = aerial.material
 }

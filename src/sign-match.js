@@ -110,13 +110,17 @@ function mappedBlade(row, name, heading) {
   const sources = [row.sourceUrl]
   const info = {
     style: row.style,
+    point: [row.lon, row.lat],
     sources,
     alternative: row.streets.find((s) => s.name === name)?.alternative,
   }
   if (!linked) return info
   const [blades, range] = linked
-  const face =
-    blades.find((b) => b[5] !== null && angle(heading, b[5]) < 30) || blades.find((b) => b[5] === null)
+  // Prefer the actual street-name blade over an advance direction panel
+  // serving the same crossing, respecting any recorded approach bearing.
+  const match = (items) =>
+    items.find((b) => b[5] !== null && angle(heading, b[5]) < 30) || items.find((b) => b[5] === null)
+  const face = match(blades.filter((b) => b[1].startsWith('D3-1'))) || match(blades)
   if (face) {
     const [inventoryId, code, legend, width, height, , support] = face
     Object.assign(info, {

@@ -39,6 +39,32 @@ uniform float focus, darkness, solarStrength;
 uniform vec3 sunView;
 uniform mat4 inverseProjection;
 varying vec2 vUv;
+vec3 pointAt(vec2 uv) {
+  float z=texture2D(depthMap,uv).r;
+  vec4 ray=inverseProjection*vec4(uv*2.-1.,z*2.-1.,1.);
+  return ray.xyz/ray.w;
+}
+// Reconstruct surface normals from the closest valid depth derivatives.
+// Range rejection keeps the sky and distant blocks out of foreground seams.
+float contact(vec3 p) {
+  vec3 r=pointAt(vUv+vec2(pixel.x,0.))-p;
+  vec3 l=p-pointAt(vUv-vec2(pixel.x,0.));
+  vec3 t=pointAt(vUv+vec2(0.,pixel.y))-p;
+  vec3 b=p-pointAt(vUv-vec2(0.,pixel.y));
+  vec3 n=cross(abs(l.z)<abs(r.z)?l:r,abs(t.z)<abs(b.z)?t:b);
+  n*=inversesqrt(max(1.e-13,dot(n,n)));
+  float occlusion=0.;
+  float reach=clamp(.48/(-p.z),pixel.y*3.,.068);
+  for(int i=0;i<10;i++){
+    float angle=float(i)*2.399963;
+    vec2 delta=vec2(cos(angle)*pixel.x/pixel.y,sin(angle))*reach*(.1+.1*float(i));
+    vec3 hit=pointAt(vUv+delta)-p;
+    float r2=dot(hit,hit);
+    float proximity=1.-smoothstep(.03,1.4,r2);
+    occlusion+=max(0.,dot(n,hit)*inversesqrt(r2+.0001)-.085)*proximity;
+  }
+  return clamp(1.-occlusion*.155,.53,1.);
+}
 void main(){
   vec3 color=texture2D(sceneColor,vUv).rgb;
 
@@ -47,6 +73,9 @@ void main(){
   vec3 ray=eye.xyz/eye.w;
   float dist=length(ray);
 
+  #ifdef AIR_PERSPECTIVE
+    if(dist<90.)color*=mix(contact(ray),1.,smoothstep(55.,90.,dist));
+  #endif
   #ifdef CINEMA_LENS
     // Thin-lens circle of confusion. A small clear zone around focus keeps
     // lane markings, traffic and nearby sign text easy to read.
@@ -100,6 +129,11 @@ void main(){
     }
     color+=bloom*.036*darkness;
   }
+  // Preserve texture and hue in grazing reflections instead of clipping
+  // all three channels to white at the display boundary.
+  vec3 high=max(color-.49,vec3(0.));
+  color=min(color,vec3(.49))+.51*high/(high+.51);
+  color*=1.-.19*dot(vUv-.5,vUv-.5);
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }

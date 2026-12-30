@@ -7,7 +7,10 @@
     "dev": "node server/index.mjs",
     "start": "node server/index.mjs --production",
     "build": "vite build",
-    "compare": "node scripts/compare.mjs"
+    "compare": "node scripts/compare.mjs",
+    "voice:prepare": "node server/voice-model.mjs",
+    "test:drive": "node scripts/continuity.mjs",
+    "test:clearance": "node scripts/clearance-audit.mjs"
   },
   "type": "module",
   "private": true,
@@ -17,8 +20,10 @@
     "@fontsource/dm-serif-display": "^6.0.0",
     "@fontsource/overpass": "^6.0.1",
     "@mapbox/vector-tile": "^3.0.0",
+    "kokoro-js": "^1.2.1",
     "lucide": "^1.97.0",
     "pbf": "^5.2.1",
+    "polygon-clipping": "^0.15.7",
     "three": "^0.188.0",
     "vite": "^8.4.6"
   },
@@ -28,5 +33,9 @@
   },
   "engines": {
     "node": ">=22.14"
+  },
+  "overrides": {
+    "sharp": "^0.35.6",
+    "tar": "^8.2.3"
   }
 }
