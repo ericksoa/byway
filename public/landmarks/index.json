@@ -1,0 +1,22 @@
+{
+  "arcades": {
+    "name": "Nintendo San Francisco store facing Geary Street 20250515",
+    "image": "/landmarks/st-francis-arcade.jpg",
+    "author": "Evan0512",
+    "date": "2025-05-15",
+    "url": "https://commons.wikimedia.org/wiki/File:Nintendo_San_Francisco_store_facing_Geary_Street_20250515.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "30faa091a55a79fb4122dbab771564e682c101c86fd5fbad348b346c43c6ef6b"
+  },
+  "upper": {
+    "name": "San Francisco (CA, USA), The Westin St. Francis -- 2022 -- 2912",
+    "image": "/landmarks/st-francis-upper.jpg",
+    "author": "Dietmar Rabich",
+    "date": "2022-06-30",
+    "url": "https://commons.wikimedia.org/wiki/File:San_Francisco_(CA,_USA),_The_Westin_St._Francis_--_2022_--_2912.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "20aac0a0572aebfc9535ce1e667cbc481f62ccf531a653c7622fe1ad4e1cfa04"
+  }
+}

@@ -24,6 +24,7 @@ Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=met
 | --- | --- |
 | Space | Pause or resume |
 | C | Switch between driver and chase cameras |
+| L | In driver view, look toward a mapped landmark within 175 m. Surrounding buildings can obscure the view. |
 | Drag, then release | Look around and ease back to center |
 | R | Recenter immediately |
 | Left and right | Seek two seconds within the current section |
@@ -77,6 +78,8 @@ npm run native:scene -- --preset sf-oakland --out .cache/native --start 0 --leng
 npm run native:film -- --scene .cache/native --out previews/metal/union-square --camera chase --hour 16.45 --cycle 400 --damp .8 --title "Union Square at dusk"
 BYWAY_CAMERA_DIR="$PWD/previews/metal" npm start
 ```
+
+For a film that opens on a landmark, add `--camera driver --landmark "Dewey Monument · Union Square"` in place of the chase camera. Use the exact name of a nearby landmark mesh from the exported scene. The camera returns to the road over the first six seconds. The [Union Square example](../data/camera/union-square/drive.json) uses a speed cap of 11 m/s, hour 14.45, fixed time and dampness 0.6.
 
 A single export covers up to 320 m. Use `--from` and `--to` or `--route-file` in place of `--preset` for another route. Interactive playback automatically advances through successive exports. The film tool writes a silent MP4, poster, per-frame geographic timeline and source information for **Explore drives**. The example in this repository also includes a separately mixed guide chapter and road noise.
 

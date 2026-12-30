@@ -3,7 +3,39 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const root = '/furniture/'
 const cache = new WeakMap()
-let catalog
+let catalog, loadingArt, art
+// A single immutable pack is shared by all streamed districts. The three
+// atlases are local same-origin images so native export preserves the WebPs.
+async function loadArt() {
+  const loader = new T.TextureLoader()
+  const [data, map, normalMap, arm] = await Promise.all([
+    get(root + 'street.json.gz'),
+    ...['diff', 'nor_gl', 'arm'].map((key) => loader.loadAsync(root + 'street-' + key + '.webp')),
+  ])
+  const meshes = {}
+  const parser = new T.BufferGeometryLoader()
+  for (const [kind, mesh] of Object.entries(data)) meshes[kind] = parser.parse(mesh)
+  for (const t of [map, normalMap, arm]) {
+    t.flipY = false
+    t.anisotropy = 4
+  }
+  map.colorSpace = T.SRGBColorSpace
+  art = {
+    meshes,
+    material: new T.MeshStandardMaterial({
+      name: 'Poly Haven · Street furniture',
+      map,
+      normalMap,
+      aoMap: arm,
+      aoMapIntensity: 0.73,
+      roughnessMap: arm,
+      metalnessMap: arm,
+      metalness: 1,
+      side: T.DoubleSide,
+    }),
+  }
+}
+
 async function get(path) {
   const r = await fetch(path, { signal: AbortSignal.timeout(13000) })
   if (!r.ok) throw Error('Street furniture unavailable.')
@@ -22,6 +54,12 @@ async function load(city) {
     '/places/' +
     city.id +
     '/'
+  const artwork =
+    places[city.id].includes('furniture') && typeof document !== 'undefined'
+      ? (loadingArt ??= loadArt().catch(() => {
+          loadingArt = undefined
+        }))
+      : null
   const layers = city.local
     ? [await get(root + city.id.replace('/', '-') + '.json.gz')]
     : await Promise.all(places[city.id].map((key) => get(base + key + '.json').catch(() => null)))
@@ -65,6 +103,7 @@ async function load(city) {
       }
     }
   }
+  await artwork
   return rows
 }
 export function loadFurniture(city) {
@@ -233,20 +272,151 @@ function closestSegment(row, points) {
   return {
     gap: Math.sqrt(distance) - a.half - along * (b.half - a.half),
     angle: Math.atan2(x - row.x, z - row.z),
-    y: a.y + (b.y - a.y) * along,
-    raised: a.bay || a.row?.bridge || a.row?.tunnel,
-    freeway: a.freeway,
+  }
+}
+// Locate the actual triangle below each footprint. Concrete and asphalt are
+// independent triangle batches. The district terrain is a regular indexed
+// grid with nonuniform spacing, so only one cell needs to be sampled.
+function surface(mesh) {
+  const geometry = mesh?.geometry
+  if (!geometry) return () => undefined
+  const a = geometry.attributes.position.array,
+    index = geometry.index?.array
+  const n = Math.sqrt(a.length / 3)
+  function cell(v, offset, step) {
+    let lo = 0,
+      hi = n - 1
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1
+      if (a[offset + m * step] < v) lo = m
+      else hi = m
+    }
+    return lo
+  }
+  return (x, z) => {
+    const start = index ? (cell(x, 0, 3) + (n - 1) * cell(z, 2, n * 3)) * 6 : 0
+    const end = index ? start + 6 : a.length / 3
+    for (let i = start; i < end; i += 3) {
+      const u = (index ? index[i] : i) * 3,
+        v = (index ? index[i + 1] : i + 1) * 3,
+        w = (index ? index[i + 2] : i + 2) * 3
+      const dx = x - a[u],
+        dz = z - a[u + 2]
+      if (!index && (Math.abs(dx) > 50 || Math.abs(dz) > 50)) continue
+      const vx = a[v] - a[u],
+        vz = a[v + 2] - a[u + 2],
+        wx = a[w] - a[u],
+        wz = a[w + 2] - a[u + 2]
+      const det = vx * wz - vz * wx
+      if (Math.abs(det) < 1e-8) continue
+      const j = (dx * wz - dz * wx) / det,
+        k = (vx * dz - vz * dx) / det
+      if (j >= -1e-6 && k >= -1e-6 && j + k <= 1.000001)
+        return (1 - j - k) * a[u + 1] + j * a[v + 1] + k * a[w + 1]
+    }
+  }
+}
+
+// Reject a location, never nudge its mapped coordinates. Check supports on
+// the same surface and fit the base to the grade, including dropped curbs.
+function supports(group, { road, concrete, asphalt }) {
+  const batch = group.children.find((o) => o.userData.ground)
+  const land = surface(batch?.userData.ground)
+  const walk = surface(road?.children.find((o) => o.material === concrete && !o.castShadow))
+  const lane = surface(road?.children.find((o) => o.material === asphalt))
+  const side = surface(batch?.children.find((o) => o.material === asphalt))
+  return (row, kind, yaw, ground) => {
+    const { x, z } = row
+    const size =
+      kind === 'bench' || kind === 'seat'
+        ? [0.83, 0.29]
+        : kind === 'planter'
+          ? [0.54, 0.41]
+          : kind === 'hydrant'
+            ? [0.16, 0.17]
+            : [0.3, 0.3]
+    const cos = Math.cos(yaw),
+      sin = Math.sin(yaw)
+    const isWalk = walk(x, z) != null
+    const corners = []
+    for (const [a, b] of [
+      [-1, -1],
+      [-1, 1],
+      [1, -1],
+      [1, 1],
+    ]) {
+      const u = x + a * size[0] * cos + b * size[1] * sin,
+        v = z - a * size[0] * sin + b * size[1] * cos
+      const top = walk(u, v)
+      if ((top != null) !== isWalk) return
+      const h = top ?? land(u, v) ?? ground - 0.32
+      if (!Number.isFinite(h) || Math.abs(h - ground) > 2.1) return
+      if (
+        Math.abs((lane(u, v) ?? Infinity) - h) < 1.7 ||
+        (!isWalk && Math.abs((side(u, v) ?? Infinity) - h) < 1.7)
+      )
+        return
+      corners.push(h)
+    }
+    const [a, b, c, d] = corners
+    const riseX = (c + d - a - b) / (4 * size[0]),
+      riseZ = (b + d - a - c) / (4 * size[1])
+    if (Math.hypot(riseX, riseZ) > 0.3 || Math.abs(a + d - b - c) > 0.1) return
+    const y = (a + b + c + d) * 0.25 - Math.abs(a + d - b - c) * 0.25 - 0.008
+    const up = new T.Vector3(0, 1, 0),
+      normal = new T.Vector3(-riseX, 1, -riseZ).normalize()
+    return new T.Matrix4()
+      .makeRotationY(yaw)
+      .multiply(
+        new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up, normal)),
+      )
+      .setPosition(x, y, z)
+  }
+}
+
+function obstacles(city, records, p) {
+  const near = (x, z, r) => Math.abs(x - p.x) < r && Math.abs(z - p.z) < r
+  const dots = (city.trees || []).filter((t) => near(t.x, t.z, 268)).map((t) => [t.x, t.z, 0.3])
+  const walls = []
+  for (const list of [city.buildings, records?.additionalBuildings])
+    for (const b of list || [])
+      if (!(b.base > 1.6) && b.outline?.length && near(...b.outline[0], 520)) walls.push(b.outline)
+  return ({ x, z }, radius) => {
+    if (dots.some(([a, b, r]) => (a - x) ** 2 + (b - z) ** 2 < (r + radius) ** 2)) return true
+    for (const ring of walls) {
+      let inside = false
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [a, b] = ring[j],
+          [c, d] = ring[i]
+        const dx = c - a,
+          dz = d - b
+        const f = Math.min(1, Math.max(0, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1)))
+        if ((a + dx * f - x) ** 2 + (b + dz * f - z) ** 2 < (radius + 0.12) ** 2) return true
+        if (b > z !== d > z && x < a + ((z - b) * dx) / dz) inside = !inside
+      }
+      if (inside) return true
+    }
+    dots.push([x, z, radius])
+    return false
   }
 }
 const furnitureMaterials = new WeakMap()
-export function addFurniture(group, city, rows, p, roadPoints) {
+export function addFurniture(group, city, rows, p, roadPoints, context = {}) {
   const release = (reuse = false) => {
     if (!reuse) {
+      if (art && furnitureMaterials.has(group)) {
+        for (const geometry of Object.values(art.meshes)) geometry.dispose()
+        const { map, normalMap, roughnessMap } = art.material
+        for (const texture of [map, normalMap, roughnessMap]) texture.dispose()
+        art.material.dispose()
+      }
       furnitureMaterials.get(group)?.dispose()
       furnitureMaterials.delete(group)
     }
   }
   if (!city || !rows?.length) return release
+  const support = supports(group, context)
+  const blocked = obstacles(city, context.records, p)
   const batches = new Map(),
     country = city.id.split('/')[0]
   for (const row of rows) {
@@ -256,12 +426,6 @@ export function addFurniture(group, city, rows, p, roadPoints) {
     if (!nearest || nearest.gap < radius || nearest.gap > 48) continue
     const ground = city.ground(row.x, row.z)
     if (!Number.isFinite(ground)) continue
-    // Match the rendered curb on graded streets, never the bridge above.
-    const curb =
-      !nearest.freeway && !nearest.raised && nearest.gap < 2.79 && Math.abs(ground - nearest.y) < 1.9
-    const y = curb
-      ? nearest.y + 0.128
-      : Math.min(ground - 0.305, nearest.raised || nearest.gap > 5 ? Infinity : nearest.y - 0.21)
     let kind = row.kind
     if (kind === 'bench' && !row.back) kind = 'seat'
     if (kind === 'mail') {
@@ -269,6 +433,14 @@ export function addFurniture(group, city, rows, p, roadPoints) {
       if (country === 'gb' || country === 'ie' || (row.shape === 'pillar' && country !== 'us'))
         kind = 'pillar'
     }
+    const yaw = row.bearing == null ? nearest.angle : Math.PI - (row.bearing * Math.PI) / 180
+    const transform = support(row, kind, yaw, ground)
+    if (
+      !transform ||
+      context.clearance?.point(row.x, row.z, transform.elements[13], radius, 1.45) ||
+      blocked(row, radius)
+    )
+      continue
     const tint =
       paint[row.paint] ??
       (/^#[a-f0-9]{6}$/i.test(row.paint)
@@ -278,12 +450,7 @@ export function addFurniture(group, city, rows, p, roadPoints) {
           : (postColors[country] ?? 0x5a5962))
     const key = kind + '/' + tint
     if (!batches.has(key)) batches.set(key, { kind, tint, items: [] })
-    batches.get(key).items.push({
-      x: row.x,
-      y,
-      z: row.z,
-      yaw: row.bearing == null ? nearest.angle : Math.PI - (row.bearing * Math.PI) / 180,
-    })
+    batches.get(key).items.push(transform)
   }
   const material =
     furnitureMaterials.get(group) ??
@@ -291,11 +458,16 @@ export function addFurniture(group, city, rows, p, roadPoints) {
   furnitureMaterials.set(group, material)
   const objects = []
   for (const { kind, tint, items } of batches.values()) {
-    const mesh = new T.InstancedMesh(geometry(kind, tint), material, items.length)
-    const matrix = new T.Matrix4()
-    items.forEach(({ x, y, z, yaw }, i) =>
-      mesh.setMatrixAt(i, matrix.makeRotationY(yaw).setPosition(x, y, z)),
+    const model = art?.meshes[kind]
+    const mesh = new T.InstancedMesh(
+      model ?? geometry(kind, tint),
+      model ? art.material : material,
+      items.length,
     )
+    items.forEach((matrix, i) => {
+      mesh.setMatrixAt(i, matrix)
+      if (model && kind === 'hydrant') mesh.setColorAt(i, new T.Color(tint))
+    })
     mesh.name = 'OSM · ' + kind
     mesh.castShadow = mesh.receiveShadow = true
     group.add(mesh)
@@ -305,7 +477,7 @@ export function addFurniture(group, city, rows, p, roadPoints) {
     for (const mesh of objects) {
       mesh.removeFromParent()
       mesh.dispose()
-      mesh.geometry.dispose()
+      if (mesh.material === material) mesh.geometry.dispose()
     }
     release(reuse)
   }

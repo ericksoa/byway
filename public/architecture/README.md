@@ -2,6 +2,7 @@
 
 All scans are from [Poly Haven](https://polyhaven.com/) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). These are material samples used in reconstructions. They do not document the actual finish of an individual building.
 
+- [Granite Tile 04](https://polyhaven.com/a/granite_tile_04) by Amal Kumar (2 m repeat, used to approximate plaza paving)
 - [Grey Plaster 03](https://polyhaven.com/a/grey_plaster_03) by Rob Tuytel (1 m repeat)
 - [Concrete Tile Facade](https://polyhaven.com/a/concrete_tile_facade) by Charlotte Baglioni (2.09 m repeat)
 - [Dark Brick Wall](https://polyhaven.com/a/dark_brick_wall) by Dario Barresi, Dimitrios Savva (1.05 m repeat)

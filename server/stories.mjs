@@ -53,6 +53,26 @@ async function nearby([lon, lat], topic) {
   return result
 }
 
+// Short sections and user-picked drives lose the preset ID. Reuse a
+// narrated chapter only near its subject. Titles and filenames never match.
+const guideStops = [
+  ['sf-oakland', 'Union Square and Powell Street', [-122.408246, 37.78737], 100],
+  ['sf-oakland', 'The western suspension span', [-122.376432, 37.799542], 380],
+  ['seattle-rainier', 'Pioneer Square', [-122.3336, 47.6017], 445],
+  ['seattle-rainier', 'Longmire', [-121.79448, 46.7649], 850],
+]
+function metres(a, b) {
+  if (!Array.isArray(b) || b.length !== 2 || !b.every(Number.isFinite)) return Infinity
+  return 111195 * Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1])
+}
+async function localOpening(point, topic) {
+  const stop = guideStops.find(([, , center, radius]) => metres(center, point) <= radius)
+  if (!stop) return
+  const [id, title] = stop
+  const chapter = (await getStories({ id, topic })).find((c) => c.title === title)
+  if (chapter) return { ...chapter, at: 0 }
+}
+
 export async function getStories({ id, topic, reverse, points }) {
   if (!['history', 'economy', 'food'].includes(topic)) throw Error('Unknown narration topic.')
   if (['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oakland'].includes(id)) {
@@ -73,9 +93,11 @@ export async function getStories({ id, topic, reverse, points }) {
   }
   if (!Array.isArray(points) || !points.length || points.length > 9)
     throw Error('Invalid guide locations.')
-  const results = []
+  const opening = await localOpening(points[0]?.point, topic)
+  const results = opening ? [opening] : []
+  if (opening && points.every(({ point }) => metres(points[0].point, point) < 450)) return results
   // Keep request volume modest. Skip places without meaningful source material.
-  for (let i = 0; i < points.length; i += 2) {
+  for (let i = opening ? 1 : 0; i < points.length; i += 2) {
     await Promise.all(
       points.slice(i, i + 2).map(async ({ at, point }) => {
         const story = await nearby(point, topic).catch(() => null)

@@ -16,6 +16,7 @@ var night: float
 var _root: Node3D
 var _lamp_layer = preload("res://street_lamps.gd").new()
 var _glass: Array[ShaderMaterial] = []
+var _towers: Array[ShaderMaterial] = []
 var _lamps: Dictionary = {}
 var _signs: Dictionary = {}
 
@@ -25,6 +26,8 @@ func set_night(amount: float) -> void:
 	if is_equal_approx(next, night):
 		return
 	night = next
+	for mat in _towers:
+		mat.set_shader_parameter("night", night)
 	for mat in _glass:
 		mat.set_shader_parameter("darkness", night)
 	for mat in _lamps:
@@ -89,11 +92,20 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 		return m
 	m.shader = SURFACE
 	m.set_shader_parameter("tint", _rgb(spec.color))
+	if spec.get("towerStone") and spec.get("towerGlass"):
+		m.set_shader_parameter("tower", true)
+		m.set_shader_parameter("stone_facade", _image(spec.towerStone))
+		m.set_shader_parameter("glass_facade", _image(spec.towerGlass))
+		m.set_shader_parameter("night", night)
+		_towers.append(m)
 	var emission = _rgb(spec.emissive) * spec.emissiveIntensity
 	if role == "road" and _rgb(spec.emissive).x > 0:
 		_lamps[m] = _rgb(spec.emissive) * 5.
 		emission = _lamps[m] * night
-	if role == "placards" or role == "signs" or role.begins_with("store:"):
+	if role.begins_with("store:/landmarks/"):
+		# Photographed stone and windows receive the light of the street.
+		emission = _rgb(spec.emissive) * 0.027
+	elif role == "placards" or role == "signs" or role.begins_with("store:"):
 		_signs[m] = _rgb(spec.emissive)
 		emission = _signs[m] * (.12 + night * .88)
 		m.set_shader_parameter("painted", true)
@@ -227,6 +239,8 @@ func install(
 		var spec = scene.materials[int(item.material)]
 		var obj = _instance(item, spec)
 		obj.name = item.name.validate_node_name()
+		if item.layer == "landmarks" and spec.name != "Paving stone":
+			obj.set_meta("landmark", item.name)
 		obj.cast_shadow = (
 			GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 			if item.castShadow

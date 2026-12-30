@@ -27,6 +27,9 @@ var capture_dir := ""
 var next_report := 0
 var orbit := Vector2.ZERO
 var dragging := false
+var focus_time := -10.0
+var focus_position := Vector3.ZERO
+var focus_opening := false
 var wetness := .45
 var pending_label: Label
 var frame_count := 0
@@ -177,6 +180,15 @@ func _enter_section(section: Dictionary):
 	add_child(section.root)
 	walkers.setup(scene, assets)
 	fps = scene.fps
+	focus_time = -10.0
+	if section_index == 0 and options.has("landmark"):
+		var at = float(options.get("at", 0))
+		var origin = _vec(
+			scene.frames[clampi(roundi(at * scene.fps), 0, scene.frames.size() - 1)].position
+		)
+		if not _sight(origin, at, options.landmark):
+			_fail("The requested landmark is unavailable from this camera.")
+			return
 	stations.clear()
 	for pose in scene.frames:
 		stations.append(pose.distanceM)
@@ -231,6 +243,33 @@ func _traffic(a: Array, b: Array, f: float) -> Array:
 	return list
 
 
+# Use the actual exported mesh bounds in the current map projection.
+# An optional opening shot begins on the requested sight. A live glance
+# eases both ways and is cancelled by a camera change or manual drag.
+func _sight(origin: Vector3, t: float, requested: String = "") -> bool:
+	var best = 175.0
+	var found = false
+	for node in active.root.get_children():
+		if not node is MeshInstance3D or not node.has_meta("landmark"):
+			continue
+		if requested and node.get_meta("landmark") != requested:
+			continue
+		var box = node.get_aabb()
+		if box.size.y < 5.:
+			continue
+		var target = node.transform * box.get_center()
+		var distance = origin.distance_to(target)
+		if distance >= best or distance < 5.:
+			continue
+		best = distance
+		focus_position = target
+		found = true
+	if found:
+		focus_time = t
+		focus_opening = not requested.is_empty()
+	return found
+
+
 func _pose(t: float):
 	var elapsed = section_elapsed + t
 	var hour = fposmod(solar_hour + elapsed * clock_rate / 3600., 24.)
@@ -276,6 +315,20 @@ func _pose(t: float):
 			orient * Quaternion(Vector3.UP, orbit.x) * Quaternion(Vector3.RIGHT, -orbit.y * .18)
 		)
 		camera.fov = scene.fov
+		var age = t - focus_time
+		if age >= 0 and age < 6.:
+			var blend = 1. - smoothstep(1.7, 6., age)
+			if not focus_opening:
+				blend *= smoothstep(0., 1.45, age)
+			var delta = focus_position - center
+			if Vector2(delta.x, delta.z).length() > 2.:
+				var target = Basis.looking_at(delta, Vector3.UP).get_rotation_quaternion()
+				# Keep the horizon level on the return from a side view.
+				var aim = camera.quaternion.slerp(target, blend)
+				camera.quaternion = (
+					Basis.looking_at(aim * Vector3.FORWARD, Vector3.UP).get_rotation_quaternion()
+				)
+				camera.fov = lerpf(camera.fov, 44., blend)
 	atmosphere.refresh(center)
 	active.horizon.update(camera.global_position, elapsed)
 	if active.city.leaves:
@@ -414,6 +467,7 @@ func _pause():
 
 
 func _camera():
+	focus_time = -10.0
 	mode = "driver" if mode == "chase" else "chase"
 	orbit = Vector2.ZERO
 	_pose(position_s)
@@ -425,7 +479,9 @@ func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		dragging = event.pressed
 	if event is InputEventMouseMotion and dragging:
-		orbit.x = clampf(orbit.x - event.relative.x * .005, -.39, .39)
+		focus_time = -10.
+		var limit = 1.85 if mode == "driver" else .39
+		orbit.x = clampf(orbit.x - event.relative.x * .005, -limit, limit)
 		orbit.y = clampf(orbit.y + event.relative.y * .006, -.56, 1.8)
 		_pose(position_s)
 
@@ -448,8 +504,16 @@ func _unhandled_key_input(event):
 			speed = minf(3., speed + .25)
 		KEY_DOWN:
 			speed = maxf(.25, speed - .25)
+		KEY_L:
+			if mode == "driver" and _sight(camera.position, position_s):
+				orbit = Vector2.ZERO
+				if stopped:
+					focus_time -= 1.5
+				_pose(position_s)
 		KEY_R:
+			focus_time = -10.
 			orbit = Vector2.ZERO
+			_pose(position_s)
 
 
 func _capture():

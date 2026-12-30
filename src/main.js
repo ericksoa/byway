@@ -123,8 +123,18 @@ const audio = new DriveAudio(notice)
 const modal = $('#modal'),
   content = $('#content'),
   fields = [$('#from'), $('#to')]
+function guideLabel({ elevenLabs, narrator, elevenCached }) {
+  const label = $('#activeGuide')
+  label.hidden = topic === 'off' || !prefs.eleven || !elevenLabs
+  label.textContent = [narrator, 'ElevenLabs', elevenCached ? 'Saved' : ''].filter(Boolean).join(' · ')
+}
 const config = fetch('/api/config')
   .then((r) => r.json())
+  .then((settings) => {
+    if (settings.elevenDefault && prefs.eleven === undefined) prefs.eleven = true
+    guideLabel(settings)
+    return settings
+  })
   .catch(() => ({}))
 const distance = (n) => formatDistance(n, prefs.metric)
 const placeName = (p) => (typeof p === 'string' ? p : p.name)
@@ -840,6 +850,7 @@ $('#credit').onclick = () => {
   content.innerHTML = `<p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. <a href="/cities/credits.html">All local data sources and downloads</a>.</p>
   <p>Road atlas by Byway with <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and OpenStreetMap. Place search by <a href="https://nominatim.org/">Nominatim</a>. Routing by <a href="https://project-osrm.org/">OSRM</a>.</p>
   <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT, SFMTA, SF Public Works and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
+  <p><a href="/landmarks/credits.html">San Francisco landmarks</a> include the St. Francis Hotel on Powell Street and the Dewey Monument at Union Square. <a href="/tracks/sources.html">Street railways</a> follow mapped track geometry.</p>
   <p><a href="/storefronts/credits.html">Restaurant photography</a> and <a href="/brands/index.json">brand records</a> are matched by exact map IDs. The views can show historic signs. Other shopfronts are interpretations.</p>
   <p><a href="/businesses/sources.html">Business and address records</a> are matched to footprints. Graphics, exact entrances, traffic and signal phases are simulated. The planner uses scenic illustrations.</p>
   <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
@@ -855,13 +866,14 @@ $('#credit').onclick = () => {
 }
 function changeTopic(value) {
   $('#topic').value = topic = prefs.topic = value
+  config.then(guideLabel)
   save()
   if (trip) loadGuide()
 }
 $('#topic').value = topic
 $('#topic').onchange = (e) => changeTopic(e.target.value)
 $('#settings').onclick = async () => {
-  const { elevenLabs } = await config
+  const { elevenLabs, elevenCached, narrator } = await config
   popup('Settings')
   content.append($('#prefs').content.cloneNode(true))
   $('#setClock').textContent = formatClock(
@@ -885,14 +897,18 @@ $('#settings').onclick = async () => {
     audio.volume(prefs.ambient)
   }
   $('#narrator option[value=eleven]').disabled = !elevenLabs
+  if (narrator) $('#narrator option[value=eleven]').textContent = 'ElevenLabs · ' + narrator
   $('#narrator').value = elevenLabs && prefs.eleven ? 'eleven' : 'standard'
   $('#narrator').onchange = (e) => {
     prefs.eleven = e.target.value === 'eleven'
+    config.then(guideLabel)
     save()
     if (trip) loadGuide()
   }
   $('#voiceNote').textContent = elevenLabs
-    ? 'ElevenLabs uses your configured voice. Each new chapter uses your ElevenLabs credits.'
+    ? elevenCached
+      ? 'ElevenLabs plays previously saved chapters on this Mac. Choose Kokoro for uncached routes.'
+      : 'ElevenLabs uses your configured voice. New chapters use credits. Saved chapters replay locally.'
     : 'Standard narration uses Kokoro. The first custom trip downloads a verified 92 MB model once, then synthesizes on this computer. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
   const metal = $('#scenery').value === 'metal'
   if (metal) {
@@ -1581,8 +1597,9 @@ async function launchMetal(drive) {
   const road = el('p', drive.from.name + ' → ' + drive.to.name)
   const help = el('p', 'A separate window will open on your Mac. Keep this tab open for audio.')
   const story = el('p', '')
+  const transcript = el('p', '')
   const exit = btn('Cancel', () => modal.close(), 'go')
-  content.append(state, bar, road, help, story, exit)
+  content.append(state, bar, road, help, story, transcript, exit)
 
   let closed = false,
     id,
@@ -1637,14 +1654,17 @@ async function launchMetal(drive) {
           roadAt(drive, at) + ' · ' + localDistance(at) + ' of ' + localDistance(drive.distance)
         bar.value = at
         help.textContent =
-          'In the drive window, press Space to pause, C to change camera and ↑ or ↓ to adjust speed. Keep this tab open for audio.'
+          'Press Space to pause and C to switch cameras. In driver view, press L to look at a nearby landmark. Keep this tab open for audio.'
         exit.textContent = 'End drive'
         audio.pause(waiting || status.paused)
         const chapter = chapters?.findLast((c) => c.at <= at / drive.distance)
         if (current !== chapter) {
           current = chapter
           story.textContent = chapter?.title || ''
-          audio.read(chapter, prefs.eleven)
+          transcript.textContent = chapter?.text || ''
+          audio.read(chapter, prefs.eleven, (message) => {
+            if (!closed && current === chapter) story.textContent = message
+          })
         }
       }
       timer = setTimeout(poll, 350)

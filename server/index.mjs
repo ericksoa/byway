@@ -14,7 +14,14 @@ const native = nativeSession()
 const port = Number(process.env.PORT || 5173)
 const dev = !process.argv.includes('--production')
 const { ELEVENLABS_API_KEY: apiKey, ELEVENLABS_VOICE_ID: voice } = process.env
-const narration = createVoiceService({ apiKey, voice })
+const preferEleven = process.env.ELEVENLABS_DEFAULT === 'true'
+const narration = createVoiceService({
+  apiKey,
+  voice,
+  model: process.env.ELEVENLABS_MODEL_ID || undefined,
+  cacheOnly: !apiKey && preferEleven,
+})
+const narratorName = process.env.ELEVENLABS_VOICE_NAME?.slice(0, 45)
 const dist = resolve('dist')
 const mime = {
   '.png': 'image/png',
@@ -62,7 +69,13 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     const ok = (body) => res.end(JSON.stringify(body))
     if (req.url === '/api/config')
-      return ok({ elevenLabs: narration.enabled, nativeMetal: native.available })
+      return ok({
+        elevenLabs: narration.enabled,
+        elevenDefault: narration.enabled && preferEleven,
+        elevenCached: narration.enabled && !apiKey,
+        narrator: narration.enabled ? narratorName : undefined,
+        nativeMetal: native.available,
+      })
     if (
       req.method !== 'POST' ||
       (req.url.startsWith('/api/native/') && req.headers.origin !== 'http://' + host) ||

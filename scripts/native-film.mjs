@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const json = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const help = `node scripts/native-film.mjs --scene <prepared scene folder> --out <new clip folder>
   [--camera chase|driver] [--hour 16.45] [--cycle 0] [--damp 0.45] [--width 1920] [--height 1080]
-  [--at <seconds>] [--frames <count>] [--warmup 28] [--title "My drive"]`
+  [--landmark <exported mesh name>] [--at <seconds>] [--frames <count>] [--warmup 28] [--title "My drive"]`
 
 function check(ok, message) {
   if (!ok) throw Error(message)
@@ -76,7 +76,7 @@ function credits(scene, camera, first, last) {
       url: 'https://polyhaven.com/a/' + hdr,
     })
   add({
-    name: 'Poly Haven material scans and vegetation',
+    name: 'Poly Haven material scans, vegetation and street furniture',
     url: 'https://polyhaven.com/license',
     license: 'CC0',
   })
@@ -161,6 +161,7 @@ async function film(args) {
     'at',
     'frames',
     'warmup',
+    'landmark',
     'title',
   ]
   const { values: v } = parseArgs({
@@ -225,6 +226,11 @@ async function film(args) {
       count <= available,
     'Invalid frame range or warmup. The requested clip must fit inside the prepared scene.',
   )
+  if (v.landmark)
+    check(
+      camera === 'driver' && scene.meshes.some((m) => m.layer === 'landmarks' && m.name === v.landmark),
+      'Use driver view and a landmark from this scene',
+    )
   const title = (v.title || 'Byway · ' + basename(out)).trim()
   check(title.length > 0 && title.length <= 400, 'Choose a shorter, nonempty title')
   const frames = timeline(scene, at, count)
@@ -233,7 +239,7 @@ async function film(args) {
     if (source.title && source.source) add({ ...source, name: source.title, url: source.source })
   }
   const used = new Set(scene.meshes.map((m) => m.name))
-  for (const catalog of ['brands', 'storefronts']) {
+  for (const catalog of ['brands', 'storefronts', 'landmarks']) {
     for (const entry of Object.values(await json(join(root, 'public', catalog, 'index.json'))))
       if (used.has('store:' + entry.image)) add(entry)
   }
@@ -268,6 +274,7 @@ async function film(args) {
     frames,
     render: {
       camera,
+      landmark: v.landmark,
       width,
       height,
       at,
@@ -314,6 +321,7 @@ async function film(args) {
         '--scene=' + folder,
         '--output=' + capture,
         '--camera=' + camera,
+        ...(v.landmark ? ['--landmark=' + v.landmark] : []),
         '--hour=' + hour,
         '--cycle=' + cycle,
         '--damp=' + damp,

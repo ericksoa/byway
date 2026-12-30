@@ -14,6 +14,7 @@ import { createClearance } from './clearance.js'
 import { districtStream } from './district-stream.js'
 import { loadFurniture, addFurniture } from './furniture.js'
 import { loadBusinesses } from './businesses.js'
+import { loadTracks } from './railways.js'
 import { roadProfile } from './profile.js'
 import { roadRibbon, roadPoints, pos } from './roadway.js'
 import { projection, loadNeighborhood, loadHeights, aerialPatch } from './geography.js'
@@ -162,6 +163,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const marks = map('asphalt_04')
   const pavementInk = mat({ map: marks, roughness: 0.56 })
   const trim = mat({ metalness: 0.45, roughness: 0.36 })
+  const railSteel = mat({ metalness: 0.62, roughness: 0.32 })
 
   const trees = mat({ map: map('trees'), alphaTest: 0.46, roughness: 0.9 })
   const asphalt = mat({
@@ -374,11 +376,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
             next.elevated = true
           }
         }
-        const [items, shops, images] = await Promise.all([
+        const [items, shops, images, tramways] = await Promise.all([
           loadFurniture(next).catch(() => []),
           loadBusinesses(next).catch(() => null),
           aerialIndex,
+          loadTracks(next, lat, lon).catch(() => null),
         ])
+        next.tramways = tramways
         if (!alive || requested !== key) return
         assets = await retailerPhotos
         if (!alive || requested !== key) return
@@ -597,8 +601,14 @@ export function makeWorld(host, route, track, status, stage = 5) {
       landmark.visible = !survey?.skip.has(landmark.userData.id) && !clearance.landmark(landmark)
     }
     pedestrians.build({ city, records, points, clearance, p, signs, furniture })
-    removeFurniture = addFurniture(urban, city, furniture, p, points)
     districts.show({ city, records, skip }, { p, points, coastal })
+    removeFurniture = addFurniture(urban, city, furniture, p, points, {
+      road,
+      concrete,
+      asphalt,
+      clearance,
+      records,
+    })
     creditFor = null
   }
   const ridges = makeRidges(false)
@@ -632,6 +642,10 @@ export function makeWorld(host, route, track, status, stage = 5) {
 
       const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
       if (names.length) lines.push(names.join(' · '))
+      if (city?.id === 'us/san-francisco')
+        lines.push(
+          'Westin St. Francis · Dietmar Rabich, Evan0512 · adapted · CC BY-SA 4.0 · /landmarks/credits.html',
+        )
       if (touring?.group.visible)
         lines.push('Car Concept · Eric Chadwick / Darmstadt Graphics Group · adapted · CC BY 4.0')
       const featured = signs.roadsideDetails(driver?.d ?? 0).map((r) => r.campaign)
@@ -710,7 +724,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         project,
         city,
         route,
-        materials: { asphalt, paint: pavementInk, solid, trim, concrete },
+        materials: { asphalt, paint: pavementInk, solid, trim, concrete, railSteel },
       })
       cleanupLights = lights
       lastPoints = points
@@ -830,6 +844,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
           concrete,
           solid,
           trim,
+          railSteel,
           trees,
           water,
           walls,
@@ -949,6 +964,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         concrete,
         soil,
         trim,
+        railSteel,
         pavementInk,
       ]) {
         m.map?.dispose()

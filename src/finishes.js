@@ -145,7 +145,26 @@ export function finishes(map, walls, stage) {
   }
   return {
     materials,
-    clad: (mesh) => cladTower(mesh, darkness, walls),
+    clad: (mesh) => {
+      if (mesh.userData.paving) {
+        // Project the scan in metres. Keep the edge joints aligned across
+        // triangles, even where the local elevation changes.
+        const { position, normal, uv } = mesh.geometry.attributes
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i),
+            y = position.getY(i),
+            z = position.getZ(i)
+          const up = Math.abs(normal.getY(i)) > 0.65
+          uv.setXY(
+            i,
+            (up ? x * 0.987 + z * 0.16 : x * normal.getZ(i) - z * normal.getX(i)) / 3,
+            (up ? z * 0.987 - x * 0.16 : y) / 3,
+          )
+        }
+        mesh.material.copy(materials.granite)
+        mesh.material.name = 'Paving stone'
+      } else cladTower(mesh, darkness, walls)
+    },
     night: (v) => {
       darkness.value = v
     },
@@ -178,6 +197,7 @@ export function cladTower(mesh, dark, maps) {
     uv.push(u / 14, position.getY(i) / 17.5)
   }
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  mesh.material.userData.tower = true
   mesh.material.onBeforeCompile = (shader) => {
     shader.uniforms.stone = { value: maps[2].map }
     shader.uniforms.towerGlass = { value: maps[0].map }

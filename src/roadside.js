@@ -1,3 +1,4 @@
+import { atTramTrack } from './railways.js'
 import { campaignTexture, campaignFor } from './campaigns.js'
 import * as T from 'three'
 
@@ -298,6 +299,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       return
     }
     if (s.type === 'warning' && s.kind === 'level_crossing' && !p.freeway) {
+      if (atTramTrack(city, s.point)) return
       const x = right * (p.half + 1.15)
       pole(p, x, 3.28, 0.082)
       for (const n of [-1, 1])

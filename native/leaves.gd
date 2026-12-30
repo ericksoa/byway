@@ -11,6 +11,8 @@ const KINDS := {
 	"bark": [3, "vegetation/bark.webp", 0.0, 0.0],
 	"trees": [4, "surface/trees.webp", 0.46, 0.059],
 	"blades": [5, "", 0.0, 0.025],
+	"broadleaf": [6, "vegetation/broadleaf.webp", 0.28, 0.052],
+	"verge": [7, "vegetation/verge.webp", 0.26, 0.044],
 }
 
 var _root: String

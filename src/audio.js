@@ -53,7 +53,7 @@ export class DriveAudio {
   volume(level) {
     this.level = level
     this.gain?.gain.setTargetAtTime(
-      this.muted || this.paused ? 0 : level * 0.003,
+      this.muted || this.paused ? 0 : level * (this.current?.source ? 0.00115 : 0.003),
       this.ctx.currentTime,
       0.08,
     )
@@ -96,9 +96,11 @@ export class DriveAudio {
       current.source = null
       current.queue.shift()
       current.offset = 0
+      this.volume(this.level)
       this.playNext()
     }
     current.source = node
+    this.volume(this.level)
     current.started = this.ctx.currentTime
     node.start(0, current.offset)
   }
@@ -106,8 +108,9 @@ export class DriveAudio {
     this.hold()
     this.current?.abort.abort()
     this.current = null
+    this.volume(this.level)
   }
-  async read(chapter, eleven) {
+  async read(chapter, eleven, report = this.notice) {
     this.cancel()
     if (!chapter) return
     const unavailable = () => this.notice('Narration unavailable. Open the chapter to read it.')
@@ -141,6 +144,8 @@ export class DriveAudio {
           if (signal.aborted) return
         }
       }
+      if (chapter.configuredNarrator)
+        return report('ElevenLabs chapter unavailable. Select Kokoro in Settings for local speech.')
       this.notice('ElevenLabs unavailable. Using Kokoro for this chapter.')
     }
     if (chapter.audio) {

@@ -1,6 +1,7 @@
 import { cladding, wallFinish } from './cladding.js'
 import { streetBay } from './street-bays.js'
 import { photoFront } from './storefronts.js'
+import { hotelFacade, hotelShop, stFrancisWing } from './st-francis.js'
 import { archetype, modelWall, detailBatches } from './architecture.js'
 import { buildingTop } from './crown.js'
 import { isBaySupport } from './bay-bridge.js'
@@ -131,10 +132,13 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         original,
         records?.get(original) || [],
       )) {
+        const hotel = b.outline === original.outline && stFrancisWing(city, b)
         const design = archetype(b, meta, seed)
-        design.material = wallFinish(design, meta)
+        design.material = hotel ? 'ashlar' : wallFinish(design, meta)
         const kind = b.look === 1 ? 0 : b.look === 2 ? 3 : style(b, meta, seed)
-        const tint = facadeTone(b.color ? { ...meta, color: b.color } : meta, seed)
+        const tint = hotel
+          ? [0.67, 0.6, 0.52]
+          : facadeTone(b.color ? { ...meta, color: b.color } : meta, seed)
         const winding = outward(b.outline)
         const grounds = b.outline.map(([a, c]) => city.ground(a, c))
         const base = grounds.reduce((a, c) => a + c, 0) / grounds.length
@@ -185,7 +189,9 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             dz = a[1] - z
           const alongWall = clamp((-dx * (e[0] - a[0]) - dz * (e[1] - a[1])) / (width * width), 0, 1)
           const wallDistance = Math.hypot(dx + (e[0] - a[0]) * alongWall, dz + (e[1] - a[1]) * alongWall)
-          if (
+          if (hotel && detailed && i >= 5 && i <= 14) {
+            hotelFacade({ i, pt, width, lobby, top, realSurface, edges, shell })
+          } else if (
             width > 2.1 &&
             wallDistance < (dx * nx + dz * nz < 24 ? 264 : 148) &&
             top - lobby > 0.28 &&
@@ -310,6 +316,12 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               })
               return
             }
+            if (
+              hotel &&
+              !r.logo &&
+              hotelShop({ r, realSurface, pt, edges, center, width, span, ground, h })
+            )
+              return
             const canopy =
               r.name && h > 2.78 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
             if (r.name) {

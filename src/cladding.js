@@ -2,6 +2,7 @@
 // Keeping the period in the material preserves mortar, plank and panel scale
 // on wide city blocks, clipped walls and short return walls alike.
 export const cladding = {
+  granite: ['granite_tile_04', 2],
   stucco: ['grey_plaster_03', 1],
   ashlar: ['concrete_tile_facade', 2.09],
   kiln: ['dark_brick_wall', 1.05],

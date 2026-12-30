@@ -385,6 +385,10 @@ export async function capture({
       }
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
         data[k] = await texture(m[k])
+      if (m.userData?.tower) {
+        data.towerStone=await texture(view.materials.walls[2].map)
+        data.towerGlass=await texture(view.materials.walls[0].map)
+      }
       materialIds.set(m, materials.length)
       materials.push(data)
     }
@@ -424,7 +428,10 @@ export async function capture({
     const g = obj.geometry,
       m = obj.material
     const unlimited =
-      (layer === 'bridge' && onBridge) || layer === 'backdrop' || ['terrain', 'earth'].includes(obj.name)
+      (layer === 'bridge' && onBridge) ||
+      layer === 'landmarks' ||
+      layer === 'backdrop' ||
+      ['terrain', 'earth'].includes(obj.name)
     const { instances, instanceColors } = nativeInstances(obj, unlimited ? null : box)
     if (!instances.length) continue
     const arrays = geometryArrays(g)

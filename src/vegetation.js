@@ -1,6 +1,7 @@
 import { reliefMaps, terrainOrigin, applyRelief, outcrop } from './relief.js'
 import * as T from 'three'
 import { Batch } from './batch.js'
+import broadleaf from './broadleaf.json' with { type: 'json' }
 const PI = Math.PI
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const hue = (color, n) => color.map((c) => c * n)
@@ -64,23 +65,90 @@ function limb(batch, a, b, r0, r1, count, seed, shade) {
 
 // Each alpha patch depicts a single spray or blade clump. Its position and
 // plane follow the 3D branch, with occlusion baked from the stem to the tip.
-function spray(batch, kind, a, b, width, angle, tint) {
+function spray(batch, kind, a, b, width, angle, tint, verge = false) {
   const hx = width * 0.5 * Math.cos(angle),
     hz = width * 0.5 * Math.sin(angle)
   const p = [a[0] - hx, a[1], a[2] - hz],
     q = [a[0] + hx, a[1], a[2] + hz],
     u = [b[0] + hx, b[1], b[2] + hz],
     v = [b[0] - hx, b[1], b[2] - hz]
-  const s = (kind % 2) * 0.5 + 0.004,
-    t = kind < 2 ? 0.504 : 0.004
-  const low = hue(tint, kind < 2 ? 0.56 : 0.34),
+  const s = (verge ? kind * 0.25 : (kind % 2) * 0.5) + 0.004,
+    t = kind < 2 && !verge ? 0.504 : 0.004,
+    right = s + (verge ? 0.242 : 0.492),
+    top = t + (verge ? 0.992 : 0.492)
+  const low = hue(tint, kind < 2 && !verge ? 0.56 : 0.34),
     high = hue(tint, 1.08)
   batch.vertex(p, s, t, low)
-  batch.vertex(q, s + 0.492, t, low)
-  batch.vertex(u, s + 0.492, t + 0.492, high)
-  batch.vertex(u, s + 0.492, t + 0.492, high)
-  batch.vertex(v, s, t + 0.492, high)
+  batch.vertex(q, right, t, low)
+  batch.vertex(u, right, top, high)
+  batch.vertex(u, right, top, high)
+  batch.vertex(v, s, top, high)
   batch.vertex(p, s, t, low)
+}
+
+// Each form is an actual low-detail trunk mesh and six depth grids derived
+// from the same high-resolution source, in two perpendicular projections.
+function deciduous(set, tree, form, radius, close) {
+  const { u, v, y, height, seed } = tree
+  const { vertices, faces, depth } = broadleaf[form]
+  const dx = Math.cos(2 * PI * seed),
+    dz = Math.sin(2 * PI * seed)
+  const point = (x, h, z) => [
+    u + radius * (x * dx - z * dz),
+    y - 0.055 + h * height,
+    v + radius * (x * dz + z * dx),
+  ]
+  const shade = fract(seed * 43.127)
+  const tint = hue(mix([0.52, 0.78, 0.59], [0.93, 0.88, 0.63], shade), 0.84 + 0.34 * fract(seed * 13.8))
+  if (close) {
+    const wood = hue([1.07, 0.99, 0.88], 0.93 + 0.35 * shade)
+    const positions = []
+    for (let i = 0; i < vertices.length; i += 3) {
+      const h = vertices[i + 1] / 10000
+      const pos = point(vertices[i] / 10000, h, vertices[i + 2] / 10000)
+      if (h < 0.015) pos[1] -= 0.18
+      positions.push(pos)
+    }
+    // Local planar UVs follow the steepest face axis and preserve bark scale.
+    for (let i = 0; i < faces.length; i += 3) {
+      const a = positions[faces[i]],
+        b = positions[faces[i + 1]],
+        c = positions[faces[i + 2]]
+      const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])
+      const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+      const side = Math.abs(nx) > Math.abs(nz) ? 2 : 0
+      for (const p of [a, b, c])
+        set.bark.vertex(p, (p[side] - (side ? v : u)) * 0.71, (p[1] - y) * 0.63, wood)
+    }
+  }
+  for (let axis = 0; axis < 2; axis++) {
+    for (const layer of close ? [0, 1, 2] : [3]) {
+      const depths = depth[axis * 3 + layer]
+      const count = close ? 3 : 1
+      const s = form * 0.25 + 0.0007,
+        t = (7 - axis * 4 - layer) * 0.125 + 0.00035
+      const w = 0.2486 / count,
+        h = 0.1243 / count
+      function leaf(i, j) {
+        const x = (2 * i) / count - 1,
+          z = close ? depths[j * 4 + i] / 1000 : 0
+        return axis ? point(-z, j / count, x) : point(x, j / count, z)
+      }
+      for (let j = 0; j < count; j++)
+        for (let i = 0; i < count; i++)
+          set.broadleaf.quad(
+            leaf(i, j),
+            leaf(i + 1, j),
+            leaf(i + 1, j + 1),
+            leaf(i, j + 1),
+            w,
+            h,
+            tint,
+            s + i * w,
+            t + j * h,
+          )
+    }
+  }
 }
 
 // Three disjoint depth slices preserve the relative position of overhanging
@@ -208,6 +276,8 @@ export function vegetation(group, city, x, z, clearance, surface) {
     leaves: new Batch(),
     shade: new Batch(),
     distant: new Batch(),
+    broadleaf: new Batch(),
+    verge: new Batch(),
     herbs: new Batch(),
     blades: new Batch(),
     crags: new Batch(),
@@ -273,6 +343,22 @@ export function vegetation(group, city, x, z, clearance, surface) {
   for (const tree of candidates) {
     const { u, v, y, height, shape, seed, mapped, radius, distance, gap, curb, conifer } = tree
     const close = distance < 275 && gap < 18 && count < 190
+    // Use the same form across both detail levels. Keep the distinct palm,
+    // conifer and flowering profiles. Woodland gets more low, spreading trees.
+    const pick = fract(seed * 19.11)
+    if (!conifer && shape !== 3 && shape !== 10 && pick < 0.83) {
+      const form = pick < 0.29 ? 0 : pick < 0.55 ? 1 : pick < 0.65 && (!mapped || height < 6) ? 2 : 3
+      const r = Math.min(
+        radius * (form === 1 || form === 3 ? 1.23 : 1),
+        Math.max(0.32, (gap - 0.08) * 0.69),
+      )
+      deciduous(set, tree, form, r, close)
+      if (close) {
+        count++
+        contact(set.shade, u, y, v, Math.min(gap - 0.11, curb ? 0.85 : r * 0.7), ground, curb)
+      }
+      continue
+    }
     if (!close) {
       const scale = Math.min(radius, Math.max(0.4, gap - 0.44))
       crown(set.distant, u, y, v, height, scale, !conifer, seed, false)
@@ -313,6 +399,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
         if (grade > 0.72 || s > 0.67) return
       }
       const kind = district === 3 && s > 0.83 ? 3 : 2
+      const vergeArt = kind !== 3 && fract(s * 71.241) < 0.72
+      const variant = fract(s * 54.627)
+      const grass = district === 3 && variant > 0.65 ? 3 : variant < 0.34 ? 0 : variant < 0.72 ? 2 : 1
       const scale = district === 3 ? 0.12 + 0.37 * s : district === 2 ? 0.13 + 0.18 * s : 0.12 + 0.27 * s
       const tint = kind === 2 ? [1.13 + s * 0.71, 1.19 + s * 0.63, 0.76 + s * 0.73] : [0.94, 1.14, 0.94]
       // Broken vegetation at the shoulder grades into patches of taller
@@ -364,17 +453,20 @@ export function vegetation(group, city, x, z, clearance, surface) {
         const root = [bx, ground(bx, bz) - 0.045, bz]
         const size = scale * (0.48 + 0.73 * fract(s * 119.1 + i * 0.51))
         spray(
-          set.herbs,
-          kind,
+          vergeArt ? set.verge : set.herbs,
+          vergeArt ? grass : kind,
           root,
           [bx + 0.47 * dx * size, root[1] + size * (1.04 + 0.18 * dx), bz + 0.47 * dz * size],
-          size * (0.59 + 0.48 * fract(s * 17.41 + i * 0.487)),
+          size * (0.59 + 0.48 * fract(s * 17.41 + i * 0.487)) * (vergeArt && grass !== 3 ? 1.65 : 1),
           a + PI / 2,
-          tint,
+          vergeArt ? [0.94, 1.09, 0.88] : tint,
+          vergeArt,
         )
       }
     })
   set.distant.draw(group, 'canopies', true)
+  set.broadleaf.draw(group, 'broadleaf', true)
+  set.verge.draw(group, 'verge', true)
   set.bark.draw(group, 'bark', true)
   set.leaves.draw(group, 'boughs', true)
   set.herbs.draw(group, 'herbs', true)
@@ -399,6 +491,8 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
   }
   const needles = load('branches'),
     canopyAtlas = load('canopies'),
+    broadleafAtlas = load('broadleaf'),
+    vergeAtlas = load('verge'),
     detail = load('meadow'),
     barkTexture = load('bark')
   const bark = new T.MeshStandardMaterial({
@@ -409,14 +503,14 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
   })
   if (stage >= 2) bark.normalMap = load('bark-normal', false)
   function foliage(strength, map = needles) {
-    const canopy = map === canopyAtlas
+    const rows = map === broadleafAtlas ? 8 : map === canopyAtlas ? 4 : map === vergeAtlas ? 1 : 2
     const m = new T.MeshLambertMaterial({
       map,
       side: T.DoubleSide,
-      alphaTest: canopy ? 0.34 : 0.41,
+      alphaTest: rows === 8 ? 0.28 : rows === 1 ? 0.26 : rows === 4 ? 0.34 : 0.41,
       vertexColors: true,
     })
-    m.customProgramCacheKey = () => 'vegetation-' + strength
+    m.customProgramCacheKey = () => 'vegetation-' + rows + '-' + strength
     m.onBeforeCompile = (shader) => {
       shader.uniforms.bywayWind = wind
       shader.vertexShader =
@@ -425,7 +519,7 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
           '#include <begin_vertex>',
           `
        #include <begin_vertex>
-       float tip=fract(${canopy ? 4 : 2}.*uv.y);
+       float tip=fract(${rows}.*uv.y);
        float gust=sin(.73*bywayWind+.34*position.x+.135*position.z)+.33*sin(1.9*bywayWind+position.z*.47);
        transformed.xz+=vec2(.86,.41)*gust*tip*tip*${strength.toFixed(4)};
      `,
@@ -473,6 +567,8 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
   const materials = {
     bark,
     canopies: foliage(0.053, canopyAtlas),
+    broadleaf: foliage(0.053, broadleafAtlas),
+    verge: foliage(0.047, vergeAtlas),
     boughs: foliage(0.037),
     herbs: foliage(0.047),
     blades: foliage(0.021, null),
@@ -497,6 +593,8 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
         trees,
         bark,
         materials.canopies,
+        materials.broadleaf,
+        materials.verge,
         materials.boughs,
         materials.herbs,
         materials.blades,

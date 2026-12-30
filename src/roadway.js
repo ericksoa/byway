@@ -1,3 +1,4 @@
+import { embedTracks, cableDivider } from './railways.js'
 import { parkingWidth } from './parking.js'
 import { wallShade } from './terrain.js'
 import { rampGeometry, planRamps } from './ramps.js'
@@ -173,6 +174,7 @@ export function roadRibbon({
     curb = new Batch(),
     walk = new Batch(),
     structure = new Batch()
+  const tracks = new Batch()
   const lights = [],
     asphaltInfo = [],
     paintInfo = []
@@ -492,6 +494,7 @@ export function roadRibbon({
     const street = city && !b.freeway && !hasRail && (!city.tiled || city.buildings.length > 15)
     const tunnel = row?.tunnel && !bay
     const deck = bay || row?.surface === 'concrete' || row?.surface === 'concrete:plates'
+    const roadStart = pavement.p.length
     quad(
       a,
       b,
@@ -503,6 +506,8 @@ export function roadRibbon({
       0,
       deck ? 2 : street && !junction ? 1 : 0,
     )
+    if (materials.railSteel && !bridge && !tunnel && !b.freeway && city?.tramways?.size)
+      embedTracks(tracks, pavement.p.slice(roadStart), city.tramways)
     if (bridge && !bay) {
       strip(structure, left, right, -0.72, grey(0.18))
       if (b.d % 36 === 0) {
@@ -536,16 +541,19 @@ export function roadRibbon({
     const median =
       !b.oneway && b.lanes > 1 && Math.abs(a.divider) < usable(a) && Math.abs(b.divider) < usable(b)
     if (!junction && median && !crossing && !stop) {
+      const dividerA = cableDivider(a, city?.tramways)
+      const dividerB = cableDivider(b, city?.tramways)
+      const centerLine = (p) => (p === a ? dividerA : dividerB)
       if (us) {
         for (const s of [-1, 1])
           strip(
             ink,
-            (p) => p.divider + s * 0.06,
-            (p) => p.divider + s * 0.18,
+            (p) => centerLine(p) + s * 0.06,
+            (p) => centerLine(p) + s * 0.18,
             0.022,
             yellow,
           )
-        if (raised) marker(curb, b, b.divider, true)
+        if (raised) marker(curb, b, dividerB, true)
       } else if (Math.floor(a.d / 4) % 2 === 0)
         strip(
           ink,
@@ -682,6 +690,7 @@ export function roadRibbon({
       }
     }
   }
+  if (tracks.p.length) tracks.draw(group, materials.railSteel).name = 'Mapped street rails'
   rails.draw(group, trim, true)
   walk.draw(group, concrete)
   curb.draw(group, solid, true)

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { deweyMonument } from './dewey-monument.js'
 
 // OpenCities snapshot, including OpenStreetMap, licensed under the ODbL.
 // See /cities/credits.html for attribution, downloads and original sources.
@@ -242,5 +243,6 @@ export function landmarks(city) {
     group.add(mesh)
     if (model.id) skip.add(model.id)
   }
+  if (city.id === 'us/san-francisco') deweyMonument(city, group)
   return { group, skip }
 }

@@ -1,0 +1,106 @@
+{
+  "fire_hydrant.gltf": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fire_hydrant/fire_hydrant_1k.gltf",
+    "aaca81b2904e6e5f1fb10a854c7b9a921232624387d1f8757b5c6bdaedcd9eb0"
+  ],
+  "fire_hydrant.bin": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fire_hydrant/fire_hydrant.bin",
+    "a3c7ed023bc4aff190902764326e7f83ae1a108f6bac2a1b637c38a8e03eb516"
+  ],
+  "fire_hydrant_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_nor_gl_1k.jpg",
+    "f6786775276c7b48f0582fdd7c43984b63b15b7a8e0ea0e2f2af8cdab98c06d7"
+  ],
+  "fire_hydrant_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_diff_1k.jpg",
+    "a3d0b8b6fcd8a39c8d5067f8ef95e3290053131887398f89baf57c1f8d24ab45"
+  ],
+  "fire_hydrant_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_arm_1k.jpg",
+    "d15bf8fc6389ae48a1060a38057c2093469e62f585c8033d300b80af81d40f9d"
+  ],
+  "modular_street_seating.gltf": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_street_seating/modular_street_seating_1k.gltf",
+    "ae0c5b89927446dd3c3dc8fc021c5a6042448b785f340affaa132307d8a7b18d"
+  ],
+  "modular_street_seating_supports_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_diff_1k.jpg",
+    "3d2dc8a4ac499b540445be6277a1fa7c84fb7cdbf0fbe04d9738d806393393e4"
+  ],
+  "modular_street_seating_armrests_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_nor_gl_1k.jpg",
+    "1625c7492bfdc6fb97a49a09e5f958bfc62d46b7fc97bdcda97ba83fc13f18c4"
+  ],
+  "modular_street_seating_timber_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_arm_1k.jpg",
+    "07b108f3c6ee8afe56c9c23592d48f80344992bd0512080a1cc2bf37e7c7cb84"
+  ],
+  "modular_street_seating_supports_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_nor_gl_1k.jpg",
+    "5396d42fc24e0bf0e038767dc0548c4562b359930a9f8ade61897d18192ec929"
+  ],
+  "modular_street_seating_timber_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_diff_1k.jpg",
+    "2dce35474445e91743ec1e5a1ffbc405cdd3b7ec94be945d93d684e23e127be3"
+  ],
+  "modular_street_seating_armrests_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_diff_1k.jpg",
+    "1df79fcf237bcca5dcbd6af8e283e775125e723d2782dee3184550564905990f"
+  ],
+  "modular_street_seating_supports_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_arm_1k.jpg",
+    "8dbdaf063699c6d81319a9f0ac2fa5997236981fa703103fdadb008570df8de2"
+  ],
+  "modular_street_seating_armrests_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_arm_1k.jpg",
+    "0016585de0b1d3accd9b204f912e76e03385901410e02e5c8dd3186333ff882f"
+  ],
+  "modular_street_seating_timber_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_nor_gl_1k.jpg",
+    "b7d0fff50ca56f12a3ebc3056c0c8104be84efce118a38094608d8e15af27d9a"
+  ],
+  "modular_street_seating.bin": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/modular_street_seating/modular_street_seating.bin",
+    "968558aa808b6cf74783b375d32a346a4de2ce9c118c0f17fba24c6999f03547"
+  ],
+  "metal_trash_can.gltf": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf",
+    "ccdc55ecfe43db2174c9257891e92551882a874564bb9a7908cafc5268b46c0c"
+  ],
+  "metal_trash_can_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg",
+    "920c895a31b1cd2c000123c0592c70c33d46562752987da98070e7e0eebb662f"
+  ],
+  "metal_trash_can_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_arm_1k.jpg",
+    "b23dcdb2ed40c1c6cfbd2d2779c6f075025b7269bfbbed2a70c6bdb7167e47fb"
+  ],
+  "metal_trash_can_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_nor_gl_1k.jpg",
+    "b977f17aa9d4718ffc91a62868b7171b4479578b8cffd1d32001d92552af81a4"
+  ],
+  "metal_trash_can.bin": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin",
+    "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a"
+  ],
+  "planter_box_03.gltf": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/planter_box_03/planter_box_03_1k.gltf",
+    "56a1a36abdfcbdec20e379392c0c3d5d9ba0fff1003cf8f3858fdb58ef9ba9e5"
+  ],
+  "planter_box_03_diff_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_03/planter_box_03_diff_1k.jpg",
+    "0cb9ed4e292860bce7f1fcb65820f8292d331d5b654ac09904028c149b5bb4a0"
+  ],
+  "planter_box_03_arm_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_03/planter_box_03_arm_1k.jpg",
+    "dcb2eb57ee82838bcd9c65227b2780dbdc1d1f33aa7ec00a198130344334385d"
+  ],
+  "planter_box_03_nor_gl_1k.jpg": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_03/planter_box_03_nor_gl_1k.jpg",
+    "1c27f3533f68d6680d756e2a02fb01e052219d47a299b86d2c71be8f3443ac68"
+  ],
+  "planter_box_03.bin": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/planter_box_03/planter_box_03.bin",
+    "ef816549229850ba3015ca8df20c8df6a076c594575d4dc4d952e71e518fd70d"
+  ]
+}

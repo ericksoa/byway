@@ -2,7 +2,21 @@
 
 Pick two places, follow the road in 3D and hear stories as you pass through. The local browser planner launches a native Godot window on Apple Silicon or plays a drive in the browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
 
-[Watch San Francisco at dusk](docs/metal-san-francisco.mp4) · [Native setup, performance and screenshots](docs/native-metal.md)
+[Drive through Union Square](http://127.0.0.1:5173/?drive=union-square) · [See the 30-second render](data/camera/union-square/drive.mp4) · [Native setup and performance](docs/native-metal.md)
+
+![The turn from Geary onto Powell Street](docs/powell-street.jpg)
+
+The [Union Square render](data/camera/union-square/drive.json) follows a continuous 300 m section of the Oakland drive. The app adds the selected audio guide during playback. The stored video has no voice track. The opening camera looks at the Dewey Monument and returns to the road as it approaches the St. Francis Hotel. See [mapped plaza details and photo permissions](public/landmarks/credits.html). Hotel and storefront imagery adapted from photographs by Dietmar Rabich and Evan0512 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Open scenery
+
+- [CC0 street models](public/furniture/sources.html) include benches, bins, hydrants and planters. Byway places them using mapped positions, checks the road and sidewalk surfaces and skips unsafe placements. The catalog lists furniture data in 99 places. Coverage and model fidelity vary.
+- [Tree and roadside vegetation](public/vegetation/README.md) combines four additional Poly Haven broadleaf forms with scanned grass and shrub silhouettes. [Surface scans](public/architecture/README.md) include weathered granite for the plaza.
+- [Street railways](public/tracks/sources.html) follow 545 OpenStreetMap ways in parts of San Francisco, Seattle, Toronto, Melbourne and Lisbon. The strips follow the local track gauge and lie on the asphalt triangles. Only cable tramways receive a center slot. Run `node scripts/railways.mjs` to refresh the five regional inventories.
+
+![Mount Rainier National Park near Longmire](docs/longmire.jpg)
+
+## In the native window
 
 ![Native drive on Geary Street with Godot and Metal](docs/metal-hud.jpg)
 
@@ -101,7 +115,7 @@ Advertising sites include 25 distinct mapped billboards. Six [illustrative ad de
 
 The default guide uses a stock Kokoro voice for the featured trips. See [voice credits and rebuild instructions](public/guide/README.md) and [chapter text and sources](data/stories.json). Custom routes use nearby English Wikipedia extracts and local [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) narration. The first custom chapter downloads and verifies about 92 MB of model files. Run `npm run voice:prepare` to do that ahead of time. The local engine uses the same Michael voice as the bundled clips. Short phrases are cached on this computer. There is no browser or OS speech fallback. When audio fails, the chapter transcript remains available. Article selection favors the chosen topic, and coverage varies. A chapter's source opens the full article. Wikipedia material is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit those articles when sharing a custom guide.
 
-For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, restart the server and select **Settings → Narrator → ElevenLabs**. This sends chapter text to ElevenLabs and uses account credits. If ElevenLabs fails, you will see a notice before Kokoro takes over. The server keeps the key private and caches synthesized clips in `.cache/` by text and voice. Neither file is tracked. No personal voice samples are included.
+For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, restart the server and select **Settings → Narrator → ElevenLabs**. New takes send the chapter text to ElevenLabs and use account credits. Byway requests Eleven v4 at 0.95× speed and caches each MP3 privately by voice, model, sound settings and text. Set `ELEVENLABS_MODEL_ID` to choose another supported model. The optional `ELEVENLABS_VOICE_NAME` shows a label in the planner. Set `ELEVENLABS_DEFAULT=true` to select it by default on this installation. With that flag, keeping just the voice ID and the same model after removing a temporary key allows local replays. Missing takes show a notice and the transcript. Select Kokoro explicitly for local speech. Personal recordings, credentials and caches stay out of source control.
 
 ## Data coverage and limits
 

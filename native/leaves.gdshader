@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // 0 canopy depth slices, 1 branch sprays, 2 ferns and grasses,
-// 3 tapered bark, 4 legacy tree silhouettes, 5 individual grass blades.
+// 3 bark, 4 legacy silhouettes, 5 blades, 6 broadleaf, 7 verge tufts.
 uniform int plant_kind = 0;
 uniform sampler2D foliage_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,6 +16,12 @@ void vertex() {
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float tiles = plant_kind == 0 ? 4.0 : 2.0;
 	patch_uv = fract(UV * tiles);
+	if (plant_kind == 6) {
+		patch_uv = fract(UV * vec2(4.0,8.0));
+	}
+	if (plant_kind == 7) {
+		patch_uv = vec2(fract(UV.x * 4.0), UV.y);
+	}
 	if (plant_kind == 4) {
 		patch_uv = UV;
 	}
@@ -78,9 +84,9 @@ void fragment() {
 		float thin = smoothstep(0.02, 0.19, texel.g - 0.51 * texel.r);
 		float transmission = 0.21 + thin * 0.59;
 		float open_sky = 0.53 + 0.47 * tip;
-		if (plant_kind == 0) {
+		if (plant_kind == 0 || plant_kind == 6) {
 			// The atlas rows separate front, middle and rear foliage.
-			float row = floor(UV.y * 4.0);
+			float row = mod(floor(UV.y * (plant_kind == 6 ? 8.0 : 4.0)), 4.0);
 			float core = 1.0 - step(0.5, abs(row - 2.0));
 			float density = (1.0 - spread * spread) * (1.0 - 0.69 * tip);
 			open_sky = clamp(1.02 - density * (0.37 + 0.26 * core), 0.43, 1.0);

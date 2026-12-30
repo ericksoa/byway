@@ -23,13 +23,17 @@ export function districtStream({
   function store(name) {
     if (!retailers.has(name)) {
       const path = name.slice('store:'.length)
-      if (!/^\/(?:storefronts|brands)\/[a-zA-Z0-9._-]+$/.test(path))
+      if (!/^\/(?:storefronts|brands|landmarks)\/[a-zA-Z0-9._-]+$/.test(path))
         throw Error('Unexpected storefront image')
       const map = new T.Texture()
       const image = new Image()
       image.onload = () => {
         const c = document.createElement('canvas')
-        const ratio = Math.min(1, 1536 / Math.max(image.naturalWidth, image.naturalHeight))
+        const ratio = Math.min(
+          1,
+          (path.startsWith('/landmarks/') ? 4096 : 1536) /
+            Math.max(image.naturalWidth, image.naturalHeight),
+        )
         c.width = Math.max(1, Math.round(image.naturalWidth * ratio))
         c.height = Math.max(1, Math.round(image.naturalHeight * ratio))
         c.getContext('2d').drawImage(image, 0, 0, c.width, c.height)
@@ -44,7 +48,7 @@ export function districtStream({
         map,
         emissiveMap: map,
         emissive: 0xfff4e4,
-        emissiveIntensity: 0.24,
+        emissiveIntensity: path.startsWith('/landmarks/') ? 0.025 : 0.24,
         roughness: 0.64,
         side: T.DoubleSide,
         alphaTest: 0.32,
@@ -277,7 +281,10 @@ export function districtStream({
       if (ready?.batch.userData.ground) applyPhoto(ready.batch.userData.ground, image)
     },
     night(level) {
-      for (const m of retailers.values()) m.emissiveIntensity = 0.15 + level * 0.64
+      for (const [name, m] of retailers)
+        m.emissiveIntensity = name.startsWith('store:/landmarks/')
+          ? 0.025 + level * 0.036
+          : 0.15 + level * 0.64
       const labels = active?.getObjectByName('placards')
       if (labels) labels.material.emissiveIntensity = 0.22 + 1.1 * level
     },

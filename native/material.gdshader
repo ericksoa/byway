@@ -11,6 +11,10 @@ uniform bool emit_on=false;
 uniform bool flip_y=false;
 uniform bool clamped=false;
 uniform bool glazing=false;
+uniform bool tower=false;
+uniform float night=0.;
+uniform sampler2D stone_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D glass_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool painted=false;
 uniform bool scatter=false;
 uniform vec2 tiling=vec2(1.);
@@ -48,6 +52,18 @@ void fragment(){
   vec3 fine=texture(relief,q).xyz*2.-1.;
   fine.y=-fine.y;
   NORMAL=normalize(n*max(.4,fine.z)+.72*len*(fine.x*tangent+fine.y*bitangent));
+ }
+ if(tower) {
+  // The browser uses onBeforeCompile to dress broad vertical tower
+  // faces. Keep its measured UV scales and exclude roofs and spires.
+  float vertical=1.-smoothstep(.015,.18,abs((mat3(INV_VIEW_MATRIX)*NORMAL).y));
+  float glass=1.-smoothstep(.04,.14,COLOR.r);
+  vec2 uv=vec2(UV.x,1.-UV.y);
+  vec3 detail=mix(texture(stone_facade,uv).rgb,texture(glass_facade,uv).rgb,glass);
+  ALBEDO=mix(ALBEDO,max(vec3(.4),ALBEDO*1.38)*detail,vertical);
+  ROUGHNESS=mix(ROUGHNESS,.20,glass*vertical);
+  float lit=step(.68,fract(sin(dot(floor(UV*5.),vec2(34.7,13.2)))*47366.42));
+  EMISSION+=lit*night*vertical*detail*vec3(1.4,1.1,.7);
  }
  if(glazing) {
   float window=1.-smoothstep(.25,.52,data.g);

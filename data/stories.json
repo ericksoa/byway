@@ -122,14 +122,18 @@
   "sf-monterey": [
     {
       "at": 0,
-      "title": "San Francisco",
-      "history": "Imagine your first glimpse of San Francisco in 1898. If you came by ferry, you’d be heading for a clock tower rising two hundred and forty-five feet over Market Street. The Ferry Building opened that July, decades before the Bay Bridge and the Golden Gate Bridge opened.",
-      "food": "If you’re hungry in San Francisco, try the waterfront on a Saturday. The Ferry Plaza Farmers Market has brought local growers and city cooks together since 1993. Among the shoppers picking out fruit and vegetables, you might recognize the chef from last night’s dinner.",
-      "economy": "As you set out by car, think what the automobile did to the Ferry Building. Bridge traffic thinned the passenger crowds until offices took over much of the terminal. In 2003, a four-year restoration gave the long, skylit hall a new business as a marketplace.",
+      "title": "Union Square and Powell Street",
+      "history": "Here’s how Union Square got its name. In eighteen sixty, San Franciscans gathered here to rally for the Union. Now, look down at Powell Street. Between each pair of rails, there’s a narrow slot. A steel cable runs underneath, and that’s what pulls the cable cars up the hill.",
+      "food": "Just south of Union Square, on Ellis Street, there’s a steakhouse called John’s Grill. It opened in nineteen oh eight, only two years after the earthquake. You can still walk in for a steak and hear live jazz upstairs.",
+      "economy": "A cable car going uphill on Powell Street gets its power from a building several blocks away. The cable runs in a loop, over nine thousand feet long. One powerhouse keeps the whole line moving, even when a car lets go of the cable to stop.",
       "sources": [
-        "https://www.ferrybuildingmarketplace.com/about/",
-        "https://www.ferrybuildingmarketplace.com/farmers-market/"
-      ]
+        "https://ohp.parks.ca.gov/ListedResources/Detail/623",
+        "https://www.sfmta.com/routes/powellhyde-cable-car",
+        "https://www.cablecarmuseum.org/mechanical.html",
+        "https://www.cablecarmuseum.org/the-cables.html",
+        "https://www.johnsgrill.com/"
+      ],
+      "reverseAt": 0.998
     },
     {
       "at": 0.24,
@@ -191,20 +195,23 @@
   "sf-oakland": [
     {
       "at": 0,
-      "title": "San Francisco waterfront",
-      "history": "Picture San Francisco from the deck of a ferry in 1898. The new clock tower at the foot of Market Street stood two hundred and forty-five feet tall. For generations of travelers, that tower was the front door to the city.",
-      "food": "If you like to see what local chefs buy for dinner, try a Saturday morning at the Ferry Building. The farmers market spills out onto both sides of the building, with over a hundred vendors and a cooking demonstration down by the bay.",
-      "economy": "A commuter building can have a second life. As cars took over the bay crossing, the Ferry Building lost passengers and its great hall filled with offices. A restoration brought the waterfront back to small shopkeepers and food producers.",
+      "title": "Union Square and Powell Street",
+      "history": "Here’s how Union Square got its name. In eighteen sixty, San Franciscans gathered here to rally for the Union. Now, look down at Powell Street. Between each pair of rails, there’s a narrow slot. A steel cable runs underneath, and that’s what pulls the cable cars up the hill.",
+      "food": "Just south of Union Square, on Ellis Street, there’s a steakhouse called John’s Grill. It opened in nineteen oh eight, only two years after the earthquake. You can still walk in for a steak and hear live jazz upstairs.",
+      "economy": "A cable car going uphill on Powell Street gets its power from a building several blocks away. The cable runs in a loop, over nine thousand feet long. One powerhouse keeps the whole line moving, even when a car lets go of the cable to stop.",
       "sources": [
-        "https://www.ferrybuildingmarketplace.com/about/",
-        "https://www.ferrybuildingmarketplace.com/farmers-market/"
+        "https://ohp.parks.ca.gov/ListedResources/Detail/623",
+        "https://www.sfmta.com/routes/powellhyde-cable-car",
+        "https://www.cablecarmuseum.org/mechanical.html",
+        "https://www.cablecarmuseum.org/the-cables.html",
+        "https://www.johnsgrill.com/"
       ],
-      "reverseAt": 0.92
+      "reverseAt": 0.977
     },
     {
       "at": 0.14,
       "title": "The western suspension span",
-      "history": "The Bay Bridge opened in November 1936. On this side of the bay, look for four towers and a great concrete anchorage in the middle. The trick was to hang two suspension bridges in a row, each carrying a pair of roadways.",
+      "history": "There’s a reason the Bay Bridge has that huge concrete block in the middle. It anchors the cables of two suspension bridges, joined end to end. Both opened in November of nineteen thirty-six.",
       "food": "Before there was a bridge here, San Francisco had a ferry terminal. Today, on the waterfront beside it, the market changes with the day. Tuesday and Thursday bring smaller lunch markets, while Saturday is the day for a much bigger spread.",
       "economy": "Try putting a price on a bridge in the middle of the Great Depression. The original Bay Bridge cost seventy-seven million dollars. That figure also covered the transit terminal on the San Francisco side, where travelers could change from one connection to the next.",
       "sources": [

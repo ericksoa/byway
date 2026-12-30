@@ -57,7 +57,8 @@ func tree_wells(root: Node3D) -> void:
 	var points := PackedVector2Array()
 	var bounds := Rect2()
 	for obj in root.get_children():
-		if not obj is MeshInstance3D or not str(obj.name).begins_with("canopies"):
+		var broadleaf := str(obj.name).begins_with("broadleaf")
+		if not obj is MeshInstance3D or not (broadleaf or str(obj.name).begins_with("canopies")):
 			continue
 		var data: Array = obj.mesh.surface_get_arrays(0)
 		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
@@ -69,8 +70,6 @@ func tree_wells(root: Node3D) -> void:
 			var a := indices[i]
 			var b := indices[i + 1]
 			var c := indices[i + 2]
-			if uv[a].y < 0.5 or uv[a].y >= 0.75:
-				continue
 			if uv[a].y > uv[c].y:
 				var swap := a
 				a = c
@@ -80,6 +79,16 @@ func tree_wells(root: Node3D) -> void:
 				b = c
 				c = swap
 			if not is_equal_approx(uv[a].y, uv[b].y) or uv[c].y <= uv[a].y:
+				continue
+			if broadleaf:
+				# The middle cell at the foot of the first projection's
+				# central depth grid straddles the trunk.
+				if absf(uv[a].y - .75) > .002:
+					continue
+				var midpoint := fposmod((uv[a].x + uv[b].x) * 2.0, 1.0)
+				if absf(midpoint - .5) > .01:
+					continue
+			elif uv[a].y < .5 or uv[a].y >= .75:
 				continue
 			var p: Vector3 = obj.transform * ((xyz[a] + xyz[b]) * 0.5)
 			var point := Vector2(p.x, p.z)
