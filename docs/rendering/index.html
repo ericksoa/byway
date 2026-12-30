@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · Rendering comparison</title>
+  <style>
+    :root {
+      background: #101613;
+      color: #fff9ef;
+      font:
+        16px system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    body {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 3vw;
+    }
+    h1 {
+      font:
+        normal clamp(30px, 4.4vw, 56px) Georgia,
+        serif;
+      letter-spacing: -1.3px;
+      margin: 14px 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 18px;
+    }
+    figure {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      margin: 0;
+      overflow: hidden;
+      border-radius: 17px;
+      --split: 50%;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure:after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      border-left: 2px solid white;
+      pointer-events: none;
+    }
+    span {
+      position: absolute;
+      background: #101613cf;
+      top: 16px;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    #left {
+      left: 16px;
+    }
+    #right {
+      right: 16px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #ffffff29;
+      border-radius: 24px;
+      background: #202621;
+      padding: 9px 16px;
+    }
+    button[aria-pressed='true'] {
+      background: #ffb45f;
+      color: #18201d;
+    }
+    p {
+      color: #cbd3cd;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    input {
+      width: 100%;
+      margin: 20px 0 4px;
+      accent-color: #ffb45f;
+    }
+  </style>
+  <header>
+    <h1>Byway · Rendering comparison</h1>
+    <select id="scene" aria-label="Route scene">
+      <option value="seattle">Downtown Seattle</option>
+      <option value="forest">Cascade Foothills</option>
+      <option value="coast">Pacific Coast Highway</option>
+    </select>
+  </header>
+  <nav></nav>
+  <figure>
+    <img id="after" alt="After the selected rendering pass" />
+    <img id="before" alt="Before the selected rendering pass" />
+    <span id="left">Before</span><span id="right">After</span>
+  </figure>
+  <input type="range" value="50" aria-label="Reveal before and after" />
+  <p>
+    Drag to compare the same camera position. Each step includes the previous changes. The measurements
+    cover a short moving sequence at 1280 × 720 in Chrome on an Apple M2 Pro, capped at 60 fps.
+  </p>
+  <p>
+    Map: <a style="color: inherit" href="https://opencities.dev">OpenCities</a>, ©
+    <a style="color: inherit" href="https://www.openstreetmap.org/copyright"
+      >OpenStreetMap contributors</a
+    >, data under the
+    <a style="color: inherit" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Seattle
+    streets include Seattle Department of Transportation sign records. See the project credits for the
+    other sources.
+  </p>
+  <script>
+    const metrics = [
+      { forest: { fps: 60, p95: 16.7 }, seattle: { fps: 60, p95: 16.8 }, coast: { fps: 60, p95: 16.7 } },
+      { forest: { fps: 60, p95: 16.7 }, seattle: { fps: 60, p95: 16.7 }, coast: { fps: 60, p95: 16.8 } },
+      { forest: { fps: 60, p95: 16.7 }, seattle: { fps: 60, p95: 16.7 }, coast: { fps: 60, p95: 16.7 } },
+      { forest: { fps: 60, p95: 16.7 }, seattle: { fps: 60, p95: 16.8 }, coast: { fps: 60, p95: 16.8 } },
+      { forest: { fps: 60, p95: 16.7 }, seattle: { fps: 60, p95: 16.8 }, coast: { fps: 60, p95: 16.8 } },
+      { forest: { fps: 60, p95: 16.8 }, seattle: { fps: 60, p95: 16.8 }, coast: { fps: 60, p95: 16.7 } },
+    ]
+    const scenes = document.querySelector('select'),
+      split = document.querySelector('input')
+    const labels = [
+      'All changes',
+      '1 · Light shafts',
+      '2 · Materials',
+      '3 · Reflections',
+      '4 · Haze',
+      '5 · Lens',
+    ]
+    let choice = 0
+    function show() {
+      const scene = scenes.value
+      const a = Math.max(0, choice - 1),
+        b = choice || 5
+      document.getElementById('before').src = a + '-' + scene + '.jpg'
+      document.getElementById('after').src = b + '-' + scene + '.jpg'
+      document.getElementById('left').textContent = 'Before · ' + metrics[a][scene].fps + ' fps'
+      document.getElementById('right').textContent = 'After · ' + metrics[b][scene].fps + ' fps'
+      document
+        .querySelectorAll('button')
+        .forEach((el, i) => el.setAttribute('aria-pressed', i === choice))
+    }
+    labels.forEach((label, i) => {
+      const button = document.createElement('button')
+      button.textContent = label
+      button.onclick = () => {
+        choice = i
+        scenes.value = ['seattle', 'seattle', 'forest', 'coast', 'coast', 'seattle'][i]
+        show()
+      }
+      document.querySelector('nav').append(button)
+    })
+    split.oninput = () =>
+      document.querySelector('figure').style.setProperty('--split', split.value + '%')
+    scenes.onchange = show
+    show()
+  </script>
+</html>

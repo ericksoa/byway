@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121916" />
+    <title>Byway · Scenic drives</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" href="/seattle.webp" as="image" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="landscape"></div>
+    <div id="world"></div>
+    <div id="shade"></div>
+    <div id="page">
+      <header>
+        <div class="brand"><img src="/mark.svg" alt="" />Byway</div>
+        <div class="tools">
+          <button class="glass pill" id="explore" aria-label="Explore drives">
+            <i data-icon="Route"></i><span>Explore drives</span>
+          </button>
+          <button class="glass circle" id="sound" aria-label="Mute sound" title="Mute sound">
+            <i data-icon="Volume2"></i>
+          </button>
+          <button class="glass circle" id="full" aria-label="Full screen" title="Full screen">
+            <i data-icon="Maximize"></i>
+          </button>
+          <button class="glass circle" id="settings" aria-label="Settings" title="Settings">
+            <i data-icon="Settings"></i>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="glass planner" aria-label="Route planner">
+          <h1>Plan your drive</h1>
+          <div id="places">
+            <div class="place">
+              <label for="from"><span class="origin"></span><span>From</span></label>
+              <input
+                id="from"
+                value="Seattle, WA"
+                autocomplete="off"
+                placeholder="Starting point"
+                maxlength="180"
+              />
+            </div>
+            <div class="place">
+              <label for="to"><i data-icon="MapPin"></i><span>To</span></label>
+              <input
+                id="to"
+                value="Snoqualmie Falls, WA"
+                placeholder="Where to?"
+                autocomplete="off"
+                maxlength="180"
+              />
+            </div>
+            <button id="swap" class="circle small" title="Swap places" aria-label="Swap places">
+              <i data-icon="ArrowUpDown"></i>
+            </button>
+            <div id="suggest" hidden></div>
+          </div>
+          <button class="map" id="overview" title="Expand route map" aria-label="Expand route map">
+            <canvas id="atlas"></canvas><span class="expand"><i data-icon="Expand"></i></span>
+          </button>
+          <div id="stats">
+            <span><i data-icon="Route"></i><span id="dist"></span></span>
+            <span><i data-icon="Clock3"></i><span id="time"></span></span>
+            <span><i data-icon="Milestone"></i><span id="road"></span></span>
+          </div>
+          <div id="guide">
+            <span class="voiceIcon"><i data-icon="AudioLines"></i></span><span>Audio guide</span>
+            <label class="selectWrap"
+              ><select id="topic" aria-label="Audio guide topic">
+                <option value="history">History</option>
+                <option value="food">Food</option>
+                <option value="economy">Economy</option>
+                <option value="off">Off</option></select
+              ><i data-icon="ChevronDown"></i
+            ></label>
+          </div>
+          <div id="error" role="alert" hidden></div>
+          <button class="go" id="start"><i data-icon="Play"></i><span>Start drive</span></button>
+        </section>
+        <div id="scene">
+          <div class="scenicTitle">
+            <span><i data-icon="MapPin"></i><span id="sceneName">Seattle, Washington</span></span>
+            <div class="sceneMeta">
+              <i data-icon="Sunset"></i><span>Golden hour</span><b></b
+              ><span id="coords">47.61° N &nbsp; 122.33° W</span>
+            </div>
+          </div>
+          <div class="arrows">
+            <button
+              class="circle glass"
+              id="prev"
+              title="Previous scenic drive"
+              aria-label="Previous scenic drive"
+            >
+              <i data-icon="ChevronLeft"></i></button
+            ><button
+              class="circle glass"
+              id="next"
+              title="Next drive, San Francisco"
+              aria-label="Next scenic drive"
+            >
+              <i data-icon="ChevronRight"></i>
+            </button>
+          </div>
+        </div>
+      </main>
+      <section id="driving" hidden>
+        <div id="navigation" class="glass">
+          <button id="back" class="circle small" title="End drive" aria-label="End drive">
+            <i data-icon="ArrowLeft"></i>
+          </button>
+          <div><strong id="currentRoad"></strong><small id="towards"></small></div>
+        </div>
+        <div id="story" class="glass" hidden>
+          <button id="reader" title="Read chapter"><i data-icon="AudioLines"></i><span></span></button>
+          <button id="replay" aria-label="Replay chapter" title="Replay chapter">
+            <i data-icon="RotateCcw"></i>
+          </button>
+        </div>
+        <button
+          id="sign"
+          hidden
+          aria-label="Inspect road sign and sources"
+          title="Inspect sign and sources"
+        ></button>
+        <div id="speed" class="glass"><strong>0</strong><small>MPH</small></div>
+        <button class="glass map" id="mini" title="Open road atlas" aria-label="Open road atlas">
+          <canvas></canvas><span class="expand"><i data-icon="Expand"></i></span>
+        </button>
+        <div id="controls" class="glass">
+          <button id="play" class="circle" aria-label="Pause" title="Pause">
+            <i data-icon="Pause"></i>
+          </button>
+          <div class="tripProgress">
+            <div><span id="elapsed"></span><span id="left"></span></div>
+            <input type="range" min="0" max="10000" value="0" id="seek" aria-label="Drive progress" />
+          </div>
+          <button id="rate" title="Change simulation speed">1×</button>
+          <button id="record" title="Record drive" aria-label="Record drive">
+            <i data-icon="CircleDot"></i>
+          </button>
+          <button id="view" aria-label="Change camera" title="Change camera">
+            <i data-icon="Video"></i>
+          </button>
+        </div>
+      </section>
+      <footer><button id="credit">Map data &amp; credits</button><span id="source"></span></footer>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <dialog id="modal">
+      <div class="modalHead">
+        <h2></h2>
+        <button class="circle small" id="close" aria-label="Close"><i data-icon="X"></i></button>
+      </div>
+      <section id="content"></section>
+    </dialog>
+    <template id="prefs">
+      <div class="row">
+        Distance units<select id="units" aria-label="Distance units">
+          <option value="mi">Miles</option>
+          <option value="km">Kilometers</option>
+        </select>
+      </div>
+      <div class="row">Audio guide<select id="guidePref" aria-label="Narration topic"></select></div>
+      <div class="row">
+        Road ambience<input
+          type="range"
+          id="ambient"
+          aria-label="Road ambience"
+          min="0"
+          max="100"
+          value="40"
+        />
+      </div>
+      <div class="row">
+        Narrator<select id="narrator" aria-label="Narrator">
+          <option value="standard">Standard</option>
+          <option value="eleven">ElevenLabs</option>
+        </select>
+      </div>
+      <p id="voiceNote"></p>
+      <div class="row">
+        Graphics<select id="graphics" aria-label="Graphics on next drive">
+          <option value="5">Cinematic</option>
+          <option value="4">Deep focus</option>
+          <option value="0">Performance</option>
+        </select>
+      </div>
+      <div class="row">
+        Camera<select id="camera" aria-label="Camera">
+          <option value="0">Driver</option>
+          <option value="1">Chase</option>
+          <option value="2">Aerial</option>
+        </select>
+      </div>
+      <p>
+        During a drive, press Space to pause, C to switch cameras, M to mute, or use the arrow keys to
+        jump along the route.
+      </p>
+    </template>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

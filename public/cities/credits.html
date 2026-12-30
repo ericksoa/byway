@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Map sources · Byway</title>
+  <style>
+    :root { color: #20372f; background: #faf7ed; font: 16px/1.55 system-ui, sans-serif }
+    body { max-width: 640px; margin: auto; padding: 3rem 1.5rem 6rem }
+    h1, h2 { font: 400 3rem/1.1 Georgia, serif; letter-spacing: -.03em }
+    h2 { font-size: 1.8rem; margin-top: 2.5rem }
+    a { color: #12574d; text-underline-offset: .15em }
+    select { display: block; margin: .45rem 0 1rem; padding: .55rem; max-width: 100%; font: inherit; color: inherit }
+    label { font-weight: 600 }
+    li { margin: .75rem 0 }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Byway</a>
+    <h1>Map sources</h1>
+    <p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p>
+    <p>The simulator uses a selection of building footprints, heights, roads, bridges, parks, shorelines, terrain and tree locations. Some dimensions are estimated. OpenCities provides the underlying geography. The simulated views represent an interpretation of the scenery.</p>
+    <p><a href="DATA-LICENSE.md">Data license and notices</a> · <a href="LICENSE" download>OpenCities MIT license</a> · <a href="catalog.json" download>Coverage index</a> · <a href="sources.json" download>Source list</a></p>
+    <h2>Local map data</h2>
+    <p>These downloads contain the map data bundled with Byway. You may reuse and share these adapted datasets under the Open Database License 1.0.</p>
+    <ul id="downloads"></ul>
+    <p>Seattle landmark models use outlines by OpenCities contributors zhou-boxuan (Space Needle, Smith Tower and Columbia Center), SadeekFarhan21 (Rainier Tower) and trxphxle (Seattle Central Library). The simulator joins aligned sections of the Space Needle to smooth its silhouette.</p>
+    <h2>Place credits</h2>
+    <label for="city">City or park</label>
+    <select id="city"></select>
+    <a id="original">Original data on GitHub</a>
+    <ul id="credits"></ul>
+  </main>
+  <script type="module">
+    const [{ places, revision }, sources] = await Promise.all(
+      ['catalog.json', 'sources.json'].map(path => fetch(path).then(r => r.json()))
+    )
+    const byId = id => document.getElementById(id)
+    const city = byId('city')
+    function addLink(list, title, href, description = '') {
+      const line = document.createElement('li')
+      const link = document.createElement('a')
+      link.textContent = title
+      link.href = href
+      line.append(link, description)
+      byId(list).append(line)
+      return link
+    }
+    for (const { id, name, country, local } of places.sort((a,b) => a.name.localeCompare(b.name))) {
+      city.add(new Option(name + ', ' + country, id))
+      if (local) addLink('downloads', name, id.replace('/', '-') + '.json.gz', ' · compressed JSON').download = ''
+    }
+    function showPlace() {
+      const id = location.hash.slice(1)
+      city.value = places.some(p => p.id === id) ? id : 'us/seattle'
+      byId('original').href = 'https://github.com/william-wei-zhu/opencities/tree/' + revision + '/places/' + city.value
+      byId('credits').replaceChildren()
+      for (const source of sources[city.value]) {
+        addLink('credits', source.name, source.url, ' · ' + source.license + ' · ' + source.used)
+      }
+    }
+    city.onchange = () => location.hash = city.value
+    window.onhashchange = showPlace
+    showPlace()
+  </script>
+</body>
+</html>

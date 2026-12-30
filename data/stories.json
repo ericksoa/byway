@@ -1,0 +1,191 @@
+{
+  "seattle-snoqualmie": [
+    {
+      "at": 0,
+      "title": "Pioneer Square",
+      "history": "Imagine you’re walking through downtown Seattle the morning after the great fire of 1889. Most of the wooden business district is gone. As you roll past Pioneer Square today, those brick and stone buildings tell you how the city decided to rebuild.",
+      "food": "Picture the Seattle shoreline before the streets went in. Near today’s Pioneer Square, Coast Salish families could gather shellfish, fish for flounder and catch salmon within a short distance of home. For a sense of the old neighborhood, start with the tide.",
+      "economy": "How would you make money in a gold rush without digging a single hole? In Seattle, you could sell tents. Of roughly a hundred thousand people who headed for the Klondike, some seventy thousand passed through this city to buy supplies for the trip.",
+      "sources": [
+        "https://www.nps.gov/klse/learn/historyculture/index.htm"
+      ]
+    },
+    {
+      "at": 0.11,
+      "title": "Lake Washington",
+      "history": "As you cross Lake Washington, picture the surface nine feet higher. That’s where the water used to be. In 1916, engineers lowered the lake to connect it to Lake Union. The change left canoes stranded and dried up the lake’s old outlet, the Black River.",
+      "food": "A meal of salmon once tied this lake to a river you can barely find today. The Duwamish had a village along the Black River for centuries. When engineers lowered Lake Washington in 1916, the river dried up, cutting families off from traditional fishing grounds.",
+      "economy": "If you’d brought a car here in 1913, you could have paid to put it on the lake’s first automobile ferry. Then came the floating bridge in 1940. With a road straight across the water, commuting between Seattle and the Eastside suddenly got much easier.",
+      "sources": [
+        "https://www.historylink.org/File/686",
+        "https://www.historylink.org/File/313"
+      ]
+    },
+    {
+      "at": 0.31,
+      "title": "Bellevue",
+      "history": "If you’d come to Bellevue in 1925, you might have caught its first strawberry festival. Japanese American farmers made the crop famous. In 1942, the government forced families into incarceration camps. The harvest collapsed, and the festival disappeared for decades.",
+      "food": "Think of a ripe strawberry, warm from the sun. Now imagine getting a whole field of them across a lake before they soften. Bellevue’s Japanese farmers once sent berries to Seattle by ferry. Later, a railcar packed with ice let them ship fruit much farther east.",
+      "economy": "In Bellevue, a refrigerated railcar was once a big investment in the future. In 1932, Japanese farmers formed a growers’ association, bought a car they could cool with ice, and set up a warehouse by the tracks. Suddenly their crops could reach distant markets.",
+      "sources": [
+        "https://www.historylink.org/File/313"
+      ]
+    },
+    {
+      "at": 0.54,
+      "title": "Issaquah Creek",
+      "history": "As you pass Issaquah, there’s a piece of the New Deal still at work by the creek. In 1936, federal workers built a fish hatchery after mining and logging devastated local salmon runs. Today it raises millions of young Chinook and coho.",
+      "food": "Have you ever heard of a salmon that never goes to sea? Here in Issaquah Creek, kokanee are sockeye that spend their whole lives in fresh water. For generations, Indigenous families relied on them both as food and as something valuable to trade.",
+      "economy": "In 1992, Issaquah came close to losing its salmon hatchery. Residents and business owners teamed up to keep it open. Come back on the first weekend of October and you’ll understand the stakes. An entire town holds a festival for the returning fish.",
+      "sources": [
+        "https://www.issaquahfish.org/our-history/"
+      ]
+    },
+    {
+      "at": 0.94,
+      "title": "Snoqualmie Falls",
+      "history": "As you approach Snoqualmie Falls, think of the water and the mist rising from it. This is a sacred place for the Snoqualmie people, central to their creation story. In 1889, the first train to visit the falls carried sightseers here on an excursion.",
+      "food": "There’s a dividing line in the food history of this valley, and you’re almost there. Salmon swimming upriver can’t climb Snoqualmie Falls. Above the falls, Indigenous people gathered edible bulbs, roots and berries on the prairie, and the upper river became a gathering place for trade.",
+      "economy": "You’re close to a power station hidden inside solid rock. Engineers sent water down a pipe eight feet wide to turn four underground waterwheels. At the opening ceremony in 1899, the engineer’s daughter Dorothy pulled the switch. She was eighteen months old.",
+      "sources": [
+        "https://www.historylink.org/File/281",
+        "https://www.snoqualmiefalls.com/history/"
+      ]
+    }
+  ],
+  "seattle-rainier": [
+    {
+      "at": 0,
+      "title": "Pioneer Square",
+      "history": "Imagine you’re walking through downtown Seattle the morning after the great fire of 1889. Most of the wooden business district is gone. As you roll past Pioneer Square today, those brick and stone buildings tell you how the city decided to rebuild.",
+      "food": "Picture the Seattle shoreline before the streets went in. Near today’s Pioneer Square, Coast Salish families could gather shellfish, fish for flounder and catch salmon within a short distance of home. For a sense of the old neighborhood, start with the tide.",
+      "economy": "How would you make money in a gold rush without digging a single hole? In Seattle, you could sell tents. Of roughly a hundred thousand people who headed for the Klondike, some seventy thousand passed through this city to buy supplies for the trip.",
+      "sources": [
+        "https://www.nps.gov/klse/learn/historyculture/index.htm"
+      ]
+    },
+    {
+      "at": 0.2,
+      "title": "Kent Valley",
+      "history": "Ever wonder how a town in Washington ended up with the name of an English county? Around here, the answer is beer. Farmers grew so many hops in this valley that the railroad named its station Kent, after the hop country of England.",
+      "food": "As you travel through Kent, picture a tin of condensed milk. In 1899, a company here packed its first cases. You probably know the name it took later, Carnation. A generation on, this dairy town also claimed to be the lettuce capital of the world.",
+      "economy": "For about a decade, this valley made a fortune on a tiny flower. European crop trouble drove up the price of hops. Farmers shipped them out on flat-bottomed steamboats, and new roads and bridges followed. Then, in 1891, aphids wiped out most of the local crop.",
+      "sources": [
+        "https://www.historylink.org/File/3587"
+      ]
+    },
+    {
+      "at": 0.32,
+      "title": "Puyallup",
+      "history": "Imagine walking down a wooden sidewalk here in the late eighteen hundreds. The first town council in Puyallup had roads to lay out and land to buy. Its very first ordinance? A rule for licensing the places where you could buy a drink.",
+      "food": "You can trace a local tradition back to the fair in Puyallup in 1915. That’s when Fisher introduced its scones here. Picture a golden scone, still warm from the oven, split open and spread with raspberry jam. For generations, that’s been the taste of fair day.",
+      "economy": "What do you plant when insects ruin your best crop? In the Puyallup Valley, growers swapped hops for blackberries and raspberries. A growers’ association formed, and canneries opened. Fruit that might spoil in a few days could now travel all the way around the world.",
+      "sources": [
+        "https://www.puyallupmainstreet.com/about/history/",
+        "https://fisherscones.com/"
+      ]
+    },
+    {
+      "at": 0.55,
+      "title": "Ohop Valley",
+      "history": "Here near Eatonville, a winding creek is a sign of recent work. Scandinavian settlers turned wetlands into pastures in the late eighteen hundreds and straightened miles of Ohop Creek. More than a century later, restoration crews put the bends back into part of the stream.",
+      "food": "Think about two foods this valley can produce, farm produce and salmon. Pastures replaced wetlands here, and straightening Ohop Creek made life harder for fish. Today, the Nisqually Tribe and its partners are bringing back streamside forest and restoring habitat for Chinook salmon.",
+      "economy": "One way to measure the work going into this valley is in acres. Near Eatonville, crews and volunteers replanted more than a hundred and eighty acres of floodplain with native trees and shrubs. The project also helped create a farm campus for local students.",
+      "sources": [
+        "https://nisquallylandtrust.org/our-lands-and-projects/protected-areas/ohop-creek/"
+      ]
+    },
+    {
+      "at": 0.88,
+      "title": "Longmire",
+      "history": "Long before you could drive up to Paradise, travelers were coming to Longmire for the mineral springs. James Longmire had cabins open here by 1889. Ten years later, when Mount Rainier became a national park, this little resort became park headquarters.",
+      "food": "You’ve reached a good place to imagine a rainy afternoon on the mountain. At the National Park Inn, guests can take tea by the library fire. The building began as an annex. It inherited the inn’s name after the original hotel burned down in 1926.",
+      "economy": "If you’d come here in 1906, you’d have found two hotels competing across the road from each other. The Longmire family had the mineral springs. The park wanted competition, so it leased land for a railroad company to build a rival inn.",
+      "sources": [
+        "https://www.nps.gov/mora/planyourvisit/longmire.htm",
+        "https://www.nps.gov/articles/the-national-park-inn.htm",
+        "https://mtrainierguestservices.com/accommodations/national-park-inn/"
+      ]
+    },
+    {
+      "at": 0.94,
+      "title": "Paradise",
+      "history": "These meadows have drawn people for thousands of years. Nisqually, Yakama and other Indigenous communities came here to hunt and gather. Much later, builders raising the rafters of Paradise Inn used yellow cedars that a wildfire had killed and left standing nearby.",
+      "food": "How many people would you expect to find at dinner in an inn with thirty-seven guest rooms? When Paradise Inn opened in 1917, its dining room could seat four hundred. Today you can still order Pacific Northwest steelhead beside a roaring fireplace.",
+      "economy": "Up here, snow sets the length of the business year. Early owners of Paradise Inn had to close for more than half of each year. Even so, by 1920, demand had grown enough for them to add a hundred and four guest rooms.",
+      "sources": [
+        "https://www.nps.gov/articles/paradise-inn-a-history-of-beauty-and-challenge.htm",
+        "https://mtrainierguestservices.com/paradise-inn/"
+      ]
+    }
+  ],
+  "sf-monterey": [
+    {
+      "at": 0,
+      "title": "San Francisco",
+      "history": "Imagine your first glimpse of San Francisco in 1898. If you came by ferry, you’d be heading for a clock tower rising two hundred and forty-five feet over Market Street. The Ferry Building opened that July, decades before the Bay Bridge and the Golden Gate Bridge opened.",
+      "food": "If you’re hungry in San Francisco, try the waterfront on a Saturday. The Ferry Plaza Farmers Market has brought local growers and city cooks together since 1993. Among the shoppers picking out fruit and vegetables, you might recognize the chef from last night’s dinner.",
+      "economy": "As you set out by car, think what the automobile did to the Ferry Building. Bridge traffic thinned the passenger crowds until offices took over much of the terminal. In 2003, a four-year restoration gave the long, skylit hall a new business as a marketplace.",
+      "sources": [
+        "https://www.ferrybuildingmarketplace.com/about/",
+        "https://www.ferrybuildingmarketplace.com/farmers-market/"
+      ]
+    },
+    {
+      "at": 0.24,
+      "title": "Half Moon Bay",
+      "history": "Here’s a local story about the road you’re on. In the nineteen thirties, two brothers hauled a wagon of pumpkins along Highway One. They’d grown them for their pigs. When a motorist offered to buy a few, the Arata brothers made a quarter and found a new market.",
+      "food": "Picture an autumn farm stand in Half Moon Bay. The pumpkins out front might be big enough to sit on. But look behind them for the other local prize, Brussels sprouts. At the farm stand you can buy them still clinging to their long, thick stalks.",
+      "economy": "Around Half Moon Bay, a single pumpkin can draw a family to the farm. Once you arrive, you might take a train ride, buy a slice of pie, and leave with a jar of local jam. A whole day out grows around the harvest.",
+      "sources": [
+        "https://www.visithalfmoonbay.org/articles/6-spirited-pumpkin-patches-half-moon-bay-ditch-supermarket-these-charming-country-patches",
+        "https://www.visithalfmoonbay.org/events/half-moon-bay-art-pumpkin-festival"
+      ]
+    },
+    {
+      "at": 0.41,
+      "title": "Pigeon Point",
+      "history": "At Pigeon Point, picture a lighthouse keeper lighting five wicks at sunset in November 1872. Lard oil fed the flame. More than a thousand glass prisms helped send the light out to sea. Today, an automated beacon does the work from the same headland.",
+      "food": "A short way inland, the kitchen at Duarte’s Tavern in Pescadero keeps a handwritten recipe book. Emma Duarte started baking pies in the nineteen thirties. Three decades later, Ron and Lynn began experimenting with the dish you might know them for, cream of artichoke soup.",
+      "economy": "In nearby Pescadero, you could once get a haircut and a drink at the same business. Frank Duarte opened his barbershop and saloon in 1894. Four generations in, the family runs a tavern that buys local fish and grows vegetables behind the restaurant.",
+      "sources": [
+        "https://www.parks.ca.gov/?page_id=533",
+        "https://duartestavern.com/"
+      ]
+    },
+    {
+      "at": 0.63,
+      "title": "Santa Cruz",
+      "history": "Long before you could ride a roller coaster beside the sea in Santa Cruz, the attraction was a bath. A public bathhouse opened near the river mouth in 1865. Visitors came for the supposed healing powers of salt water. The wooden Giant Dipper arrived in 1924.",
+      "food": "If you’re trying to choose a flavor at Marianne’s Ice Cream, you’ve got company. This Santa Cruz shop has more than two hundred and fifty recipes. It opened in 1947, and its founders put their daughters’ names together to name the shop. Mary and Anne.",
+      "economy": "What would you do if a new amusement park opened just forty miles from yours? In the seventies, the Santa Cruz Boardwalk traded a favorite roller coaster for a log ride. The owners wanted to give families a reason to keep coming to the beach.",
+      "sources": [
+        "https://beachboardwalk.com/history/",
+        "https://beachboardwalk.com/history-timeline/",
+        "https://mariannesicecream.com/",
+        "https://mariannesicecream.com/about/"
+      ]
+    },
+    {
+      "at": 0.79,
+      "title": "Watsonville",
+      "history": "If you’ve ever raised a glass of sparkling cider, you may know a Watsonville family by name. Luigi Martinelli left Switzerland dreaming of California gold. He ended up farming here instead. His younger brother turned apples from the farm into a cider business in 1868.",
+      "food": "What gives Watsonville’s famous apple juice that little bite? One apple in the blend is the Newtown Pippin. At Martinelli’s, workers still sort the fruit by hand before grinding it to a pulp. Then a cold press squeezes out the juice.",
+      "economy": "Here in Watsonville, a cider maker spotted an opportunity as cities began banning alcohol. With help from a Berkeley professor, Martinelli’s adapted a canning technique to preserve unfermented juice in bottles. During Prohibition, its sparkling cider even stood in for champagne on movie sets.",
+      "sources": [
+        "https://www.martinellis.com/about/",
+        "https://www.martinellis.com/about/history/"
+      ]
+    },
+    {
+      "at": 0.94,
+      "title": "Monterey Bay",
+      "history": "When you visit the Monterey Bay Aquarium, you’re standing on the site of a sardine cannery. It opened in 1916 and grew to be the largest on Cannery Row. After the sardine fishery collapsed in the early fifties, the factory switched to packing squid.",
+      "food": "Ever wondered where that little guide to sustainable seafood came from? Here in Monterey, an aquarium exhibit about fishing and fish farming inspired a tool you could take to dinner. Seafood Watch put its recommendations online and into a guide small enough for your pocket.",
+      "economy": "You can trace a remarkable change in Monterey’s economy to one waterfront address. The old Hovden cannery closed in 1973. Eleven years later, the aquarium opened on the same site. More than ten thousand people walked through the doors on its very first day.",
+      "sources": [
+        "https://www.montereybayaquarium.org/about-us/about-the-aquarium/our-history"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/mark.svg">
+  <title>Street signs · Byway</title>
+  <style>
+    :root { color: #20372f; background: #faf7ed; font: 16px/1.55 system-ui,sans-serif }
+    body { max-width: 640px; margin: auto; padding: 3rem 1.5rem 5rem }
+    h1,h2 { font: 400 3rem/1.1 Georgia,serif; letter-spacing: -.03em }
+    h2 { font-size: 1.8rem; margin-top: 2.5rem }
+    a { color: #12574d; text-underline-offset: .15em }
+    li { margin: .5rem 0 }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Byway</a>
+    <h1>Street signs</h1>
+    <p>Byway draws signs from map and inventory records. The graphics, mounting heights and missing dimensions are approximations. Sign records can be incomplete or out of date. Use posted signs on the road for actual driving.</p>
+    <h2>Seattle sign inventory</h2>
+    <p>The <a href="https://www.arcgis.com/home/item.html?id=f4ba1c9fd5ac43edadf6565835269b51">City of Seattle, Seattle Department of Transportation</a> publishes the locations, descriptions and inventory IDs of street signs. The version used here was updated <time id="date"></time>.</p>
+    <p>This extract covers selected in-service signs in central Seattle. It keeps a sign only when its type, text and compass direction are clear. Each street blade can have a different label on either side. The simulator converts compass directions to angles, dimensions to meters and arrow descriptions to arrow symbols.</p>
+    <p>For example, <a href="https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/SDOT_Street_Signs/FeatureServer/1/query?where=UNITID%3D%27SGN-197710%27&amp;outFields=UNITID,SIGNTYPE,FACING,TEXT,SIGNSZ,COLOR1,CURRENT_STATUS&amp;outSR=4326&amp;f=pjson">SGN-197710</a> has two faces labeled “5th Ave N.” The city provides the data without any warranty of accuracy, including sign location or labeling.</p>
+    <p><a href="seattle-sdot.json.gz" download>Download the Seattle sign inventory extract</a> · <a href="https://www.seattle.gov/Documents/Departments/SeattleGovPortals/CityServices/OpenDataPolicyV1.pdf">Seattle open data policy</a></p>
+    <h2>Intersection names</h2>
+    <p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p>
+    <p>OpenCities supplies street names, road directions and the location of each crossing. On divided roads, it can combine several nodes and retain the lowest OpenStreetMap node ID. The simulator estimates where a street sign might stand near the crossing. These records do not confirm the presence of a physical sign.</p>
+    <p>Download the bundled intersection data under the Open Database License 1.0.</p>
+    <ul>
+      <li><a href="us-seattle.json.gz" download>Seattle</a></li>
+      <li><a href="us-bellevue.json.gz" download>Bellevue</a></li>
+      <li><a href="us-san-francisco.json.gz" download>San Francisco</a></li>
+      <li><a href="us-daly-city.json.gz" download>Daly City</a></li>
+    </ul>
+    <a href="catalog.json" download>Coverage and source revision</a> · <a href="/cities/credits.html">Full map credits and license notices</a>
+  </main>
+  <script type="module">
+    const { date } = await (await fetch('catalog.json')).json()
+    const time = document.getElementById('date')
+    time.dateTime = date
+    time.textContent = new Date(date).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'long', timeZone: 'UTC' })
+  </script>
+</body>
+</html>

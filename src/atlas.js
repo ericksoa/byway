@@ -1,0 +1,522 @@
+import { VectorTile } from '@mapbox/vector-tile'
+import { PbfReader } from 'pbf'
+
+// Tiles stay in Web Mercator until the final draw. Canvas sizes, labels and
+// stroke weights are CSS pixels so road numbers stay legible on a small HUD.
+const maps = new WeakMap()
+const tileCache = new Map()
+const paper = '#f4ecd3',
+  ink = '#293534',
+  sea = '#99cdd5'
+const red = '#ed482b'
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
+const project = ([lon, lat]) => [
+  (lon + 180) / 360,
+  (1 - Math.asinh(Math.tan((clamp(lat, -85.05, 85.05) * Math.PI) / 180)) / Math.PI) / 2,
+]
+const index = fetch('/atlas/index.json')
+  .then((r) => r.json())
+  .catch(() => ({ excerpts: [] }))
+let planet
+
+async function getTile(z, x, y, local) {
+  const id = [z, x, y].join('-')
+  if (tileCache.has(id)) return tileCache.get(id)
+  const request = (async () => {
+    let url = `/atlas/${id}.pbf.gz`
+    if (!local) {
+      planet ??= fetch('https://tiles.openfreemap.org/planet', { signal: AbortSignal.timeout(8000) })
+        .then((r) => r.json())
+        .then((data) => data.tiles[0])
+        .catch(() => {
+          planet = null
+        })
+      const template = await planet
+      if (!template) throw Error('Atlas offline')
+      url = template.replace('{z}', z).replace('{x}', x).replace('{y}', y)
+    }
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) })
+    if (!r.ok) throw Error('Tile unavailable')
+    let bytes = new Uint8Array(await r.arrayBuffer())
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer())
+    }
+    return prepare(new VectorTile(new PbfReader(bytes)).layers)
+  })().catch(() => {
+    tileCache.delete(id)
+  })
+  if (tileCache.size >= 110) tileCache.delete(tileCache.keys().next().value)
+  tileCache.set(id, request)
+  return request
+}
+
+const styles = {
+  urban: ['#efdfbe'],
+  park: ['#c8d8ab'],
+  wood: ['#aec798'],
+  grass: ['#c1d7a4'],
+  water: [sea, '#75b2bd', 0.7],
+  waterway: [null, '#83bfc9', 1.25],
+  ferry: [null, '#547f94', 0.8],
+  boundary: [null, '#a98981', 0.7],
+  minor: [null, '#fffcf4', 0.85],
+  tertiary: [null, '#b2a487', 1.3, '#fffef2', 0.85],
+  secondary: [null, '#ba9c78', 1.9, '#fff8db', 1.2],
+  primary: [null, '#ba884b', 2.3, '#f9d279', 1.5],
+  trunk: [null, '#c16e4c', 2.65, '#ffd570', 1.6],
+  motorway: [null, '#bf644b', 3.05, '#ffd578', 1.6],
+}
+function prepare(layers) {
+  const paths = {},
+    labels = []
+  for (const layerName of [
+    'landuse',
+    'landcover',
+    'park',
+    'water',
+    'waterway',
+    'boundary',
+    'transportation',
+    'place',
+    'water_name',
+    'transportation_name',
+  ]) {
+    const layer = layers[layerName]
+    if (!layer) continue
+    for (let i = 0; i < layer.length; i++) {
+      const f = layer.feature(i),
+        p = f.properties,
+        kind = p.class
+      let key = layerName
+      if (key === 'place' || key === 'water_name') {
+        const rank =
+          { city: 2, town: 3, village: 5, suburb: 8, hamlet: 9 }[kind] || (key === 'water_name' ? 6 : 0)
+        const name = p['name:en'] || p.name
+        if (!rank || !name || f.type !== 1) continue
+        const pt = f.loadGeometry()[0][0]
+        labels.push({ name, rank: rank + (p.rank || 0) * 0.01, kind, x: pt.x, y: pt.y })
+        continue
+      }
+      if (key === 'transportation_name') {
+        if (
+          f.type !== 2 ||
+          !p.ref ||
+          p.ref.length > 4 ||
+          !['motorway', 'trunk', 'primary'].includes(kind)
+        )
+          continue
+        const interstate = p.network === 'us-interstate'
+        const ref = String(p.ref).split(';')[0]
+        if (!interstate && /^I[- ]/.test(ref)) continue
+        for (const line of f.loadGeometry()) {
+          for (const t of [0.5, 0.2, 0.8]) {
+            const { x, y } = line[Math.floor(line.length * t)]
+            labels.push({ ref, interstate, x, y, rank: interstate ? 1 : 4 })
+          }
+        }
+        continue
+      }
+      if (key === 'landuse') {
+        if (!['residential', 'neighbourhood', 'suburb', 'commercial', 'industrial'].includes(kind))
+          continue
+        key = 'urban'
+      }
+      if (key === 'landcover' || key === 'transportation') key = kind
+      if (!Object.hasOwn(styles, key)) continue
+      if (key === 'boundary' && !(p.admin_level <= 6)) continue
+      const path = (paths[key] ??= new Path2D())
+      for (const line of f.loadGeometry()) {
+        path.moveTo(line[0].x, line[0].y)
+        for (let j = 1; j < line.length; j++) path.lineTo(line[j].x, line[j].y)
+        if (f.type === 3) path.closePath()
+      }
+    }
+  }
+  return { paths, labels }
+}
+
+function paintTile(ctx, tile, x, y, size, labels, dpr) {
+  const scale = size / 4096 // OpenMapTiles extent
+  const pixel = (pos) => Math.round(pos * dpr) / dpr
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(pixel(x), pixel(y), pixel(x + size) - pixel(x), pixel(y + size) - pixel(y))
+  ctx.clip()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+  for (const [key, [fill, stroke, weight, inner, width]] of Object.entries(styles)) {
+    const shape = tile.paths[key]
+    if (!shape) continue
+    if (fill) {
+      ctx.fillStyle = fill
+      ctx.fill(shape)
+    }
+    if (stroke) {
+      if (key === 'boundary' || key === 'ferry') ctx.setLineDash([4 / scale, 3 / scale])
+      ctx.strokeStyle = stroke
+      ctx.lineWidth = weight / scale
+      ctx.stroke(shape)
+      ctx.setLineDash([])
+    }
+    if (inner) {
+      ctx.strokeStyle = inner
+      ctx.lineWidth = width / scale
+      ctx.stroke(shape)
+    }
+  }
+  ctx.restore()
+  for (const l of tile.labels) {
+    if (l.x >= 0 && l.x < 4096 && l.y >= 0 && l.y < 4096)
+      labels.push({ ...l, x: x + l.x * scale, y: y + l.y * scale })
+  }
+}
+
+function shield(ctx, { x, y, interstate, ref }, scale) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+  const half = Math.max(9, ref.length * 3 + 2)
+  ctx.beginPath()
+  if (interstate) {
+    ctx.moveTo(-half, -8)
+    ctx.lineTo(0, -9)
+    ctx.lineTo(half, -8)
+    ctx.bezierCurveTo(half + 1, 1, half - 1, 7, 0, 10)
+    ctx.bezierCurveTo(1 - half, 7, -half - 1, 1, -half, -8)
+    ctx.closePath()
+  } else ctx.ellipse(0, 0, half, 7, 0, 0, 2 * Math.PI)
+  ctx.strokeStyle = interstate ? '#fffdf2' : '#897e63'
+  ctx.lineWidth = interstate ? 2 : 1.6
+  ctx.stroke()
+  ctx.fillStyle = interstate ? '#234973' : '#fffdf2'
+  ctx.fill()
+  if (interstate) {
+    ctx.clip()
+    ctx.fillStyle = '#cc4632'
+    ctx.fillRect(-14, -10, 28, 5.3)
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(-14, -5.2, 28, 0.8)
+  }
+  ctx.font = 'bold 9.5px Arial'
+  ctx.fillStyle = interstate ? 'white' : ink
+  ctx.fillText(ref, 0, interstate ? 1.5 : 0.5)
+  ctx.restore()
+}
+
+// Reserve a narrow corridor so type cannot obscure a bend. Many long routes
+// have thousands of points, so deduplicate samples into a small screen grid.
+function routeMask(points, w, h) {
+  const pitch = 5,
+    cols = Math.ceil(w / pitch),
+    rows = Math.ceil(h / pitch)
+  const grid = new Uint8Array(cols * rows)
+  let [px, py] = points[0]
+  for (const [x, y] of points) {
+    if (Math.min(px, x) < w && Math.max(px, x) >= 0 && Math.min(py, y) < h && Math.max(py, y) >= 0) {
+      const steps = Math.min(cols + rows, Math.ceil(Math.hypot(x - px, y - py) / pitch))
+      for (let i = 1; i <= steps; i++) {
+        const u = Math.floor((px + ((x - px) * i) / steps) / pitch)
+        const v = Math.floor((py + ((y - py) * i) / steps) / pitch)
+        if (u >= 0 && u < cols && v >= 0 && v < rows) grid[v * cols + u] = 1
+      }
+    }
+    px = x
+    py = y
+  }
+  return (x, y, bw, bh) => {
+    for (let row = Math.floor((y - bh / 2) / pitch); row < (y + bh / 2) / pitch; row++) {
+      for (let col = Math.floor((x - bw / 2) / pitch); col < (x + bw / 2) / pitch; col++) {
+        if (grid[row * cols + col]) return true
+      }
+    }
+    return false
+  }
+}
+
+function annotate(ctx, { w, h, points, from, to }, labels) {
+  const overlapsRoute = routeMask(points, w, h)
+  const factor = clamp(w / 460, 0.92, 1.23)
+  const names = new Set(),
+    boxes = []
+  const first = points[0],
+    last = points.at(-1)
+  const reserve = (x, y, w, h) => boxes.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2])
+  const fits = (x, y, bw, bh) =>
+    x >= bw / 2 &&
+    x <= w - bw / 2 &&
+    y >= bh / 2 &&
+    y <= h - bh / 2 &&
+    boxes.every(([l, t, r, b]) => x + bw / 2 < l || x - bw / 2 > r || y + bh / 2 < t || y - bh / 2 > b)
+  const text = (name, x, y, fill) => {
+    ctx.strokeStyle = '#fff9e8ef'
+    ctx.lineWidth = 3.1
+    ctx.strokeText(name, x, y)
+    ctx.fillStyle = fill
+    ctx.fillText(name, x, y)
+  }
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  reserve(...first, 17 * factor, 17 * factor)
+  reserve(last[0], last[1] - 10 * factor, 25 * factor, 30 * factor)
+  for (const [[x, y], place, pin] of [
+    [first, from, false],
+    [last, to, true],
+  ]) {
+    const name = (place?.name || place || '').split(',')[0]
+    if (!name || x < 0 || x > w || y < 0 || y > h) continue
+    ctx.font = `bold ${14 * factor}px Georgia, serif`
+    const width = ctx.measureText(name).width + 8
+    if (width >= w) continue
+    const ax = clamp(x, width / 2 + 3, w - width / 2 - 3)
+    const positions = [
+      [ax, y + (pin ? 18 : -20) * factor],
+      [ax, y + (pin ? -40 : 20) * factor],
+      [x + width / 2 + 15 * factor, y],
+      [x - width / 2 - 15 * factor, y],
+    ].filter(([u, v]) => fits(u, v, width, 16 * factor))
+    const pos = positions.find(([u, v]) => !overlapsRoute(u, v, width, 16 * factor)) || positions[0]
+    if (pos) {
+      reserve(...pos, width, 16 * factor)
+      names.add(name)
+      text(name, ...pos, ink)
+    }
+  }
+  labels.sort((a, b) => a.rank - b.rank)
+  for (const l of labels) {
+    const { x, y, name, ref, rank } = l
+    if (names.has(ref || name)) continue
+    if (ref) {
+      if (rank > 1 && overlapsRoute(x, y, 28 * factor, 22 * factor)) continue
+      if (!fits(x, y, 30 * factor, 25 * factor)) continue
+      reserve(x, y, 38 * factor, 30 * factor)
+      names.add(ref)
+      shield(ctx, l, factor)
+      continue
+    }
+    const water = Math.floor(rank) === 6
+    const size = (rank < 3 ? 12.2 : rank < 4 ? 11.1 : 10.5) * factor
+    ctx.font = water ? `italic ${size}px Georgia` : `${rank < 3 ? 'bold ' : ''}${size}px Arial`
+    const width = ctx.measureText(name).width + 10 * factor
+    if (!fits(x, y, width, size + 7) || overlapsRoute(x, y, width, size + 7)) continue
+    reserve(x, y, width, size + 6)
+    names.add(name)
+    text(name, x, y, water ? '#256a81' : ink)
+  }
+  ctx.save()
+  ctx.shadowColor = '#29231566'
+  ctx.shadowBlur = 3
+  ctx.shadowOffsetY = 1
+  ctx.strokeStyle = '#fffef5'
+  ctx.fillStyle = '#1b2c31'
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.arc(...first, 6 * factor, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.translate(...last)
+  ctx.scale(factor, factor)
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.bezierCurveTo(-1, -2, -10, -10, -10, -16)
+  ctx.arc(0, -16, 10, Math.PI, 2 * Math.PI)
+  ctx.bezierCurveTo(10, -10, 1, -2, 0, 0)
+  ctx.fillStyle = red
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(0, -16, 3.6, 0, Math.PI * 2)
+  ctx.fillStyle = 'white'
+  ctx.fill()
+  ctx.restore()
+}
+
+function paint(s) {
+  const { w, h, dpr, points, tiles, scale, base } = s
+  const labels = []
+  const b = base.getContext('2d')
+  b.setTransform(dpr, 0, 0, dpr, 0, 0)
+  b.lineCap = b.lineJoin = 'round'
+  b.fillStyle = paper
+  b.fillRect(0, 0, w, h)
+  for (const { tile, x, y, size } of tiles) paintTile(b, tile, x, y, size, labels, dpr)
+  // Subtle printed grid, anchored to geographic coordinates.
+  const grid = 2 ** Math.round(Math.log2(scale / 95))
+  b.fillStyle = '#5a573513'
+  const [left, top] = s.origin
+  const step = scale / grid
+  for (let x = -left % step; x < w; x += step) b.fillRect(x, 0, 0.8, h)
+  for (let y = -top % step; y < h; y += step) b.fillRect(0, y, w, 0.8)
+  b.beginPath()
+  for (const xy of points) b.lineTo(...xy)
+  const weight = w > 520 ? 5.3 : 4.3
+  b.strokeStyle = '#fffdf2'
+  b.lineWidth = weight + 2.7
+  b.stroke()
+  b.strokeStyle = red
+  b.lineWidth = weight
+  b.stroke()
+  annotate(b, s, labels)
+  blit(s)
+}
+
+function blit({ ctx, base, dpr, screen, progress, heading, offset: [ox, oy] }) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(base, -Math.round(ox * dpr), -Math.round(oy * dpr))
+  if (!progress) return
+  ctx.save()
+  ctx.scale(dpr, dpr)
+  ctx.translate(-ox, -oy)
+  ctx.translate(...screen(progress))
+  ctx.rotate((heading * Math.PI) / 180)
+  ctx.beginPath()
+  ctx.moveTo(0, -12)
+  ctx.lineTo(9, 10)
+  ctx.lineTo(0, 6)
+  ctx.lineTo(-9, 10)
+  ctx.closePath()
+  ctx.lineWidth = 2.5
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = 'white'
+  ctx.fillStyle = '#153d67'
+  ctx.shadowColor = '#10233866'
+  ctx.shadowBlur = 3
+  ctx.stroke()
+  ctx.fill()
+  ctx.restore()
+}
+
+async function loadTiles(canvas, s) {
+  const { excerpts } = await index
+  const {
+    w,
+    h,
+    scale,
+    origin: [left, top],
+  } = s
+  const contains = ([z, l, t, r, b], x, y) => x >= l && x < r + 1 && y >= t && y < b + 1
+  const region = excerpts.find((rect) => {
+    const size = scale / 2 ** rect[0]
+    return (
+      size > 35 &&
+      size < 450 &&
+      (w * h) / (size * size) < 64 &&
+      contains(rect, (left + w / 2) / size, (top + h / 2) / size)
+    )
+  })
+  const z = region?.[0] ?? clamp(Math.round(Math.log2(scale / 180)), 0, 14)
+  const n = 2 ** z,
+    size = scale / n
+  const loads = []
+  for (let i = Math.floor(left / size); i < (left + w) / size; i++) {
+    for (let j = Math.max(0, Math.floor(top / size)); j < Math.min(n, (top + h) / size); j++) {
+      const tx = ((i % n) + n) % n
+      const local = excerpts.some((rect) => rect[0] === z && contains(rect, tx, j))
+      loads.push(
+        getTile(z, tx, j, local).then((tile) => {
+          if (!tile || maps.get(canvas) !== s) return
+          s.tiles.push({ tile, x: i * size - left, y: j * size - top, size })
+          s.redraw ??= requestAnimationFrame(() => {
+            s.redraw = null
+            if (maps.get(canvas) === s) paint(s)
+          })
+        }),
+      )
+    }
+  }
+  await Promise.all(loads)
+  if (s.redraw) {
+    cancelAnimationFrame(s.redraw)
+    if (maps.get(canvas) === s) paint(s)
+  }
+}
+
+/** Draw the current route. Reuse the same coordinates array for cheap HUD updates.
+ * Positions are [lon, lat]. Zoom 1 fits the route, heading is clockwise from north.
+ * Invoke again when the canvas CSS size changes. Returns a promise for tile loading.
+ */
+export function drawAtlas(canvas, { coordinates, from, to, zoom = 1, center, progress, heading = 0 }) {
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight,
+    dpr = clamp(devicePixelRatio, 1.5, 3)
+  if (!width || !height || !coordinates?.length) return
+  // A manual pan always updates the geographic origin used on the next drag.
+  const pad = 0
+  const w = width + pad * 2,
+    h = height + pad * 2
+  const old = maps.get(canvas)
+  const key = [w, h, dpr, zoom, pad, from?.name || from, to?.name || to].join('|')
+  if (old?.coordinates === coordinates && old.key === key) {
+    const [x, y] = center ? old.screen(center) : [w / 2, h / 2]
+    const offset = [x - width / 2, y - height / 2]
+    if (offset.every((v) => v >= 0 && v <= pad * 2)) {
+      Object.assign(old, { progress, heading, offset })
+      blit(old)
+      return old.loaded
+    }
+  }
+  const anchor = project(coordinates[0])[0]
+  function world(p) {
+    const [x, y] = project(p)
+    return [x + Math.round(anchor - x), y]
+  }
+  let l = Infinity,
+    t = Infinity,
+    r = -Infinity,
+    b = -Infinity
+  const route = coordinates.map(world)
+  for (const [x, y] of route) {
+    l = Math.min(l, x)
+    r = Math.max(r, x)
+    t = Math.min(t, y)
+    b = Math.max(b, y)
+  }
+  const scale = clamp(
+    zoom *
+      Math.min(
+        (width - Math.min(132, width * 0.34)) / (r - l),
+        (height - Math.min(85, height * 0.39)) / (b - t),
+      ),
+    width,
+    2 ** 25,
+  )
+  const [cx, cy] = center ? world(center) : [(l + r) / 2, (t + b) / 2]
+  const origin = [cx * scale - w / 2, cy * scale - h / 2]
+  const view = ([x, y]) => [x * scale - origin[0], y * scale - origin[1]]
+  canvas.geoView = {
+    unproject: (dx, dy) => [
+      (cx + dx / scale) * 360 - 180,
+      (Math.atan(Math.sinh(Math.PI * (1 - 2 * (cy + dy / scale)))) * 180) / Math.PI,
+    ],
+  }
+  const base = document.createElement('canvas')
+  canvas.width = Math.round(width * dpr)
+  canvas.height = Math.round(height * dpr)
+  base.width = Math.ceil(w * dpr)
+  base.height = Math.ceil(h * dpr)
+  const s = {
+    coordinates,
+    key,
+    ctx: canvas.getContext('2d'),
+    w,
+    h,
+    dpr,
+    base,
+    scale,
+    origin,
+    tiles: [],
+    offset: [pad, pad],
+    screen: (p) => view(world(p)),
+    points: route.map(view),
+    from,
+    to,
+    progress,
+    heading,
+  }
+  maps.set(canvas, s)
+  paint(s)
+  s.loaded = loadTiles(canvas, s)
+  return s.loaded
+}

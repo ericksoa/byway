@@ -1,0 +1,17 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "scenes": {
+    "forest": {
+      "fps": 60,
+      "p95": 16.7
+    },
+    "seattle": {
+      "fps": 60,
+      "p95": 16.8
+    },
+    "coast": {
+      "fps": 60,
+      "p95": 16.8
+    }
+  }
+}

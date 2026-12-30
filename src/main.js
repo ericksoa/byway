@@ -1,0 +1,901 @@
+import {
+  createElement,
+  CircleDot,
+  Volume2,
+  VolumeX,
+  Route,
+  Settings,
+  Maximize,
+  Minimize,
+  ArrowUpDown,
+  Expand,
+  Clock3,
+  Milestone,
+  AudioLines,
+  ChevronDown,
+  Play,
+  MapPin,
+  Sunset,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  RotateCcw,
+  Pause,
+  Video,
+  X,
+  Plus,
+  Minus,
+  Search,
+  Building2,
+  Locate,
+} from 'lucide'
+import { drawAtlas } from './atlas'
+import { formatDistance, formatTime, mainRoad, trackFor, roadAt } from './trip'
+import { beginClip } from './capture'
+import { DriveAudio } from './audio'
+
+const $ = (s) => document.querySelector(s)
+const icons = {
+  CircleDot,
+  Volume2,
+  Route,
+  Settings,
+  Maximize,
+  ArrowUpDown,
+  Expand,
+  Clock3,
+  Milestone,
+  AudioLines,
+  ChevronDown,
+  Play,
+  MapPin,
+  Sunset,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  RotateCcw,
+  Pause,
+  Video,
+  X,
+}
+const icon = (node) => createElement(node, { 'aria-hidden': 'true' })
+document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(icons[el.dataset.icon])))
+const presets = [
+  {
+    id: 'seattle-snoqualmie',
+    name: 'Cascade Foothills',
+    from: 'Seattle, WA',
+    to: 'Snoqualmie Falls, WA',
+    picture: 'seattle',
+    location: 'Seattle, Washington',
+  },
+  {
+    id: 'sf-monterey',
+    name: 'Pacific Coast Highway',
+    from: 'San Francisco, CA',
+    to: 'Monterey, CA',
+    picture: 'san-francisco',
+    location: 'San Francisco, California',
+  },
+  {
+    id: 'seattle-rainier',
+    name: 'Road to Paradise',
+    from: 'Seattle, WA',
+    to: 'Mount Rainier, WA',
+    picture: 'rainier',
+    location: 'Mount Rainier, Washington',
+  },
+]
+const prefs = JSON.parse(localStorage.byway || '{}')
+const save = () => (localStorage.byway = JSON.stringify(prefs))
+let route,
+  active = 0,
+  dirty = false,
+  searchId = 0,
+  routeId = 0,
+  cities = [],
+  trip,
+  paused = false,
+  muted = false,
+  planning = false
+let camera = Number(prefs.camera || 0),
+  topic = prefs.topic || 'history',
+  narration,
+  guideId = 0
+const audio = new DriveAudio(notice)
+const modal = $('#modal'),
+  content = $('#content'),
+  fields = [$('#from'), $('#to')]
+const config = fetch('/api/config')
+  .then((r) => r.json())
+  .catch(() => ({}))
+const distance = (n) => formatDistance(n, prefs.metric)
+const placeName = (p) => (typeof p === 'string' ? p : p.name)
+const el = (tag, txt) => {
+  const node = document.createElement(tag)
+  node.textContent = txt
+  return node
+}
+const btn = (label, fn, cls) => {
+  const b = el('button', label)
+  b.onclick = fn
+  if (cls) b.className = cls
+  return b
+}
+let timeout
+function notice(text, ms = 3500) {
+  clearTimeout(timeout)
+  $('#notice').hidden = !text
+  $('#notice').textContent = text
+  if (text) timeout = setTimeout(() => ($('#notice').hidden = true), ms)
+}
+async function api(path, body) {
+  const result = await fetch('/api/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await result.json()
+  if (!result.ok) throw Error(data.error || 'Please try again.')
+  return data
+}
+const coords = ([lon, lat]) =>
+  Math.abs(lat).toFixed(2) +
+  '° ' +
+  (lat < 0 ? 'S' : 'N') +
+  '  ' +
+  Math.abs(lon).toFixed(2) +
+  '° ' +
+  (lon < 0 ? 'W' : 'E')
+function stats() {
+  if (!route) return
+  $('#dist').textContent = distance(route.distance)
+  $('#time').textContent = formatTime(route.duration)
+  $('#road').textContent = 'via ' + mainRoad(route)
+  $('#road').title = $('#road').textContent
+}
+function draw() {
+  if (!route) return
+  const progress = trip?.track.point(trip.at),
+    heading = trip?.track.bearing(trip.at)
+  if (trip) drawAtlas($('#mini canvas'), { ...route, progress, heading })
+  else drawAtlas($('#atlas'), route)
+  if ($('.bigMap')) drawAtlas($('.bigMap'), { ...route, zoom, center, progress, heading })
+}
+new ResizeObserver(draw).observe(document.body)
+window.addEventListener('resize', draw)
+function closeSearch() {
+  searchId++
+  $('#suggest').hidden = true
+}
+function action(text, loading = false) {
+  $('#start span').textContent = text
+  $('#start').disabled = loading
+  $('#start svg').style.display = loading || dirty ? 'none' : ''
+}
+function setField(input, place) {
+  input.value = placeName(place)
+  input.selected = place
+}
+function getField(input) {
+  return input.value === placeName(input.selected || '') ? input.selected : input.value.trim()
+}
+function problem(message = '') {
+  $('#error').hidden = !message
+  $('#error').textContent = message
+}
+function edit() {
+  routeId++
+  dirty = true
+  $('#overview').disabled = true
+  $('#stats').style.opacity = '.4'
+  action('Find route')
+  problem()
+}
+async function plan(from = getField(fields[0]), to = getField(fields[1])) {
+  closeSearch()
+  setField(fields[0], from)
+  setField(fields[1], to)
+  edit()
+  const id = ++routeId
+  action('Finding roads…', true)
+  try {
+    const found = await api('route', { from, to })
+    if (id !== routeId) return
+    route = found
+    setField(fields[0], route.from)
+    setField(fields[1], route.to)
+    active = presets.findIndex(
+      (p) => [p.from, p.to].includes(route.from.name) && [p.from, p.to].includes(route.to.name),
+    )
+    const scene = presets[active]
+    const background =
+      scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
+    $('#landscape').style.backgroundImage = 'url("/' + background + '.webp")'
+    $('#sceneName').textContent = scene?.location || 'Custom drive'
+    $('#coords').textContent = coords(
+      active === 2
+        ? [-121.76, 46.85]
+        : scene && scene.to === route.from.name
+          ? [route.to.lon, route.to.lat]
+          : [route.from.lon, route.from.lat],
+    )
+    $('#next').title = 'Next drive · ' + presets[(active + 1) % 3].name
+    dirty = false
+    $('#overview').disabled = false
+    $('#stats').style.opacity = ''
+    stats()
+    draw()
+    action('Start drive')
+  } catch (e) {
+    if (id !== routeId) return
+    problem(e.message)
+    action('Find route')
+  }
+}
+const choose = (i) => plan(presets[i].from, presets[i].to)
+$('#prev').onclick = () => choose((active + 2) % 3)
+$('#next').onclick = () => choose((active + 1) % 3)
+$('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
+const catalog = fetch('/cities/catalog.json')
+  .then((r) => r.json())
+  .then(({ places }) => {
+    const favorites = [
+      'us/seattle',
+      'us/san-francisco',
+      'us/oakland',
+      'us/new-york',
+      'jp/tokyo',
+      'fr/paris',
+      'gb/london',
+    ]
+    const priority = ({ id }) => (favorites.indexOf(id) === -1 ? 99 : favorites.indexOf(id))
+    cities = places.sort((a, b) => priority(a) - priority(b) || a.name.localeCompare(b.name))
+  })
+const fold = (text) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+const matching = (query) =>
+  cities.filter((p) => fold(p.name + ' ' + p.region + ' ' + p.country).includes(fold(query).trim()))
+function asPlace(city) {
+  if (city.id === 'us/seattle' || city.id === 'us/san-francisco') return city.name
+  return {
+    name: city.name + ', ' + (city.region || city.country),
+    lat: city.center[0],
+    lon: city.center[1],
+    detail: city.name + ', ' + city.country,
+  }
+}
+function pick(input, place) {
+  closeSearch()
+  setField(input, place)
+  if (!fields.every((e) => e.value.trim())) {
+    edit()
+    fields.find((e) => !e.value.trim()).focus()
+    return
+  }
+  // Let people change both endpoints before routing across continents.
+  if (
+    input === fields[0] &&
+    typeof place === 'object' &&
+    Math.abs(place.lon - (route?.to.lon || 0)) > 35
+  ) {
+    edit()
+    setField(fields[1], '')
+    fields[1].focus()
+  } else plan()
+}
+function suggestions(input, focus = false) {
+  const sug = $('#suggest'),
+    query = focus ? '' : input.value.trim()
+  const current = ++searchId
+  sug.replaceChildren()
+  sug.hidden = false
+  function candidate(label, fn, symbol) {
+    const b = btn(label, fn)
+    b.prepend(icon(symbol))
+    sug.append(b)
+  }
+  if (query)
+    candidate(
+      'Search for “' + query + '”',
+      async () => {
+        sug.replaceChildren(el('p', 'Searching…'))
+        try {
+          const results = await api('search', { query })
+          if (current !== searchId) return
+          sug.replaceChildren()
+          for (const place of results) candidate(place.detail, () => pick(input, place), MapPin)
+          if (!results.length) sug.append(el('p', 'No match. Try a city or a region.'))
+        } catch (error) {
+          if (current === searchId) sug.replaceChildren(el('p', error.message))
+        }
+      },
+      Search,
+    )
+  if (input === fields[1] && !query) {
+    for (const p of presets) candidate(p.to, () => pick(input, p.to), MapPin)
+  }
+  for (const p of matching(query).slice(0, 6))
+    candidate(p.name + ', ' + (p.region || p.country), () => pick(input, asPlace(p)), Building2)
+}
+for (const input of fields) {
+  input.onfocus = () => {
+    input.select()
+    suggestions(input, true)
+  }
+  input.oninput = () => {
+    edit()
+    suggestions(input)
+  }
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      input.blur()
+      plan()
+    }
+    if (e.key === 'Escape') {
+      input.blur()
+      closeSearch()
+    }
+    if (e.key === 'ArrowDown') {
+      $('#suggest button')?.focus()
+      e.preventDefault()
+    }
+  }
+}
+$('#suggest').onkeydown = (e) => {
+  if (e.key === 'Escape') closeSearch()
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    ;(e.key === 'ArrowDown' ? e.target.nextElementSibling : e.target.previousElementSibling)?.focus()
+  }
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('#places')) closeSearch()
+})
+$('#places').addEventListener('focusout', (e) => {
+  if (!$('#places').contains(e.relatedTarget)) closeSearch()
+})
+let resume = false
+function popup(title, wide = false) {
+  if (trip && !paused) {
+    resume = true
+    pause(true)
+  }
+  modal.classList.toggle('wide', wide)
+  $('h2').textContent = title
+  content.replaceChildren()
+  modal.showModal()
+}
+$('#close').onclick = () => modal.close()
+modal.onclick = (e) => {
+  if (
+    e.target === modal &&
+    !e.target.contains(document.elementFromPoint(e.clientX, e.clientY)?.parentNode)
+  ) {
+    const r = modal.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      modal.close()
+  }
+}
+modal.onclose = () => {
+  content.replaceChildren()
+  if (resume && trip) pause(false)
+  resume = false
+}
+$('#explore').onclick = async () => {
+  await catalog
+  popup('Explore drives')
+  presets.forEach((p, i) => {
+    const card = btn(
+      '',
+      () => {
+        modal.close()
+        choose(i)
+      },
+      'tourCard',
+    )
+    const img = new Image()
+    img.src = '/' + p.picture + '.webp'
+    img.alt = ''
+    const name = el('span', p.name)
+    name.append(el('small', p.from.split(',')[0] + ' → ' + p.to.split(',')[0]))
+    card.append(img, name)
+    content.append(card)
+  })
+  content.append(el('p', 'Or choose a starting point from ' + cities.length + ' OpenCities locations.'))
+  const filter = el('input', ''),
+    list = el('div', '')
+  filter.placeholder = 'Search cities and parks'
+  filter.id = 'cityFilter'
+  filter.setAttribute('aria-label', filter.placeholder)
+  list.className = 'cityList'
+  filter.oninput = () => {
+    list.replaceChildren()
+    for (const c of matching(filter.value)) {
+      const b = btn(c.name + ', ' + (c.region || c.country), () => {
+        modal.close()
+        const preset = presets.findIndex((p) => p.from.split(',')[0] === c.name)
+        if (preset >= 0) choose(preset)
+        else {
+          setField(fields[0], asPlace(c))
+          setField(fields[1], '')
+          edit()
+          fields[1].focus()
+        }
+      })
+      b.prepend(icon(Building2))
+      list.append(b)
+    }
+    if (!list.children.length)
+      list.append(el('p', 'For other places, enter a starting point in the planner.'))
+  }
+  content.append(filter, list)
+  filter.oninput()
+}
+let zoom = 1,
+  center
+function largeMap() {
+  popup('Road atlas', true)
+  zoom = 1
+  center = undefined
+  const canvas = el('canvas', '')
+  canvas.className = 'bigMap'
+  const actions = el('div', '')
+  actions.className = 'mapActions'
+  actions.append(el('span', distance(route.distance) + ' · ' + formatTime(route.duration)))
+  function change(value) {
+    zoom = Math.min(64, Math.max(1, value))
+    if (zoom === 1) center = undefined
+    else if (!center && trip) center = trip.track.point(trip.at)
+    draw()
+  }
+  for (const [title, symbol, fn] of [
+    ['Zoom out', Minus, () => change(zoom / 2)],
+    ['Zoom in', Plus, () => change(zoom * 2)],
+    ['Fit route', Locate, () => change(1)],
+  ]) {
+    const b = btn('', fn, 'circle small')
+    b.title = title
+    b.setAttribute('aria-label', title)
+    b.append(icon(symbol))
+    actions.append(b)
+  }
+  content.append(canvas, actions)
+  let pan
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId)
+    pan = { x: e.clientX, y: e.clientY, ...canvas.geoView }
+  }
+  canvas.onpointermove = (e) => {
+    if (!pan?.unproject) return
+    center = pan.unproject(pan.x - e.clientX, pan.y - e.clientY)
+    draw()
+  }
+  canvas.onpointerup = canvas.onpointercancel = () => (pan = null)
+  canvas.onwheel = (e) => {
+    e.preventDefault()
+    change(zoom * (e.deltaY > 0 ? 0.8 : 1.25))
+  }
+  draw()
+}
+$('#overview').onclick = $('#mini').onclick = largeMap
+$('#credit').onclick = () => {
+  popup('Map data & credits')
+  content.innerHTML = `<p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. <a href="/cities/credits.html">All local data sources and downloads</a>.</p>
+  <p>Road atlas by Byway with <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and OpenStreetMap. Place search by <a href="https://nominatim.org/">Nominatim</a>. Routing by <a href="https://project-osrm.org/">OSRM</a>.</p>
+  <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
+  <p>The planner uses generated scenic illustrations. The simulated drive follows the route with modeled OpenCities buildings where available. Trees, lighting, traffic, and rural scenery are impressions. Road grades and multilevel crossings are simplified.</p>
+  <p>Sky and asphalt textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard featured voice by Kokoro. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
+  content.querySelectorAll('a').forEach((a) => {
+    a.target = '_blank'
+    a.rel = 'noopener'
+  })
+}
+function changeTopic(value) {
+  $('#topic').value = topic = prefs.topic = value
+  save()
+  if (trip) loadGuide()
+}
+$('#topic').value = topic
+$('#topic').onchange = (e) => changeTopic(e.target.value)
+$('#settings').onclick = async () => {
+  const { elevenLabs } = await config
+  popup('Settings')
+  content.append($('#prefs').content.cloneNode(true))
+  $('#units').value = prefs.metric ? 'km' : 'mi'
+  $('#units').onchange = (e) => {
+    prefs.metric = e.target.value === 'km'
+    save()
+    stats()
+    if (trip) hud()
+  }
+  $('#guidePref').innerHTML = $('#topic').innerHTML
+  $('#guidePref').value = topic
+  $('#guidePref').onchange = (e) => changeTopic(e.target.value)
+  $('#ambient').value = prefs.ambient ?? 40
+  $('#ambient').oninput = (e) => {
+    prefs.ambient = Number(e.target.value)
+    save()
+    audio.volume(prefs.ambient)
+  }
+  $('#narrator option[value=eleven]').disabled = !elevenLabs
+  $('#narrator').value = elevenLabs && prefs.eleven ? 'eleven' : 'standard'
+  $('#narrator').onchange = (e) => {
+    prefs.eleven = e.target.value === 'eleven'
+    save()
+    if (trip) loadGuide()
+  }
+  $('#voiceNote').textContent = elevenLabs
+    ? 'ElevenLabs uses your configured voice. Each new chapter uses your ElevenLabs credits.'
+    : 'Standard narration uses a local recording or your device voice. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
+  $('#graphics').value = prefs.stage ?? 5
+  $('#graphics').onchange = (e) => {
+    prefs.stage = Number(e.target.value)
+    save()
+    if (trip) notice('Graphics will change on your next drive.')
+  }
+  $('#camera').value = camera
+  $('#camera').onchange = (e) => setCamera(Number(e.target.value))
+}
+function setCamera(n) {
+  camera = prefs.camera = n
+  save()
+  if (trip) trip.world.render(trip.at, camera)
+}
+$('#view').onclick = () => {
+  setCamera((camera + 1) % 3)
+  notice(['Driver', 'Chase', 'Aerial'][camera], 1300)
+}
+$('#full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    notice('Full screen is unavailable in this browser.')
+  }
+}
+document.onfullscreenchange = () => {
+  const b = $('#full')
+  b.title = document.fullscreenElement ? 'Exit full screen' : 'Full screen'
+  b.setAttribute('aria-label', b.title)
+  b.replaceChildren(icon(document.fullscreenElement ? Minimize : Maximize))
+}
+$('#sound').onclick = () => {
+  muted = !muted
+  const b = $('#sound')
+  b.title = muted ? 'Enable sound' : 'Mute sound'
+  b.setAttribute('aria-label', b.title)
+  b.replaceChildren(icon(muted ? VolumeX : Volume2))
+  audio.mute(muted)
+}
+choose(0)
+
+async function loadGuide() {
+  const id = ++guideId
+  narration = null
+  audio.cancel()
+  $('#story').hidden = true
+  if (!trip || topic === 'off') return
+  const preset = presets[active]
+  const n = Math.min(7, Math.max(2, Math.ceil(route.distance / 8500)))
+  const points = Array.from({ length: n }, (_, i) => {
+    const at = (i / (n - 1)) * 0.92
+    return { at, point: trip.track.point(route.distance * at) }
+  })
+  try {
+    const chapters = await api('guide', {
+      id: preset?.id,
+      reverse: preset?.from === route.to.name,
+      topic,
+      points,
+    })
+    if (id !== guideId || !trip) return
+    if (!chapters.length) {
+      notice('No nearby guide entries available for this drive.')
+      return
+    }
+    narration = { chapters }
+    chapterAt()
+  } catch {
+    if (id === guideId) notice('Audio guide unavailable for this route.')
+  }
+}
+function chapterAt() {
+  if (!narration) return
+  const chapter = narration.chapters.findLast((s) => s.at <= trip.at / route.distance)
+  if (narration.current === chapter) return
+  narration.current = chapter
+  $('#story').hidden = !chapter
+  if (chapter) $('#reader span').textContent = chapter.title
+  audio.read(chapter, prefs.eleven)
+}
+$('#replay').onclick = () => {
+  if (paused) pause(false)
+  audio.read(narration?.current, prefs.eleven)
+}
+$('#reader').onclick = () => {
+  const c = narration.current
+  popup(c.title)
+  content.append(el('p', c.text))
+  if (c.wiki)
+    content.append(
+      el(
+        'p',
+        'Excerpt adapted from Wikipedia contributors under CC BY-SA 4.0. Nearby articles vary by location and topic.',
+      ),
+    )
+  for (const url of c.sources) {
+    const a = el('a', new URL(url).hostname.replace(/^www\./, '') + ' ↗')
+    a.href = url
+    a.target = '_blank'
+    a.rel = 'noopener'
+    const p = el('p', '')
+    p.append(a)
+    content.append(p)
+  }
+  const jump = el('div', '')
+  jump.className = 'row'
+  jump.textContent = 'Jump to chapter'
+  const select = el('select', '')
+  select.setAttribute('aria-label', 'Jump to chapter')
+  narration.chapters.forEach((item, i) => {
+    select.append(new Option(item.title, i, false, item === c))
+  })
+  select.onchange = () => {
+    modal.close()
+    seek(narration.chapters[select.value].at + 1e-7)
+  }
+  jump.append(select)
+  content.append(jump)
+}
+function speed() {
+  const base = route.distance / route.duration
+  const name = roadAt(route, trip.at)
+  const cruising = /^(I-|A\d|M\d|US-|CA-)/.test(name) ? Math.max(20, base) : Math.min(14, base)
+  const limit = trip.world.signs.limit(trip.at)
+  const cap = limit ? limit.limit * (limit.unit === 'mph' ? 0.44704 : 1 / 3.6) : Infinity
+  const delta = ((trip.track.bearing(trip.at + 21) - trip.track.bearing(trip.at) + 540) % 360) - 180
+  return Math.max(3, Math.min(cap, cruising) / (1 + Math.abs(delta) * 0.019))
+}
+function hud() {
+  const { at } = trip
+  const frac = at / route.distance
+  showSign(trip.world.signs.next(at))
+  $('#currentRoad').textContent = frac >= 1 ? 'You’ve arrived' : roadAt(route, at)
+  $('#towards').textContent = route.to.name
+  $('#elapsed').textContent = distance(at)
+  $('#left').textContent = distance(Math.max(0, route.distance - at)) + ' left'
+  $('#seek').value = Math.round(frac * 10000)
+  $('#speed strong').textContent = paused ? '0' : Math.round(speed() * (prefs.metric ? 3.6 : 2.23694))
+  $('#speed small').textContent = prefs.metric ? 'KM/H' : 'MPH'
+  draw()
+  chapterAt()
+}
+function pause(value) {
+  if (!trip) return
+  if (!value && trip.at >= route.distance) {
+    if (narration) narration.current = null
+    seek(0)
+  }
+  paused = value
+  audio.pause(value)
+  const b = $('#play')
+  b.title = value ? 'Play' : 'Pause'
+  b.setAttribute('aria-label', b.title)
+  b.replaceChildren(icon(value ? Play : Pause))
+  hud()
+}
+function seek(frac) {
+  if (!trip) return
+  trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
+  trip.world.render(trip.at, camera)
+  hud()
+}
+function frame(t) {
+  if (!trip) return
+  const dt = Math.min(0.2, (t - trip.last) / 1000)
+  trip.last = t
+  if (!paused) trip.at = Math.min(route.distance, trip.at + Math.max(0, dt) * speed() * trip.rate)
+  if (!paused || trip.world.dirty) {
+    trip.world.render(trip.at, camera)
+    if (paused) hud()
+  }
+  if (!paused && t - trip.update > 145) {
+    hud()
+    trip.update = t
+  }
+  if (!paused && trip.at >= route.distance) {
+    if (recording) saveRecording()
+    pause(true)
+    notice('Arrived at ' + route.to.name + '. Press play to drive again.')
+  }
+  trip.frame = requestAnimationFrame(frame)
+}
+let signFace
+async function start() {
+  if (dirty) return plan()
+  if (!route || planning || trip) return
+  planning = true
+  audio.start()
+  action('Preparing drive…', true)
+  try {
+    const { makeWorld, face } = await import('./world')
+    signFace = face
+    const track = trackFor(route)
+    const world = makeWorld(
+      $('#world'),
+      route,
+      track,
+      (text) => ($('#source').textContent = '· ' + text),
+      prefs.stage ?? 5,
+    )
+    trip = { world, track, at: 0, rate: 1, last: performance.now(), update: 0 }
+    $('#source').textContent = '· Scenic simulation'
+    $('#rate').textContent = '1×'
+    document.body.classList.add('moving')
+    $('main').hidden = true
+    $('#driving').hidden = false
+    $('#explore').hidden = true
+    window.scrollTo(0, 0)
+    audio.volume(prefs.ambient ?? 40)
+    pause(false)
+    loadGuide()
+    world.render(0, camera)
+    const preset = presets[active]
+    api('signs', {
+      id: preset?.id,
+      reverse: route.from.name === preset?.to,
+      from: route.from,
+      to: route.to,
+    })
+      .then((rows) => {
+        if (trip?.world === world) world.signs.events(rows)
+      })
+      .catch(() => {})
+    trip.frame = requestAnimationFrame(frame)
+  } catch (error) {
+    console.error(error)
+    if (trip) end()
+    problem('The 3D drive needs WebGL 2. Enable graphics acceleration and try again.')
+  } finally {
+    action('Start drive')
+    planning = false
+  }
+}
+function end() {
+  if (!trip) return
+  if (recording) saveRecording()
+  cancelAnimationFrame(trip.frame)
+  trip.world.dispose()
+  trip = null
+  guideId++
+  narration = null
+  audio.stop()
+  notice('')
+  document.body.classList.remove('moving')
+  $('#source').textContent = ''
+  $('main').hidden = false
+  $('#explore').hidden = false
+  $('#driving').hidden = true
+  draw()
+}
+$('#start').onclick = start
+$('#back').onclick = end
+$('#play').onclick = () => pause(!paused)
+$('#seek').oninput = (e) => seek(Number(e.target.value) / 10000)
+$('#rate').onclick = () => {
+  const speeds = [1, 2, 5, 10, 30, 60]
+  trip.rate = speeds[(speeds.indexOf(trip.rate) + 1) % speeds.length]
+  $('#rate').textContent = trip.rate + '×'
+}
+document.addEventListener('visibilitychange', () => {
+  if (trip && document.hidden) pause(true)
+})
+document.addEventListener('keydown', (e) => {
+  if (!trip || modal.open || e.target.matches('input,select')) return
+  switch (e.key.toLowerCase()) {
+    case ' ':
+      e.preventDefault()
+      pause(!paused)
+      break
+    case 'm':
+      $('#sound').click()
+      break
+    case 'c':
+      $('#view').click()
+      break
+    case 'arrowright':
+      seek(trip.at / route.distance + 0.02)
+      break
+    case 'arrowleft':
+      seek(trip.at / route.distance - 0.02)
+      break
+    case 'escape':
+      end()
+      break
+  }
+})
+let shown
+function showSign(item) {
+  if (item === shown) return
+  const b = $('#sign')
+  shown = item
+  b.hidden = !item
+  if (!item) return
+  b.dataset.shape = item.type
+  b.replaceChildren(signFace(item))
+  b.title = 'Inspect ' + (item.name || item.dest || item.type) + ' · View sources'
+}
+$('#sign').onclick = () => {
+  const s = shown
+  if (!s) return
+  popup('Sign details')
+  const image = signFace(s)
+  image.className = 'signPreview'
+  content.append(image)
+  content.append(
+    el(
+      'p',
+      s.evidence === 'inventory'
+        ? 'Seattle Department of Transportation record ' +
+            s.id +
+            '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
+        : 'Reconstructed from OpenStreetMap ' +
+            (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
+            ' The lettering, dimensions and pole position are simulated.',
+    ),
+  )
+  for (const href of s.sources) {
+    const a = el(
+      'a',
+      href.includes('openstreetmap.org')
+        ? 'OpenStreetMap ' + new URL(href).pathname.slice(1).replace('/', ' ') + ' ↗'
+        : 'Open inventory record ↗',
+    )
+    a.target = '_blank'
+    a.href = href
+    a.rel = 'noopener'
+    const p = el('p', '')
+    p.append(a)
+    content.append(p)
+  }
+}
+let recording
+async function saveRecording() {
+  trip?.world.credit(false)
+  const clip = recording
+  recording = null
+  const b = $('#record')
+  b.classList.remove('recording')
+  b.title = 'Record drive'
+  b.setAttribute('aria-label', b.title)
+  try {
+    const blob = await clip.stop()
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'Byway-' + Date.now() + '.' + (clip.mimeType.includes('mp4') ? 'mp4' : 'webm')
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+    notice('Clip saved with map credits.', 2400)
+  } catch (error) {
+    notice(error.message)
+  }
+}
+$('#record').onclick = async () => {
+  if (recording) return saveRecording()
+  const b = $('#record')
+  try {
+    if (paused) pause(false)
+    recording = await beginClip($('#world canvas'), audio)
+    trip.world.credit(true)
+    b.classList.add('recording')
+    b.title = 'Save recording'
+    b.setAttribute('aria-label', b.title)
+    notice('Recording the drive. Tap the red button to save.')
+  } catch (error) {
+    notice(error.message)
+  }
+}
