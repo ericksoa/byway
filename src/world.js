@@ -384,22 +384,26 @@ export function makeWorld(host, route, track, status, stage = 5) {
           })
           .catch(() => {})
         const img = (await aerialIndex)[next.id]
-        if (!img && alive && city === next) loadGroundPhoto(next, lat, lon)
+        if (!img && alive && city === next) return loadGroundPhoto(next, lat, lon)
         if (img && alive && city === next) {
-          sky.load('/aerial/' + img.file, (texture) => {
-            if (!alive || city !== next) {
-              texture.dispose()
-              return
-            }
-            texture.colorSpace = T.SRGBColorSpace
-            texture.anisotropy = 8
-            next.aerial = {
-              texture,
-              radius: img.radius,
-              material: mat({ map: texture, roughness: 0.88 }),
-            }
-            dirty = true
-          })
+          return sky
+            .loadAsync('/aerial/' + img.file)
+            .then((texture) => {
+              if (!alive || city !== next) {
+                texture.dispose()
+                return
+              }
+              texture.colorSpace = T.SRGBColorSpace
+              texture.anisotropy = 8
+              next.aerial = {
+                texture,
+                radius: img.radius,
+                material: mat({ map: texture, roughness: 0.88 }),
+              }
+              applyPhoto?.(next.aerial)
+              redraw = true
+            })
+            .catch(() => {})
         }
       } catch (e) {
         if (alive && requested === key) {
@@ -410,11 +414,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
       }
     })
   }
+  let applyPhoto,
+    redraw = false
   let aerialRequest
   function loadGroundPhoto(next, lat, lon) {
     if (aerialRequest === next) return
     aerialRequest = next
-    aerialPatch(lat, lon, next)
+    return aerialPatch(lat, lon, next)
       .then((img) => {
         if (!img || !alive || city !== next) return
         const texture = new T.CanvasTexture(img.canvas)
@@ -428,7 +434,8 @@ export function makeWorld(host, route, track, status, stage = 5) {
           material: mat({ map: texture, roughness: 0.93 }),
         }
         creditFor = null
-        dirty = true
+        applyPhoto?.(city.aerial)
+        redraw = true
       })
       .catch(() => {})
       .finally(() => {
@@ -447,6 +454,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     clear(landmarksGroup, true)
     clear(backdropLand)
     city = next
+    applyPhoto = undefined
     records = null
     furniture = []
     anchor = null
@@ -542,7 +550,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
           0.61 + hash(t.x) * 0.44,
           height(t.x, t.z),
         )
-    terrainPatch({
+    applyPhoto = terrainPatch({
       group: urban,
       city,
       x: p.x,
@@ -693,12 +701,18 @@ export function makeWorld(host, route, track, status, stage = 5) {
     if (cameraFx) cameraFx.draw(mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33, night)
     else renderer.render(scene, camera)
     if (creditOn) creditLayer()
+    redraw = false
   }
   return {
     render,
-    async prepare() {
-      lastCity = 0
-      await Promise.race([checkCity(0), new Promise((resolve) => setTimeout(resolve, 7500))])
+    async prepare(at = 0, requireMap = false) {
+      lastCity = at
+      const loading = checkCity(at)
+      if (requireMap) {
+        await loading
+        if (!city?.elevated || !city.aerial)
+          throw Error('Map or aerial imagery unavailable at benchmark position')
+      } else await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, 7500))])
     },
     signs,
     events(rows) {
@@ -720,7 +734,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       dirty = true
     },
     get dirty() {
-      return dirty
+      return dirty || redraw
     },
     dispose() {
       if (overlay.children.length) {

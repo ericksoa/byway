@@ -85,7 +85,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
     uv = [],
     colors = [],
     index = []
-  const { radius, texture } = city.aerial || {}
+
   for (const b of axis)
     for (const a of axis) {
       const u = x + a,
@@ -112,17 +112,9 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
         }
       }
       pos.push(u, y, v)
-      if (texture) {
-        uv.push(
-          0.5 + (u - (city.aerial.x || 0)) / (radius * 2),
-          0.5 - (v - (city.aerial.z || 0)) / (radius * 2),
-        )
-        colors.push(0.91, 0.9, 0.88)
-      } else {
-        uv.push(u / 6, v / 6)
-        if (kind === 1) colors.push(0.74, 0.7, 0.64)
-        else colors.push(0.17, 0.35, 0.085)
-      }
+      uv.push(u / 6, v / 6)
+      if (kind === 1) colors.push(0.74, 0.7, 0.64)
+      else colors.push(0.17, 0.35, 0.085)
       const k = pos.length / 3 - 1
       if (k >= axis.length && k % axis.length)
         index.push(k - axis.length - 1, k - 1, k, k - axis.length - 1, k, k - axis.length)
@@ -134,6 +126,23 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
   geo.setIndex(index)
   geo.computeVertexNormals()
   const mesh = new T.Mesh(geo, city.aerial?.material || (city.buildings.length ? concrete : soil))
+  // Keep geometry resident if an aerial image arrives after the mesh.
+  // Only the material and its coordinate attributes need to be updated.
+  function applyPhoto(aerial) {
+    const { position, uv, color } = geo.attributes
+    const { radius, x = 0, z = 0 } = aerial
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(
+        i,
+        0.5 + (position.getX(i) - x) / (2 * radius),
+        0.5 - (position.getZ(i) - z) / (2 * radius),
+      )
+      color.setXYZ(i, 0.91, 0.9, 0.88)
+    }
+    color.needsUpdate = uv.needsUpdate = true
+    mesh.material = aerial.material
+  }
+  if (city.aerial) applyPhoto(city.aerial)
   mesh.receiveShadow = true
   group.add(mesh)
   if (city.tiled && city.woods.length) {
@@ -148,4 +157,5 @@ export function terrainPatch({ group, city, x, z, roadPoints, soil, concrete, pl
         plant(u, v, 9 + Math.sin(a + b * 8) * 5)
       }
   }
+  return applyPhoto
 }

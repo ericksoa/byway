@@ -64,7 +64,7 @@ For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `EL
 
 **Cinematic** uses shadow-tested volumetric scattering, physically based materials, planar reflections, atmospheric perspective and depth-dependent lens blur. **Deep focus** keeps the first four effects. **Performance** skips those effects while preserving route and elevation data. The graphics choice applies to the next drive.
 
-Open [the comparison viewer](docs/rendering/index.html) locally to drag between screenshots of the same three road positions. The [benchmark](scripts/compare.mjs) runs in Chrome and records 1280 × 720 frames and timing samples. Each step includes the preceding changes.
+Open [the comparison viewer](docs/rendering/index.html) locally to drag between screenshots of the same three road positions. The [benchmark](scripts/compare.mjs) runs in Chrome and records 1280 × 720 frames and timing samples. The benchmark loads the selected neighborhood, elevation grid and aerial imagery before timing. Each step includes the preceding changes.
 
 | Stage | Seattle | Forest | Coast |
 | --- | ---: | ---: | ---: |

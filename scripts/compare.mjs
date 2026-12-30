@@ -1,5 +1,5 @@
-// Run from the project root with a Chromium installation. No paid services,
-// streaming city data or speech playback are required for the benchmark.
+// Run from the project root with Chrome. Forest and coast scenes fetch open map
+// data. The benchmark needs neither paid services nor speech playback.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -61,7 +61,7 @@ try {
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
         const at = route.distance * frac
         const world = makeWorld(document.querySelector('main'), route, trackFor(route), () => {}, stage)
-        await world.prepare()
+        await world.prepare(at, true)
         world.events(signs)
         for (let i = 0; i < 12; i++) {
           world.render(at, 0)
