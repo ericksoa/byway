@@ -2,7 +2,9 @@
 
 Pick two places, follow the road in 3D and hear stories as you pass through. Byway runs locally in a browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
 
-![The Seattle chase camera, captured in the 3D simulator](docs/ultra-seattle.jpg)
+![Chase view on US 33 with InstantNuRec depth and original road photography](docs/neural-trail.jpg)
+
+US 33 source by [Andy Arthur](data/camera/README.md) under Creative Commons Attribution. Touring car adapted from [Car Concept](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Start a drive
 
@@ -18,15 +20,27 @@ Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` inst
 
 ## Choose a road view
 
-**Explore drives** lists real camera recordings separately from simulated trips. The camera follows the location of each recorded frame. Pausing, scrubbing, changing speed, inspecting the atlas and listening to a chapter work in both views. The footage has its original viewpoint, time of day, shops, signs and traffic. Select **Interactive 3D** in the route planner to change viewpoint, time or pavement.
+The default drive starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
 
-| Drive | View | Position source |
+| Drive | Original camera frames | Position source |
 | --- | --- | --- |
-| [San Francisco to I-280](http://127.0.0.1:5173/?drive=sf-daly-city) | 3 minutes, 1164 × 654 | 3,600 frame positions from comma2k19 |
-| [Blue Gray Trail](http://127.0.0.1:5173/?drive=blue-gray-trail) | 60 seconds, 1440p | 61 GPS readouts on US 33 |
-| [Pelješac coast](http://127.0.0.1:5173/?drive=peljesac) | 31 seconds, 4K | Positions along the D414 estimated from landmarks |
+| [San Francisco to I-280](http://127.0.0.1:5173/?drive=sf-daly-city) | 3,600 at 1164 × 654 | Recorded comma2k19 positions and orientations |
+| [Blue Gray Trail](http://127.0.0.1:5173/?drive=blue-gray-trail) | 1,800 at 2560 × 1440 | 61 GPS readouts on US 33 and measured lane markings |
+| [Pelješac coast](http://127.0.0.1:5173/?drive=peljesac) | 944 at 3840 × 2160 | Estimated from landmarks and lane positions along the D414 |
 
-[Video provenance, licenses and limitations](data/camera/README.md) accompany the clips. A custom drive offers footage only when a recording covers the full path in travel order. Other routes use real-time 3D. The [OpenUSD camera exporter](docs/export-drive.md) produces a calibrated camera path for separate scene rendering. Set `BYWAY_CAMERA_DIR` to load a local rendered movie with its camera manifest. No RTX, NuRec or generative service runs in the browser.
+The **Road view** menu distinguishes three renderers on covered drives.
+
+- **NVIDIA InstantNuRec** projects the original road imagery onto a changing surface using model-estimated depth. The chase camera adds a simulated car with a measured or fitted trajectory, brake lights, reflections and a tire contact shadow. This mode renders at 1920 × 1080. It retains the source weather, traffic and signs. Depth is estimated at five frames per second and aligned with the intervening images using optical flow. Edges can stretch during camera shifts. The car can appear close to recorded traffic. Drive speed follows the source recording.
+- **Recorded drive** shows the [original camera footage](data/camera/README.md) at its native resolution. Use this for an unmodified viewpoint and original sign details.
+- **Interactive 3D** uses map geometry with adjustable cameras, clock and pavement. Other routes use this renderer unless their entire path matches a registered capture in the correct direction. Buildings, parking, pedestrians, materials and lane layouts vary with map quality. [Curb parking](data/parking/README.md) uses OpenStreetMap tags or local parking inventories, with estimated vehicle occupancy. Bay windows, parapets, rooftop equipment, staircases and other details are inferred when the sources lack them.
+
+### Move through a reconstructed street
+
+**Explore drives** includes two short, fully 3D Gaussian scenes on 19th Avenue. Open the [rail corridor](http://127.0.0.1:5173/?drive=sf-daly-city-gs363) or [storefronts](http://127.0.0.1:5173/?drive=sf-daly-city-gs105). Drag while paused to inspect nearby vehicles and buildings from different camera positions. Press **C** to change zoom. Each scene uses about three million reconstructed Gaussians and runs without video playback. The camera stays close to the observed path. Thin wires, sky edges, moving objects and surfaces behind parked vehicles may be incomplete.
+
+![The rail corridor viewed in the browser from 3D Gaussians](docs/neural-scan.jpg)
+
+Source images © 2018 comma.ai, [MIT license](data/camera/sf-daly-city/LICENSE). Learn how to [rebuild the geometry with InstantNuRec](docs/instant.md), [export an OpenUSD camera](docs/export-drive.md), or [render a registered scene through NVIDIA NuRec](docs/nurec.md). The included assets were computed on Apple Metal and rendered in WebGL. The remote rendering client is optional. Set `BYWAY_CAMERA_DIR` to a local folder of time-aligned renders to add them to the library.
 
 **Explore drives** also includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
 
@@ -62,7 +76,7 @@ In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%
 - The clock opens time controls. Choose dawn, noon, sunset, night or a specific time. The sun follows an equinox path at the car’s latitude. Choose a fixed time, a real-time clock, or a day every 2, 10 or 30 minutes of playback at 1×. The clock pauses with the car. The default is a 30-minute day starting at 4:45 pm solar time.
 - Click the elevation indicator for grade, coordinates, mapped lane count where available, and a link to the road in OpenStreetMap. Click the name above the map to see nearby businesses, addresses, hours and source records.
 - Space pauses or resumes. The arrow keys move two percent along the route. Use the scrubber to seek precisely. The speed button cycles through 1× to 60×.
-- C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape ends the drive.
+- In Interactive 3D, C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape ends the drive.
 - Select a chapter to read its transcript and sources or jump to another chapter. Use the circular arrow to replay it. Choose History, Food, Economy or Off under Audio guide.
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
 - The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Both local and ElevenLabs narration feed the same recorder.
@@ -103,7 +117,7 @@ Footprints are checked against the road width and height along the route. Buried
 
 Where supplied, buildings use the original roof, colors, window types and taper profiles. Missing details are estimates, including the window interiors, trim, balconies, lighting and some small residential roofs. Street placards use the crossing's [municipality](public/signs/cities/sources.html) independently of the active 3D scene. In San Francisco the street blade uses dark lettering on white. Only matched block ranges get a number tab. Highway guides use their own conventions.
 
-The [Ultra chase-camera test](docs/ultra-performance.json) rendered the first 406 m of each of three drives in Chrome on an Apple M2 Pro. It used a 1280 × 720 window with a 2112 × 1188 drawing buffer and measured 59.67–60 fps. These are short, warmed samples with no video encoding. They do not measure 4K performance.
+The [Ultra chase-camera test](docs/ultra-performance.json) rendered the first 406 m of each of three drives in Chrome on an Apple M2 Pro. It used a 1280 × 720 window with a 2112 × 1188 drawing buffer and measured 58.7–59.84 fps. The longest frame was 83.3 ms during a neighborhood change. These are short, warmed samples with no video encoding. They do not measure 4K performance.
 
 The [previous drive sample](docs/drive-sample.json) covers the first 406 m of three routes at 1280 × 720 in Chrome. It averaged 59.5–59.8 fps, with a longest frame of 50 ms. The test advances 1.127 m per frame after loading. It includes neighborhood changes and excludes startup, online downloads and recording. It cannot predict a full drive on other hardware. The [earlier motion comparison](docs/drive-comparison/index.html) and the lighting study below reflect earlier versions.
 

@@ -1,3 +1,4 @@
+import { streetLighting } from './lighting.js'
 import * as T from 'three'
 
 const rad = Math.PI / 180
@@ -152,8 +153,14 @@ function lowBeam() {
     for (let x = 0; x < n; x++) {
       const lateral = (x + 0.5) / n - 0.5,
         rise = (y + 0.5) / n
-      const shoulder = 1 - smooth(Math.abs(lateral), 0.02, 0.49)
-      const band = smooth(rise, 0.13, 0.56) * (1 - smooth(rise, 0.537, 0.592))
+      const shoulder = Math.exp(-lateral * lateral * 15)
+      // The optical axis is aimed down the road. Diffuse the foreground
+      // and bias the useful beam just under the horizontal cutoff.
+      const band =
+        (0.031 * smooth(rise, 0.05, 0.32) +
+          0.195 * smooth(rise, 0.351, 0.502) +
+          0.774 * smooth(rise, 0.43, 0.525)) *
+        (1 - smooth(rise, 0.521, 0.553))
       const energy = Math.round(255 * shoulder * band)
       bytes.set([energy, energy, energy, 255], 4 * (x + y * n))
     }
@@ -170,23 +177,24 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
   const { solar, azimuth, day, night, hourAngle } = sky.uniforms
   const undo = walls.slice(0, 4).map((w) => officeLights(w, night))
   const originalFog = scene.fog?.color.clone()
+  const street = streetLighting(scene)
   const cookie = lowBeam()
   const headlights = [-1, 1].map(() => {
-    const spot = new T.SpotLight(0xfff1d9, 0, 46, 0.56, 0.87, 1.86)
+    const spot = new T.SpotLight(0xfff4e2, 0, 65, 0.79, 0.75, 1.83)
     spot.map = cookie
     scene.add(spot, spot.target)
     return spot
   })
   const dayFog = new T.Color(0xaec4dc),
     sunsetFog = new T.Color(0xe4b6a0),
-    nightFog = new T.Color(0x16243c)
+    nightFog = new T.Color(0x1d2c45)
   const sunDay = new T.Color(0xfff4df),
     sunset = new T.Color(0xff984e)
   const blue = new T.Color(0xc9d9ff),
     pale = new T.Color(0xdceaff),
-    moonlit = new T.Color(0x879bcc)
+    moonlit = new T.Color(0x95aadd)
   const groundDay = new T.Color(0xb4ada8),
-    groundNight = new T.Color(0x626589)
+    groundNight = new T.Color(0x666887)
   return {
     update(hour, lat, lon, p, heading) {
       const vector = sunDirection(hour, lat, solar.value)
@@ -216,6 +224,7 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
             ? (pbr ? 0.32 : 0.075) + dark * (pbr ? 1.44 : 0.72)
             : (pbr ? 0.08 : 0.013) + dark * (pbr ? 0.89 : 0.068)
       }
+      street.update(p, heading, dark)
       const side = Math.cos(heading),
         forward = Math.sin(heading),
         lane = p.offset ?? 1.94
@@ -231,10 +240,10 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
         const aim = lane + (i - 0.5) * 2.2
         lamp.target.position.set(
           p.x + side * aim + forward * 22,
-          y + grade * 22 - 1.54,
+          y + grade * 22 - 0.69,
           p.z + forward * aim - side * 22,
         )
-        lamp.intensity = 743 * dark
+        lamp.intensity = 895 * dark
       }
       return dark
     },
@@ -245,6 +254,7 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
         lamp.target.removeFromParent()
         lamp.dispose()
       }
+      street.dispose()
       cookie.dispose()
       sky.dispose()
       scene.background = background

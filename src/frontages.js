@@ -2,7 +2,7 @@ import { cladding, wallFinish } from './cladding.js'
 import { streetBay } from './street-bays.js'
 import { photoFront } from './storefronts.js'
 import { archetype, modelWall, detailBatches } from './architecture.js'
-import { roofline } from './roofs.js'
+import { buildingTop } from './crown.js'
 import { isBaySupport } from './bay-bridge.js'
 import * as T from 'three'
 
@@ -140,7 +140,10 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         const base = grounds.reduce((a, c) => a + c, 0) / grounds.length
         const bottom = b.base > 0 ? base + b.base : Math.min(...grounds) - 1.3
         const fullTop = Math.max(base + b.base + b.height, Math.max(...grounds) + 1)
-        const top = roofline({
+        const { eave: top, removed } = buildingTop({
+          design,
+          intact: b.outline === original.outline,
+          groundMax: Math.max(...grounds),
           b,
           meta,
           seed,
@@ -153,7 +156,9 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           tint,
           distance,
         })
-        const levels = meta?.levels || Math.max(1, Math.round((top - base - b.base) / 3.45))
+        const levels = meta?.levels
+          ? Math.max(1, meta.levels - removed)
+          : Math.max(1, Math.round((top - base - b.base) / 3.45))
         for (let i = 0; i < b.outline.length; i++) {
           const a = b.outline[i],
             e = b.outline[(i + 1) % b.outline.length]
@@ -180,8 +185,23 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             dz = a[1] - z
           const alongWall = clamp((-dx * (e[0] - a[0]) - dz * (e[1] - a[1])) / (width * width), 0, 1)
           const wallDistance = Math.hypot(dx + (e[0] - a[0]) * alongWall, dz + (e[1] - a[1]) * alongWall)
-          if (width > 2.1 && wallDistance < 290 && top - lobby > 0.28 && width < 250) {
+          if (
+            width > 2.1 &&
+            wallDistance < (dx * nx + dz * nz < 24 ? 264 : 148) &&
+            top - lobby > 0.28 &&
+            width < 250
+          ) {
+            const deep = wallDistance < 133 && !b.base && width > 2.6 && dx * nx + dz * nz < 2
             modelWall({
+              deep,
+              parking: /parking|garage/.test(meta?.use || ''),
+              escape:
+                !b.base &&
+                city.center?.[1] < -52 &&
+                city.center[0] > 24 &&
+                city.center[0] < 58 &&
+                ((seed >>> 5) + i) % 3 === 1 &&
+                b.outline === original.outline,
               materials: features.materials,
               design,
               pt,
@@ -190,7 +210,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               lobby,
               levels: Math.max(1, levels - (detailed ? 1 : 0)),
               tint,
-              near: wallDistance < 192 && !b.base && width > 2.4,
+              near: wallDistance < 159 && !b.base && width > 2.4 && dx * nx + dz * nz < 17,
               mass,
               hasTenants: recordsOnEdge.some((r) => r.name),
               y1,
@@ -365,7 +385,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               if (occupied.some(([left, right]) => start < right && end > left)) continue
               const y = city.ground(...along(a, e, t))
               if (y + 3.28 > lobby) continue
-              const entry = k === seed % count && !occupied.length && width > 6
+              const entry = (k === seed % count || (count >= 7 && (k + seed) % 6 === 1)) && width > 6
               streetBay({
                 materials: features.materials,
                 pt,
@@ -379,6 +399,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
                 design,
                 near: wallDistance < 100,
                 garage,
+                elaborate: wallDistance < 112 && dx * nx + dz * nz < 2,
               })
             }
           }

@@ -119,6 +119,40 @@ function parseDrive(id, document) {
     startM: 0,
     endM: distance,
   }
+  const depth = document.neural
+  // One local atlas per second. A GPS fix is not necessarily a video frame.
+  // Calibrations must cover the entire source timeline before any subroute
+  // may use them. Ignore malformed sidecars and keep video available.
+  if (
+    depth?.format === 'byway.depth.v1' &&
+    [20, 30].includes(depth.fps) &&
+    Number.isSafeInteger(depth.frames) &&
+    depth.frames > 0 &&
+    depth.sheets === Math.ceil(depth.frames / depth.fps) &&
+    Math.abs(depth.frames / depth.fps - duration) < 0.06 &&
+    [depth.width, depth.height].every((n) => Number.isInteger(n) && n > 0 && n <= 1024) &&
+    [depth.focal, depth.inverseScale].every((n) => Number.isFinite(n) && n > 0) &&
+    [depth.cx, depth.cy].every(Number.isFinite)
+  ) {
+    const scans = Array.isArray(depth.scans)
+      ? depth.scans.filter(
+          (s) =>
+            s &&
+            slug.test(s.slug) &&
+            text(s.title) &&
+            Number.isSafeInteger(s.first) &&
+            Number.isSafeInteger(s.last) &&
+            s.first >= 0 &&
+            s.last < timeline.length &&
+            s.last > s.first &&
+            timeline[s.last][1] > timeline[s.first][1] &&
+            finite(s.seconds) &&
+            s.seconds > 0 &&
+            s.count > 0,
+        )
+      : []
+    summary.neural = { ...depth, scans, root: '/neural/' + id }
+  }
   const drive = {
     from,
     to,

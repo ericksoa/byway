@@ -650,6 +650,7 @@ input[type='range'] {
 }
 .moving #page {
   touch-action: none;
+  user-select: none;
   height: 100dvh;
 }
 .moving .brand {

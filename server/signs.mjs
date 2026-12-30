@@ -1,3 +1,4 @@
+import { parkingFlags } from './parking.mjs'
 // All points are [longitude, latitude]. Distances are meters along the chosen drive.
 import { readFile } from 'node:fs/promises'
 
@@ -141,6 +142,7 @@ function road(edge) {
   const t = w.tags
   return {
     type: 'road',
+    parking: parkingFlags(t),
     id: w.id,
     highway: t.highway,
     name: t.name,

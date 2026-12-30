@@ -78,9 +78,10 @@ function glazing(darkness, reflection, rooms) {
         float fold=.68+.22*sin(92.*shadeCoord.x)*clamp(1.-aa.x*20.,0.,1.);
         vec2 reflected=vec2(atan(ray.x),atan(ray.y))*.23+vec2(suite*.049,.32);
         vec3 skyline=texture2D(neighbors,reflected).rgb;
-        float bounce=.16+.26*pow(1.-normalize(localView).z,1.4);
+        skyline*=mix(vec3(.47,.63,.78),vec3(.86,.92,.94),roll);
+        float bounce=.102+.36*pow(1.-normalize(localView).z,2.8);
         diffuseColor.rgb=mix(diffuseColor.rgb*.14,skyline*.57,bounce);
-        diffuseColor.rgb+=vec3(.32,.31,.28)*(blinds*slat+curtain*fold);
+        diffuseColor.rgb+=vec3(.258,.242,.216)*(blinds*slat+curtain*fold);
         diffuseColor.rgb*=.50+.50*smoothstep(.01,.075,border);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.041,.043,.046),frame);
       `,
@@ -91,10 +92,14 @@ function glazing(darkness, reflection, rooms) {
         #include <emissivemap_fragment>
         vec3 lampColor=mix(vec3(.43,.62,.81),vec3(1.,.57,.24),warm);
         float lit=max(shop,step(.61,roll));
-        float daylight=mix(.058,.19,roll)+.18*shop;
+        float daylight=mix(.025,.126,roll)+.095*shop;
+        // Lower the contrast of the reflected room at grazing incidence
+        // and vary the reflected light with each pane's elevation.
+        float grazing=1.-abs(normalize(localView).z);
+        daylight*=1.-.51*grazing;
         float interior=mix(daylight,.013+lit*(.45+.59*warm),dusk);
         float contact=0.44+0.56*smoothstep(.006,.056,border);
-        float visible=contact*(1.-frame)*(1.-blinds*.91-curtain*.89)*(1.-bounce);
+        float visible=contact*(1.-frame)*max(0.,1.-blinds*.91-curtain*.89)*(1.-bounce);
         totalEmissiveRadiance += mix(vec3(1.),lampColor,dusk*.65)*room*interior*visible;
       `,
         )

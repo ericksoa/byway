@@ -57,16 +57,20 @@ vec3 surfaceNormal(vec3 p) {
 }
 float contact(vec3 p,vec3 n) {
   float occlusion=0.;
-  float reach=clamp(.48/(-p.z),pixel.y*3.,.068);
+  // Project the probe radius through the actual vertical field of view.
+  // Offset the samples toward the contact so thin posts and tires have
+  // a tight shadow core and the sides of buildings get a softer penumbra.
+  float reach=clamp(.64/(-p.z*inverseProjection[1][1]),pixel.y*3.,.09);
   for(int i=0;i<10;i++){
     float angle=float(i)*2.399963;
-    vec2 delta=vec2(cos(angle)*pixel.x/pixel.y,sin(angle))*reach*(.1+.1*float(i));
+    float radius=(float(i)+.65)/10.;
+    vec2 delta=vec2(cos(angle)*pixel.x/pixel.y,sin(angle))*reach*(.041+.959*radius*radius);
     vec3 hit=pointAt(vUv+delta)-p;
     float r2=dot(hit,hit);
-    float proximity=1.-smoothstep(.03,1.4,r2);
-    occlusion+=max(0.,dot(n,hit)*inversesqrt(r2+.0001)-.085)*proximity;
+    float proximity=1.-smoothstep(.04,1.52,r2);
+    occlusion+=max(0.,dot(n,hit)*inversesqrt(r2+.0001)-.052)*proximity;
   }
-  return clamp(1.-occlusion*.21,.36,1.);
+  return max(.23,exp(-.37*occlusion));
 }
 #ifdef ROAD_REFLECTION
 // Ray march in view space, testing the visible depth at each projection.
@@ -142,7 +146,7 @@ void main(){
     if(distanceToLens<focus)radius*=.55;
     radius*=min(1.75,1./(1280.*pixel.x));
     if(radius>.2) {
-      vec3 sum=color;
+      vec3 sum=raw.rgb;
       float weight=1.;
       // Golden-angle aperture samples with a depth guard at silhouettes.
       for(int i=0;i<12;i++){
@@ -163,13 +167,14 @@ void main(){
     // Desaturate remote geometry. Retain the photographic sky and let its
     // color warm the haze in the direction of the setting sun.
     if(z<.999997){
-      float farWeight=1.-exp(-max(dist-44.,0.)*.00111);
+      float groundDistance=max(dist-24.,0.);
+      float farWeight=1.-exp(-groundDistance*.00152);
       float facing=max(0.,dot(normalize(ray),sunView));
-      vec3 air=mix(vec3(.24,.334,.473),vec3(.83,.58,.361),pow(facing,6.));
-      air=mix(air,vec3(.006,.013,.029),darkness);
+      vec3 air=mix(vec3(.218,.324,.473),vec3(.77,.565,.382),pow(facing,7.)*solarStrength);
+      air=mix(air,vec3(.014,.023,.052),darkness);
       float luma=dot(color,vec3(.2126,.7152,.0722));
       color=mix(color,vec3(luma),farWeight*.33);
-      color=mix(color,air,farWeight*.83);
+      color=mix(color,air,farWeight*.77);
     }
   #endif
   vec2 stepUV=pixel*1.45;
@@ -199,7 +204,7 @@ void main(){
       vec3 light=texture2D(sceneColor,uv).rgb;
       bloom+=max(light-.46,vec3(0.));
     }
-    color+=bloom*.036*darkness;
+    color+=bloom*.024*darkness;
   }
   #ifdef CINEMA_LENS
     // A bounded unsharp mask retains fine facade joints and aggregate while

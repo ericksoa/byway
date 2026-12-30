@@ -1,3 +1,4 @@
+import { createParking } from './parking.js'
 import { horizon } from './horizon.js'
 import { wheelSpray } from './wheel-spray.js'
 import { vanLivery } from './livery.js'
@@ -275,6 +276,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
   const profile = roadProfile(route, track)
   const traffic = createTraffic(scene, track, profile)
+  const parking = createParking(scene, traffic)
   const probe = reflectionProbe(renderer, scene, architecture.materials.glazing, traffic, stage)
   const horizonLayer =
     stage >= 4
@@ -695,6 +697,9 @@ export function makeWorld(host, route, track, status, stage = 5) {
       const { points, lights } = roadRibbon({
         Batch,
         group: road,
+        parking,
+        records,
+        furniture,
         track,
         sample,
         signs,
@@ -881,6 +886,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       livery.dispose()
       touring?.dispose()
       probe.dispose()
+      parking.dispose()
       traffic.dispose()
       vegetation.dispose()
       architecture.dispose()

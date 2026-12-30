@@ -63,13 +63,12 @@ function makeLamp() {
   part(oval(0.268, 0.048, 0.154), 0xd1d2cc, 3.19, 7.718)
   const lens = oval(0.238, 0.067, 0.124).translate(3.19, 7.692, 0)
 
-  const flare = new T.PlaneGeometry(1.72, 1.12).translate(3.19, 7.62, 0)
-  const pool = new T.PlaneGeometry(8.4, 13.6).rotateX(-Math.PI / 2).translate(3.55, 0.027, 0)
-  return [mergeGeometries(body), lens, mergeGeometries([flare, pool])]
+  const flare = new T.PlaneGeometry(3.66, 3.16).translate(3.19, 7.68, 0)
+  return [mergeGeometries(body), lens, flare]
 }
 
-// Keep the halo facing the driver while the faint pool of light stays flat on
-// the pavement. Both use an analytic falloff, independent of texture resolution.
+// A small, view-facing glow around the bulb. Nearby lights illuminate the
+// street materials directly so moving cars and sloped streets receive light.
 function glowMaterial() {
   return new T.ShaderMaterial({
     transparent: true,
@@ -78,27 +77,20 @@ function glowMaterial() {
     blending: T.AdditiveBlending,
     vertexShader: `
       varying vec2 radial;
-      varying float strength;
       void main() {
         radial = 2.0 * uv - 1.0;
         mat4 local = modelViewMatrix * instanceMatrix;
-        vec4 pos = local * vec4(position, 1.0);
-        if (position.y > 1.0) {
-          pos = local * vec4(3.19, 7.62, 0.0, 1.0);
-          pos.xy += radial * vec2(1.62, 1.17);
-          strength = 0.27;
-        } else {
-          strength = 0.17;
-        }
+        vec4 pos = local * vec4(3.19, 7.68, 0., 1.);
+        pos.xy += radial * vec2(1.83,1.58);
         gl_Position = projectionMatrix * pos;
       }`,
     fragmentShader: `
       uniform float darkness;
       varying vec2 radial;
-      varying float strength;
       void main() {
-        float fade = max(0.0, 1.0 - dot(radial, radial));
-        gl_FragColor = vec4(1.0, 0.65, 0.34, strength * darkness * pow(fade,3.));
+        float r2=dot(radial,radial);
+        float fade=(.12*exp(-r2*4.3)+.83*exp(-r2*87.))*(1.-smoothstep(.51,1.,r2));
+        gl_FragColor = vec4(1.,.76,.48,darkness*fade);
         #include <colorspace_fragment>
       }`,
   })
@@ -106,9 +98,15 @@ function glowMaterial() {
 
 // Hold one set of GPU resources across synchronous road-section swaps.
 const lampSets = new WeakMap()
+const luminaires = new WeakMap()
 let template
 export function addLights(group, sites) {
   template ??= makeLamp()
+  const heads = sites.map(
+    ({ x, y = 0, z, dx, dz, side }) =>
+      new T.Vector3(x - side * 3.19 * dx, y + 7.53, z - side * 3.19 * dz),
+  )
+  luminaires.set(group, heads)
   const materials = lampSets.get(group) ?? [
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.52 }),
     new T.MeshStandardMaterial({
@@ -126,17 +124,15 @@ export function addLights(group, sites) {
         const mesh = new T.InstancedMesh(template[i].clone(), material, sites.length)
         mesh.castShadow = mesh.receiveShadow = i === 0
         const matrix = new T.Matrix4()
-        sites.forEach(({ x, y = 0, z, dx, dz, side, grade = 0 }, index) => {
+        sites.forEach(({ x, y = 0, z, dx, dz, side }, index) => {
           matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, y, z)
-          // The local Z axis points along the road on the right side. Tilt
-          // the projected light pool while keeping its pole upright.
-          if (i === 2) matrix.elements[9] = grade * side
           mesh.setMatrixAt(index, matrix)
         })
         group.add(mesh)
         return mesh
       })
   function dispose(reuse = false) {
+    if (luminaires.get(group) === heads) luminaires.delete(group)
     for (const mesh of fixtures) {
       mesh.removeFromParent()
       mesh.dispose()
@@ -156,4 +152,64 @@ export function addLights(group, sites) {
   }
   dispose.night(0)
   return dispose
+}
+
+// Keep a fixed pool of inverse-square sources. The two nearest lamp
+// pairs shade vehicles, pavement, and storefronts in the standard PBR
+// pass. Fade before assigning a new site, including at intersections.
+export function streetLighting(scene) {
+  const lights = Array.from({ length: 4 }, () => {
+    const light = new T.SpotLight(0xffd69d, 0, 23, 1.25, 0.62, 2)
+    light.visible = false
+    scene.add(light, light.target)
+    return light
+  })
+  const nearest = [],
+    distances = []
+  return {
+    update(p, heading, night) {
+      const power = T.MathUtils.smoothstep(night, 0.01, 0.65)
+      const x = p.x + Math.sin(heading) * 13,
+        z = p.z - Math.cos(heading) * 13
+      nearest.length = distances.length = 0
+      if (power > 0.001) {
+        for (const group of scene.children) {
+          const heads = luminaires.get(group)
+          if (!heads || !group.visible) continue
+          for (const head of heads) {
+            const d = (head.x - x) ** 2 + (head.y - p.y - 7.53) ** 2 + (head.z - z) ** 2
+            if (d >= 48 * 48 || (distances.length === 5 && d >= distances[4])) continue
+            let i = 0
+            while (i < distances.length && d >= distances[i]) i++
+            nearest.splice(i, 0, head)
+            distances.splice(i, 0, d)
+            if (nearest.length > 5) {
+              nearest.pop()
+              distances.pop()
+            }
+          }
+        }
+      }
+      for (let i = 0; i < lights.length; i++) {
+        const light = lights[i],
+          head = nearest[i]
+        light.visible = power > 0.001
+        if (!head) {
+          light.intensity = 0
+          continue
+        }
+        const reach = Math.sqrt(distances[i])
+        const fade = Math.min(48, Math.sqrt(distances[4] ?? 48 ** 2))
+        light.position.copy(head)
+        light.target.position.set(head.x, head.y - 7.53, head.z)
+        light.intensity = power * 189 * (1 - T.MathUtils.smoothstep(reach, Math.max(0, fade - 15), fade))
+      }
+    },
+    dispose() {
+      for (const light of lights) {
+        scene.remove(light, light.target)
+        light.dispose()
+      }
+    },
+  }
 }

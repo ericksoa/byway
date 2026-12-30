@@ -1,3 +1,4 @@
+import { openScan, scanRoute } from './scan-playback.js'
 import { videoClock, openCamera } from './camera-playback.js'
 import {
   createElement,
@@ -145,6 +146,16 @@ const libraryReady = fetch('/api/camera')
     if (Array.isArray(rows)) cameraDrives = rows
   })
   .catch(() => {})
+function scans() {
+  return cameraDrives.flatMap((clip) =>
+    (clip.neural?.scans || []).map((scan) => ({
+      ...clip,
+      id: clip.id + '-' + scan.slug,
+      scan,
+      title: scan.title,
+    })),
+  )
+}
 function selectDrive(clip) {
   return plan(clip.from, clip.to, clip)
 }
@@ -173,14 +184,25 @@ const coords = ([lon, lat]) =>
   Math.abs(lon).toFixed(2) +
   '° ' +
   (lon < 0 ? 'W' : 'E')
+const localDistance = (meters) =>
+  meters < (prefs.metric ? 100 : 161)
+    ? prefs.metric
+      ? Math.round(meters) + ' m'
+      : Math.round(meters * 3.28084) + ' ft'
+    : distance(meters)
 function stats() {
   if (!route) return
-  $('#dist').textContent = distance(route.distance)
-  const film = route.camera && $('#scenery').value === 'capture'
+  $('#dist').textContent = localDistance(route.distance)
+  const film = route.camera && $('#scenery').value !== 'simulation'
   if (film) {
     const clock = videoClock(route.camera, route.distance)
-    const seconds = Math.round(clock.end - clock.start)
-    $('#time').textContent = Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s'
+    const seconds = Math.round($('#scenery').value === 'scan' ? route.duration : clock.end - clock.start)
+    $('#time').textContent = [
+      seconds >= 60 ? Math.floor(seconds / 60) + ' min' : '',
+      seconds % 60 || seconds < 60 ? (seconds % 60) + ' s' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
   } else $('#time').textContent = formatTime(route.duration)
   $('#road').textContent = 'via ' + mainRoad(route)
   $('#road').title = $('#road').textContent
@@ -240,7 +262,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
         })
       : await api('route', { from, to })
     if (id !== routeId) return
-    route = found
+    route = clip?.scan ? scanRoute(found, clip.scan) : found
     const snaps =
       found.snaps?.flatMap((snap, i) =>
         snap.meters > 20
@@ -263,21 +285,38 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     const background =
       scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
     $('#sceneChoice').hidden = !route.camera
+    $('#scenery').querySelector('[value="neural"]').hidden = !route.camera?.neural
+    $('#scenery').querySelector('[value="scan"]').hidden = !route.camera?.scan
+    const view =
+      clip?.id === new URLSearchParams(location.search).get('drive') &&
+      new URLSearchParams(location.search).get('view')
     $('#scenery').value =
-      route.camera && (!clip || new URLSearchParams(location.search).get('view') !== '3d')
-        ? 'capture'
-        : 'simulation'
+      !route.camera || view === '3d'
+        ? 'simulation'
+        : route.camera.scan && view !== 'capture' && view !== 'neural'
+          ? 'scan'
+          : route.camera.neural && view !== 'capture'
+            ? 'neural'
+            : 'capture'
     $('#scenery').options[0].textContent =
       route.camera?.kind === 'rendered' ? 'Rendered film' : 'Recorded drive'
     $('#landscape').style.backgroundImage =
-      'url("' + (route.camera?.poster || '/' + background + '.webp') + '")'
+      'url("' +
+      (clip?.scan
+        ? clip.neural.root + '/' + clip.scan.slug + '/poster.jpg'
+        : route.camera?.poster || '/' + background + '.webp') +
+      '")'
     $('#sceneName').textContent = route.camera?.title || scene?.location || 'Custom drive'
     $('.sceneMeta span').textContent = route.camera
-      ? $('#scenery').value === 'simulation'
-        ? 'Interactive 3D'
-        : route.camera.kind === 'recorded'
-          ? 'Recorded'
-          : 'Rendered'
+      ? $('#scenery').value === 'scan'
+        ? '3D Gaussians'
+        : $('#scenery').value === 'neural'
+          ? 'InstantNuRec'
+          : $('#scenery').value === 'simulation'
+            ? 'Interactive 3D'
+            : route.camera.kind === 'recorded'
+              ? 'Recorded'
+              : 'Rendered'
       : 'Golden hour'
     $('#coords').textContent = coords(
       scene?.id === 'seattle-rainier'
@@ -299,14 +338,18 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     action('Find route')
   }
 }
+function updateSceneLabel() {
+  const label = {
+    scan: '3D Gaussians',
+    neural: 'InstantNuRec',
+    simulation: 'Interactive 3D',
+    capture: route.camera?.kind === 'recorded' ? 'Recorded' : 'Rendered',
+  }
+  $('.sceneMeta span').textContent = route.camera ? label[$('#scenery').value] : 'Golden hour'
+}
 $('#scenery').onchange = () => {
   if (route?.camera) {
-    $('.sceneMeta span').textContent =
-      $('#scenery').value === 'simulation'
-        ? 'Interactive 3D'
-        : route.camera.kind === 'recorded'
-          ? 'Recorded'
-          : 'Rendered'
+    updateSceneLabel()
     stats()
   }
 }
@@ -495,8 +538,38 @@ $('#explore').onclick = async () => {
   await Promise.all([catalog, restaurantsReady, libraryReady])
   popup('Explore drives')
   if (cameraDrives.length) {
-    content.append(el('h3', 'Filmed and rendered routes'))
-    for (const clip of cameraDrives) {
+    if (scans().length) {
+      content.append(el('h3', 'NVIDIA InstantNuRec'))
+      for (const clip of scans()) {
+        const card = btn(
+          '',
+          () => {
+            modal.close()
+            selectDrive(clip)
+          },
+          'tourCard',
+        )
+        card.dataset.drive = clip.id
+        const img = new Image()
+        img.src = clip.neural.root + '/' + clip.scan.slug + '/poster.jpg'
+        img.alt = ''
+        const name = el('span', clip.title)
+        name.append(
+          el(
+            'small',
+            '3D scan · ' + (clip.scan.count / 1e6).toFixed(1) + 'M Gaussians · Drag to look around',
+          ),
+        )
+        card.append(img, name)
+        content.append(card)
+      }
+    }
+    content.append(el('h3', 'Full drives'))
+    for (const clip of [...cameraDrives].sort(
+      (a, b) =>
+        (b.neural?.scans?.length || 0) - (a.neural?.scans?.length || 0) ||
+        Number(!!b.neural) - Number(!!a.neural),
+    )) {
       const card = btn(
         '',
         () => {
@@ -517,7 +590,7 @@ $('#explore').onclick = async () => {
         el(
           'small',
           [
-            clip.kind === 'recorded' ? 'Recorded' : 'Rendered',
+            clip.neural ? 'NVIDIA InstantNuRec' : clip.kind === 'recorded' ? 'Recorded' : 'Rendered',
             distance(clip.distance),
             Math.round(clip.duration) + ' s',
           ].join(' · '),
@@ -836,6 +909,13 @@ function setCamera(n) {
   }
 }
 $('#view').onclick = () => {
+  if (trip?.playback) {
+    if (trip.playback.neural) {
+      resetAngle()
+      notice(trip.playback.cycle(), 1300)
+    }
+    return
+  }
   const order = [1, 3, 0, 2]
   setCamera(order[(order.indexOf(camera) + 1) % order.length])
   notice(['Driver', 'Chase', 'Aerial', 'Hood'][camera], 1300)
@@ -863,13 +943,14 @@ $('#sound').onclick = () => {
   audio.mute(muted)
 }
 const linkedDrive = new URLSearchParams(location.search).get('drive')
-if (linkedDrive)
-  libraryReady.then(() => {
-    const selected = cameraDrives.find((c) => c.id === linkedDrive)
-    if (selected) selectDrive(selected)
-    else choose(1)
-  })
-else choose(1)
+libraryReady.then(() => {
+  if (routeId || dirty || trip) return
+  const selected = linkedDrive
+    ? [...cameraDrives, ...scans()].find((c) => c.id === linkedDrive)
+    : cameraDrives.find((c) => c.neural?.scans?.length) || cameraDrives.find((c) => c.neural)
+  if (selected) selectDrive(selected)
+  else choose(1)
+})
 
 async function loadGuide() {
   const id = ++guideId
@@ -1109,8 +1190,41 @@ $('#nearby').onclick = () => {
 $('#elevation').onclick = () => {
   if (trip.playback) {
     const source = route.camera
-    popup(source.kind === 'recorded' ? 'Recorded drive' : 'Rendered film')
-    content.append(el('h3', source.title), el('p', source.description), el('p', source.attribution))
+    popup(
+      trip.playback.neural
+        ? 'NVIDIA InstantNuRec'
+        : source.kind === 'recorded'
+          ? 'Recorded drive'
+          : 'Rendered film',
+    )
+    if (trip.playback.scan) {
+      content.append(
+        el(
+          'p',
+          'This street section is drawn from ' +
+            source.scan.count.toLocaleString() +
+            ' 3D Gaussians. Drag to change the camera position, or press C to zoom. Motion is slowed for inspection. Thin wires, moving objects and surfaces outside the source views may be incomplete.',
+        ),
+      )
+      sourceLink('NVIDIA model', 'https://huggingface.co/nvidia/instant-nurec')
+    } else if (trip.playback.neural) {
+      content.append(
+        el(
+          'p',
+          'A moving 3D surface built from camera images and estimated depth. The touring car is simulated. The road, signs and other traffic come from the original drive.',
+        ),
+      )
+      content.append(
+        el(
+          'p',
+          'Drag to shift your viewpoint. Use the camera control or press C to switch between chase, driver and depth views.',
+        ),
+      )
+      sourceLink('NVIDIA model', 'https://huggingface.co/nvidia/instant-nurec')
+    }
+    content.append(el('h3', source.title))
+    if (!trip.playback.scan) content.append(el('p', source.description))
+    content.append(el('p', source.attribution))
     sourceLink('Source', source.sourceUrl)
     const [x, y] = trip.track.point(trip.at)
     sourceLink('OpenStreetMap', 'https://www.openstreetmap.org/#map=18/' + y + '/' + x)
@@ -1272,7 +1386,15 @@ function hud() {
   }
   if (trip.playback) {
     $('#elevation span').textContent =
-      (route.camera.kind === 'recorded' ? 'Recorded' : 'Rendered') +
+      (trip.playback.onSource
+        ? 'Source camera'
+        : trip.playback.scan
+          ? '3D Gaussians'
+          : trip.playback.neural
+            ? 'InstantNuRec'
+            : route.camera.kind === 'recorded'
+              ? 'Recorded'
+              : 'Rendered') +
       (route.camera.date ? ' · ' + route.camera.date.slice(0, 4) : '') +
       ' ↗'
     showSign(null)
@@ -1280,12 +1402,6 @@ function hud() {
   $('#currentRoad').textContent = frac >= 1 ? 'You’ve arrived' : roadAt(route, at)
   $('#towards').textContent = route.to.name
   const remaining = Math.max(0, route.distance - at)
-  const localDistance = (meters) =>
-    meters < (prefs.metric ? 100 : 161)
-      ? prefs.metric
-        ? Math.round(meters) + ' m'
-        : Math.round(meters * 3.28084) + ' ft'
-      : distance(meters)
   $('#elapsed').textContent = localDistance(at)
   $('#left').textContent = localDistance(remaining) + ' left'
   $('#seek').value = Math.round(frac * 10000)
@@ -1347,10 +1463,10 @@ function resetAngle() {
 document.addEventListener('pointerdown', (e) => {
   if (
     !trip ||
-    trip.playback ||
+    (trip.playback && !trip.playback.neural) ||
     modal.open ||
     trip.world.focused ||
-    camera === 2 ||
+    (camera === 2 && !trip.playback) ||
     e.button !== 0 ||
     e.target.closest('button,input,select,.glass,a')
   )
@@ -1381,11 +1497,7 @@ function frame(t) {
   if (!trip) return
   const dt = Math.min(0.05, (t - trip.last) / 1000)
   trip.last = t
-  if (!paused && trip.playback) {
-    const sample = trip.playback.sample()
-    trip.at = sample.at
-    trip.velocity = sample.velocity
-  } else if (!paused) {
+  if (!paused) {
     if (!dragAngle && (trip.pan || trip.tilt)) {
       const k = Math.exp(-Math.max(0, dt) * 3.9)
       trip.pan *= k
@@ -1393,6 +1505,12 @@ function frame(t) {
       if (Math.abs(trip.pan) + Math.abs(trip.tilt) < 0.001) resetAngle()
       else trip.world.turn(trip.pan, trip.tilt)
     }
+  }
+  if (!paused && trip.playback) {
+    const sample = trip.playback.sample()
+    trip.at = sample.at
+    trip.velocity = sample.velocity
+  } else if (!paused) {
     const elapsed = Math.max(0, dt) * trip.rate
     trip.elapsed = (trip.elapsed || 0) + elapsed
     trip.world.setElapsed(trip.elapsed, trip.velocity)
@@ -1427,7 +1545,9 @@ async function start() {
   planning = true
   const id = routeId
   audio.start()
-  const useFilm = route.camera && $('#scenery').value === 'capture'
+  const scan = $('#scenery').value === 'scan'
+  const useDepth = $('#scenery').value === 'neural'
+  const useFilm = route.camera && $('#scenery').value !== 'simulation'
   action('Preparing drive…', true)
   try {
     const track = trackFor(route)
@@ -1435,19 +1555,32 @@ async function start() {
     const preparing = { id, preparing: true, at: 0, track }
     let world
     if (useFilm) {
-      world = await openCamera($('#world'), route, () => {
-        if (trip?.id === id) {
-          pause(true)
-          notice('Playback interrupted. End the drive to switch to 3D.')
-        }
-      })
+      world = scan
+        ? await openScan($('#world'), route)
+        : await openCamera(
+            $('#world'),
+            route,
+            () => {
+              if (trip?.id === id) {
+                pause(true)
+                notice('Playback interrupted. End the drive to switch to 3D.')
+              }
+            },
+            useDepth,
+          )
       preparing.world = preparing.playback = world
       preparing.velocity = world.sample().velocity
       $('#source').textContent =
         '· ' +
         route.camera.title +
         ' · ' +
-        (route.camera.kind === 'recorded' ? 'Recorded drive' : 'Rendered film')
+        (world.scan
+          ? 'NVIDIA InstantNuRec · 3D Gaussians'
+          : world.neural
+            ? 'NVIDIA InstantNuRec · depth reconstruction'
+            : route.camera.kind === 'recorded'
+              ? 'Recorded drive'
+              : 'Rendered film')
     } else {
       const { makeWorld, face } = await import('./world')
       signFace = face
@@ -1483,7 +1616,13 @@ async function start() {
     })
     world.roadMoisture?.(prefs.moisture ?? 0.8)
     world.setTime?.(trip.hour)
-    $('#view').hidden = $('#clock').hidden = !!useFilm
+    $('#view').hidden = !!useFilm && !world.neural
+    $('#view').title = world.scan
+      ? 'Change scan zoom'
+      : world.neural
+        ? 'Chase, depth or driver view'
+        : 'Change camera'
+    $('#clock').hidden = !!useFilm
     $('#streetLens').hidden = false
     $('#nearby').hidden = true
     if (!$('#source').textContent) $('#source').textContent = '· Scenic simulation'
@@ -1504,9 +1643,11 @@ async function start() {
     if (trip) end()
     audio.stop()
     problem(
-      useFilm
-        ? 'This video could not be opened. Select Interactive 3D to simulate the same route.'
-        : 'The 3D drive needs WebGL 2. Enable graphics acceleration and try again.',
+      scan || useDepth
+        ? 'Unable to load the reconstruction. Select Recorded drive to play the camera footage.'
+        : useFilm
+          ? 'This video could not be opened. Select Interactive 3D to simulate the same route.'
+          : 'The 3D drive needs WebGL 2. Enable graphics acceleration and try again.',
     )
   } finally {
     if (routeId === id) action('Start drive')

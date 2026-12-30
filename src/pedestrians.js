@@ -1,3 +1,4 @@
+import { parkingWidth } from './parking.js'
 import * as T from 'three'
 import { shoulderClearance } from './roadway.js'
 
@@ -150,6 +151,7 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
     for (let d = Math.ceil(start / 32) * 32; d < end; d++) {
       if (d % 32 === 0) flush()
       const q = sample(points, d)
+      q.half += parkingWidth(points.parking, d, side)
       const lateral = side * (q.half + 1.61)
       const x = q.x + lateral * q.dx,
         z = q.z + lateral * q.dz

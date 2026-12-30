@@ -1,3 +1,4 @@
+import { parkingWidth } from './parking.js'
 import { wallShade } from './terrain.js'
 import { rampGeometry, planRamps } from './ramps.js'
 import { Float32BufferAttribute } from 'three'
@@ -150,6 +151,9 @@ export function crossingLayout(event, p) {
 
 export function roadRibbon({
   Batch,
+  parking,
+  records,
+  furniture,
   group,
   track,
   sample,
@@ -423,6 +427,19 @@ export function roadRibbon({
     stops.push(at)
   }
 
+  const slots = parking?.build({
+    city,
+    records,
+    furniture,
+    points,
+    sample,
+    d,
+    clear,
+    junctions: junctionWindows,
+    crossings,
+    stops,
+  })
+  if (slots?.length) points.parking = slots
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
@@ -515,7 +532,9 @@ export function roadRibbon({
     }
     for (const side of [-1, 1]) {
       if (junction && junction.sides[0].side === side) continue
-      const edge = (p) => side * p.half
+      const inside = (p) => side * p.half
+      const edge = (p) => side * (p.half + parkingWidth(slots, p.d, side))
+      if (edge(a) !== inside(a) || edge(b) !== inside(b)) strip(pavement, inside, edge, 0, grey(0.325))
       const line = (n) => (p) => edge(p) + n * side
       const exit = openRamp(mid, side)
       if (

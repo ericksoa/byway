@@ -35,7 +35,7 @@ export function videoClock({ frames, startM, endM }, distance) {
   }
 }
 
-export async function openCamera(host, route, onError) {
+export async function openCamera(host, route, onError, useDepth = false) {
   const source = route.camera
   const clock = videoClock(source, route.distance)
   const video = document.createElement('video')
@@ -44,11 +44,20 @@ export async function openCamera(host, route, onError) {
   video.preload = 'auto'
   const output = document.createElement('canvas')
   const ctx = output.getContext('2d', { alpha: false })
+  let frameTime,
+    callback,
+    reconstruction,
+    needsFrame = true
+  const refresh = () => {
+    needsFrame = true
+  }
   let lastTime = -1,
     disposed = false,
     credits = false
   function clear() {
     disposed = true
+    if (callback != null) video.cancelVideoFrameCallback(callback)
+    reconstruction?.dispose()
     video.pause()
     video.removeAttribute('src')
     video.load()
@@ -82,14 +91,47 @@ export async function openCamera(host, route, onError) {
     clear()
     throw error
   }
-  output.width = video.videoWidth
-  output.height = video.videoHeight
+  if (useDepth) {
+    try {
+      const { neuralDrive } = await import('./neural-drive.js')
+      reconstruction = await neuralDrive(video, source, clock, refresh)
+    } catch (error) {
+      clear()
+      throw error
+    }
+  }
+  // Use the decoder's presentation timestamp to keep a depth cell paired
+  // with its own RGB frame even on a late frame, replay or a fast seek.
+
+  function presented(_, meta) {
+    if (disposed) return
+    frameTime = meta.mediaTime
+    refresh()
+    callback = video.requestVideoFrameCallback(presented)
+  }
+  if (reconstruction && video.requestVideoFrameCallback)
+    callback = video.requestVideoFrameCallback(presented)
+  output.width = reconstruction?.canvas.width || video.videoWidth
+  output.height = reconstruction?.canvas.height || video.videoHeight
   output.className = 'capturedDrive'
   output.setAttribute('aria-label', source.title)
   host.replaceChildren(output)
+  let onSource = false
   function draw() {
-    if (disposed || video.readyState < 2 || video.seeking || lastTime === video.currentTime) return
-    ctx.drawImage(video, 0, 0)
+    if (
+      disposed ||
+      video.readyState < 2 ||
+      video.seeking ||
+      (!needsFrame && lastTime === video.currentTime)
+    )
+      return
+    needsFrame = false
+    const timestamp =
+      frameTime != null && Math.abs(frameTime - video.currentTime) < 0.15 ? frameTime : video.currentTime
+    // A missing atlas must not freeze the image as the car advances. Keep
+    // the original frame visible and label it, then recover on the next tile.
+    onSource = !!reconstruction && !reconstruction.draw(timestamp)
+    ctx.drawImage(onSource ? video : reconstruction?.canvas || video, 0, 0, output.width, output.height)
     lastTime = video.currentTime
     if (!credits) return
     ctx.save()
@@ -100,6 +142,11 @@ export async function openCamera(host, route, onError) {
     ctx.shadowColor = 'black'
     ctx.fillStyle = 'white'
     const lines = [
+      ...(reconstruction && !onSource
+        ? [
+            'NVIDIA InstantNuRec · depth reconstruction · adapted Car Concept by Eric Chadwick / Darmstadt Graphics Group · CC BY 4.0',
+          ]
+        : []),
       source.attribution,
       source.sourceUrl,
       'Map · © OpenStreetMap contributors · ODbL · OSRM',
@@ -109,12 +156,27 @@ export async function openCamera(host, route, onError) {
     )
     ctx.restore()
   }
-  video.onseeked = draw
+  video.onseeked = refresh
   video.onerror = () => {
     if (!disposed) onError()
   }
   return {
     clock,
+    get onSource() {
+      return onSource
+    },
+    get neural() {
+      return !!reconstruction
+    },
+    get dirty() {
+      return needsFrame
+    },
+    turn(x, y) {
+      reconstruction?.turn(x, y)
+    },
+    cycle() {
+      return reconstruction?.cycle()
+    },
     play(playing) {
       if (!playing) video.pause()
       else
@@ -126,6 +188,7 @@ export async function openCamera(host, route, onError) {
       video.playbackRate = n
     },
     seek(d) {
+      frameTime = undefined
       video.currentTime = clock.time(d)
     },
     sample() {
