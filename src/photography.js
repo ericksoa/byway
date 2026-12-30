@@ -29,7 +29,7 @@ void main(){
     float visible=texture(shadowDepth,p-vec3(0.,0.,.00025));
     light+=visible*exp(-t*.018);
   }
-  gl_FragColor=vec4(light*phase*reach/24.*.0031,0.,0.,1.);
+  gl_FragColor=vec4(light*phase*reach/24.*.00178,0.,0.,1.);
 }
 `
 const composite = `
@@ -46,13 +46,16 @@ vec3 pointAt(vec2 uv) {
 }
 // Reconstruct surface normals from the closest valid depth derivatives.
 // Range rejection keeps the sky and distant blocks out of foreground seams.
-float contact(vec3 p) {
+vec3 surfaceNormal(vec3 p) {
   vec3 r=pointAt(vUv+vec2(pixel.x,0.))-p;
   vec3 l=p-pointAt(vUv-vec2(pixel.x,0.));
   vec3 t=pointAt(vUv+vec2(0.,pixel.y))-p;
   vec3 b=p-pointAt(vUv-vec2(0.,pixel.y));
   vec3 n=cross(abs(l.z)<abs(r.z)?l:r,abs(t.z)<abs(b.z)?t:b);
   n*=inversesqrt(max(1.e-13,dot(n,n)));
+  return n;
+}
+float contact(vec3 p,vec3 n) {
   float occlusion=0.;
   float reach=clamp(.48/(-p.z),pixel.y*3.,.068);
   for(int i=0;i<10;i++){
@@ -63,10 +66,55 @@ float contact(vec3 p) {
     float proximity=1.-smoothstep(.03,1.4,r2);
     occlusion+=max(0.,dot(n,hit)*inversesqrt(r2+.0001)-.085)*proximity;
   }
-  return clamp(1.-occlusion*.155,.53,1.);
+  return clamp(1.-occlusion*.21,.36,1.);
 }
+#ifdef ROAD_REFLECTION
+// Ray march in view space, testing the visible depth at each projection.
+// Opaque road pixels carry the film coverage in the unused alpha channel.
+// Reject silhouettes and hits behind an intervening vehicle.
+vec3 roadReflection(vec3 start,vec3 normal,vec3 base,float film) {
+  vec3 v=normalize(start);
+  float glancing=1.-max(0.,dot(-v,normal));
+  vec3 r=reflect(v,normal);
+  if(r.z>-.1 || r.y<.006)return base;
+  float previous=0.,dist=.18;
+  vec3 light=mix(vec3(.30,.405,.54),vec3(.016,.024,.045),darkness);
+  float quality=0.;
+  for(int i=0;i<29;i++){
+    vec3 hit=start+dist*r;
+    vec2 st=.5-.5*hit.xy/(hit.z*vec2(inverseProjection[0][0],inverseProjection[1][1]));
+    if(any(lessThan(st,vec2(.002))) || any(greaterThan(st,vec2(.998))))break;
+    float sceneZ=pointAt(st).z;
+    if(hit.z<sceneZ-.012){
+      float a=previous,b=dist;
+      for(int j=0;j<5;j++){
+        float stepSize=(a+b)*.5;
+        hit=start+r*stepSize;
+        st=.5-.5*hit.xy/(hit.z*vec2(inverseProjection[0][0],inverseProjection[1][1]));
+        sceneZ=pointAt(st).z;
+        if(hit.z<sceneZ)b=stepSize;else a=stepSize;
+      }
+      quality=(1.-smoothstep(.20,1.5,abs(hit.z-sceneZ)))*smoothstep(.012,.15,min(min(st.x,1.-st.x),1.-st.y));
+      vec2 radius=pixel*(1.1+min(9.,b*.14))*(1.53-film);
+      vec3 blurred=texture2D(sceneColor,st).rgb*.28;
+      for(int j=0;j<6;j++){
+        float theta=float(j)*2.39996;
+        vec2 delta=vec2(sin(theta)*.6,cos(theta))*sqrt(float(j)+1.)*.63;
+        blurred+=texture2D(sceneColor,st+delta*radius).rgb*.12;
+      }
+      light=mix(light,min(blurred,vec3(3.)),quality);
+      break;
+    }
+    previous=dist;
+    dist=dist*1.19+.141;
+  }
+  float strength=film*(.16+.73*glancing*glancing);
+  return mix(base,light,strength*mix(.24,1.,quality));
+}
+#endif
 void main(){
-  vec3 color=texture2D(sceneColor,vUv).rgb;
+  vec4 raw=texture2D(sceneColor,vUv);
+  vec3 color=raw.rgb;
 
   float z=texture2D(depthMap,vUv).r;
   vec4 eye=inverseProjection*vec4(vUv*2.-1.,2.*z-1.,1.);
@@ -74,15 +122,24 @@ void main(){
   float dist=length(ray);
 
   #ifdef AIR_PERSPECTIVE
-    if(dist<90.)color*=mix(contact(ray),1.,smoothstep(55.,90.,dist));
+    if(dist<95.){
+      vec3 n=surfaceNormal(ray);
+      color*=mix(contact(ray,n),1.,smoothstep(55.,95.,dist));
+      #ifdef ROAD_REFLECTION
+        if(raw.a<.991 && n.y>.68){
+          float wet=1.-raw.a;
+          color=mix(color,roadReflection(ray,n,color,wet),1.-smoothstep(55.,90.,dist));
+        }
+      #endif
+    }
   #endif
   #ifdef CINEMA_LENS
     // Thin-lens circle of confusion. A small clear zone around focus keeps
     // lane markings, traffic and nearby sign text easy to read.
     float distanceToLens=max(.1,-ray.z);
     float coc=abs(1.-focus/distanceToLens);
-    float radius=clamp((coc-.34)*2.4,0.,3.6);
-    if(distanceToLens<focus)radius*=.47;
+    float radius=clamp((coc-.82)*1.15,0.,1.55);
+    if(distanceToLens<focus)radius*=.55;
     radius*=min(1.75,1./(1280.*pixel.x));
     if(radius>.2) {
       vec3 sum=color;
@@ -97,16 +154,18 @@ void main(){
         sum+=texture2D(sceneColor,uv).rgb*w;
         weight+=w;
       }
-      color=sum/weight;
+      // Blur the base exposure, preserving reflections and ambient shadows.
+      // Fade from zero radius continuously to avoid a line across the lane.
+      color+=(sum/weight-raw.rgb)*smoothstep(.20,.84,radius);
     }
   #endif
   #ifdef AIR_PERSPECTIVE
     // Desaturate remote geometry. Retain the photographic sky and let its
     // color warm the haze in the direction of the setting sun.
     if(z<.999997){
-      float farWeight=1.-exp(-max(dist-24.,0.)*.00158);
+      float farWeight=1.-exp(-max(dist-44.,0.)*.00111);
       float facing=max(0.,dot(normalize(ray),sunView));
-      vec3 air=mix(vec3(.282,.351,.465),vec3(.83,.58,.361),pow(facing,6.));
+      vec3 air=mix(vec3(.24,.334,.473),vec3(.83,.58,.361),pow(facing,6.));
       air=mix(air,vec3(.006,.013,.029),darkness);
       float luma=dot(color,vec3(.2126,.7152,.0722));
       color=mix(color,vec3(luma),farWeight*.33);
@@ -142,6 +201,15 @@ void main(){
     }
     color+=bloom*.036*darkness;
   }
+  #ifdef CINEMA_LENS
+    // A bounded unsharp mask retains fine facade joints and aggregate while
+    // preserving smooth skies and avoiding halos along high-contrast edges.
+    vec2 d=pixel*1.28;
+    vec3 local=(texture2D(sceneColor,vUv+d).rgb+texture2D(sceneColor,vUv-d).rgb+
+      texture2D(sceneColor,vUv+vec2(-d.x,d.y)).rgb+texture2D(sceneColor,vUv+vec2(d.x,-d.y)).rgb)*.25;
+    vec3 detail=raw.rgb-local;
+    color+=clamp(detail*.63,-.23*raw.rgb,.28*raw.rgb)*(.94-.57*darkness);
+  #endif
   // Preserve texture and hue in grazing reflections instead of clipping
   // all three channels to white at the display boundary.
   float luminance=dot(color,vec3(.2126,.7152,.0722));
@@ -150,7 +218,7 @@ void main(){
   color=max(color,vec3(.0));
   vec3 high=max(color-.37,vec3(0.));
   color=min(color,vec3(.37))+.63*high/(high+.63);
-  color=pow(color,vec3(1.055-.04*darkness));
+  color=pow(color,vec3(1.102-.09*darkness));
   color*=1.02-.31*dot(vUv-.5,vUv-.5);
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
@@ -161,7 +229,7 @@ export function photography(renderer, scene, camera, sun, stage) {
   const hdr = renderer.extensions.has('EXT_color_buffer_float')
   const source = new T.WebGLRenderTarget(1, 1, {
     type: hdr ? T.HalfFloatType : T.UnsignedByteType,
-    samples: Math.min(2, renderer.capabilities.maxSamples),
+    samples: Math.min(stage >= 6 ? 4 : 2, renderer.capabilities.maxSamples),
     depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
   })
   const air = new T.WebGLRenderTarget(1, 1, {
@@ -195,6 +263,7 @@ export function photography(renderer, scene, camera, sun, stage) {
     lens = pass(composite)
   if (stage >= 4) lens.material.defines.AIR_PERSPECTIVE = 1
   if (stage >= 5) lens.material.defines.CINEMA_LENS = 1
+  if (stage >= 4) lens.material.defines.ROAD_REFLECTION = 1
   let lastFocusTime = 0
   return {
     draw(targetFocus = 26, night = 0) {

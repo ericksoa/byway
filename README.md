@@ -2,7 +2,7 @@
 
 Pick two places, follow the road in 3D and hear stories as you pass through. Byway runs locally in a browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
 
-![Planner with a route across Lake Washington](docs/planner.jpg)
+![The Seattle chase camera, captured in the 3D simulator](docs/ultra-seattle.jpg)
 
 ## Start a drive
 
@@ -16,7 +16,19 @@ npm start
 
 Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` instead. The Node server handles routing and narration and binds to the loopback interface. A static file host alone cannot run the app.
 
-**Explore drives** includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
+## Choose a road view
+
+**Explore drives** lists real camera recordings separately from simulated trips. The camera follows the location of each recorded frame. Pausing, scrubbing, changing speed, inspecting the atlas and listening to a chapter work in both views. The footage has its original viewpoint, time of day, shops, signs and traffic. Select **Interactive 3D** in the route planner to change viewpoint, time or pavement.
+
+| Drive | View | Position source |
+| --- | --- | --- |
+| [San Francisco to I-280](http://127.0.0.1:5173/?drive=sf-daly-city) | 3 minutes, 1164 × 654 | 3,600 frame positions from comma2k19 |
+| [Blue Gray Trail](http://127.0.0.1:5173/?drive=blue-gray-trail) | 60 seconds, 1440p | 61 GPS readouts on US 33 |
+| [Pelješac coast](http://127.0.0.1:5173/?drive=peljesac) | 31 seconds, 4K | Positions along the D414 estimated from landmarks |
+
+[Video provenance, licenses and limitations](data/camera/README.md) accompany the clips. A custom drive offers footage only when a recording covers the full path in travel order. Other routes use real-time 3D. The [OpenUSD camera exporter](docs/export-drive.md) produces a calibrated camera path for separate scene rendering. Set `BYWAY_CAMERA_DIR` to load a local rendered movie with its camera manifest. No RTX, NuRec or generative service runs in the browser.
+
+**Explore drives** also includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
 
 | Trip | Destination | Highlights |
 | --- | --- | --- |
@@ -50,18 +62,18 @@ In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%
 - The clock opens time controls. Choose dawn, noon, sunset, night or a specific time. The sun follows an equinox path at the car’s latitude. Choose a fixed time, a real-time clock, or a day every 2, 10 or 30 minutes of playback at 1×. The clock pauses with the car. The default is a 30-minute day starting at 4:45 pm solar time.
 - Click the elevation indicator for grade, coordinates, mapped lane count where available, and a link to the road in OpenStreetMap. Click the name above the map to see nearby businesses, addresses, hours and source records.
 - Space pauses or resumes. The arrow keys move two percent along the route. Use the scrubber to seek precisely. The speed button cycles through 1× to 60×.
-- C switches between driver, chase and aerial cameras. M toggles sound. Escape ends the drive.
+- C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape ends the drive.
 - Select a chapter to read its transcript and sources or jump to another chapter. Use the circular arrow to replay it. Choose History, Food, Economy or Off under Audio guide.
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
 - The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Both local and ElevenLabs narration feed the same recorder.
 
-![A multi-panel approach to exits 8A and 8B on I-80](docs/highway.jpg)
+![The 3D approach to exits 8A and 8B on I-80](docs/ultra-highway.jpg)
 
 The [roadside inventory](data/roadside/README.md) includes 300 observations across eight drive directions. The Oakland approach has 12 mapped panels on three gantries. Recorded destinations and distances take priority. Where the map identifies a junction but lacks a sign, Byway can calculate advance distances along a continuous freeway. The sign panel explains the source. Lane restrictions require directional lane evidence. The road surface uses tire tracks, patches, weathered stripes and cracks. Crossing paint requires mapped markings. The [road extracts](data/signs/README.md) include 219 marked crossings and 138 possible branches. The renderer omits branches with insufficient clearance or elevation evidence.
 
-Advertising sites include 25 distinct mapped billboards. The [four original campaigns](public/roadside/campaigns.webp) are generated artwork. Small posters are drawn in the browser. Neither establishes which ad was displayed at a location. Use the elevation button to inspect nearby roadside records.
+Advertising sites include 25 distinct mapped billboards. Six [illustrative ad designs](public/campaigns/sources.html) use sourced photography and brand marks for Coca-Cola, McDonald’s, Starbucks, KFC and In-N-Out. They appear on large signs, posters and simulated delivery vans. The commercial artwork does not establish which ad was displayed at a location. See [image and trademark sources](public/campaigns/credits.json). Use the elevation button to inspect nearby roadside records.
 
-![A forest section on the way to Mount Rainier](docs/forest.jpg)
+![The hood camera on the road to Mount Rainier](docs/ultra-forest.jpg)
 
 ![Bay Bridge after nightfall](docs/night.jpg)
 
@@ -91,17 +103,22 @@ Footprints are checked against the road width and height along the route. Buried
 
 Where supplied, buildings use the original roof, colors, window types and taper profiles. Missing details are estimates, including the window interiors, trim, balconies, lighting and some small residential roofs. Street placards use the crossing's [municipality](public/signs/cities/sources.html) independently of the active 3D scene. In San Francisco the street blade uses dark lettering on white. Only matched block ranges get a number tab. Highway guides use their own conventions.
 
-The [current drive sample](docs/drive-sample.json) covers the first 406 m of three routes at 1280 × 720 in Chrome. It averaged 59.5–59.8 fps, with a longest frame of 50 ms. The test advances 1.127 m per frame after loading. It includes neighborhood changes and excludes startup, online downloads and recording. It cannot predict a full drive on other hardware. The [earlier motion comparison](docs/drive-comparison/index.html) and the lighting study below reflect earlier versions.
+The [Ultra chase-camera test](docs/ultra-performance.json) rendered the first 406 m of each of three drives in Chrome on an Apple M2 Pro. It used a 1280 × 720 window with a 2112 × 1188 drawing buffer and measured 59.67–60 fps. These are short, warmed samples with no video encoding. They do not measure 4K performance.
+
+The [previous drive sample](docs/drive-sample.json) covers the first 406 m of three routes at 1280 × 720 in Chrome. It averaged 59.5–59.8 fps, with a longest frame of 50 ms. The test advances 1.127 m per frame after loading. It includes neighborhood changes and excludes startup, online downloads and recording. It cannot predict a full drive on other hardware. The [earlier motion comparison](docs/drive-comparison/index.html) and the lighting study below reflect earlier versions.
 
 ```sh
 npm run test:clearance
 npm run test:drive
+GRAPHICS=6 CAMERA=1 OUTPUT=previews/ultra npm run test:drive
 npm run test:drive -- "Tokyo Station, Japan" "Tokyo Tower, Japan"
 ```
 
 The last command exercises live map providers for a custom trip. Use two connected places at least 406 meters apart and set `OUTPUT` to save results in another directory.
 
 ## Rendering and verification
+
+**Ultra** is the default for new installations. It supersamples lower resolution displays, with a 4K pixel budget, four-sample antialiasing where supported and a 4096-pixel shadow map. Reflective materials sample the local street and sky. **Damp** and **After rain** use depth-tested screen-space road reflections in the higher graphics settings. Reflections can disappear when a source leaves the frame. Choose **Dry** to see uncoated asphalt. Close buildings use [scanned finishes and room panoramas](public/architecture/README.md). Grades and clipping depend on the available terrain and building data. Far hills use lower-resolution Mapzen elevations.
 
 **Cinematic** uses shadow-tested volumetric scattering, physically based materials, planar reflections, atmospheric perspective and depth-dependent lens blur. **Deep focus** keeps the first four effects. **Performance** skips those effects while preserving route and elevation data. The graphics choice applies to the next drive.
 

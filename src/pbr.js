@@ -136,7 +136,7 @@ export function upgradeMaterials({ asphalt, concrete, soil, trim, solid, pavemen
   let active = true
   function own(map, repeat = 1) {
     map.wrapS = map.wrapT = T.RepeatWrapping
-    map.anisotropy = 4
+    map.anisotropy = 12
     map.repeat.setScalar(repeat)
     textures.add(map)
     return map
@@ -185,9 +185,9 @@ export function upgradeMaterials({ asphalt, concrete, soil, trim, solid, pavemen
   // A road UV unit spans six meters. Match the photographed tile sizes in
   // world units, keeping albedo, normals, and roughness exactly registered.
   const jobs = [
-    surface(asphalt, 'asphalt_02', 'jpg', 'jpg', 2, 0.57, 0.52),
+    surface(asphalt, 'asphalt_02', 'webp', 'webp', 1.54, 0.8, 0.66),
     surface(pavementInk, 'asphalt_04', 'webp', 'webp', 1.49, 0.32, 0.58),
-    surface(concrete, 'concrete_pavement_02', 'jpg', 'webp', 3.33, 0.64, 0.96),
+    surface(concrete, 'concrete_pavement_02', 'webp', 'webp', 3.33, 0.64, 0.96),
     surface(soil, 'forest_ground_04', 'webp', 'webp', 1.9, 0.89, 1),
     surface(trim, 'metal_plate_02', 'jpg', 'webp', 3, 0.55, 0.76, 0.84),
   ]

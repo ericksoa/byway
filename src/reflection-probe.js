@@ -3,10 +3,10 @@ import * as T from 'three'
 // Capture the actual neighborhood and sky, one direction per frame. Do not
 // sample a half-written map or reflect the car into its own paint.
 export function reflectionProbe(renderer, scene, glass, traffic, stage) {
-  if (stage < 4) return { tick() {}, dispose() {} }
+  if (stage < 4) return { reflect() {}, tick() {}, dispose() {} }
   const targets = [0, 1].map(
     () =>
-      new T.WebGLCubeRenderTarget(192, {
+      new T.WebGLCubeRenderTarget(stage >= 5 ? 384 : 192, {
         type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
         generateMipmaps: true,
         minFilter: T.LinearMipmapLinearFilter,
@@ -26,7 +26,7 @@ export function reflectionProbe(renderer, scene, glass, traffic, stage) {
   function attach(mat, mask) {
     const previous = mat.onBeforeCompile
     const key = mat.customProgramCacheKey()
-    mat.customProgramCacheKey = () => key + '-street-reflection'
+    mat.customProgramCacheKey = () => key + '-street-reflection-' + mask
     mat.onBeforeCompile = function (shader, r) {
       previous.call(this, shader, r)
       shader.uniforms.streetEnvironment = sample
@@ -42,7 +42,7 @@ export function reflectionProbe(renderer, scene, glass, traffic, stage) {
         vec3 surroundings = textureLod(streetEnvironment, skyRay, clamp(roughnessFactor*4.8-.35,0.,3.5)).rgb;
         float glancing=pow(1.-abs(dot(normal,incident)),3.);
         float reflectivity=(${mask})*streetGain;
-        reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,surroundings*(.18+.56*glancing),reflectivity);
+        reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,surroundings*(.24+.67*glancing),reflectivity);
       `,
         )
     }
@@ -50,13 +50,17 @@ export function reflectionProbe(renderer, scene, glass, traffic, stage) {
   attach(glass, '(1.-frame)*.94')
   attach(traffic.material, 'finishId<.5?.56:finishId<1.5?.96:0.')
   return {
-    tick(p, d, hour) {
+    get pending() {
+      return !!face
+    },
+    reflect: attach,
+    tick(p, d, hour, ...excluded) {
       if (!initialized || Math.abs(d - last) > 50 || Math.abs(hour - hourAt) > 1.35) {
         level.value = 0
         face = 0
       }
       if (!face && initialized && Math.abs(d - last) < 6 && Math.abs(hour - hourAt) < 0.075) return
-      if (initialized && level.value && ++frame % 2 === 1) return
+      if (stage < 5 && initialized && level.value && ++frame % 2 === 1) return
       if (face === 0) {
         last = d
         hourAt = hour
@@ -66,6 +70,7 @@ export function reflectionProbe(renderer, scene, glass, traffic, stage) {
       }
       const hidden = [
         traffic.group,
+        ...excluded,
         scene.getObjectByName('coastal-water'),
         scene.getObjectByName('lake-water'),
       ].filter((m) => m?.visible)

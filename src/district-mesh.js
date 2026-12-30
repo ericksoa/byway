@@ -1,4 +1,4 @@
-import { districtGrade } from './ramps.js'
+import { districtGrade, roadbed } from './ramps.js'
 import { vegetation } from './vegetation.js'
 import { createFrontages } from './frontages.js'
 import { createClearance } from './clearance.js'
@@ -51,10 +51,30 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     trim = 'trim',
     solid = 'solid'
   const clearance = createClearance(points, city)
-  const roofs = new Batch(),
-    side = new Batch()
+  const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering } = frontages.build(city, records, skip, p.x, p.z, roofs, polygon, clearance)
+  const lower = roadbed(points)
+  const side = districtRoads(city, p, points, lower)
+  const surface = terrainPatch({
+    lower,
+    group: urban,
+    city,
+    x: p.x,
+    z: p.z,
+    roadPoints: points,
+    coastal,
+    extra: records?.additionalBuildings,
+  })
+  vegetation(urban, city, p.x, p.z, clearance, surface)
+  roofs.draw(urban, 'roof', true)
+  side.draw(urban, asphalt)
+
+  return { parts, found, lettering }
+}
+
+export function districtRoads(city, p, points, lower = roadbed(points)) {
+  const side = new Batch()
   const greyRoad = gray(0.49)
   const grade = districtGrade(points)
   const height = (x, z) => city.ground(x, z)
@@ -84,18 +104,6 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
       }
     }
   }
-  const surface = terrainPatch({
-    group: urban,
-    city,
-    x: p.x,
-    z: p.z,
-    roadPoints: points,
-    coastal,
-    extra: records?.additionalBuildings,
-  })
-  vegetation(urban, city, p.x, p.z, clearance, surface)
-  roofs.draw(urban, 'roof', true)
-  side.draw(urban, asphalt)
-
-  return { parts, found, lettering }
+  lower(side.p)
+  return side
 }

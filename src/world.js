@@ -1,3 +1,7 @@
+import { horizon } from './horizon.js'
+import { wheelSpray } from './wheel-spray.js'
+import { vanLivery } from './livery.js'
+import { touringCar } from './touring-car.js'
 import { restaurantRecords } from './restaurant-records.js'
 import { reflectionProbe } from './reflection-probe.js'
 import { applyIdentities } from './storefronts.js'
@@ -76,23 +80,46 @@ function facadeMap(atlas, i, store = false) {
   map.colorSpace = T.SRGBColorSpace
   return map
 }
+// Position the spring arm on the lane behind the vehicle, so a sharp
+// corner cannot swing the camera out through the wall of a building.
+function chaseView(camera, profile, p, d, orbit) {
+  const back = 6.72,
+    az = orbit.x,
+    dy = orbit.y
+  const behind = back * Math.cos(az)
+  const q = profile.pose(Math.max(0, d - behind)),
+    pad = Math.max(0, behind - d)
+  // Bound orbit to the current carriageway and stay clear of street furniture.
+  const x = T.MathUtils.clamp(back * Math.sin(az), -q.half - q.offset + 0.54, q.half - q.offset - 0.54)
+  const steer = Math.sin(p.dir - q.dir)
+  camera.position.set(
+    q.x - pad * q.dz + x * q.dx,
+    q.y + 2.38 - pad * q.grade + dy,
+    q.z + pad * q.dx + x * q.dz,
+  )
+  const separation = Math.hypot(p.x - camera.position.x, p.z - camera.position.z)
+  const heading = Math.atan2(p.x - camera.position.x, camera.position.z - p.z)
+  const tilt = Math.atan2(p.y - camera.position.y + 0.56, Math.max(2, separation))
+  camera.rotation.set(tilt + 0.128, -heading - 0.084 * steer, 0.018 * steer, 'YXZ')
+}
+
 export function makeWorld(host, route, track, status, stage = 5) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(62, 1, 0.13, 5800)
+    camera = new T.PerspectiveCamera(62, 1, 0.31, 5800)
   const sky = new T.TextureLoader()
-  function map(name) {
-    const texture = sky.load('/surface/' + name + '.webp', (t) => {
+  function map(name, folder = 'surface') {
+    const texture = sky.load('/' + folder + '/' + name + '.webp', (t) => {
       t.userData.onLoad.forEach((fn) => fn())
       redraw = true
     })
     texture.userData.onLoad = []
     texture.colorSpace = T.SRGBColorSpace
     texture.wrapS = texture.wrapT = T.RepeatWrapping
-    texture.anisotropy = 8
+    texture.anisotropy = 12
     return texture
   }
   const backdrop = map('sky')
@@ -105,10 +132,10 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const hemi = new T.HemisphereLight(0xd6e7ff, 0xc19e7c, 1.02)
   const sun = new T.DirectionalLight(0xffce91, 3.95)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.setScalar(stage >= 5 ? 4096 : 2048)
   Object.assign(sun.shadow.camera, { left: -104, right: 104, top: 104, bottom: -104, near: 1, far: 610 })
-  sun.shadow.bias = -0.00018
-  sun.shadow.normalBias = 0.045
+  sun.shadow.bias = -0.000075
+  sun.shadow.normalBias = 0.023
   sun.shadow.radius = 2
   scene.add(sun, sun.target, hemi)
   const mat = (options) =>
@@ -163,6 +190,12 @@ export function makeWorld(host, route, track, status, stage = 5) {
   function resize() {
     const w = host.clientWidth,
       h = host.clientHeight
+    if (stage >= 6) {
+      // Supersample ordinary displays, bounded by a 4K pixel budget on Retina.
+      const device = Math.max(window.devicePixelRatio, Math.min(1.65, 2200 / w))
+      const scale = Math.min(device, 2, Math.sqrt(8294400 / Math.max(1, w * h)))
+      if (renderer.getPixelRatio() !== scale) renderer.setPixelRatio(scale)
+    }
     renderer.setSize(w, h, false)
     redraw = true
     camera.aspect = w / h
@@ -181,7 +214,9 @@ export function makeWorld(host, route, track, status, stage = 5) {
     lastCity = -1e6,
     anchor,
     project
-  roadSurfaces({ asphalt, paint: pavementInk, concrete, trim, stage })
+  const damp = { value: stage >= 4 ? 0.8 : 0 }
+  const gravel = stage >= 2 ? map('fine-asphalt') : null
+  roadSurfaces({ asphalt, paint: pavementInk, stage, damp, detail: gravel })
   const vegetation = vegetationMaterials({ trees, soil, stage, renderer })
   const masonry = ['brick_wall_001', 'concrete_wall_007'].map((name) =>
     mat({ map: map(name), roughness: 0.89 }),
@@ -241,7 +276,25 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const profile = roadProfile(route, track)
   const traffic = createTraffic(scene, track, profile)
   const probe = reflectionProbe(renderer, scene, architecture.materials.glazing, traffic, stage)
+  const horizonLayer =
+    stage >= 4
+      ? horizon(scene, () => {
+          redraw = true
+        })
+      : null
+  const spray = wheelSpray(scene)
+  const livery = vanLivery(scene, () => {
+    redraw = true
+  })
+  const touring =
+    stage >= 2
+      ? touringCar(scene, probe, () => {
+          redraw = true
+        })
+      : null
   const pedestrians = createPedestrians(scene)
+  const orbit = new T.Vector2()
+  let velocity
   let elapsed = 0,
     survey,
     landmarkSkip,
@@ -345,7 +398,12 @@ export function makeWorld(host, route, track, status, stage = 5) {
             { city: next, records: enriched, skip: new Set() },
             {
               p: road.sample(d),
-              points: roadPoints(track, road.sample, d),
+              points: roadPoints(track, road.sample, d, {
+                events: wayData,
+                city: next,
+                extra: enriched?.additionalBuildings,
+                project: next.project,
+              }),
               coastal: next.ocean || originFor(lon, lat),
             },
           )
@@ -384,7 +442,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
                 return
               }
               texture.colorSpace = T.SRGBColorSpace
-              texture.anisotropy = 8
+              texture.anisotropy = 12
               next.aerial = {
                 texture,
                 radius: img.radius,
@@ -413,7 +471,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         if (!img || !alive || city !== next) return
         const texture = new T.CanvasTexture(img.canvas)
         texture.colorSpace = T.SRGBColorSpace
-        texture.anisotropy = 8
+        texture.anisotropy = 12
         freeAerial()
         city.aerial = {
           ...img,
@@ -444,6 +502,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     clear(landmarksGroup, true)
     clear(backdropLand)
     city = next
+    vegetation.origin(city)
     if (!prepared) {
       districts.reset()
       stagedAt = undefined
@@ -549,20 +608,34 @@ export function makeWorld(host, route, track, status, stage = 5) {
   let creditOn = false,
     creditFor
   function creditLayer() {
-    if (creditFor !== city?.id || !overlay.children.length) {
+    const key = [
+      city?.id,
+      !!touring?.group.visible,
+      Math.floor((driver?.d ?? 0) / 300),
+      ...livery.group.children.filter((m) => m.visible).map((m) => m.userData.campaign.id),
+    ].join('/')
+    if (creditFor !== key || !overlay.children.length) {
       const previous = overlay.children[0]
       if (previous) {
         previous.material.map.dispose()
         previous.material.dispose()
         overlay.clear()
       }
-      creditFor = city?.id
+      creditFor = key
       const label = document.createElement('canvas')
       const names = (city?.sources || []).map((s) => s.name).filter((n) => !n.includes('OpenStreetMap'))
       if (city?.aerial?.source) names.push(city.aerial.source)
       if (survey) names.push(...survey.credits)
+
       const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
       if (names.length) lines.push(names.join(' · '))
+      if (touring?.group.visible)
+        lines.push('Car Concept · Eric Chadwick / Darmstadt Graphics Group · adapted · CC BY 4.0')
+      const featured = signs.roadsideDetails(driver?.d ?? 0).map((r) => r.campaign)
+      for (const m of livery.group.children) if (m.visible) featured.push(m.userData.campaign)
+      for (const ad of new Set(featured))
+        if (ad?.license.includes('BY'))
+          lines.push([ad.author, ad.license, 'adapted', ad.source].join(' · '))
       for (const r of districts.images()) {
         const p = r.photo
         if (p) lines.push([p.name, p.author, p.license, 'adapted', p.url].filter(Boolean).join(' · '))
@@ -646,7 +719,12 @@ export function makeWorld(host, route, track, status, stage = 5) {
       const target = lastBuild + 166
       districts.prefetch({ city, records, skip }, target, () => ({
         p: sample(target),
-        points: roadPoints(track, sample, target),
+        points: roadPoints(track, sample, target, {
+          events: wayData,
+          city,
+          extra: records?.additionalBuildings,
+          project,
+        }),
         coastal,
       }))
     }
@@ -659,20 +737,20 @@ export function makeWorld(host, route, track, status, stage = 5) {
     const p = (driver = profile.pose(d))
     p.elevationKnown = p.bay || !!city?.elevated
     const dir = p.dir
-    const back = [0, 9.5, 61][mode]
-    const [x, y, z] = pos(p, 0, [1.64, 4.65, 120][mode])
+    const back = mode === 2 ? 61 : 0
+    const [x, y, z] = pos(p, 0, mode === 2 ? 120 : 1.64)
     const slope = p.pitch
-    camera.position.set(
-      x - back * Math.sin(dir),
-      y - (mode === 1 ? back * p.grade : 0),
-      z + back * Math.cos(dir),
-    )
-    camera.rotation.set([slope - 0.024, slope - 0.18, -1.075][mode], -dir, 0, 'YXZ')
+    camera.position.set(x - back * Math.sin(dir), y, z + back * Math.cos(dir))
+    camera.rotation.set(mode === 2 ? -1.075 : slope - 0.024 - orbit.y * 0.22, -dir + orbit.x, 0, 'YXZ')
     const fov = lookAt
       ? Math.min(70, Math.max(16, 400 / Math.max(5, lookAt.distance)))
       : host.clientWidth < host.clientHeight
         ? 79
-        : 60
+        : mode === 1
+          ? 54
+          : mode === 3
+            ? 62
+            : 60
     if (camera.fov !== fov) {
       camera.fov = fov
       camera.updateProjectionMatrix()
@@ -681,24 +759,40 @@ export function makeWorld(host, route, track, status, stage = 5) {
       camera.position.set(p.x, p.y + 1.67, p.z)
       camera.lookAt(lookAt.frontX, city.ground(lookAt.frontX, lookAt.frontZ) + 1.87, lookAt.frontZ)
     }
-    ridges.visible = !coastal && !city?.elevated
+    ridges.visible = !coastal && !city?.elevated && !horizonLayer?.visible
     ridges.position.set(p.x, p.y - 3, p.z)
     night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir)
+    horizonLayer?.update(lon, lat, p, night)
     bay?.night(night)
     signs.update(night)
     cleanupLights.night?.(night)
     architecture.night(night)
     districts.night(night)
-    traffic.update(d, mode, night)
+    const chasing = mode === 1 && !lookAt
+    const hood = mode === 3 && !lookAt && touring?.ready
+    const detailed = (chasing || hood) && touring?.ready
+    const cars = traffic.update(d, lookAt || (mode === 3 && !hood) ? 0 : mode, night, detailed)
+    touring?.update(cars[0], detailed, night)
+    livery.update(cars, night)
+    spray.update(cars, d, night, damp.value, mode, velocity ?? (p.freeway ? 25 : 10))
+    if (chasing) chaseView(camera, profile, p, d, orbit)
+    if (hood) {
+      const car = cars[0]
+      camera.position
+        .set(0, 1.12, -0.85)
+        .applyQuaternion(touring.group.quaternion)
+        .add(touring.group.position)
+      camera.rotation.set(car.pitch - 0.033 - orbit.y * 0.15, -car.yaw + orbit.x, 0, 'YXZ')
+    }
     pedestrians.update(d, mode, night, elapsed)
     vegetation.update(d, elapsed)
     reflections?.update({ active: coastal, coast: nearBay && p.bay, d, time: performance.now() / 1000 })
-    if (!dirty) probe.tick(p, d, hour)
+    if (!dirty) probe.tick(p, d, hour, touring?.group, livery.group, spray.mesh)
     if (cameraFx)
       cameraFx.draw(lookAt?.distance ?? (mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33), night)
     else renderer.render(scene, camera)
     if (creditOn) creditLayer()
-    redraw = false
+    redraw = !!probe.pending
   }
   return {
     render,
@@ -710,7 +804,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         if (!city?.elevated || !city.aerial)
           throw Error('Map or aerial imagery unavailable at benchmark position')
       } else await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, 14500))])
-      if (alive) await vegetation.prepare(scene, camera)
+      if (alive) await Promise.all([vegetation.prepare(scene, camera), touring?.load])
     },
     signs,
     restaurants(nodes) {
@@ -730,7 +824,16 @@ export function makeWorld(host, route, track, status, stage = 5) {
       signs.events(rows)
       dirty = true
     },
-    setElapsed(seconds) {
+    roadMoisture(value) {
+      damp.value = stage >= 4 ? Math.max(0, Math.min(1, value)) : 0
+      redraw = true
+    },
+    turn(x, y) {
+      orbit.set(x, y)
+      redraw = true
+    },
+    setElapsed(seconds, speed) {
+      velocity = speed
       elapsed = seconds
     },
     lookAt(place) {
@@ -773,6 +876,10 @@ export function makeWorld(host, route, track, status, stage = 5) {
       districts.dispose()
       survey?.dispose()
       pedestrians.dispose()
+      horizonLayer?.dispose()
+      spray.dispose()
+      livery.dispose()
+      touring?.dispose()
       probe.dispose()
       traffic.dispose()
       vegetation.dispose()
@@ -804,6 +911,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         m.map?.dispose()
         m.dispose()
       }
+      gravel?.dispose()
       backdrop.dispose()
       sun.shadow.dispose()
       clear(scene, true)

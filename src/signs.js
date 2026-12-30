@@ -575,7 +575,7 @@ export function signLayer(scene, route, track, sample, changed) {
   const layer = new T.Group()
   scene.add(layer)
   const hardware = fixtures(layer)
-  const roadsides = roadsideLayer(scene, sample, track, face)
+  const roadsides = roadsideLayer(scene, sample, track, face, changed)
   let supplements = [],
     plan = null
   // Retain only faces in the current window. A moving sign keeps its

@@ -108,6 +108,13 @@
               ><i data-icon="ChevronDown"></i
             ></label>
           </div>
+          <div id="sceneChoice" hidden>
+            <label for="scenery">Road view</label>
+            <select id="scenery">
+              <option value="capture">Recorded drive</option>
+              <option value="simulation">Interactive 3D</option>
+            </select>
+          </div>
           <div id="snapNote" hidden></div>
           <div id="error" role="alert" hidden></div>
           <button class="go" id="start"><i data-icon="Play"></i><span>Start drive</span></button>
@@ -241,21 +248,30 @@
       <p id="voiceNote"></p>
       <div class="row">
         Graphics<select id="graphics" aria-label="Graphics on next drive">
+          <option value="6">Ultra</option>
           <option value="5">Cinematic</option>
           <option value="4">Deep focus</option>
           <option value="0">Performance</option>
         </select>
       </div>
       <div class="row">
+        Road surface<select id="pavement" aria-label="Road surface">
+          <option value="0">Dry</option>
+          <option value="0.8">Damp</option>
+          <option value="1">After rain</option>
+        </select>
+      </div>
+      <div class="row">
         Camera<select id="camera" aria-label="Camera">
           <option value="0">Driver</option>
           <option value="1">Chase</option>
+          <option value="3">Hood</option>
           <option value="2">Aerial</option>
         </select>
       </div>
       <p>
         During a drive, press Space to pause, C to switch cameras, M to mute, or use the arrow keys to
-        jump along the route.
+        jump along the route. Drag the scene to look around. Press R to center the camera.
       </p>
     </template>
     <script type="module" src="/src/main.js"></script>

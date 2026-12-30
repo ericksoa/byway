@@ -27,7 +27,9 @@ export async function beginClip(canvas, audio) {
     stream.addTrack(output.stream.getAudioTracks()[0])
     recorder = new MediaRecorder(stream, {
       mimeType: format,
-      videoBitsPerSecond: 8_000_000,
+      // Budget by drawing-buffer pixels so wet asphalt, foliage and small
+      // highway lettering survive motion at Retina and Ultra resolutions.
+      videoBitsPerSecond: Math.min(70_000_000, Math.max(12_000_000, canvas.width * canvas.height * 10)),
       audioBitsPerSecond: 128_000,
     })
     const chunks = []

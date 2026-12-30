@@ -190,7 +190,11 @@ export function trafficPlan(d, track, profile) {
       const id = (group + 1) * 1000000 + n
       const key = hash(id ^ seed)
       const kind =
-        index === 1 && n === 0 ? 'sedan' : index === -1 && n === 0 ? 'wagon' : kinds[key % kinds.length]
+        index === 1 && n % 4 === 0
+          ? 'van'
+          : index === -1 && n === 0
+            ? 'wagon'
+            : kinds[key % kinds.length]
       const tint =
         kind === 'van' ? [0xd7dcdd, 0x294363, 0xede4cc][key % 3] : colors[(key >>> 12) % colors.length]
       const pos = d + start + n * spacing + 2.2 * sin(0.021 * d + id)
@@ -399,22 +403,24 @@ export function createTraffic(scene, track, profile) {
     mesh.geometry.attributes.motion.setXY(mesh.count, car.opacity, car.brake)
     mesh.count++
   }
-  function update(d, mode, darkness) {
+  function update(d, mode, darkness, detailed = false) {
     night.value = darkness
     for (const mesh of group.children) mesh.count = 0
-    for (const car of trafficPlan(d, track, profile)) {
+    const cars = trafficPlan(d, track, profile)
+    for (const car of cars) {
       if (car.id === 0 && mode === 0) continue
       const shape = profiles[car.kind],
         mesh = bodies[car.kind]
       pose
         .makeRotationFromEuler(euler.set(car.pitch, -car.yaw, 0, 'YXZ'))
         .setPosition(car.x, car.y, car.z)
-      color.setHex(car.tint)
-      mesh.geometry.attributes.enamel.setXYZ(mesh.count, color.r, color.g, color.b)
-      push(mesh, pose, car)
       local.makeScale(shape.width, 1, shape.length)
       model.multiplyMatrices(pose, local)
       push(shadows, model, car)
+      if (detailed && car.id === 0) continue
+      color.setHex(car.tint)
+      mesh.geometry.attributes.enamel.setXYZ(mesh.count, color.r, color.g, color.b)
+      push(mesh, pose, car)
       if (darkness > 0.01 && car.id !== 0) push(reflections, model, car)
       for (const side of [-1, 1])
         for (const z of axles) {
@@ -432,6 +438,7 @@ export function createTraffic(scene, track, profile) {
       mesh.geometry.attributes.motion.needsUpdate = true
       if (mesh.geometry.attributes.enamel) mesh.geometry.attributes.enamel.needsUpdate = true
     }
+    return cars
   }
   scene.add(group)
   return {

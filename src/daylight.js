@@ -62,15 +62,20 @@ function createSky(scene, backdrop) {
         float warm=pow(alignment,5.);
         float horizon=exp(-max(elevation,0.)*3.5);
 
-        vec3 clouds=texture2D(cloudSky,vec2(turn+.60,v)).rgb;
-        vec3 dusk=texture2D(twilightSky,vec2(turn+.635,v)).rgb;
+        // atan jumps at the back meridian. Derive the footprint from
+        // continuous ray directions so a narrow sky strip cannot pick
+        // the last mip level as the car turns through due south.
+        vec2 dx=vec2(dot(dFdx(ray.xz),vec2(-ray.z,ray.x))*.15915494/max(.001,dot(ray.xz,ray.xz)),dFdx(v));
+        vec2 dy=vec2(dot(dFdy(ray.xz),vec2(-ray.z,ray.x))*.15915494/max(.001,dot(ray.xz,ray.xz)),dFdy(v));
+        vec3 clouds=textureGrad(cloudSky,vec2(turn+.60,v),dx,dy).rgb;
+        vec3 dusk=textureGrad(twilightSky,vec2(turn+.635,v),dx,dy).rgb;
         vec3 sunset=mix(dusk*vec3(1.10,.92,.90),vec3(1.18,.49,.13),warm*horizon*.53);
         sunset+=vec3(.47,.182,.05)*warm*horizon+vec3(.72,.40,.16)*rays;
         vec3 daylight=mix(sunset,clouds*vec3(1.,1.04,1.14),day);
         float diskVisibility=smoothstep(-.024,.014,solar.y);
         daylight+=diskVisibility*(vec3(3.3,2.9,2.4)*disk+vec3(.25,.21,.16)*pow(alignment,1100.));
 
-        vec3 stellar=texture2D(stars,vec2(yaw*.15915494+hourAngle,max(v,.545))).rgb;
+        vec3 stellar=textureGrad(stars,vec2(yaw*.15915494+hourAngle,max(v,.545)),dx,dy).rgb;
         float luma=dot(stellar,vec3(.30,.59,.11));
         vec3 midnight=vec3(.0015,.0035,.012)+vec3(.02,.032,.075)*horizon;
         midnight+=stellar*vec3(.045,.084,.186)+vec3(1.,.94,.85)*smoothstep(.26,.8,luma)*.41*smoothstep(.565,.625,v);

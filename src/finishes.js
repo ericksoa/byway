@@ -1,8 +1,9 @@
 import * as T from 'three'
+import { cladding } from './cladding.js'
 
 // The glass reflects the sky and reveals a recessed room as the view moves.
 // Room coordinates, projected shades and fixtures are anchored to each bay.
-function glazing(darkness, reflection) {
+function glazing(darkness, reflection, rooms) {
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
     side: T.DoubleSide,
@@ -12,10 +13,12 @@ function glazing(darkness, reflection) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.dusk = darkness
     shader.uniforms.neighbors = { value: reflection }
+    shader.uniforms.roomAtlas = { value: rooms }
     shader.vertexShader =
       `
       varying vec2 roomUV;
       flat out float suite;
+      flat out float frameType;
       varying vec3 localView;
     ` +
       shader.vertexShader.replace(
@@ -23,7 +26,8 @@ function glazing(darkness, reflection) {
         `
       #include <begin_vertex>
       suite=floor(uv.x*.5);
-      roomUV=uv-vec2(suite*2.,floor(uv.y*.5)*2.);
+      frameType=floor(uv.y*.5);
+      roomUV=uv-vec2(suite*2.,frameType*2.);
       vec3 delta=cameraPosition-position;
       localView=vec3(dot(delta,vec3(normal.z,0.,-normal.x)),delta.y,abs(dot(delta,normal)));
     `,
@@ -32,9 +36,10 @@ function glazing(darkness, reflection) {
       `
       varying vec2 roomUV;
       flat in float suite;
+      flat in float frameType;
       varying vec3 localView;
       uniform float dusk;
-      uniform sampler2D neighbors;
+      uniform sampler2D neighbors, roomAtlas;
     ` +
       shader.fragmentShader
         .replace(
@@ -44,23 +49,40 @@ function glazing(darkness, reflection) {
         vec2 q=roomUV;
         float roll=fract(sin(suite*27.17+19.17)*19837.71);
         float warm=fract(sin(suite*15.37+8.44)*14813.21);
-        vec2 ray=clamp(localView.xy/max(.2,localView.z),-4.,4.);
-        vec2 parallax=q-.34*ray;
+        // Ray against an open box with the front face on the glass.
+        // Ground floor doors stay unshaded and use a larger interior.
+        float shop=step(1.5,frameType);
+        vec2 ray=clamp(localView.xy/max(.2,localView.z),-8.,8.);
+        vec2 travel=ray*mix(.75,1.32,shop);
+        vec2 limits=mix(1.-q,q,step(vec2(0.),travel))/max(abs(travel),vec2(.0001));
+        float depth=min(1.,min(limits.x,limits.y));
+        vec2 hit=q-depth*travel;
+        // Reproject the hit around the centre of a photographed interior.
+        // Reusing a room changes neither the displayed tenant nor its sign.
+        vec3 dir=normalize(vec3(hit-.5,depth-.39));
+        float yaw=atan(dir.x,dir.z)*.15915494+roll;
+        float pitch=.5+asin(clamp(dir.y,-1.,1.))*.31830989;
+        float row=2.*shop+step(.5,warm);
+        vec3 room=texture2D(roomAtlas,vec2(yaw,(row+clamp(pitch,.024,.976))*.25)).rgb;
+        room*=.52+.48*smoothstep(.005,.21,depth);
         float border=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
         vec2 aa=min(fwidth(q),vec2(.21));
-        float casing=1.-smoothstep(.018,.027+aa.x,border);
-        float mullion=1.-smoothstep(.007,.011+aa.x,abs(q.x-.50));
-        float transom=1.-smoothstep(.009,.012+aa.y,abs(q.y-.735));
+        float casing=1.-smoothstep(.014,.023+aa.x,border);
+        float mullion=(1.-smoothstep(.005,.010+aa.x,abs(q.x-.50)))*step(frameType,.5);
+        float transom=(1.-smoothstep(.006,.012+aa.y,abs(q.y-.745)))*(1.-shop);
         float frame=max(casing,max(mullion,transom));
-        float wall=step(1.,max(abs(parallax.x-.5),abs(parallax.y-.5))*2.);
-        float blinds=smoothstep(1.02-.84*roll,1.04-.84*roll,q.y)*step(.46,warm);
-        float slat=.58+.22*cos(168.*q.y)*clamp(1.-aa.y*36.,0.,1.);
+        vec2 shadeCoord=q-ray*.038;
+        float blinds=smoothstep(1.02-.84*roll,1.04-.84*roll,shadeCoord.y)*step(.46,warm)*(1.-shop);
+        float slat=.58+.22*cos(168.*shadeCoord.y)*clamp(1.-aa.y*36.,0.,1.);
+        float curtain=(1.-smoothstep(.14,.17,min(shadeCoord.x,1.-shadeCoord.x)))*step(warm,.28)*(1.-shop);
+        float fold=.68+.22*sin(92.*shadeCoord.x)*clamp(1.-aa.x*20.,0.,1.);
         vec2 reflected=vec2(atan(ray.x),atan(ray.y))*.23+vec2(suite*.049,.32);
         vec3 skyline=texture2D(neighbors,reflected).rgb;
-        float bounce=.27+.32*pow(1.-normalize(localView).z,1.4);
-        diffuseColor.rgb=mix(diffuseColor.rgb*(.25+.19*wall),skyline*.94,bounce);
-        diffuseColor.rgb+=vec3(.32,.31,.28)*blinds*slat;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.049,.051),frame);
+        float bounce=.16+.26*pow(1.-normalize(localView).z,1.4);
+        diffuseColor.rgb=mix(diffuseColor.rgb*.14,skyline*.57,bounce);
+        diffuseColor.rgb+=vec3(.32,.31,.28)*(blinds*slat+curtain*fold);
+        diffuseColor.rgb*=.50+.50*smoothstep(.01,.075,border);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.041,.043,.046),frame);
       `,
         )
         .replace(
@@ -68,10 +90,12 @@ function glazing(darkness, reflection) {
           `
         #include <emissivemap_fragment>
         vec3 lampColor=mix(vec3(.43,.62,.81),vec3(1.,.57,.24),warm);
-        float ceiling=step(.82,parallax.y)*step(parallax.y,.87);
-        float roomLight=(.17+.5*roll+.39*ceiling)*(.68+.3*wall);
-        float interior=.025+.94*dusk;
-        totalEmissiveRadiance += lampColor*roomLight*interior*(1.-frame)*step(.61,roll)*(.96-blinds*.56);
+        float lit=max(shop,step(.61,roll));
+        float daylight=mix(.058,.19,roll)+.18*shop;
+        float interior=mix(daylight,.013+lit*(.45+.59*warm),dusk);
+        float contact=0.44+0.56*smoothstep(.006,.056,border);
+        float visible=contact*(1.-frame)*(1.-blinds*.91-curtain*.89)*(1.-bounce);
+        totalEmissiveRadiance += mix(vec3(1.),lampColor,dusk*.65)*room*interior*visible;
       `,
         )
   }
@@ -81,35 +105,38 @@ function glazing(darkness, reflection) {
 export function finishes(map, walls, stage) {
   const darkness = { value: 0 }
   const textures = []
-  function tile(name) {
-    const albedo = map(name + '-albedo')
-    const props = { map: albedo, roughness: 0.92 }
-    textures.push(albedo)
+  function tile([name, metres]) {
+    function channel(label) {
+      const texture = map(name + '-' + label, 'architecture')
+      texture.repeat.setScalar(3 / metres)
+      texture.colorSpace = label === 'albedo' ? T.SRGBColorSpace : T.NoColorSpace
+      textures.push(texture)
+      return texture
+    }
+    const props = { map: channel('albedo'), roughness: 0.94 }
     if (stage >= 2) {
-      const arm = map(name + '-arm'),
-        normal = map(name + '-normal')
-      normal.colorSpace = arm.colorSpace = T.NoColorSpace
+      const arm = channel('arm')
       Object.assign(props, {
         roughnessMap: arm,
         aoMap: arm,
-        aoMapIntensity: 0.7,
-        normalMap: normal,
-        normalScale: new T.Vector2(0.61, 0.61),
+        aoMapIntensity: 0.76,
+        normalMap: channel('normal'),
+        normalScale: new T.Vector2(0.78, 0.78),
       })
-      textures.push(arm, normal)
+      if (name === 'painted_metal_shutter') Object.assign(props, { metalness: 0.75, metalnessMap: arm })
     }
     return new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, ...props })
   }
   const make = (roughness, metalness) =>
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness, metalness })
+  const rooms = map('rooms', 'architecture')
+  textures.push(rooms)
   const materials = {
-    stucco: tile('grey_plaster_03'),
-    ashlar: tile('concrete_tile_facade'),
-    kiln: tile('dark_brick_wall'),
+    ...Object.fromEntries(Object.entries(cladding).map(([key, spec]) => [key, tile(spec)])),
     structure: make(0.71, 0.09),
     aluminum: make(0.36, 0.67),
     shadow: make(0.89, 0.05),
-    glazing: glazing(darkness, walls[0].map),
+    glazing: glazing(darkness, walls[0].map, rooms),
   }
   return {
     materials,

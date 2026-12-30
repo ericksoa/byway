@@ -393,6 +393,30 @@ function body(kind) {
       ]
     }
     paint.patch(16, 6, windshield)
+    // Wiper blades and the rear window's fine defroster wires sit on
+    // the curved glass, below the tailgate spoiler.
+    if (!rear) {
+      for (const shift of [0, 0.41]) {
+        rubber.tube(
+          samples(7, (t) => windshield(0.1 + shift + 0.37 * t, 0.09 + 0.035 * t, 0.023)),
+          0.008,
+          dark,
+        )
+        rubber.tube(
+          samples(4, (t) => windshield(0.14 + shift + 0.16 * t, 0.043 + 0.069 * t, 0.027)),
+          0.005,
+          satin,
+        )
+      }
+    } else if (!van) {
+      for (let i = 0; i < 8; i++)
+        rubber.patch(
+          12,
+          1,
+          (u, v) => windshield(0.09 + 0.82 * u, 0.18 + 0.092 * i + v * 0.003, 0.016),
+          0x3e3630,
+        )
+    }
     if (rear && van) {
       // Flush waterproof seals, dark bumper handles and a double-door rear.
       for (const u of [0.042, 0.5, 0.958])
@@ -450,10 +474,27 @@ function body(kind) {
       }
     }
     const z = end * 2.18
+    // The molded bumper projects below the tailgate. Roll its shoulders
+    // into the quarter panels and tuck the plate recess beneath the lip.
     function face(x, y, lift = 0) {
-      return [x * flank(z, y), y, sweep(z, x) + end * lift]
+      const edge = 1 - abs(x) ** 5
+      const bumper = 0.068 * Math.exp(-(((y - 0.405) / 0.1) ** 2))
+      const recess = rear ? 0.039 * Math.exp(-(((y - 0.625) / 0.132) ** 4 + (x / 0.4) ** 6)) : 0
+      return [x * flank(z, y), y, sweep(z, x) + end * (lift + edge * (bumper - recess))]
     }
-    paint.patch(24, 14, (u, v) => face(u * 2 - 1, mix(0.205, hoodHeight(z, u * 2 - 1), v)))
+    function oval(panel, cx, cy, rx, ry, depth, color, rim = 0) {
+      panel.patch(
+        16,
+        1,
+        (u, v) => {
+          const a = 2 * PI * u,
+            k = mix(rim, 1, v)
+          return face(cx + rx * cos(a) * k, cy + ry * sin(a) * k, depth + 0.004 * (1 - v))
+        },
+        color,
+      )
+    }
+    paint.patch(32, 22, (u, v) => face(u * 2 - 1, mix(0.205, hoodHeight(z, u * 2 - 1), v)))
     rubber.patch(28, 3, (u, v) => face(u * 2 - 1, mix(0.201, 0.35 + 0.042 * curve(u), v), 0.008), satin)
     metal.tube(
       samples(20, (t) => face(1.83 * (t - 0.5), 0.274 + 0.025 * curve(t), 0.018)),
@@ -474,14 +515,11 @@ function body(kind) {
           32,
           1,
           (u, v) => face(2 * u - 1, 0.899 + 0.024 * v + 0.035 * curve(u), 0.018),
-          0xff2513,
+          0xc4140c,
         )
       if (van)
         rubber.tube(
-          [
-            [0, 0.362, 2.189],
-            [0, 1.019, 2.189],
-          ],
+          samples(12, (t) => face(0, 0.46 + 0.555 * t, 0.009)),
           0.008,
           dark,
         )
@@ -489,16 +527,56 @@ function body(kind) {
         lights.tube(
           samples(8, (t) => windshield(0.36 + 0.28 * t, 0.086, 0.019)),
           0.014,
-          0xff2513,
+          0xc4140c,
         )
       for (const s of [-1, 1]) {
+        // Red polycarbonate around the LED blades, with a smoked return
+        // and a chamfered chrome lip wrapping into each quarter panel.
         const a = van ? 0.825 : 0.484
+        for (const [skin, color, d, inset] of [
+          [rubber, 0x24191c, 0.011, 0],
+          [glass, 0x771120, 0.016, 0.014],
+        ]) {
+          skin.patch(
+            12,
+            4,
+            (u, v) =>
+              face(
+                s * mix(a - 0.049 + 0.064 * (1 - v) + inset, 1 - inset, u),
+                van
+                  ? mix(0.495 + inset, 0.978 - inset, v)
+                  : mix(0.795 + inset + 0.013 * u, 0.953 - inset + 0.034 * u, v),
+                d,
+              ),
+            color,
+          )
+        }
+        if (!van) {
+          rubber.tube(
+            samples(10, (t) => face(s * (0.705 - 0.088 * curve(t)), 0.472 + 0.479 * t, 0.013)),
+            0.0045,
+            0x242122,
+          )
+          metal.patch(
+            10,
+            1,
+            (u, v) => face(s * (0.53 + 0.43 * u), 0.811 + 0.026 * u + 0.008 * v, 0.023),
+            0xaba9ac,
+          )
+        }
+        // Oval exhaust tip, with a dark bore inside the rolled steel flange.
+        if (!van || s === -1) {
+          oval(metal, s * 0.654, 0.264, 0.106, 0.043, 0.029, 0x858a8e, 0.69)
+          oval(rubber, s * 0.654, 0.264, 0.078, 0.031, 0.027, 0x080a0d)
+        }
+        for (const x of [0.358, 0.849]) oval(rubber, s * x, 0.423, 0.014, 0.011, 0.012, 0x424347)
+
         lights.patch(
           9,
           2,
           (u, v) =>
-            face(s * mix(a, 0.99, u), van ? 0.55 + 0.409 * v : 0.878 + 0.038 * v + 0.031 * u, 0.018),
-          0xff2820,
+            face(s * mix(a, 0.99, u), van ? 0.55 + 0.39 * v : 0.894 + 0.019 * v + 0.036 * u, 0.029),
+          0xec120d,
         )
         if (wagon || van)
           lights.patch(
@@ -514,36 +592,35 @@ function body(kind) {
               pt[1] = y
               return pt
             },
-            0xff2717,
+            0xc21b10,
           )
-        // The opaque plate is intentionally anonymous. Dark marks simulate
-        // hardware and reflectors without attributing a registration or brand.
-        metal.patch(2, 1, (u, v) => face(s * (0.24 + u * 0.02), 0.58 + v * 0.046, 0.027), satin)
-        rubber.patch(6, 1, (u, v) => face(s * mix(0.47, 0.72, u), 0.236 + 0.045 * v, 0.022), dark)
       }
-      for (const [w, h, y, depth, color] of [
-        [0.671, 0.19, 0.62, 0.009, dark],
-        [0.588, 0.145, 0.617, 0.017, 0xd7d5c9],
-      ]) {
-        rubber.patch(8, 2, (u, v) => face(w * (u - 0.5), y + h * (v - 0.5), depth), color)
-      }
-      for (const side of [-1, 1]) {
-        rubber.patch(1, 1, (u, v) => face(side * (0.194 + 0.014 * u), 0.654 + 0.014 * v, 0.023), satin)
-        lights.patch(3, 1, (u, v) => face(side * (0.12 + 0.054 * u), 0.702 + 0.009 * v, 0.019), 0xfff4cc)
-      }
+      // A small lift handle, paint seam, and flanking license plate lamps.
+      rubber.patch(12, 2, (u, v) => face((u - 0.5) * 0.48, 0.718 + 0.033 * v, 0.027), dark)
+      metal.patch(12, 1, (u, v) => face((u - 0.5) * 0.505, 0.74 + 0.012 * v, 0.032), 0x9fa6ac)
+      for (const side of [-1, 1])
+        lights.patch(
+          2,
+          1,
+          (u, v) => face(side * (0.106 + 0.056 * u), 0.721 + 0.007 * v, 0.035),
+          0xf2dcc2,
+        )
       rubber.tube(
         samples(20, (t) => face(1.49 * (t - 0.5), 0.478 - 0.018 * curve(t), 0.011)),
         0.005,
         dark,
       )
     } else {
-      if (!sedan)
-        rubber.patch(
-          18,
-          6,
-          (u, v) => face((u - 0.5) * mix(1.38, 1.22, v), mix(0.344, 0.713, v), 0.012),
-          dark,
-        )
+      rubber.patch(
+        18,
+        6,
+        (u, v) => face((u - 0.5) * mix(1.38, 1.22, v), mix(0.344, sedan ? 0.506 : 0.713, v), 0.012),
+        dark,
+      )
+      if (!sedan) {
+        for (let i = -10; i <= 10; i++)
+          rubber.patch(1, 4, (u, v) => face((i + u * 0.25) * 0.054, 0.366 + 0.327 * v, 0.021), 0x323338)
+      }
       for (let i = 0; i < (sedan ? 2 : 6); i++) {
         metal.tube(
           samples(10, (t) => face((t - 0.5) * (1.32 - 0.026 * i), 0.367 + 0.061 * i, 0.02)),
@@ -552,25 +629,104 @@ function body(kind) {
         )
       }
     }
+    // 12 by 6 inch enamel plate. The raised serial identifies a simulation
+    // vehicle type, and uses no registration data. Mirror front typography.
+    const plateY = rear ? 0.614 : 0.461
+    const plate = (cx, cy, w, h, depth, color) =>
+      rubber.patch(
+        1,
+        1,
+        (u, v) => [
+          end * 0.847 * (cx + w * (u - 0.5)),
+          plateY + cy + h * (v - 0.5),
+          z + end * ((rear ? -0.033 : 0.045) + depth),
+        ],
+        color,
+      )
+    plate(0, 0, 0.407, 0.181, 0.046, 0x181a1f)
+    plate(0, 0, 0.362, 0.151, 0.052, 0xe2e3dc)
+    plate(0, 0.052, 0.139, 0.011, 0.056, 0xb0353b)
+    plate(0, -0.06, 0.163, 0.005, 0.056, 0x35577e)
+    for (const s of [-1, 1]) {
+      plate(0.133 * s, 0.049, 0.033, 0.02, 0.057, s < 0 ? 0x2d6792 : 0xe0a734)
+      plate(0.096 * s, 0.051, 0.012, 0.011, 0.058, 0x4d4c4a)
+    }
+    const serial = sedan ? 'S-2815' : wagon ? 'B-6402' : van ? 'V-1853' : 'C-3264'
+    const letters = {
+      S: 109,
+      B: 124,
+      V: 62,
+      C: 57,
+      '-': 64,
+      0: 63,
+      1: 6,
+      2: 91,
+      3: 79,
+      4: 102,
+      5: 109,
+      6: 125,
+      8: 127,
+    }
+    for (let i = 0; i < serial.length; i++) {
+      const x = (i - 2.5) * 0.05,
+        bits = letters[serial[i]]
+      for (const [bit, dx, dy] of [
+        [1, 0, 1],
+        [2, 1, 0.5],
+        [4, 1, -0.5],
+        [8, 0, -1],
+        [16, -1, -0.5],
+        [32, -1, 0.5],
+        [64, 0, 0],
+      ]) {
+        if (bits & bit)
+          plate(
+            x + 0.015 * dx,
+            0.036 * dy - 0.008,
+            dx ? 0.009 : 0.031,
+            dx ? 0.034 : 0.008,
+            0.059,
+            0x102c4e,
+          )
+      }
+    }
+    if (!van) {
+      const y = rear ? 0.786 : sedan ? 0.622 : 0.654
+      oval(metal, 0, y, 0.069, 0.032, 0.032, silver)
+      oval(glass, 0, y, 0.055, 0.024, 0.038, 0x1d2a39)
+      metal.patch(
+        4,
+        1,
+        (u, v) => face((u - 0.5) * 0.073, y + 0.009 * curve(u) + 0.005 * v - 0.006, 0.045),
+        silver,
+      )
+    }
     for (const side of [-1, 1]) {
       if (rear) {
-        lights.patch(
-          10,
-          2,
-          (u, v) => face(side * mix(0.526, 0.99, u), 0.836 + 0.016 * u + v * (0.022 + 0.022 * u), 0.019),
-          0xff2b17,
-        )
-        lights.patch(
-          8,
-          1,
-          (u, v) => face(side * mix(0.73, 0.902, u), 0.406 + 0.022 * v, 0.013),
-          0xc21e14,
-        )
+        if (!van)
+          lights.patch(
+            10,
+            2,
+            (u, v) =>
+              face(side * mix(0.526, 0.99, u), 0.842 + 0.023 * u + v * (0.016 + 0.01 * u), 0.028),
+            0xbb130a,
+          )
+        lights.patch(8, 1, (u, v) => face(side * mix(0.73, 0.902, u), 0.39 + 0.017 * v, 0.013), 0xc21e14)
         lights.patch(
           8,
           1,
-          (u, v) => face(side * mix(0.551, 0.737, u), 0.814 + 0.016 * v, 0.019),
+          (u, v) => face(side * mix(0.551, 0.737, u), 0.822 + 0.011 * v, 0.028),
           0xffebdd,
+        )
+        glass.patch(
+          9,
+          3,
+          (u, v) => {
+            const z = 2.18 - 0.288 * u,
+              y = 0.857 + 0.063 * u + (0.125 - 0.092 * u) * v
+            return [side * (flank(z, y) + 0.005), y, sweep(z, 1) + 0.014 * (1 - u) ** 3]
+          },
+          0x68101e,
         )
         lights.patch(
           10,
@@ -578,9 +734,9 @@ function body(kind) {
           (u, v) => {
             const z = 2.18 - 0.23 * u,
               y = 0.899 + 0.024 * v + 0.019 * u
-            return [side * (flank(z, y) + 0.009 * u), y, sweep(z, 1) + 0.018 * (1 - u) ** 3]
+            return [side * (flank(z, y) + 0.012), y, sweep(z, 1) + 0.018 * (1 - u) ** 3]
           },
-          0xff2717,
+          0xc21b10,
         )
       } else {
         rubber.patch(
@@ -606,11 +762,37 @@ function body(kind) {
           (u, v) => face(side * mix(0.574, 0.984, u), 0.643 + 0.025 * v + 0.049 * u, 0.02),
           0xfff4dc,
         )
+        for (const x of [0.69, 0.813]) {
+          const y = 0.615 + 0.088 * (x - 0.56)
+          oval(metal, side * x, y, 0.062, 0.035, 0.02, 0x7c848c)
+          oval(glass, side * x, y, 0.049, 0.031, 0.025, 0x2a3847)
+          oval(lights, side * x, y, 0.029, 0.019, 0.03, 0xedece4)
+        }
         lights.patch(
-          12,
-          2,
-          (u, v) => face(side * mix(0.625, 0.855, u), 0.589 + 0.041 * v + 0.044 * u, 0.02),
-          0xfffdf0,
+          3,
+          1,
+          (u, v) => face(side * (0.922 + 0.053 * u), 0.632 + 0.046 * v + 0.01 * u, 0.021),
+          0xdf861a,
+        )
+        glass.patch(
+          10,
+          3,
+          (u, v) => {
+            const z = -2.18 + 0.27 * u,
+              y = 0.625 + 0.11 * u + (0.108 - 0.066 * u) * v
+            return [side * (flank(z, y) + 0.006), y, sweep(z, 1) - 0.011 * (1 - u) ** 3]
+          },
+          0x303740,
+        )
+        lights.patch(
+          6,
+          1,
+          (u, v) => {
+            const z = -2.18 + 0.18 * u,
+              y = 0.656 + 0.073 * u + 0.026 * v
+            return [side * (flank(z, y) + 0.012), y, sweep(z, 1) - 0.016 * (1 - u) ** 3]
+          },
+          0xbb630e,
         )
       }
     }
@@ -618,8 +800,8 @@ function body(kind) {
   return {
     paint: paint.geometry(),
     glass: glass.geometry(),
-    metal: metal.geometry(),
     rubber: rubber.geometry(),
+    metal: metal.geometry(),
     lights: lights.geometry(),
   }
 }
@@ -661,6 +843,16 @@ export function vehicleBody(kind) {
       // 0 paint, 1 glass, 2 unpainted trim, 3 metal, 4 headlamp,
       // 5 rear LED. The pale panel on the rear is the plate light.
       const z = part.attributes.position.getZ(j)
+      // Baked sky occlusion from the sill and roof, plus a gradual
+      // transition from the cooler upper glass to the dark dashboard.
+      const y = part.attributes.position.getY(j)
+      const shade =
+        i === 1
+          ? 0.47 + 0.56 * T.MathUtils.smoothstep(y, 0.98, 1.57)
+          : i === 0
+            ? 0.53 + 0.47 * T.MathUtils.smoothstep(y, 0.21, 0.84)
+            : 1
+      for (let c = 0; c < 3; c++) colors[3 * (offset + j) + c] *= shade
       finishes.push(i === 4 && z > 0 ? 5 : i)
     }
     for (const index of part.index.array) indices.push(offset + index)
@@ -679,7 +871,11 @@ export function vehicleBody(kind) {
     const z = p.getZ(i),
       axle = z < 0 ? axles[0] : axles[1]
     const reach = Math.sign(z) * Math.min(abs(z) * 1.5, abs(axle))
-    p.setXYZ(i, p.getX(i) * cfg.width, p.getY(i), z + (cfg.length - 1) * reach)
+    // Keep the projecting bumper and plate inside trafficPlan's 2.22 m
+    // half-length per unit wheelbase. Leave the arches and van wraps intact.
+    const overhang = kind === 'crossover' ? 0.16 : kind === 'sedan' ? 0.026 : 0
+    const trim = overhang * Math.max(0, abs(z) - 1.84)
+    p.setXYZ(i, p.getX(i) * cfg.width, p.getY(i), z + (cfg.length - 1) * reach - Math.sign(z) * trim)
   }
   return g
 }

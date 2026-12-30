@@ -1,8 +1,76 @@
+import { applyRelief } from './relief.js'
 import * as T from 'three'
+
+// Approximate the hemisphere of sky blocked by nearby facades. Use the true
+// footprint edges, including secondary building records, rather than a radius
+// around the building center. Reuse the index across district replacements.
+const footprintEdges = new WeakMap()
+function wallIndex(buildings) {
+  if (!buildings?.length) return
+  if (footprintEdges.has(buildings)) return footprintEdges.get(buildings)
+  const grid = new Map()
+  const cell = (x) => Math.floor(x / 16)
+  for (const b of buildings) {
+    if (b.base > 2 || b.height < 1 || !b.outline?.length) continue
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity
+    for (const [x, z] of b.outline) {
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, z)
+      bottom = Math.max(bottom, z)
+    }
+    if (right - left > 1000 || bottom - top > 1000) continue
+    for (let i = cell(left - 8); i <= cell(right + 8); i++)
+      for (let j = cell(top - 8); j <= cell(bottom + 8); j++) {
+        const key = i * 65536 + j
+        if (!grid.has(key)) grid.set(key, [])
+        grid.get(key).push(b)
+      }
+  }
+  footprintEdges.set(buildings, grid)
+  return grid
+}
+
+export function wallShade(city, extra) {
+  const primary = wallIndex(city?.buildings)
+  const secondary = wallIndex(extra)
+  function visibility(grid, id, x, z) {
+    const walls = grid?.get(id)
+    if (!walls) return 1
+    let shadow = 0
+    for (const w of walls) {
+      let d = 64
+      const ring = w.outline
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const start = ring[j],
+          end = ring[i]
+        const ax = x - start[0],
+          az = z - start[1]
+        const dx = end[0] - start[0],
+          dz = end[1] - start[1]
+        const t = Math.max(0, Math.min(1, (ax * dx + az * dz) / (dx * dx + dz * dz || 1)))
+        d = Math.min(d, (ax - dx * t) ** 2 + (az - dz * t) ** 2)
+      }
+      if (d >= 64) continue
+      // A narrow contact band and a softer, height-dependent penumbra.
+      const height = Math.min(1, 0.55 + (w.height || 6) / 26)
+      const strength = (0.42 / (1 + 1.7 * d) + (0.46 * height) / (1 + 0.078 * d)) * (1 - d / 64)
+      shadow = Math.max(shadow, strength)
+    }
+    return 1 - shadow
+  }
+  return (x, z) => {
+    const key = Math.floor(x / 16) * 65536 + Math.floor(z / 16)
+    return Math.min(visibility(primary, key, x, z), visibility(secondary, key, x, z))
+  }
+}
 
 // Rasterize land boundaries once per neighborhood. At street level a much
 // denser mesh samples the DEM, including through slopes on either curb.
-export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) {
+export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower }) {
   if (!city) return
   const canvas =
     typeof OffscreenCanvas === 'function'
@@ -125,6 +193,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) 
       .map((a) => -a),
     ...intervals,
   ]
+  const shade = wallShade(city, extra)
   const pos = [],
     uv = [],
     colors = [],
@@ -137,7 +206,8 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) 
         kind = type(u, v)
       const ground = city.ground(u, v)
       let y = ground - 0.32,
-        verge = false
+        verge = false,
+        paved = 0
       if (!kind) y = ground < 2 ? Math.min(-3, ground - 0.65) : ground - 0.65
       // The mapped connector provides its own tunnel shell and island mesh.
       if (coastal && city.id === 'us/san-francisco') {
@@ -149,6 +219,8 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) 
         if (p && !p.bay) {
           const off = Math.abs((u - p.x) * p.dx + (v - p.z) * p.dz)
           const along = (u - p.x) * p.dz - (v - p.z) * p.dx
+          if (!p.freeway && !p.row?.bridge && !p.row?.tunnel && Math.abs(along) < 8)
+            paved = 1 - T.MathUtils.smoothstep(off - p.half, 7, 23)
           verge =
             city.tiled &&
             p.freeway &&
@@ -171,11 +243,17 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra }) 
       else if (kind === 3) colors.push(0.21, 0.63, 0.1)
       else if (kind === 2) colors.push(0.27, 0.76, 0.12)
       else if (city.tiled && kind && city.buildings.length < 20) colors.push(0.39, 0.64, 0.29)
-      else colors.push(0.74, 0.7, 0.64)
+      else {
+        const ao = Math.abs(a) < 470 && Math.abs(b) < 470 ? shade(u, v) : 1
+        // Below the park threshold, red carries sky visibility and the blue
+        // to red ratio blends paved edges back into the orthophoto.
+        colors.push(0.74 * ao, 0.7 * ao, (0.62 + 0.31 * paved) * ao)
+      }
       const k = pos.length / 3 - 1
       if (k >= axis.length && k % axis.length)
         index.push(k - axis.length - 1, k - 1, k, k - axis.length - 1, k, k - axis.length)
     }
+  lower?.(pos, index, true)
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
@@ -252,12 +330,25 @@ export function applyPhoto(mesh, aerial) {
         float rough=clamp(dot(blades,vec3(1.3,4.,.75)),.22,1.75);
         vec3 earth=diffuseColor.rgb*mix(vec3(.91),vec3(.82,.93,.69),cover);
         earth*=mix(1.,.61+.57*rough,nearWeight);
+        float ao=mix(clamp(vColor.r/.74,.18,1.),1.,cover);
+        float paving=smoothstep(.86,1.23,vColor.b/max(.01,vColor.r))*(1.-cover)*nearWeight;
+        vec2 slab=soilXY/1.72;
+        vec2 uvEdge=abs(fract(slab+.5)-.5);
+        vec2 aa=max(fwidth(slab),vec2(.0001));
+        vec2 score=1.-smoothstep(.003-aa,.005+aa,uvEdge);
+        float seam=max(score.x*min(1.,.012/aa.x),score.y*min(1.,.012/aa.y));
+        float slabTone=fract(dot(fract(floor(slab)*vec2(.349,.537)),vec2(32.93,61.73)));
+        float grit=clamp(dot(turf,vec3(1.4,2.2,1.)),.35,1.6);
+        vec3 cement=vec3(.16,.153,.147)*(.56+.28*grit+.29*slabTone)*(1.-.67*seam);
+        earth=mix(earth,cement,.82*paving);
+        earth*=ao*mix(vec3(.86,.93,1.03),vec3(1.),ao);
         diffuseColor.rgb=mix(earth,blades,.74*cover*nearWeight);
       `,
         )
     }
-    m.customProgramCacheKey = () => 'byway-aerial-grass'
+    m.customProgramCacheKey = () => 'byway-aerial-grass-paving'
     m.needsUpdate = true
   }
+  applyRelief(m, mesh.material.userData.relief)
   mesh.material = m
 }

@@ -1,0 +1,59 @@
+{
+  "sf-oakland": {
+    "stage": 6,
+    "mode": 1,
+    "width": 2112,
+    "height": 1188,
+    "steps": 360,
+    "fps": 59.67,
+    "frames": {
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.3
+    },
+    "cpu": {
+      "p95": 3.3,
+      "p99": 6.7,
+      "max": 33.1
+    },
+    "stalls": []
+  },
+  "seattle-snoqualmie": {
+    "stage": 6,
+    "mode": 1,
+    "width": 2112,
+    "height": 1188,
+    "steps": 360,
+    "fps": 60,
+    "frames": {
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8
+    },
+    "cpu": {
+      "p95": 3.5,
+      "p99": 6,
+      "max": 23.5
+    },
+    "stalls": []
+  },
+  "sf-monterey": {
+    "stage": 6,
+    "mode": 1,
+    "width": 2112,
+    "height": 1188,
+    "steps": 360,
+    "fps": 59.84,
+    "frames": {
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.3
+    },
+    "cpu": {
+      "p95": 3.2,
+      "p99": 9,
+      "max": 38.5
+    },
+    "stalls": []
+  }
+}

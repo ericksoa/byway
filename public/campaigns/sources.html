@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · Illustrative advertising</title>
+  <style>
+    :root {
+      color: #21332e;
+      background: #faf7ed;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    body {
+      max-width: 700px;
+      margin: auto;
+      padding: 3rem 1.6rem;
+    }
+    h1,
+    h2 {
+      font:
+        400 2.7rem Georgia,
+        serif;
+    }
+    h2 {
+      font-size: 1.7rem;
+    }
+    a {
+      color: #115249;
+    }
+  </style>
+  <a href="/">← Byway</a>
+  <h1>Illustrative advertising</h1>
+  <p>
+    Byway pairs real photographs with brand marks in original layouts. The mapped locations identify
+    roadside structures only. Advertisers, vehicle wraps and campaign placements are illustrative. No
+    sponsorship or endorsement is implied.
+  </p>
+  <p>
+    Source images were resized, reformatted as WebP and cropped for each format. The bottle image was
+    masked. Some layouts recolor wordmarks. The brand marks are public-domain text logos on Wikimedia
+    Commons. Trademark rights remain with their respective owners. The year below refers to the
+    photograph.
+  </p>
+  <p><a href="credits.json">Download photo and mark sources</a></p>
+  <section></section>
+  <script type="module">
+    const links = await (await fetch('credits.json')).json()
+    const list = document.querySelector('section')
+    for (const v of Object.values(links)) {
+      const h = document.createElement('h2')
+      h.textContent = v.name
+      list.append(h)
+      const p = document.createElement('p')
+      const link = (text, url) => {
+        const l = document.createElement('a')
+        l.textContent = text
+        l.href = url
+        return l
+      }
+      p.append(
+        link(v.title, v.source),
+        ' · ' + v.author + ' · ' + v.date + ' · ',
+        link(v.license, v.licenseUrl),
+        ' · ',
+        link('Brand mark', v.logoSource),
+      )
+      list.append(p)
+    }
+  </script>
+</html>

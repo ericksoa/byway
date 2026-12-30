@@ -1,3 +1,4 @@
+import { serveCamera, matchCamera } from './camera-library.mjs'
 import { roadsideFor, roadsideWindow } from './roadside.mjs'
 import { signsFor, signsWindow } from './signs.mjs'
 import http from 'node:http'
@@ -54,6 +55,7 @@ const server = http.createServer(async (req, res) => {
         .pipe(res)
     }
     if (!req.url.startsWith('/api/')) return middleware(req, res)
+    if (await serveCamera(req, res)) return
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     const ok = (body) => res.end(JSON.stringify(body))
@@ -86,8 +88,11 @@ const server = http.createServer(async (req, res) => {
             ? await signsFor(data.id, data.reverse)
             : await signsWindow(await routeBetween(data.from, data.to), data.at),
         )
-      case '/api/route':
-        return ok(await routeBetween(data.from, data.to))
+      case '/api/route': {
+        const route = await routeBetween(data.from, data.to)
+        const camera = await matchCamera(route)
+        return ok(camera ? { ...route, camera } : route)
+      }
       case '/api/guide': {
         const chapters = await getStories(data)
         return ok(chapters.map(narration.authorize))

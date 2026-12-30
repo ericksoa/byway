@@ -1,3 +1,4 @@
+import { reliefMaps, terrainOrigin, applyRelief, outcrop } from './relief.js'
 import * as T from 'three'
 import { Batch } from './batch.js'
 const PI = Math.PI
@@ -82,115 +83,115 @@ function spray(batch, kind, a, b, width, angle, tint) {
   batch.vertex(p, s, t, low)
 }
 
-function canopy(set, x, y, z, height, shape, seed, radius, clearance, within) {
+// Three disjoint depth slices preserve the relative position of overhanging
+// foliage and interior branches. A second orientation fills the side view.
+// These remain fixed in the world when the camera turns.
+function crown(batch, x, y, z, h, r, broad, seed, close) {
+  const species = broad ? 3 : Math.min(2, Math.floor(fract(seed * 19.11) * 2.71))
+  const shift = fract(seed * 31.52)
+  const tint = hue(
+    broad ? [0.71, 0.95, 0.77] : species === 2 ? [0.89, 1.19, 1.04] : [0.83, 1.11, 0.95],
+    0.75 + 0.48 * shift,
+  )
+  const angle = seed * 2 * PI
+  for (let axis = 0; axis < 2; axis++) {
+    const a = angle + (axis * PI) / 2,
+      dx = Math.cos(a),
+      dz = Math.sin(a)
+    const reach = r * (axis ? 0.85 + 0.12 * shift : 0.99)
+    const u = species * 0.25 + 0.0006
+    for (const layer of close ? [0, 1, 2] : [3]) {
+      const off = close ? (layer - 1) * 0.41 * r : 0
+      const baseX = x - dz * off,
+        baseZ = z + dx * off
+      const v = (3 - layer) * 0.25 + 0.0006
+      const bottom = close ? (broad ? 0.16 : 0.09) : 0
+      const root = y - 0.23 + bottom * h
+      const top = y + h * (axis ? 0.935 + 0.048 * shift : 1)
+      const p = (side, height) => [baseX + side * dx * reach, height, baseZ + side * dz * reach]
+      batch.quad(
+        p(-1, root),
+        p(1, root),
+        p(1, top),
+        p(-1, top),
+        0.2488,
+        0.2488 * (1 - bottom),
+        tint,
+        u,
+        v + 0.2488 * bottom,
+      )
+    }
+  }
+}
+
+function canopy(set, x, y, z, h, shape, seed, radius, clearance, within) {
   const { bark, leaves } = set
   const pine = shape === 2,
     palm = shape === 3
   const rot = seed * 2 * PI
-  const h = height
-  const extent = radius
-  const bole = Math.min(0.43, Math.max(0.083, h * (pine ? 0.017 : palm ? 0.013 : 0.022)))
-  const trunkColor = hue([0.88, 0.85, 0.79], 0.57 + seed * 0.63)
-  const first = palm ? 0.82 : pine ? 0.14 : clamp(clearance / h + 0.035, 0.286, 0.68)
+  const bole = Math.min(0.42, Math.max(0.066, h * (pine ? 0.014 : palm ? 0.013 : 0.018)))
+  const trunkColor = hue([0.94, 0.87, 0.78], 0.67 + 0.49 * seed)
   const trunk = (t) => [
-    x + Math.sin(rot) * t * t * extent * 0.09,
+    x + Math.sin(rot) * t * t * radius * 0.045,
     y + h * t,
-    z + Math.cos(rot) * t * extent * 0.075,
+    z + Math.cos(rot) * t * t * radius * 0.048,
   ]
-  const join = trunk(Math.min(first, 0.46))
-  limb(bark, [x, y - 0.45, z], join, bole * 1.26, bole * 0.81, 6, seed, trunkColor)
-  limb(
-    bark,
-    join,
-    trunk(palm ? 0.9 : 0.89),
-    bole * 0.81,
-    bole * (palm ? 0.71 : 0.18),
-    5,
-    seed,
-    trunkColor,
-  )
-  const tint =
-    shape === 10
-      ? [1.55, 0.42, 0.28]
-      : shape === 15 || shape === 16
-        ? [1.38, 1.01, 0.89]
-        : pine
-          ? [1.11, 1.24, 1.08]
-          : [0.73, 1, 0.73]
-  const tiers = palm ? 1 : pine ? 7 : 4,
-    count = palm ? 11 : pine ? 5 : 7
-  for (let j = 0; j < tiers; j++) {
-    const t = j / tiers,
-      origin = trunk(first + t * (0.88 - first))
-    for (let k = 0; k < count; k++) {
-      const theta = rot + (2 * PI * k) / count + j * 2.39 + 0.29 * Math.sin(j + 3 * k + rot)
-      const r = fract(seed * 3 + j * 0.627 + k * 0.921)
-      const shapeR = pine ? 1 - t * 0.86 : palm ? 1 : 0.8 + 0.24 * Math.sin(t * PI * 1.7)
-      const reach = extent * shapeR * (0.65 + r * 0.42)
-      let hTip = palm
-        ? 0.82 + Math.sin(k * 3) * 0.125
-        : pine
-          ? first + t * (0.9 - first) + r * 0.056 - 0.028
-          : first + (1 - first) * (0.14 + t * 0.88 + 0.21 * r)
-      hTip = Math.min(1.01, Math.max(hTip, clearance / h + 0.05))
-      const tip = [x + reach * Math.cos(theta), y + h * hTip, z + reach * Math.sin(theta)]
-      if (!within(tip[0], tip[2])) continue
-      const length = palm
-        ? reach * 0.39
-        : pine
-          ? Math.max(reach * 0.94, 0.36)
-          : Math.max(reach * 0.9, 0.46)
-      const bright = (pine ? 0.73 : 0.56) + 0.52 * t + 0.41 * r
-      const inner = mix(origin, tip, pine ? 0.02 : 0.13)
-      const mid = mix(origin, tip, 0.53)
-      if (!pine && !palm && j < 2 && k % 2 === 0)
-        limb(bark, origin, mid, bole * 0.53, bole * 0.22, 3, r, trunkColor)
-      // A sagged shoulder interrupts the radial outline of the crown.
-      if (palm) inner[1] += h * 0.09
-      const light = hue(tint, bright)
-      spray(leaves, pine ? 0 : 1, inner, tip, length, theta + PI / 2, light)
-      if (!palm) {
-        const end = mix(inner, tip, 0.72 + r * 0.22)
-        end[1] = Math.min(y + h, tip[1] + length * (pine ? 0.49 : 0.63))
-        const start = mix(origin, tip, 0.61)
-        start[1] = Math.max(start[1] - length * 0.38, y + clearance)
-        spray(leaves, pine ? 0 : 1, start, end, length * 0.89, theta + PI * 0.23, light)
-      }
-    }
+  const join = trunk(0.28)
+  limb(bark, [x, y - 0.46, z], join, bole * 1.31, bole * 0.83, 8, seed, trunkColor)
+  limb(bark, join, trunk(0.908), bole * 0.83, bole * (palm ? 0.71 : 0.16), 7, seed, trunkColor)
+  for (let i = 0; i < 5; i++) {
+    const a = rot + i * 2.4
+    const length = Math.min(bole * (2.8 + fract(seed * i)), radius * 0.9)
+    const tip = [x + Math.cos(a) * length, y - 0.086, z + Math.sin(a) * length]
+    if (within(tip[0], tip[2]))
+      limb(bark, [x, y + bole * 1.4, z], tip, bole * 0.71, bole * 0.27, 4, seed, trunkColor)
   }
-  if (!palm)
-    for (let i = 0; i < 3; i++) {
-      const tip = trunk(1)
-      spray(
-        leaves,
-        pine ? 0 : 1,
-        trunk(pine ? 0.69 : 0.56),
-        tip,
-        extent * (pine ? 0.68 : 1.56),
-        rot + i * 1.0472,
-        hue(tint, 1.03),
-      )
+  if (!palm) crown(set.distant, x, y, z, h, radius, !pine, seed, true)
+  const first = palm ? 0.85 : Math.max(clearance / h + 0.045, pine ? 0.215 + 0.18 * seed : 0.28)
+  const tint = shape === 10 ? [1.3, 0.56, 0.22] : pine ? [0.89, 1.19, 1.09] : [0.65, 0.92, 0.68]
+  const count = palm ? 16 : pine ? 23 : 15
+  for (let k = 0; k < count; k++) {
+    const s = fract(seed * 17.618 + k * 0.75488),
+      f = fract(seed * 2.719 + k * 0.438)
+    const t = (k + 0.36 * s) / count,
+      theta = rot + k * 2.39996 + 0.62 * (s - 0.5)
+    const dx = Math.cos(theta),
+      dz = Math.sin(theta)
+    const reach =
+      radius * (0.61 + 0.36 * f) * (palm ? 1 : pine ? 1 - 0.62 * t : 0.84 + 0.14 * Math.sin(PI * t))
+    const base = first + (palm ? 0 : t * ((pine ? 0.88 : 0.69) - first))
+    const joint = trunk(base)
+    const tipY = palm
+      ? 0.72 + s * 0.28
+      : pine
+        ? base + 0.086 * s - 0.042
+        : base + 0.15 * (1 - t) + 0.075 * f
+    const tip = [x + reach * dx, y + h * Math.min(1, tipY), z + reach * dz]
+    if (!within(tip[0], tip[2])) continue
+    const mid = mix(joint, tip, 0.52)
+    mid[1] += reach * (palm ? 0.44 : pine ? -0.087 : 0.057)
+    const shade = hue(tint, 0.43 + 0.52 * t + 0.46 * s)
+    if (palm) {
+      spray(leaves, 1, joint, mid, reach * 0.48, theta + PI / 2, shade)
+      spray(leaves, 1, mid, tip, reach * 0.52, theta + PI / 2, shade)
+      continue
     }
-}
-
-function distant(batch, x, y, z, h, r, broad, seed) {
-  const lower = y - 0.27,
-    upper = y + h
-  for (let k = 0; k < 2; k++) {
-    const v = seed * PI + k * PI * 0.5
-    const dx = r * Math.cos(v),
-      dz = r * Math.sin(v)
-    const tint = 0.74 + 0.32 * seed
-    batch.quad(
-      [x - dx, lower, z - dz],
-      [x + dx, lower, z + dz],
-      [x + dx, upper, z + dz],
-      [x - dx, upper, z - dz],
-      broad ? 0.565 : 0.426,
-      1,
-      [tint * 0.93, tint, tint * 0.83],
-      broad ? 0.433 : 0.002,
-    )
+    limb(bark, joint, mid, bole * (pine ? 0.16 : 0.48), bole * 0.105, 3, s, trunkColor)
+    limb(bark, mid, tip, bole * 0.105, 0.014, 3, f, trunkColor)
+    // Smaller hanging sprays grow off each side of the branch. Avoid using
+    // a single leaf many metres wide or placing every twig in the same plane.
+    for (let j = 0; j < 4; j++) {
+      const side = j % 2 === 0 ? -1 : 1
+      const root = mix(mid, tip, j * 0.168)
+      const width = Math.min(pine ? 1.18 : 0.86, reach * (0.28 + 0.17 * s))
+      const a = theta + side * (0.77 + 0.49 * f)
+      const end = [
+        root[0] + Math.cos(a) * width,
+        root[1] + width * (pine ? -0.39 + 0.63 * f : 0.46 + 0.69 * s),
+        root[2] + Math.sin(a) * width,
+      ]
+      spray(leaves, pine ? 0 : 1, root, end, width * (0.79 + 0.29 * f), a + PI / 2, shade)
+    }
   }
 }
 
@@ -208,6 +209,8 @@ export function vegetation(group, city, x, z, clearance, surface) {
     shade: new Batch(),
     distant: new Batch(),
     herbs: new Batch(),
+    blades: new Batch(),
+    crags: new Batch(),
   }
   const { ground, type, blocked, closest } = surface
   const candidates = []
@@ -272,7 +275,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
     const close = distance < 275 && gap < 18 && count < 190
     if (!close) {
       const scale = Math.min(radius, Math.max(0.4, gap - 0.44))
-      distant(set.distant, u, y, v, height, scale, !conifer, seed)
+      crown(set.distant, u, y, v, height, scale, !conifer, seed, false)
       continue
     }
     const skirt =
@@ -282,13 +285,6 @@ export function vegetation(group, city, x, z, clearance, surface) {
           ? 0.095 * height
           : 0.22 * height
     const r = skirt < 6 ? Math.min(radius, Math.max(0.33, (gap - 0.1) * 0.6)) : radius
-    // A narrow, deeply shaded inner crown holds the silhouette together
-    // through the spaces between whorls. Outer sprays and branches carry
-    // the silhouette, parallax, sun flecks and branch-tip motion.
-    if (conifer) {
-      const low = skirt * 0.8
-      distant(set.distant, u, y + low, v, height - low, r * 0.78, false, seed)
-    }
     count++
     canopy(set, u, y, v, height, shape, seed, r, skirt, (a, b) => !blocked(a, b, 0.35, mapped))
     contact(set.shade, u, y, v, Math.min(gap - 0.11, curb ? 0.85 : r * 0.7), ground, curb)
@@ -296,9 +292,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
   // Woodland, park and rural-verge ground cover. Projected road clearance, building
   // footprint masks and the water mask exclude hard surfaces.
   if (city.parks?.length || city.woods?.length || city.tiled)
-    cells(city, x, z, 246, 1.67, (u, v, s) => {
+    cells(city, x, z, 246, 1.12, (u, v, s) => {
       const district = type(u, v)
-      if (!district || s < 0.13) return
+      if (!district || s < 0.075) return
       const p = closest(u, v)
       if (!p || p.bay || p.row?.bridge || p.row?.tunnel) return
       const gap = Math.hypot(u - p.x, v - p.z) - p.half
@@ -306,34 +302,84 @@ export function vegetation(group, city, x, z, clearance, surface) {
       if (gap > 20 || gap < 1.15 || (district < 2 && !verge) || blocked(u, v, 0.48, false)) return
       const y = ground(u, v)
       if (clearance.point(u, v, y, 1.49, 2.5)) return
-      const kind = district === 3 && s > 0.71 ? 3 : 2
-      const scale =
-        district === 3 ? 0.24 + 0.52 * s : district === 2 ? 0.13 + 0.18 * s : 0.145 + 0.31 * s
-      const tint = kind === 2 ? [1.18 + s * 0.97, 1.55 + s * 0.85, 0.89 + s * 0.74] : [1.28, 1.5, 1.1]
-      for (let i = 0; i < 4; i++) {
+      const gx = ground(u + 0.5, v) - ground(u - 0.5, v)
+      const gz = ground(u, v + 0.5) - ground(u, v - 0.5)
+      const grade = Math.hypot(gx, gz)
+      if (grade > 0.48) {
+        if (s > 0.67 && gap > 2.05) {
+          const radius = 0.13 + 0.89 * Math.pow(fract(s * 38.1), 2)
+          outcrop(set.crags, u, y, v, gx, gz, radius, s, ground)
+        }
+        if (grade > 0.72 || s > 0.67) return
+      }
+      const kind = district === 3 && s > 0.83 ? 3 : 2
+      const scale = district === 3 ? 0.12 + 0.37 * s : district === 2 ? 0.13 + 0.18 * s : 0.12 + 0.27 * s
+      const tint = kind === 2 ? [1.13 + s * 0.71, 1.19 + s * 0.63, 0.76 + s * 0.73] : [0.94, 1.14, 0.94]
+      // Broken vegetation at the shoulder grades into patches of taller
+      // groundcover. Single blades keep grazing-light edges irregular.
+      if (gap < 10.5) {
+        const b = set.blades
+        const dry = fract(s * 873.33) > 0.73
+        const sun = hue(dry ? [0.29, 0.233, 0.104] : [0.114, 0.175, 0.055], 0.65 + 0.51 * s)
+        const foot = hue(sun, 0.19)
+        for (let j = 0; j < 13; j++) {
+          const a = s * 28.17 + j * 2.4
+          const dx = Math.cos(a),
+            dz = Math.sin(a),
+            r = 0.49 * fract(s * 18.24 + j * 0.61)
+          const bx = u + r * dx,
+            bz = v + r * dz,
+            by = ground(bx, bz) - 0.037
+          const h = scale * (0.37 + 0.68 * fract(s * 6.83 + j * 0.751))
+          const w = 0.009 + 0.016 * fract(s * 92.176 + j * 0.811)
+          b.vertex([bx - w * dz, by, bz + w * dx], 0, 0, foot)
+          b.vertex([bx + w * dz, by, bz - w * dx], 1, 0, foot)
+          b.vertex([bx + h * 0.52 * dx, by + h, bz + h * 0.52 * dz], 0.5, 0.46, sun)
+        }
+      }
+      if (district === 3 && s > 0.95) {
+        const a = s * 149.35,
+          dx = 0.83 * Math.cos(a),
+          dz = 0.83 * Math.sin(a)
+        limb(
+          set.bark,
+          [u - dx, ground(u - dx, v - dz) + 0.045, v - dz],
+          [u + dx, ground(u + dx, v + dz) + 0.03, v + dz],
+          0.086,
+          0.034,
+          5,
+          s,
+          [0.61, 0.53, 0.42],
+        )
+      }
+      if (s < 0.41) return
+      if (gap < 13) contact(set.shade, u, y, v, 0.64 + s * 0.27, ground, false)
+      for (let i = 0; i < (kind === 3 ? 5 : 3); i++) {
         const a = s * 2 * PI + i * 2.39
         const dx = Math.cos(a),
           dz = Math.sin(a)
-        const root = [u + 0.36 * dx, ground(u + 0.36 * dx, v + 0.36 * dz) - 0.06, v + 0.36 * dz]
+        const radius = 0.24 + 0.21 * fract(s * 6.87 + i * 0.61)
+        const bx = u + radius * dx,
+          bz = v + radius * dz
+        const root = [bx, ground(bx, bz) - 0.045, bz]
+        const size = scale * (0.48 + 0.73 * fract(s * 119.1 + i * 0.51))
         spray(
           set.herbs,
           kind,
           root,
-          [
-            root[0] + 0.36 * dx * scale,
-            root[1] + scale * (1.05 + 0.2 * dx),
-            root[2] + 0.36 * dz * scale,
-          ],
-          scale * 2.2,
+          [bx + 0.47 * dx * size, root[1] + size * (1.04 + 0.18 * dx), bz + 0.47 * dz * size],
+          size * (0.59 + 0.48 * fract(s * 17.41 + i * 0.487)),
           a + PI / 2,
           tint,
         )
       }
     })
-  set.distant.draw(group, 'trees', true)
+  set.distant.draw(group, 'canopies', true)
   set.bark.draw(group, 'bark', true)
   set.leaves.draw(group, 'boughs', true)
-  set.herbs.draw(group, 'herbs')
+  set.herbs.draw(group, 'herbs', true)
+  set.blades.draw(group, 'blades')
+  set.crags.draw(group, 'crags', true)
   set.shade.draw(group, 'treeShade')
 }
 
@@ -352,6 +398,7 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
     return tex
   }
   const needles = load('branches'),
+    canopyAtlas = load('canopies'),
     detail = load('meadow'),
     barkTexture = load('bark')
   const bark = new T.MeshStandardMaterial({
@@ -361,11 +408,12 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
     roughness: 0.96,
   })
   if (stage >= 2) bark.normalMap = load('bark-normal', false)
-  function foliage(strength) {
+  function foliage(strength, map = needles) {
+    const canopy = map === canopyAtlas
     const m = new T.MeshLambertMaterial({
-      map: needles,
+      map,
       side: T.DoubleSide,
-      alphaTest: 0.28,
+      alphaTest: canopy ? 0.34 : 0.41,
       vertexColors: true,
     })
     m.customProgramCacheKey = () => 'vegetation-' + strength
@@ -377,18 +425,27 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
           '#include <begin_vertex>',
           `
        #include <begin_vertex>
-       float tip=fract(2.*uv.y);
+       float tip=fract(${canopy ? 4 : 2}.*uv.y);
        float gust=sin(.73*bywayWind+.34*position.x+.135*position.z)+.33*sin(1.9*bywayWind+position.z*.47);
        transformed.xz+=vec2(.86,.41)*gust*tip*tip*${strength.toFixed(4)};
      `,
         )
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <normal_fragment_begin>',
-        `
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+        #include <map_fragment>
+        // Restore colour diluted by transparent neighbours in the mip chain.
+        diffuseColor.rgb*=1./max(.53,diffuseColor.a);
+        `,
+        )
+        .replace(
+          '#include <normal_fragment_begin>',
+          `
        #include <normal_fragment_begin>
-       normal=normalize(normal*.77+mat3(viewMatrix)*vec3(0.,.48,0.));
+       normal=normalize(normal*.47+mat3(viewMatrix)*vec3(0.,.78,0.));
      `,
-      )
+        )
     }
     return m
   }
@@ -401,6 +458,7 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
     vertexShader: `varying vec2 st;void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec2 st;void main(){float a=max(0.,1.-dot(st,st));gl_FragColor=vec4(.009,.008,.005,.61*a*a);}`,
   })
+  const relief = reliefMaps(load, stage)
   const ground = () => {
     const m = new T.MeshStandardMaterial({
       map: soil.map,
@@ -409,18 +467,23 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
       side: T.DoubleSide,
     })
     m.userData.meadow = detail
+    applyRelief(m, relief)
     return m
   }
   const materials = {
     bark,
+    canopies: foliage(0.053, canopyAtlas),
     boughs: foliage(0.037),
     herbs: foliage(0.047),
+    blades: foliage(0.021, null),
     treeShade,
+    crags: ground(),
     terrain: ground(),
     earth: ground(),
   }
   return {
     materials,
+    origin: (city) => terrainOrigin(relief, city),
     prepare(scene, camera) {
       // A trip can start on bare pavement. Prepare every foliage shader before
       // playback, including variants first seen in an off-screen reflection.
@@ -430,7 +493,15 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
       // Three resolves shader uniforms on first draw even after compileAsync.
       // Submit no triangles, then detach once the initial render is complete.
       geometry.setDrawRange(0, 0)
-      for (const mat of [trees, bark, materials.boughs, materials.herbs, treeShade]) {
+      for (const mat of [
+        trees,
+        bark,
+        materials.canopies,
+        materials.boughs,
+        materials.herbs,
+        materials.blades,
+        treeShade,
+      ]) {
         const sample = new T.Mesh(geometry, mat)
         sample.frustumCulled = false
         samples.add(sample)

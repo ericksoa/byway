@@ -1,47 +1,13 @@
+import { campaignTexture, campaignFor } from './campaigns.js'
 import * as T from 'three'
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
-const hash = (s) =>
-  Array.from(s).reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
 const rad = Math.PI / 180
 const steel = 0x887f71,
   zinc = 0xbdbab1,
   back = 0x717470
 const point = (p, x, y, z = 0) =>
   new T.Vector3(p.x + p.dx * x + p.dz * z, p.y + y, p.z + p.dz * x - p.dx * z)
-function poster(id) {
-  const c = document.createElement('canvas')
-  c.width = 324
-  c.height = 528
-  const g = c.getContext('2d'),
-    seed = hash(id)
-  g.fillStyle = ['#ffbd54', '#192632', '#e8dbbd', '#224645'][seed % 4]
-  g.fillRect(0, 0, 324, 528)
-  const ink = seed % 2 ? '#f6e8cb' : '#142923'
-  g.textAlign = 'center'
-  g.fillStyle = ['#e04a37', '#e78951', '#7b3038', '#d09054'][seed % 4]
-  g.beginPath()
-  g.arc(162, 157, 106, 0, Math.PI * 2)
-  g.fill()
-  g.fillStyle = ink
-  g.font = 'bold 64px Georgia'
-  g.fillText(['Byway', 'Live at', 'First Light', 'OPEN'][seed % 4], 162, 351, 274)
-  g.font = 'bold 35px Arial'
-  g.fillText(['SCENIC DRIVES', 'NIGHTJAR', 'COFFEE', 'ROAD'][seed % 4], 162, 403, 267)
-  g.fillRect(33, 442, 258, 3)
-  g.strokeStyle = ink
-  g.lineWidth = 5
-  for (let i = 0; i < 4; i++) {
-    g.beginPath()
-    g.moveTo(42, 230 + i * 14)
-    g.lineTo(132, 127 + i * 13)
-    g.lineTo(185, 179 + i * 14)
-    g.lineTo(214, 157 + i * 14)
-    g.lineTo(282, 230 + i * 14)
-    g.stroke()
-  }
-  return c
-}
 function pool(group) {
   const box = new T.BoxGeometry(),
     pipe = new T.CylinderGeometry(0.5, 0.5, 1, 10)
@@ -135,15 +101,12 @@ function marker(s, us) {
   return c
 }
 
-export function roadsideLayer(scene, sample, track, face) {
+export function roadsideLayer(scene, sample, track, face, changed) {
   const group = new T.Group()
   scene.add(group)
   const hardware = pool(group)
   const plateGeo = new T.PlaneGeometry()
   const panels = new Map()
-  const campaigns = new T.TextureLoader().load('/roadside/campaigns.webp')
-  campaigns.colorSpace = T.SRGBColorSpace
-  campaigns.anisotropy = 8
   let visible = [],
     serial = 0
   function panel(p, s, x, y, w, h, art = false) {
@@ -163,15 +126,8 @@ export function roadsideLayer(scene, sample, track, face) {
     let m = panels.get(key)
     if (!m) {
       let texture
-      if (art && s.poster) {
-        texture = new T.CanvasTexture(poster(s.id))
-        texture.colorSpace = T.SRGBColorSpace
-      } else if (art) {
-        texture = campaigns.clone()
-        texture.repeat.set(1, 0.246)
-        texture.offset.set(0, 0.002 + 0.25 * (hash(s.id) % 4))
-        texture.needsUpdate = true
-      } else {
+      if (art) texture = campaignTexture(s, changed)
+      else {
         const image = ['service', 'milestone'].includes(s.type) ? marker(s, !s.international) : face(s)
         texture = new T.CanvasTexture(image)
         texture.colorSpace = T.SRGBColorSpace
@@ -208,6 +164,26 @@ export function roadsideLayer(scene, sample, track, face) {
       hardware.box(p, x, cy + body * dy, 0.116, w - 0.08, 0.064, 0.068, steel)
     if (w > 3.2 && h > 1.2) {
       const bottom = y - h / 2
+      if (art) {
+        // Galvanised frame, service deck and a shallow raised aluminum rim.
+        for (const edge of [-1, 1]) {
+          hardware.box(p, x + edge * (half + 0.043), cy, -0.05, 0.092, body + 0.16, 0.21, back)
+          hardware.box(p, x, cy + edge * (body / 2 + 0.035), -0.05, w, 0.078, 0.21, back)
+          hardware.rod(
+            p,
+            x + edge * half * 0.5,
+            bottom - 0.3,
+            x + edge * half * 0.5,
+            bottom + 0.52,
+            0.04,
+            zinc,
+            0.83,
+          )
+        }
+        hardware.box(p, x, bottom - 0.16, 0.7, w + 0.08, 0.12, 0.91, back)
+        for (const level of [0.36, 0.76])
+          hardware.rod(p, x - half, bottom + level, x + half, bottom + level, 0.036, steel, 0.96)
+      }
       hardware.box(p, x, bottom - 0.125, -0.42, w + 0.07, 0.084, 0.5, steel)
       for (let i = 0; i < Math.ceil(w / 2.6); i++) {
         const u = x - half + ((i + 0.5) * w) / Math.ceil(w / 2.6)
@@ -216,13 +192,15 @@ export function roadsideLayer(scene, sample, track, face) {
         hardware.box(p, u, bottom - 0.022, -0.74, 0.52, 0.044, 0.16, 0xfbf5e3, 2)
       }
     }
-    visible.push(s)
+    visible.push(art ? { ...s, campaign: campaignFor(s) } : s)
   }
   function pole(p, x, top, r = 0.15) {
-    hardware.rod(p, x, -0.84, x, top, r, zinc, 0.18)
-    hardware.rod(p, x, -0.32, x, 0.21, r * 1.58, back, 0.18)
-    hardware.rod(p, x, 0.23, x, 0.33, r * 1.38, steel, 0.18)
-    hardware.box(p, x, -0.26, 0.2, r * 2.8, 0.68, r * 2.8, 0x968f80)
+    // Keep the front edge of a wide billboard mast behind the panel.
+    const depth = Math.max(0.18, r * 0.5 + 0.11)
+    hardware.rod(p, x, -0.84, x, top, r, zinc, depth)
+    hardware.rod(p, x, -0.32, x, 0.21, r * 1.58, back, depth)
+    hardware.rod(p, x, 0.23, x, 0.33, r * 1.38, steel, depth)
+    hardware.box(p, x, -0.26, depth, r * 2.8, 0.68, r * 2.8, 0x968f80)
   }
   function portal(p, center, width, y, columns = true) {
     const l = center - width / 2,
@@ -328,9 +306,9 @@ export function roadsideLayer(scene, sample, track, face) {
       return
     }
     if (s.type !== 'advertising') return
-    const big = s.kind === 'billboard'
-    const w = clamp(s.width || (big ? 13.42 : 1.28), 1, 18),
-      h = clamp(s.height || (big ? 4.22 : 2), 1, 7)
+    const big = s.kind === 'billboard' || s.width >= 4
+    const w = clamp(s.width || (big ? 14.63 : 1.28), 1, 18),
+      h = clamp(s.height || (big ? 4.27 : 2), 1, 7)
     const where = city?.project(s.point[1], s.point[0])
     const site = { ...p }
     if (where) [site.x, site.z] = where
@@ -344,7 +322,7 @@ export function roadsideLayer(scene, sample, track, face) {
     site.y = city?.ground(site.x, site.z) ?? p.y
     const a = Number.isFinite(s.bearing)
       ? s.bearing * rad + Math.PI
-      : p.dir + right * (big ? 0.23 : 0.45)
+      : p.dir + right * (big ? 0.47 : 0.64)
     site.dir = a
     site.dx = Math.cos(a)
     site.dz = Math.sin(a)
@@ -355,25 +333,36 @@ export function roadsideLayer(scene, sample, track, face) {
       site.dz *= -1
     }
     let foot = big ? Math.max(6.8, p.y - site.y + 4.7) : 0.38
-    if (s.location === 'roof') {
+    let onRoof = s.location === 'roof'
+    if (onRoof || big) {
       let top = 0
       for (const b of city?.buildings || []) {
         const [x, z] = b.outline[0] || [Infinity, Infinity]
         if (Math.hypot(x - site.x, z - site.z) > 155) continue
-        let inside = false
-        for (let i = 0, j = b.outline.length - 1; i < b.outline.length; j = i++) {
-          const [x, z] = b.outline[i],
-            [a, bz] = b.outline[j]
-          if (z > site.z !== bz > site.z && site.x < ((a - x) * (site.z - z)) / (bz - z) + x)
-            inside = !inside
+        for (const edge of [0, -0.5, 0.5, -0.25, 0.25]) {
+          const px = site.x + site.dx * w * edge,
+            pz = site.z + site.dz * w * edge
+          let inside = false
+          for (let i = 0, j = b.outline.length - 1; i < b.outline.length; j = i++) {
+            const [x, z] = b.outline[i],
+              [a, bz] = b.outline[j]
+            if (z > pz !== bz > pz && px < ((a - x) * (pz - z)) / (bz - z) + x) inside = !inside
+          }
+          if (!inside) continue
+          if (edge === 0) onRoof = true
+          top = Math.max(top, b.height + b.base)
         }
-        if (inside) top = Math.max(top, b.height + b.base)
       }
-      if (!top || top > 65) return
-      site.y += top
-      foot = 1.7
+      if ((onRoof && !top) || top > 65) return
+      if (onRoof) {
+        site.y += top
+        foot = 1.7
+      } else if (top) {
+        if (top > 16) return
+        foot = Math.max(foot, top + 0.8)
+      }
     }
-    if (big && s.location !== 'roof') pole(site, 0, foot + h * 0.55, 0.68)
+    if (big && !onRoof) pole(site, 0, foot + h * 0.55, 0.68)
     else for (const dx of [-0.34, 0.34]) pole(site, w * dx, foot + h * 0.7, big ? 0.18 : 0.06)
     if (big)
       for (const x of [-0.42, 0.42])
@@ -410,7 +399,7 @@ export function roadsideLayer(scene, sample, track, face) {
       hardware.night(t)
       for (const m of panels.values()) {
         const { art, sign } = m.userData
-        m.material.emissiveIntensity = art ? 0.22 + t * (sign.lit === false ? 0 : 0.86) : 0.21 + t * 0.61
+        m.material.emissiveIntensity = art ? 0.47 + t * (sign.lit === false ? 0 : 1.02) : 0.21 + t * 0.61
       }
     },
     dispose() {
@@ -418,7 +407,6 @@ export function roadsideLayer(scene, sample, track, face) {
         m.material.map.dispose()
         m.material.dispose()
       }
-      campaigns.dispose()
       plateGeo.dispose()
       hardware.dispose()
       group.removeFromParent()

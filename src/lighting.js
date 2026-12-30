@@ -64,7 +64,7 @@ function makeLamp() {
   const lens = oval(0.238, 0.067, 0.124).translate(3.19, 7.692, 0)
 
   const flare = new T.PlaneGeometry(1.72, 1.12).translate(3.19, 7.62, 0)
-  const pool = new T.PlaneGeometry(6.2, 9.6).rotateX(-Math.PI / 2).translate(3.55, 0.027, 0)
+  const pool = new T.PlaneGeometry(8.4, 13.6).rotateX(-Math.PI / 2).translate(3.55, 0.027, 0)
   return [mergeGeometries(body), lens, mergeGeometries([flare, pool])]
 }
 
@@ -85,10 +85,10 @@ function glowMaterial() {
         vec4 pos = local * vec4(position, 1.0);
         if (position.y > 1.0) {
           pos = local * vec4(3.19, 7.62, 0.0, 1.0);
-          pos.xy += radial * vec2(0.86, 0.56);
-          strength = 0.215;
+          pos.xy += radial * vec2(1.62, 1.17);
+          strength = 0.27;
         } else {
-          strength = 0.11;
+          strength = 0.17;
         }
         gl_Position = projectionMatrix * pos;
       }`,
@@ -98,7 +98,7 @@ function glowMaterial() {
       varying float strength;
       void main() {
         float fade = max(0.0, 1.0 - dot(radial, radial));
-        gl_FragColor = vec4(1.0, 0.48, 0.14, strength * darkness * fade * fade);
+        gl_FragColor = vec4(1.0, 0.65, 0.34, strength * darkness * pow(fade,3.));
         #include <colorspace_fragment>
       }`,
   })
@@ -150,7 +150,7 @@ export function addLights(group, sites) {
 
   dispose.night = (value) => {
     const power = T.MathUtils.smoothstep(value, 0.01, 0.65)
-    materials[1].emissiveIntensity = 2.1 * power
+    materials[1].emissiveIntensity = 4.6 * power
     materials[2].uniforms.darkness.value = power
     if (fixtures.length) fixtures[2].visible = power > 0.005
   }

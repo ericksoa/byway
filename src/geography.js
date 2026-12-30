@@ -341,3 +341,27 @@ export async function aerialPatch(lat, lon, city) {
       : 'EOxCloudless · EOX IT Services GmbH · modified Copernicus Sentinel data 2016 · CC BY 4.0',
   }
 }
+
+// One low-resolution patch for the distant skyline. Use the four quadrants
+// of the closest tile corner. Even the smallest tile spans 52 km, leaving
+// space to reload well before the 22 km horizon reaches the edge.
+export async function horizonHeights(lat, lon) {
+  const circumference = 40075016.7
+  const n = 2 ** Math.floor(Math.log2((circumference * Math.cos(lat * rad)) / 52000))
+  const x0 = Math.round(xTile(lon, n)) - 1,
+    y0 = Math.round(yTile(lat, n)) - 1
+  if (n < 2 || y0 < 0 || y0 + 1 >= n) return null
+  const tiles = await Promise.all(
+    [0, 1, 2, 3].map((i) => elevation(Math.log2(n), wrap(x0 + (i % 2), n), y0 + (i >> 1))),
+  )
+  return {
+    tiles,
+    // Coordinates are in tile units, wrapped at the date line. 'out' is
+    // reused by the renderer. z is the current width of a tile in meters.
+    locate(lat, lon, out) {
+      out.x = wrap(xTile(lon, n) - x0 + n / 2, n) - n / 2
+      out.y = yTile(lat, n) - y0
+      out.z = (circumference * Math.cos(lat * rad)) / n
+    },
+  }
+}

@@ -2,6 +2,7 @@
 // The terms, source catalog and transformations are documented in
 // /survey/sources.html. Terrain, road, signs and water are left to Byway.
 import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import clip from 'polygon-clipping'
 
 const rad = Math.PI / 180
@@ -443,10 +444,7 @@ export function surveyTiles(city, { lat, lon, changed = () => {} }) {
       if (lon < 120 || lon > 158 || lat < 15 || lat > 49 || stopped) return group
       index = await loadIndex()
       if (stopped || !index.some((d) => distance(d.bounds, lon, lat) < maxRadius)) return group
-      const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
-        import('three/addons/loaders/GLTFLoader.js'),
-        import('three/addons/loaders/DRACOLoader.js'),
-      ])
+      const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js')
       if (stopped) return group
       draco = new DRACOLoader().setDecoderPath('/draco/').setWorkerLimit(2)
       loader = new GLTFLoader().setDRACOLoader(draco)

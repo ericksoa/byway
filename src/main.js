@@ -1,3 +1,4 @@
+import { videoClock, openCamera } from './camera-playback.js'
 import {
   createElement,
   Camera,
@@ -113,7 +114,7 @@ let route,
   paused = false,
   muted = false,
   planning = false
-let camera = Number(prefs.camera || 0),
+let camera = Number(prefs.camera ?? 1),
   topic = prefs.topic || 'history',
   narration,
   guideId = 0
@@ -136,6 +137,16 @@ const btn = (label, fn, cls) => {
   b.onclick = fn
   if (cls) b.className = cls
   return b
+}
+let cameraDrives = []
+const libraryReady = fetch('/api/camera')
+  .then((r) => r.json())
+  .then((rows) => {
+    if (Array.isArray(rows)) cameraDrives = rows
+  })
+  .catch(() => {})
+function selectDrive(clip) {
+  return plan(clip.from, clip.to, clip)
 }
 let timeout
 function notice(text, ms = 3500) {
@@ -165,7 +176,12 @@ const coords = ([lon, lat]) =>
 function stats() {
   if (!route) return
   $('#dist').textContent = distance(route.distance)
-  $('#time').textContent = formatTime(route.duration)
+  const film = route.camera && $('#scenery').value === 'capture'
+  if (film) {
+    const clock = videoClock(route.camera, route.distance)
+    const seconds = Math.round(clock.end - clock.start)
+    $('#time').textContent = Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s'
+  } else $('#time').textContent = formatTime(route.duration)
   $('#road').textContent = 'via ' + mainRoad(route)
   $('#road').title = $('#road').textContent
 }
@@ -202,13 +218,14 @@ function problem(message = '') {
 function edit() {
   routeId++
   dirty = true
+  $('#sceneChoice').hidden = true
   $('#overview').disabled = true
   $('#stats').style.opacity = '.4'
   $('#snapNote').hidden = true
   action('Find route')
   problem()
 }
-async function plan(from = getField(fields[0]), to = getField(fields[1])) {
+async function plan(from = getField(fields[0]), to = getField(fields[1]), clip = null) {
   closeSearch()
   setField(fields[0], from)
   setField(fields[1], to)
@@ -216,7 +233,12 @@ async function plan(from = getField(fields[0]), to = getField(fields[1])) {
   const id = ++routeId
   action('Finding roads…', true)
   try {
-    const found = await api('route', { from, to })
+    const found = clip
+      ? await fetch(clip.routeUrl).then((r) => {
+          if (!r.ok) throw Error('Drive unavailable.')
+          return r.json()
+        })
+      : await api('route', { from, to })
     if (id !== routeId) return
     route = found
     const snaps =
@@ -240,8 +262,23 @@ async function plan(from = getField(fields[0]), to = getField(fields[1])) {
     const scene = presets[active]
     const background =
       scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
-    $('#landscape').style.backgroundImage = 'url("/' + background + '.webp")'
-    $('#sceneName').textContent = scene?.location || 'Custom drive'
+    $('#sceneChoice').hidden = !route.camera
+    $('#scenery').value =
+      route.camera && (!clip || new URLSearchParams(location.search).get('view') !== '3d')
+        ? 'capture'
+        : 'simulation'
+    $('#scenery').options[0].textContent =
+      route.camera?.kind === 'rendered' ? 'Rendered film' : 'Recorded drive'
+    $('#landscape').style.backgroundImage =
+      'url("' + (route.camera?.poster || '/' + background + '.webp') + '")'
+    $('#sceneName').textContent = route.camera?.title || scene?.location || 'Custom drive'
+    $('.sceneMeta span').textContent = route.camera
+      ? $('#scenery').value === 'simulation'
+        ? 'Interactive 3D'
+        : route.camera.kind === 'recorded'
+          ? 'Recorded'
+          : 'Rendered'
+      : 'Golden hour'
     $('#coords').textContent = coords(
       scene?.id === 'seattle-rainier'
         ? [-121.76, 46.85]
@@ -260,6 +297,17 @@ async function plan(from = getField(fields[0]), to = getField(fields[1])) {
     if (id !== routeId) return
     problem(e.message)
     action('Find route')
+  }
+}
+$('#scenery').onchange = () => {
+  if (route?.camera) {
+    $('.sceneMeta span').textContent =
+      $('#scenery').value === 'simulation'
+        ? 'Interactive 3D'
+        : route.camera.kind === 'recorded'
+          ? 'Recorded'
+          : 'Rendered'
+    stats()
   }
 }
 const choose = (i) => plan(presets[i].from, presets[i].to)
@@ -444,8 +492,42 @@ modal.onclose = () => {
   resume = false
 }
 $('#explore').onclick = async () => {
-  await Promise.all([catalog, restaurantsReady])
+  await Promise.all([catalog, restaurantsReady, libraryReady])
   popup('Explore drives')
+  if (cameraDrives.length) {
+    content.append(el('h3', 'Filmed and rendered routes'))
+    for (const clip of cameraDrives) {
+      const card = btn(
+        '',
+        () => {
+          modal.close()
+          selectDrive(clip)
+        },
+        'tourCard',
+      )
+      card.dataset.drive = clip.id
+      if (clip.poster) {
+        const img = new Image()
+        img.src = clip.poster
+        img.alt = ''
+        card.append(img)
+      }
+      const name = el('span', clip.title)
+      name.append(
+        el(
+          'small',
+          [
+            clip.kind === 'recorded' ? 'Recorded' : 'Rendered',
+            distance(clip.distance),
+            Math.round(clip.duration) + ' s',
+          ].join(' · '),
+        ),
+      )
+      card.append(name)
+      content.append(card)
+    }
+    content.append(el('h3', 'Interactive 3D'))
+  }
   presets.forEach((p, i) => {
     const card = btn(
       '',
@@ -679,7 +761,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
   <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data with original illustrative ad designs.</p>
+  <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
   <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
@@ -725,27 +807,38 @@ $('#settings').onclick = async () => {
   $('#voiceNote').textContent = elevenLabs
     ? 'ElevenLabs uses your configured voice. Each new chapter uses your ElevenLabs credits.'
     : 'Standard narration uses Kokoro. The first custom trip downloads a verified 92 MB model once, then synthesizes on this computer. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
-  $('#graphics').value = prefs.stage ?? 5
+  $('#graphics').value = prefs.stage ?? 6
   $('#graphics').onchange = (e) => {
     prefs.stage = Number(e.target.value)
     save()
     if (trip) notice('Graphics will change on your next drive.')
   }
+  $('#pavement').value = prefs.moisture ?? 0.8
+  $('#pavement').onchange = (e) => {
+    prefs.moisture = +e.target.value
+    save()
+    trip?.world.roadMoisture(prefs.moisture)
+  }
+  const playback = !!trip?.playback
+  for (const id of ['camera', 'pavement', 'setClock', 'graphics']) $('#' + id).disabled = playback
   $('#camera').value = camera
   $('#camera').onchange = (e) => setCamera(Number(e.target.value))
 }
 function setCamera(n) {
+  if (trip?.playback) return
   camera = prefs.camera = n
   save()
   if (trip) {
-    trip.world.lookAt(null)
+    resetAngle()
+    trip.world.lookAt?.(null)
     $('#returnView').hidden = true
     trip.world.render(trip.at, camera)
   }
 }
 $('#view').onclick = () => {
-  setCamera((camera + 1) % 3)
-  notice(['Driver', 'Chase', 'Aerial'][camera], 1300)
+  const order = [1, 3, 0, 2]
+  setCamera(order[(order.indexOf(camera) + 1) % order.length])
+  notice(['Driver', 'Chase', 'Aerial', 'Hood'][camera], 1300)
 }
 $('#full').onclick = async () => {
   try {
@@ -769,7 +862,14 @@ $('#sound').onclick = () => {
   b.replaceChildren(icon(muted ? VolumeX : Volume2))
   audio.mute(muted)
 }
-choose(1)
+const linkedDrive = new URLSearchParams(location.search).get('drive')
+if (linkedDrive)
+  libraryReady.then(() => {
+    const selected = cameraDrives.find((c) => c.id === linkedDrive)
+    if (selected) selectDrive(selected)
+    else choose(1)
+  })
+else choose(1)
 
 async function loadGuide() {
   const id = ++guideId
@@ -1007,6 +1107,15 @@ $('#nearby').onclick = () => {
   }
 }
 $('#elevation').onclick = () => {
+  if (trip.playback) {
+    const source = route.camera
+    popup(source.kind === 'recorded' ? 'Recorded drive' : 'Rendered film')
+    content.append(el('h3', source.title), el('p', source.description), el('p', source.attribution))
+    sourceLink('Source', source.sourceUrl)
+    const [x, y] = trip.track.point(trip.at)
+    sourceLink('OpenStreetMap', 'https://www.openstreetmap.org/#map=18/' + y + '/' + x)
+    return
+  }
   const p = trip.world.driver
   if (!p) return
   popup('Road details')
@@ -1057,7 +1166,7 @@ $('#elevation').onclick = () => {
   for (const s of features.slice(0, 14)) {
     const title =
       s.type === 'advertising'
-        ? 'Advertising · ' + s.kind
+        ? (s.campaign?.name || 'Advertising') + ' · ' + s.kind
         : s.type === 'crossing'
           ? 'Marked crossing'
           : [
@@ -1068,8 +1177,13 @@ $('#elevation').onclick = () => {
               .filter(Boolean)
               .join(' · ')
     content.append(el('p', title))
-    if (s.type === 'advertising') content.append(el('small', 'Mapped site, illustrative campaign. '))
-    else if (s.evidence === 'advance')
+    if (s.campaign) {
+      const ad = s.campaign
+      content.append(el('small', ad.caption))
+      sourceLink('Photo by ' + ad.author, ad.source)
+      sourceLink(ad.license, ad.licenseUrl)
+      sourceLink('Brand mark', ad.logoSource)
+    } else if (s.evidence === 'advance')
       content.append(el('small', 'Distance calculated along the road. '))
     for (const src of s.sources?.slice(0, 3) || []) sourceLink('Map record', src)
   }
@@ -1127,8 +1241,10 @@ async function roadData(t = trip) {
 function hud() {
   const { at } = trip
   const frac = at / route.distance
-  roadData()
-  roadsideData(trip)
+  if (!trip.playback) {
+    roadData()
+    roadsideData(trip)
+  }
   const p = trip.world.driver
   $('#clock span').textContent = formatClock(trip.hour)
   const dark = trip.hour < 6 || trip.hour >= 18
@@ -1154,7 +1270,13 @@ function hud() {
     $('#nearby').hidden = !name
     if (name) $('#nearby span').textContent = name
   }
-  showSign(trip.world.signs.next(at))
+  if (trip.playback) {
+    $('#elevation span').textContent =
+      (route.camera.kind === 'recorded' ? 'Recorded' : 'Rendered') +
+      (route.camera.date ? ' · ' + route.camera.date.slice(0, 4) : '') +
+      ' ↗'
+    showSign(null)
+  } else showSign(trip.world.signs.next(at))
   $('#currentRoad').textContent = frac >= 1 ? 'You’ve arrived' : roadAt(route, at)
   $('#towards').textContent = route.to.name
   const remaining = Math.max(0, route.distance - at)
@@ -1175,7 +1297,7 @@ function hud() {
   chapterAt()
 }
 $('#returnView').onclick = () => {
-  trip.world.lookAt(null)
+  trip.world.lookAt?.(null)
   trip.world.render(trip.at, camera)
   hud()
   $('#returnView').hidden = true
@@ -1188,10 +1310,11 @@ function pause(value) {
   }
   if (!value) trip.last = performance.now()
   if (!value) {
-    trip.world.lookAt(null)
+    trip.world.lookAt?.(null)
     $('#returnView').hidden = true
   }
   paused = value
+  trip.playback?.play(!paused)
   audio.pause(value)
   const b = $('#play')
   b.title = value ? 'Play' : 'Pause'
@@ -1201,21 +1324,78 @@ function pause(value) {
 }
 function seek(frac) {
   if (!trip) return
-  trip.world.lookAt(null)
+  trip.world.lookAt?.(null)
   $('#returnView').hidden = true
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
-  trip.velocity = speed()
+  if (trip.playback) {
+    trip.playback.seek(trip.at)
+    trip.velocity = trip.playback.sample().velocity
+  } else trip.velocity = speed()
   trip.world.render(trip.at, camera)
   hud()
 }
+// Drag on the road to look around. Hold the angle on pause, and ease
+// back to the selected view on release while driving.
+let dragAngle
+function resetAngle() {
+  dragAngle = undefined
+  if (trip) {
+    trip.pan = trip.tilt = 0
+    trip.world.turn?.(0, 0)
+  }
+}
+document.addEventListener('pointerdown', (e) => {
+  if (
+    !trip ||
+    trip.playback ||
+    modal.open ||
+    trip.world.focused ||
+    camera === 2 ||
+    e.button !== 0 ||
+    e.target.closest('button,input,select,.glass,a')
+  )
+    return
+  dragAngle = {
+    pointer: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    pan: trip.pan || 0,
+    tilt: trip.tilt || 0,
+  }
+  e.target.setPointerCapture(e.pointerId)
+})
+document.addEventListener('pointermove', (e) => {
+  if (!trip || !dragAngle || dragAngle.pointer !== e.pointerId) return
+  const max = camera === 1 ? 0.96 : camera === 3 ? 1.2 : Math.PI
+  const dx = (e.clientX - dragAngle.x) / innerWidth
+  const dy = (e.clientY - dragAngle.y) / innerHeight
+  trip.pan = Math.max(-max, Math.min(max, dragAngle.pan + dx * (camera === 1 ? 2.8 : 4.1)))
+  trip.tilt = Math.max(-1.05, Math.min(1.8, dragAngle.tilt - dy * 4.2))
+  trip.world.turn(trip.pan, trip.tilt)
+})
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  document.addEventListener(type, (e) => {
+    if (dragAngle?.pointer === e.pointerId) dragAngle = undefined
+  })
 function frame(t) {
   if (!trip) return
   const dt = Math.min(0.05, (t - trip.last) / 1000)
   trip.last = t
-  if (!paused) {
+  if (!paused && trip.playback) {
+    const sample = trip.playback.sample()
+    trip.at = sample.at
+    trip.velocity = sample.velocity
+  } else if (!paused) {
+    if (!dragAngle && (trip.pan || trip.tilt)) {
+      const k = Math.exp(-Math.max(0, dt) * 3.9)
+      trip.pan *= k
+      trip.tilt *= k
+      if (Math.abs(trip.pan) + Math.abs(trip.tilt) < 0.001) resetAngle()
+      else trip.world.turn(trip.pan, trip.tilt)
+    }
     const elapsed = Math.max(0, dt) * trip.rate
     trip.elapsed = (trip.elapsed || 0) + elapsed
-    trip.world.setElapsed(trip.elapsed)
+    trip.world.setElapsed(trip.elapsed, trip.velocity)
     // Respect a change of speed over time, even at an abrupt way boundary.
     // Never try to catch up half a second of loading in a single frame.
     const target = speed()
@@ -1247,29 +1427,48 @@ async function start() {
   planning = true
   const id = routeId
   audio.start()
+  const useFilm = route.camera && $('#scenery').value === 'capture'
   action('Preparing drive…', true)
   try {
-    const { makeWorld, face } = await import('./world')
-    signFace = face
     const track = trackFor(route)
     $('#source').textContent = ''
-    const world = makeWorld(
-      $('#world'),
-      route,
-      track,
-      (text) => ($('#source').textContent = '· ' + text),
-      prefs.stage ?? 5,
-    )
-    // Fetch the way data concurrently with the map so lane counts and the
-    // driving side are available before placing the driver in the first lane.
-    const preparing = { id, preparing: true, at: 0, world, track }
-    const roads = roadData(preparing)
-    if (route.preset) roadsideData(preparing)
-    else roads.then(() => roadsideData(preparing))
-    await Promise.all([
-      world.prepare(),
-      Promise.race([roads, new Promise((resolve) => setTimeout(resolve, 3500))]),
-    ])
+    const preparing = { id, preparing: true, at: 0, track }
+    let world
+    if (useFilm) {
+      world = await openCamera($('#world'), route, () => {
+        if (trip?.id === id) {
+          pause(true)
+          notice('Playback interrupted. End the drive to switch to 3D.')
+        }
+      })
+      preparing.world = preparing.playback = world
+      preparing.velocity = world.sample().velocity
+      $('#source').textContent =
+        '· ' +
+        route.camera.title +
+        ' · ' +
+        (route.camera.kind === 'recorded' ? 'Recorded drive' : 'Rendered film')
+    } else {
+      const { makeWorld, face } = await import('./world')
+      signFace = face
+      world = makeWorld(
+        $('#world'),
+        route,
+        track,
+        (text) => ($('#source').textContent = '· ' + text),
+        prefs.stage ?? 6,
+      )
+      // Fetch the way data concurrently with the map so lane counts and the
+      // driving side are available before placing the driver in the first lane.
+      preparing.world = world
+      const roads = roadData(preparing)
+      if (route.preset) roadsideData(preparing)
+      else roads.then(() => roadsideData(preparing))
+      await Promise.all([
+        world.prepare(),
+        Promise.race([roads, new Promise((resolve) => setTimeout(resolve, 3500))]),
+      ])
+    }
     preparing.preparing = false
     if (routeId !== id) {
       world.dispose()
@@ -1282,8 +1481,9 @@ async function start() {
       update: 0,
       hour: prefs.hour ?? 16.75,
     })
-    world.setTime(trip.hour)
-    $('#clock').hidden = false
+    world.roadMoisture?.(prefs.moisture ?? 0.8)
+    world.setTime?.(trip.hour)
+    $('#view').hidden = $('#clock').hidden = !!useFilm
     $('#streetLens').hidden = false
     $('#nearby').hidden = true
     if (!$('#source').textContent) $('#source').textContent = '· Scenic simulation'
@@ -1302,7 +1502,12 @@ async function start() {
   } catch (error) {
     console.error(error)
     if (trip) end()
-    problem('The 3D drive needs WebGL 2. Enable graphics acceleration and try again.')
+    audio.stop()
+    problem(
+      useFilm
+        ? 'This video could not be opened. Select Interactive 3D to simulate the same route.'
+        : 'The 3D drive needs WebGL 2. Enable graphics acceleration and try again.',
+    )
   } finally {
     if (routeId === id) action('Start drive')
     planning = false
@@ -1310,6 +1515,7 @@ async function start() {
 }
 function end() {
   if (!trip) return
+  resetAngle()
   if (recording) saveRecording()
   cancelAnimationFrame(trip.frame)
   trip.world.dispose()
@@ -1332,8 +1538,9 @@ $('#back').onclick = end
 $('#play').onclick = () => pause(!paused)
 $('#seek').oninput = (e) => seek(Number(e.target.value) / 10000)
 $('#rate').onclick = () => {
-  const speeds = [1, 2, 5, 10, 30, 60]
+  const speeds = trip.playback ? [1, 1.5, 2, 4, 0.5] : [1, 2, 5, 10, 30, 60]
   trip.rate = speeds[(speeds.indexOf(trip.rate) + 1) % speeds.length]
+  trip.playback?.rate(trip.rate)
   $('#rate').textContent = trip.rate + '×'
 }
 document.addEventListener('visibilitychange', () => {
@@ -1345,6 +1552,9 @@ document.addEventListener('keydown', (e) => {
     case ' ':
       e.preventDefault()
       pause(!paused)
+      break
+    case 'r':
+      resetAngle()
       break
     case 'm':
       $('#sound').click()

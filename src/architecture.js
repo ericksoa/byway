@@ -223,7 +223,6 @@ export function modelWall({
   }
   if (!near || width < 2.4 || lobby <= Math.max(y1, y2) + 0.8) return
   const bottom = Math.min(y1, y2) - 0.25
-  face(skin, 0, width, bottom, lobby - 0.09, 0.012, body)
   const baseHeight = (s) => y1 + (y2 - y1) * s
   for (let i = 0; i < bays; i++) {
     const u = i / bays,

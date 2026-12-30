@@ -156,6 +156,16 @@ export function exitRamp(event, sample, city, extra, project) {
   return { branch, sign, lanes, half, rows: path, start: path[0].p.d - 2, end: split.p.d + 1.5 }
 }
 
+export function planRamps({ events = [], project, sample, city, extra, d }) {
+  const drawn = []
+  for (const event of events) {
+    if (!event.branch || event.at < d - 305 || event.at > d + 545) continue
+    const ramp = exitRamp(event, sample, city, extra, project)
+    if (ramp) drawn.push(ramp)
+  }
+  return drawn
+}
+
 export function rampGeometry({
   events = [],
   project,
@@ -167,13 +177,9 @@ export function rampGeometry({
   ink,
   asphaltInfo,
   paintInfo,
+  drawn = planRamps({ events, project, sample, city, extra, d }),
 }) {
-  const drawn = []
-  for (const event of events) {
-    if (!event.branch || event.at < d - 305 || event.at > d + 545) continue
-    const ramp = exitRamp(event, sample, city, extra, project)
-    if (!ramp) continue
-    drawn.push(ramp)
+  for (const ramp of drawn) {
     const { rows, lanes, half, sign } = ramp
     const white = [2.22, 2.22, 2.17]
     for (let i = 1; i < rows.length; i++) {
@@ -288,5 +294,150 @@ export function districtGrade(points) {
       result = Math.min(result, top - 0.19)
     }
     return result
+  }
+}
+
+// Clip a secondary surface triangle against the road in plan view. On the
+// intersection polygon the difference between the two planes is affine, so
+// its maximum occurs at a corner, even when no original vertex is inside.
+function penetration(poly, road) {
+  for (let i = 0; i < 3 && poly.length; i++) {
+    const [x, , z] = road.v[i],
+      [u, , v] = road.v[(i + 1) % 3]
+    const distance = (p) => road.sign * ((u - x) * (p[2] - z) - (v - z) * (p[0] - x))
+    const out = []
+    let a = poly.at(-1),
+      da = distance(a)
+    for (const b of poly) {
+      const db = distance(b)
+      if (da < 0 !== db < 0) {
+        const t = da / (da - db)
+        out.push([mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)])
+      }
+      if (db >= 0) out.push(b)
+      a = b
+      da = db
+    }
+    poly = out
+  }
+  const [x, y, z] = road.v[0]
+  let high = -Infinity
+  for (const p of poly) high = Math.max(high, p[1] - y - (p[0] - x) * road.sx - (p[2] - z) * road.sz)
+  return high
+}
+
+// Preserve genuine overpasses. Everything else, including coarse DEM faces
+// and the interior of wide side roads, must clear the actual pavement.
+export function roadbed(points) {
+  const grid = new Map()
+  const cell = (x) => Math.floor(x / 16)
+  let minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity
+  function triangle(a, b, c) {
+    const ax = b[0] - a[0],
+      az = b[2] - a[2],
+      ay = b[1] - a[1]
+    const bx = c[0] - a[0],
+      bz = c[2] - a[2],
+      by = c[1] - a[1]
+    const det = ax * bz - az * bx
+    if (Math.abs(det) < 1e-7) return
+    const road = {
+      v: [a, b, c],
+      sign: Math.sign(det),
+      sx: (ay * bz - by * az) / det,
+      sz: (by * ax - ay * bx) / det,
+      west: Math.min(a[0], b[0], c[0]),
+      east: Math.max(a[0], b[0], c[0]),
+      top: Math.max(a[1], b[1], c[1]),
+      bottom: Math.min(a[1], b[1], c[1]),
+      north: Math.min(a[2], b[2], c[2]),
+      south: Math.max(a[2], b[2], c[2]),
+    }
+    // Successive sample centers are 2m apart, with the widest ramp offset
+    // capped at 86m. A projection discontinuity must not fill millions of cells.
+    if (road.east - road.west > 200 || road.south - road.north > 200) return
+    minX = Math.min(minX, road.west)
+    maxX = Math.max(maxX, road.east)
+    minZ = Math.min(minZ, road.north)
+    maxZ = Math.max(maxZ, road.south)
+    for (let i = cell(road.west); i <= cell(road.east); i++)
+      for (let j = cell(road.north); j <= cell(road.south); j++) {
+        const k = i * 65536 + j
+        if (!grid.has(k)) grid.set(k, [])
+        grid.get(k).push(road)
+      }
+  }
+  function add(rows, pair) {
+    let prev
+    for (const r of rows) {
+      const next = pair(r)
+      if (prev) {
+        triangle(prev[0], prev[1], next[1])
+        triangle(next[1], next[0], prev[0])
+      }
+      prev = next
+    }
+  }
+  const edge = (p, x, y) => [p.x + p.dx * x, y, p.z + p.dz * x]
+  add(points, (p) => [edge(p, -p.half, p.y), edge(p, p.half, p.y)])
+  for (const ramp of points.ramps || [])
+    add(ramp.rows, (r) => [
+      edge(r.p, r.sign * (r.gap < 4.5 ? r.p.half - 0.045 : r.inner), r.y - 0.016),
+      edge(r.p, r.sign * r.outer, r.y - 0.016),
+    ])
+  let serial = 0
+  return function lower(pos, index, terrain = false) {
+    const size = index?.length ?? pos.length / 3
+    // Side streets duplicate vertices at seams. Lower every copy by the same
+    // amount and evaluate all constraints against the unmodified surface.
+    const drops = new Map()
+    const key = (k) =>
+      index ? k : [Math.fround(pos[k]), Math.fround(pos[k + 1]), Math.fround(pos[k + 2])].join()
+
+    for (let i = 0; i < size; i += 3) {
+      const a = index ? index[i] * 3 : i * 3,
+        b = index ? index[i + 1] * 3 : a + 3,
+        c = index ? index[i + 2] * 3 : a + 6
+      const west = Math.min(pos[a], pos[b], pos[c]),
+        east = Math.max(pos[a], pos[b], pos[c])
+      const north = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]),
+        south = Math.max(pos[a + 2], pos[b + 2], pos[c + 2])
+      if (east < minX || west > maxX || south < minZ || north > maxZ) continue
+      const high = Math.max(pos[a + 1], pos[b + 1], pos[c + 1]),
+        low = Math.min(pos[a + 1], pos[b + 1], pos[c + 1])
+      let drop = 0,
+        poly
+      serial++
+      for (let m = cell(west); m <= cell(east); m++)
+        for (let n = cell(north); n <= cell(south); n++) {
+          const rows = grid.get(m * 65536 + n)
+          if (!rows) continue
+          for (const road of rows) {
+            if (road.seen === serial) continue
+            road.seen = serial
+            if (
+              west > road.east ||
+              east < road.west ||
+              north > road.south ||
+              south < road.north ||
+              high < road.bottom - 0.1 ||
+              (!terrain && low > road.top + 4.5)
+            )
+              continue
+            poly ??= [a, b, c].map((k) => [pos[k], pos[k + 1], pos[k + 2]])
+            drop = Math.max(drop, penetration(poly, road) + 0.1)
+          }
+        }
+      if (drop > 0)
+        for (const k of [a, b, c]) {
+          const id = key(k)
+          drops.set(id, Math.max(drop, drops.get(id) || 0))
+        }
+    }
+    if (index) for (const [k, drop] of drops) pos[k + 1] -= drop
+    else if (drops.size) for (let k = 0; k < pos.length; k += 3) pos[k + 1] -= drops.get(key(k)) || 0
   }
 }

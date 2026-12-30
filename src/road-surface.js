@@ -38,7 +38,13 @@ float fine=grain(m*vec2(4.2,2.1));
 vec2 rot=mat2(.788,-.616,.616,.788)*vMapUv*1.163;
 vec3 secondary=texture2D(map,rot+vec2(.133,.475)).rgb;
 float mixAmount=smoothstep(.15,.81,mottled);
-diffuseColor.rgb=mix(diffuseColor.rgb,secondary,mixAmount);
+diffuseColor.rgb=mix(diffuseColor.rgb,secondary,mixAmount*.71);
+#ifdef ROAD_DETAIL
+  vec3 gravel=texture2D(fineAsphalt,vMapUv*1.62).rgb;
+  float exposed=smoothstep(.12,.85,grain(m*vec2(.145,.051)));
+  diffuseColor.rgb*=clamp(.79+3.65*gravel,vec3(.65),vec3(1.95));
+  diffuseColor.rgb=mix(diffuseColor.rgb,gravel,exposed*.28);
+#endif
 float sectionWidth=max(1.7,section.z);
 float lane=(m.x-section.y)/sectionWidth;
 float pitch=fract(lane+.5)-.5;
@@ -53,7 +59,7 @@ float closeRange=1.-smoothstep(17.,70.,length(vViewPosition));
 float route=step(.1,section.x);
 float deck=step(1.5,section.w)*route;
 float gutter=step(.5,section.w)*(1.-deck)*route;
-float uneven=.86+.23*coarse+.18*(mottled-.5)+.1*(fine-.5);
+float uneven=.79+.37*coarse+.27*(mottled-.5)+.17*(fine-.5);
 float groove=joint(abs(pitch)-.499,.0051);
 float seal=joint(m.x+.049*(mottled-.5)+.013*fine,.014);
 float jointLine=joint(mod(m.y+2.4,4.8)-2.4,.018);
@@ -72,7 +78,7 @@ float pan=(1.-smoothstep(.225,.256,distanceFromCurb))*gutter;
 float lip=joint(distanceFromCurb-.254,.012)*gutter;
 float dirt=1.-smoothstep(.002,.105,distanceFromCurb);
 vec3 tar=diffuseColor.rgb*uneven;
-tar*=1.+route*(.16*edge-.09*inLane-.19*rubber);
+tar*=1.+route*(.18*edge-.09*inLane-.28*rubber);
 tar*=1.-.33*patchIn;
 tar=mix(tar,vec3(.225,.216,.195)*(.79+.25*fine),pan*.72);
 tar*=1.-.63*max(max(patchSeam,lip),route*mix(.64*repaired,concreteJoint,deck));
@@ -93,7 +99,11 @@ vec3 iron=vec3(.039,.04,.039)*(.84+fine*.5+.56*tread-.75*ring);
 tar=mix(tar,iron,cover);
 #endif
 
-diffuseColor.rgb=tar;
+// Smooth road depressions accumulate water while packed wheel paths dry.
+float basin=grain(m*vec2(.56,.32))*.44+grain(m*vec2(1.8,.84))*.28+coarse*.28;
+float film=roadDamp*clamp(.18+.89*smoothstep(.46,.63,basin+.15*edge-.146*wheel)+.12*edge,0.,1.);
+film*=route*(1.-.74*pan);
+diffuseColor.rgb=tar*(1.-film*.42);
 `
 
 const marking = `
@@ -109,11 +119,13 @@ if(nearPaint>.01 && (edgeDistance<((grit-.32)*.18+chips*.12)*nearPaint ||
 diffuseColor.rgb*=mix(.83,.55+.35*distress+.27*glaze,nearPaint);
 `
 
-function customize(material, albedo, finish) {
+function customize(material, albedo, finish, damp, detail) {
   // Unrouted side roads still use the shared asphalt material, with no
   // lane-specific marks or width data.
   material.defaultAttributeValues = { roadSection: [0, 0, 0, 0] }
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.roadDamp = damp
+    shader.uniforms.fineAsphalt = { value: detail }
     shader.vertexShader =
       vertex +
       shader.vertexShader.replace(
@@ -121,10 +133,18 @@ function customize(material, albedo, finish) {
         '#include <begin_vertex>\nsection=roadSection;meters=uv*6.;',
       )
     shader.fragmentShader =
+      'uniform float roadDamp; uniform sampler2D fineAsphalt;\n' +
       common +
       shader.fragmentShader
         .replace('#include <map_fragment>', albedo)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + finish)
+    if (albedo === asphalt)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a=1.-.93*film;')
+        .replace(
+          '#include <normal_fragment_maps>',
+          '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,.68*film));',
+        )
   }
   // Distinct shader keys prevent Three from reusing the paint program
   // for asphalt when the two temporarily have identical defines.
@@ -132,7 +152,7 @@ function customize(material, albedo, finish) {
   material.needsUpdate = true
 }
 
-export function roadSurfaces({ asphalt: road, paint, stage = 5 }) {
+export function roadSurfaces({ asphalt: road, paint, stage = 5, damp, detail }) {
   if (stage >= 2) road.defines.ROAD_DETAIL = 1
   customize(
     road,
@@ -144,8 +164,17 @@ export function roadSurfaces({ asphalt: road, paint, stage = 5 }) {
       +route*(.074*edge-.094*rubber+.12*pan+.085*deck)-.045*patchIn,.34,.84);
 #ifdef ROAD_DETAIL
  roughnessFactor=mix(roughnessFactor,.56-.11*ring,cover);
+ roughnessFactor=mix(roughnessFactor,.26,film*.83);
 #endif
   `,
+    damp,
+    detail,
   )
-  customize(paint, marking, 'roughnessFactor=clamp(roughnessFactor+.08+.09*(grit-.5),.39,.76);')
+  customize(
+    paint,
+    marking,
+    'roughnessFactor=clamp(roughnessFactor+.08+.09*(grit-.5),.39,.76);',
+    damp,
+    detail,
+  )
 }

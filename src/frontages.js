@@ -1,3 +1,5 @@
+import { cladding, wallFinish } from './cladding.js'
+import { streetBay } from './street-bays.js'
 import { photoFront } from './storefronts.js'
 import { archetype, modelWall, detailBatches } from './architecture.js'
 import { roofline } from './roofs.js'
@@ -98,6 +100,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   function build(city, records, skip, x, z, roofs, polygon, clearance) {
     found.length = 0
     const features = detailBatches(Batch, group)
+    for (const key of Object.keys(cladding)) features.materials[key] ??= new Batch()
     const photos = new Map()
     function realSurface(asset) {
       if (!photos.has(asset.image)) photos.set(asset.image, new Batch())
@@ -129,6 +132,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         records?.get(original) || [],
       )) {
         const design = archetype(b, meta, seed)
+        design.material = wallFinish(design, meta)
         const kind = b.look === 1 ? 0 : b.look === 2 ? 3 : style(b, meta, seed)
         const tint = facadeTone(b.color ? { ...meta, color: b.color } : meta, seed)
         const winding = outward(b.outline)
@@ -167,7 +171,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           const y1 = grounds[i],
             y2 = grounds[(i + 1) % grounds.length]
           const lobby = detailed ? Math.min(top, Math.max(y1, y2) + 3.85) : bottom
-          const shell = kind === 1 ? lower[0] : lower[1]
+          const shell = detailed ? features.materials[design.material] : kind === 1 ? lower[0] : lower[1]
           const mass =
             b.look === 3 ||
             meta?.use === 'garage' ||
@@ -210,13 +214,15 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           }
           if (!detailed) continue
           shell.quad(
-            pt(0, bottom),
-            pt(1, bottom),
-            pt(1, lobby),
-            pt(0, lobby),
-            width / 4,
-            (lobby - bottom) / 4,
+            pt(0, bottom, 0.016),
+            pt(1, bottom, 0.016),
+            pt(1, lobby, 0.016),
+            pt(0, lobby, 0.016),
+            width / 3,
+            (lobby - bottom) / 3,
             tint,
+            (seed % 23) / 23,
+            (bottom - lobby) / 3,
           )
           // Stone coping and projecting cornices give side light an actual edge.
           edges.quad(
@@ -237,53 +243,9 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             0.1,
             tint,
           )
-          const tenants = recordsOnEdge.filter((r) => r.name)
-          if (!mass && width > 4.8) {
-            const tenantPos = tenants.map((r) => Math.hypot(r.frontX - a[0], r.frontZ - a[1]))
-            const count = Math.max(1, Math.floor(width / (3.2 + (seed % 3))))
-            for (let k = 0; k < count; k++) {
-              const start = (k + 0.15) / count,
-                end = (k + 0.85) / count
-              const t = (start + end) / 2
-              if (tenantPos.some((at) => Math.abs(at - width * t) < 8.7)) continue
-              const y = city.ground(...along(a, e, t))
-              if (y + 2.9 > lobby) continue
-              const entry = k === seed % count && !tenants.length && width > 6
-              const sill = entry ? y - 0.06 : y + 0.45
-              const dark = [0.126, 0.13, 0.144]
-              const windowShade = tint.map((c) => c * (0.59 + ((k + seed) % 9) * 0.044))
-              edges.quad(
-                pt(start - 0.012 / count, sill - 0.07, 0.021),
-                pt(end + 0.012 / count, sill - 0.07, 0.021),
-                pt(end + 0.012 / count, y + 2.92, 0.021),
-                pt(start - 0.012 / count, y + 2.92, 0.021),
-                1,
-                1,
-                dark,
-              )
-              surfaces[entry ? 4 : kind].quad(
-                pt(start, sill, 0.042),
-                pt(end, sill, 0.042),
-                pt(end, y + 2.85, 0.042),
-                pt(start, y + 2.85, 0.042),
-                entry ? 0.28 : 0.2,
-                entry ? 1 : 0.2,
-                windowShade,
-                entry ? 0.36 : ((seed + k) % 5) / 5,
-                entry ? 0 : (seed % 4) / 5,
-              )
-              if (entry) continue
-              edges.quad(
-                pt(start, y + 0.53, 0.11),
-                pt(end, y + 0.53, 0.11),
-                pt(end, y + 0.64, 0.11),
-                pt(start, y + 0.64, 0.11),
-                1,
-                0.1,
-                tint,
-              )
-            }
-          }
+          // Reserve the actual extent after centering and clipping, including
+          // a narrow margin for the returns on the neighboring frame.
+          const occupied = []
           const loc = (record) =>
             clamp(Math.hypot(record.frontX - a[0], record.frontZ - a[1]) / width, 0, 1)
           const sections = recordsOnEdge.sort((a, b) => loc(a) - loc(b))
@@ -304,6 +266,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               ground = city.ground(fx, fz)
             const h = Math.min(lobby - ground - 0.13, r.photo?.height || 3.5)
             if (h < 1.5) return
+            if (r.name) occupied.push([l - 0.14 / width, rr + 0.14 / width])
             found.push({
               ...r,
               frontX: fx,
@@ -389,6 +352,36 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             }
             if (dist < 145) queued.push({ r, seed, dist, q, nx, nz, w, height })
           })
+          const garage = mass && /garage|industrial|warehouse|parking|storage/.test(meta?.use || '')
+          if ((!mass || garage) && width > 4.8) {
+            const modern = ['curtain', 'ribbon', 'fin'].includes(design.style)
+            const nominal = garage ? 5.4 : modern ? 3.65 : 3.1 + (seed % 9) * 0.19
+            const count = Math.max(1, Math.round(width / nominal))
+            for (let k = 0; k < count; k++) {
+              const inset = modern ? 0.065 : garage ? 0.105 : 0.153
+              const start = (k + inset) / count,
+                end = (k + 1 - inset) / count
+              const t = (start + end) / 2
+              if (occupied.some(([left, right]) => start < right && end > left)) continue
+              const y = city.ground(...along(a, e, t))
+              if (y + 3.28 > lobby) continue
+              const entry = k === seed % count && !occupied.length && width > 6
+              streetBay({
+                materials: features.materials,
+                pt,
+                width,
+                start,
+                end,
+                y,
+                entry,
+                seed,
+                k,
+                design,
+                near: wallDistance < 100,
+                garage,
+              })
+            }
+          }
         }
       }
     }

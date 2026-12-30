@@ -37,6 +37,11 @@ try {
   })
   await page.goto(server.resolvedUrls.local[0] + 'ride.html')
   const result = {}
+  const stage = Number(process.env.GRAPHICS ?? 5)
+  const mode = Number(process.env.CAMERA ?? 0)
+  if (![0, 4, 5, 6].includes(stage) || ![0, 1, 2, 3].includes(mode))
+    throw Error('Unknown graphics or camera setting')
+
   const [from, to] = process.argv.slice(2)
   const cases =
     from && to
@@ -58,11 +63,11 @@ try {
     if (route.distance < 406) throw Error('Choose a route longer than 406 m.')
     const steps = custom ? Math.min(800, Math.floor(route.distance / 1.127)) : 360
     const measure = await page.evaluate(
-      async ({ route, signs, start, hour, steps, supplemental }) => {
+      async ({ route, signs, start, hour, steps, supplemental, stage, mode }) => {
         const { makeWorld } = await import('/src/world.js')
         const { trackFor } = await import('/src/trip.js')
         const host = document.querySelector('main')
-        const world = makeWorld(host, route, trackFor(route), () => {}, 5)
+        const world = makeWorld(host, route, trackFor(route), () => {}, stage)
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
         await world.prepare(start, true)
         world.setTime(hour)
@@ -74,16 +79,16 @@ try {
           stalls = [],
           images = []
         for (let i = 0; i < 45; i++) {
-          world.render(start, 0)
+          world.render(start, mode)
           await frame()
         }
         for (const offset of [0, 35, 104, 221]) {
-          world.render(start + offset, 0)
+          world.render(start + offset, mode)
           images.push(host.querySelector('canvas').toDataURL('image/jpeg', 0.93).split(',')[1])
         }
-        world.render(start, 0)
+        world.render(start, mode)
         for (let i = 0; i < 20; i++) {
-          world.render(start, 0)
+          world.render(start, mode)
           await frame()
         }
         let last = await frame(),
@@ -92,7 +97,7 @@ try {
           const d = start + i * 1.127
           const begin = performance.now()
           world.setElapsed(i / 60)
-          world.render(d, 0)
+          world.render(d, mode)
           const cost = performance.now() - begin
           const t = await frame()
           costs.push(cost)
@@ -110,9 +115,14 @@ try {
             max: +list.at(-1).toFixed(1),
           }
         }
+        const { width, height } = host.querySelector('canvas')
         world.dispose()
         return {
           images,
+          stage,
+          mode,
+          width,
+          height,
           steps,
           fps: +fps.toFixed(2),
           frames: stats(intervals),
@@ -120,7 +130,7 @@ try {
           stalls,
         }
       },
-      { route, signs, start, hour, steps, supplemental },
+      { route, signs, start, hour, steps, supplemental, stage, mode },
     )
     const { images, ...metrics } = measure
     for (let i = 0; i < images.length; i++)

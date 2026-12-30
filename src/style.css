@@ -649,6 +649,7 @@ input[type='range'] {
   visibility: hidden;
 }
 .moving #page {
+  touch-action: none;
   height: 100dvh;
 }
 .moving .brand {
@@ -1373,4 +1374,25 @@ dialog.lighting::backdrop {
   #returnView {
     top: 24%;
   }
+}
+
+#sceneChoice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0 4px;
+  font-size: 14px;
+  gap: 12px;
+}
+#sceneChoice select {
+  color: var(--amber);
+  background: #1a2425;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+}
+#world canvas.capturedDrive {
+  object-fit: contain;
+  background: #0c1011;
 }
