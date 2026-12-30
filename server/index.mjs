@@ -1,4 +1,4 @@
-import { signsFor, signsAlong } from './signs.mjs'
+import { signsFor, signsWindow } from './signs.mjs'
 import http from 'node:http'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { existsSync, createReadStream, statSync } from 'node:fs'
@@ -108,7 +108,7 @@ const server = http.createServer(async (req, res) => {
         return ok(
           data.id
             ? await signsFor(data.id, data.reverse)
-            : await signsAlong(await routeBetween(data.from, data.to)),
+            : await signsWindow(await routeBetween(data.from, data.to), data.at),
         )
       case '/api/route':
         return ok(await routeBetween(data.from, data.to))

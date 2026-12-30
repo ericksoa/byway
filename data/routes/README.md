@@ -1,6 +1,6 @@
 # Featured drives
 
-Road and place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Places were looked up using [Nominatim](https://nominatim.openstreetmap.org/). [OSRM](https://project-osrm.org/) provided the six routes via its public demo server. Forward and reverse routes were requested separately.
+Road and place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Places were looked up using [Nominatim](https://nominatim.openstreetmap.org/). [OSRM](https://project-osrm.org/) provided the eight routes via its public demo server. Forward and reverse routes were requested separately.
 
 Each JSON file contains the selected endpoints, the full road trace as GeoJSON-style longitude and latitude pairs, estimated distance in meters, estimated duration in seconds, and road labels indexed by meters from departure. Estimates omit live traffic, seasonal closures and weather. Use these files for simulation only.
 

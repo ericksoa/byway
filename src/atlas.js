@@ -42,7 +42,7 @@ async function getTile(z, x, y, local) {
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
       bytes = new Uint8Array(await new Response(stream).arrayBuffer())
     }
-    return prepare(new VectorTile(new PbfReader(bytes)).layers)
+    return prepare(new VectorTile(new PbfReader(bytes)).layers, z)
   })().catch(() => {
     tileCache.delete(id)
   })
@@ -67,7 +67,7 @@ const styles = {
   trunk: [null, '#c16e4c', 2.65, '#ffd570', 1.6],
   motorway: [null, '#bf644b', 3.05, '#ffd578', 1.6],
 }
-function prepare(layers) {
+function prepare(layers, z) {
   const paths = {},
     labels = []
   for (const layerName of [
@@ -78,6 +78,8 @@ function prepare(layers) {
     'waterway',
     'boundary',
     'transportation',
+    'building',
+    'poi',
     'place',
     'water_name',
     'transportation_name',
@@ -89,6 +91,14 @@ function prepare(layers) {
         p = f.properties,
         kind = p.class
       let key = layerName
+      if (key === 'poi') {
+        if (z >= 14 && p.name && f.type === 1 && p.rank < 15) {
+          const { x, y } = f.loadGeometry()[0][0]
+          labels.push({ name: p.name, x, y, rank: 14 })
+        }
+        continue
+      }
+      if (key === 'building' && z < 14) continue
       if (key === 'place' || key === 'water_name') {
         const rank =
           { city: 2, town: 3, village: 5, suburb: 8, hamlet: 9 }[kind] || (key === 'water_name' ? 6 : 0)
@@ -99,6 +109,11 @@ function prepare(layers) {
         continue
       }
       if (key === 'transportation_name') {
+        if (z >= 13 && f.type === 2 && p.name && !['path', 'service'].includes(kind)) {
+          const line = f.loadGeometry()[0]
+          const { x, y } = line[Math.floor(line.length / 2)]
+          labels.push({ name: p.name, rank: 8, x, y })
+        }
         if (
           f.type !== 2 ||
           !p.ref ||
@@ -234,7 +249,11 @@ function routeMask(points, w, h) {
   }
 }
 
-function annotate(ctx, { w, h, points, from, to }, labels) {
+function annotate(ctx, { w, h, points, from, to, picking }, labels) {
+  if (picking) {
+    from = to = null
+    points = [[-1000, -1000]]
+  }
   const overlapsRoute = routeMask(points, w, h)
   const factor = clamp(w / 460, 0.92, 1.23)
   const names = new Set(),
@@ -303,6 +322,7 @@ function annotate(ctx, { w, h, points, from, to }, labels) {
     names.add(name)
     text(name, x, y, water ? '#256a81' : ink)
   }
+  if (picking) return
   ctx.save()
   ctx.shadowColor = '#29231566'
   ctx.shadowBlur = 3
@@ -350,7 +370,7 @@ function paint(s) {
   for (let x = -left % step; x < w; x += step) b.fillRect(x, 0, 0.8, h)
   for (let y = -top % step; y < h; y += step) b.fillRect(0, y, w, 0.8)
   b.beginPath()
-  for (const xy of points) b.lineTo(...xy)
+  if (!s.picking) for (const xy of points) b.lineTo(...xy)
   const weight = w > 520 ? 5.3 : 4.3
   b.strokeStyle = '#fffdf2'
   b.lineWidth = weight + 2.7
@@ -359,6 +379,22 @@ function paint(s) {
   b.lineWidth = weight
   b.stroke()
   annotate(b, s, labels)
+  if (s.picking)
+    for (const [i, pin] of s.pins.entries()) {
+      if (!pin) continue
+      const [x, y] = s.screen(pin)
+      b.lineWidth = 3
+      b.fillStyle = i ? red : '#163c43'
+      b.strokeStyle = 'white'
+      b.beginPath()
+      b.arc(x, y, 13, 0, Math.PI * 2)
+      b.fill()
+      b.stroke()
+      b.fillStyle = 'white'
+      b.textAlign = 'center'
+      b.font = 'bold 15px Arial'
+      b.fillText(i ? 'B' : 'A', x, y + 1)
+    }
   blit(s)
 }
 
@@ -437,7 +473,10 @@ async function loadTiles(canvas, s) {
  * Positions are [lon, lat]. Zoom 1 fits the route, heading is clockwise from north.
  * Invoke again when the canvas CSS size changes. Returns a promise for tile loading.
  */
-export function drawAtlas(canvas, { coordinates, from, to, zoom = 1, center, progress, heading = 0 }) {
+export function drawAtlas(
+  canvas,
+  { coordinates, from, to, zoom = 1, center, progress, heading = 0, pins = [], picking = false },
+) {
   const width = canvas.clientWidth,
     height = canvas.clientHeight,
     dpr = clamp(devicePixelRatio, 1.5, 3)
@@ -447,7 +486,9 @@ export function drawAtlas(canvas, { coordinates, from, to, zoom = 1, center, pro
   const w = width + pad * 2,
     h = height + pad * 2
   const old = maps.get(canvas)
-  const key = [w, h, dpr, zoom, pad, from?.name || from, to?.name || to].join('|')
+  const key = [w, h, dpr, zoom, pad, center, picking, ...pins, from?.name || from, to?.name || to].join(
+    '|',
+  )
   if (old?.coordinates === coordinates && old.key === key) {
     const [x, y] = center ? old.screen(center) : [w / 2, h / 2]
     const offset = [x - width / 2, y - height / 2]
@@ -480,14 +521,15 @@ export function drawAtlas(canvas, { coordinates, from, to, zoom = 1, center, pro
         (height - Math.min(85, height * 0.39)) / (b - t),
       ),
     width,
-    2 ** 25,
+    2 ** 28,
   )
   const [cx, cy] = center ? world(center) : [(l + r) / 2, (t + b) / 2]
   const origin = [cx * scale - w / 2, cy * scale - h / 2]
   const view = ([x, y]) => [x * scale - origin[0], y * scale - origin[1]]
   canvas.geoView = {
+    scale,
     unproject: (dx, dy) => [
-      (cx + dx / scale) * 360 - 180,
+      ((((cx + dx / scale) % 1) + 1) % 1) * 360 - 180,
       (Math.atan(Math.sinh(Math.PI * (1 - 2 * (cy + dy / scale)))) * 180) / Math.PI,
     ],
   }
@@ -510,6 +552,8 @@ export function drawAtlas(canvas, { coordinates, from, to, zoom = 1, center, pro
     offset: [pad, pad],
     screen: (p) => view(world(p)),
     points: route.map(view),
+    pins,
+    picking,
     from,
     to,
     progress,

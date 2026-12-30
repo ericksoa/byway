@@ -1,3 +1,4 @@
+const longitudeDelta = (x) => (x > 180 ? x - 360 : x < -180 ? x + 360 : x)
 export const mile = 1609.344
 export function formatTime(seconds) {
   const minutes = Math.max(1, Math.round(seconds / 60))
@@ -26,10 +27,11 @@ export function trackFor({ coordinates: p, distance }) {
   for (let i = 1; i < p.length; i++) {
     const [x, y] = p[i],
       [x0, y0] = p[i - 1]
-    at[i] = at[i - 1] + Math.hypot((x - x0) * Math.cos(((y + y0) * Math.PI) / 360), y - y0)
+    at[i] = at[i - 1] + Math.hypot(longitudeDelta(x - x0) * Math.cos(((y + y0) * Math.PI) / 360), y - y0)
   }
   const scale = distance / at.at(-1)
   for (let i = 1; i < at.length; i++) at[i] *= scale
+  at[at.length - 1] = distance
   function point(d) {
     if (d <= 0) return p[0]
     if (d >= distance) return p.at(-1)
@@ -41,12 +43,36 @@ export function trackFor({ coordinates: p, distance }) {
       else a = i
     }
     const t = (d - at[a]) / (at[b] - at[a])
-    return [p[a][0] * (1 - t) + p[b][0] * t, p[a][1] * (1 - t) + p[b][1] * t]
+    return [
+      longitudeDelta(p[a][0] + longitudeDelta(p[b][0] - p[a][0]) * t),
+      p[a][1] * (1 - t) + p[b][1] * t,
+    ]
   }
   function bearing(d, span = 6) {
     const [x, y] = point(d - span),
       [u, v] = point(d + span)
-    return (Math.atan2((u - x) * Math.cos((y * Math.PI) / 180), v - y) * 180) / Math.PI
+    return (Math.atan2(longitudeDelta(u - x) * Math.cos((y * Math.PI) / 180), v - y) * 180) / Math.PI
   }
-  return { point, bearing, distance }
+  // Insert every original vertex. Extra road samples may subdivide a
+  // straight segment but must never replace a surveyed bend with a chord.
+  function stations(start, end, spacing = 4) {
+    const values = new Set()
+    for (
+      let i = Math.max(0, Math.ceil(start / spacing) * spacing);
+      i <= Math.min(end, distance);
+      i += spacing
+    )
+      values.add(i)
+    let lo = 0,
+      hi = at.length
+    while (lo < hi) {
+      const m = (lo + hi) >> 1
+      if (at[m] < start) lo = m + 1
+      else hi = m
+    }
+    for (let i = lo; i < at.length && at[i] <= end; i++) values.add(at[i])
+    if (end >= distance) values.add(distance)
+    return [...values].sort((a, b) => a - b)
+  }
+  return { point, bearing, distance, stations }
 }

@@ -1,21 +1,21 @@
 // All points are [longitude, latitude]. Distances are meters along the chosen drive.
 import { readFile } from 'node:fs/promises'
 
-const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey']
+const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oakland']
 const url = (element) => 'https://www.openstreetmap.org/' + element.type + '/' + element.id
 const tenth = (n) => Math.round(n * 10) / 10
 const ref = (value) => value?.replace(/(^|;)(I|US|SR|CA) (\d)/g, '$1$2-$3')
 const same = (p, [x, y]) => Math.abs(p.lon - x) < 0.0000011 && Math.abs(p.lat - y) < 0.0000011
 
-function distances(route) {
+function distances(route, windowed = false) {
   const coords = route?.coordinates
   if (
     !Array.isArray(coords) ||
     coords.length < 2 ||
-    coords.length > 6500 ||
+    (!windowed && coords.length > 6500) ||
     !Number.isFinite(route.distance) ||
     route.distance <= 0 ||
-    route.distance > 250000
+    (!windowed && route.distance > 250000)
   ) {
     throw Error('Sign coverage is limited to drives of up to 250 km and 6,500 points.')
   }
@@ -118,7 +118,64 @@ function speed(tags, dir) {
   if (parsed && Number(parsed[1]) > 0) return { limit: Number(parsed[1]), unit: parsed[2] || 'km/h' }
 }
 
-function exit(node, ways, outgoing) {
+// Only numeric lane counts and unambiguous units reach the renderer. A
+// missing tag is different from an explicit negative or zero value.
+function laneCount(value) {
+  if (/^[1-9]\d?$/.test(value)) return Number(value)
+}
+function meters(value) {
+  const m = /^(\d+(?:\.\d+)?)\s*(m|ft)?$/.exec(value)
+  if (m && Number(m[1]) > 0) return Number(m[1]) * (m[2] === 'ft' ? 0.3048 : 1)
+}
+const flag = (value) => (value == null ? undefined : !['no', '0', 'false'].includes(value))
+function road(edge) {
+  const { w, dir } = edge
+  const t = w.tags
+  return {
+    type: 'road',
+    id: w.id,
+    highway: t.highway,
+    name: t.name,
+    ref: ref(t.ref),
+    lanes: laneCount(t.lanes),
+    lanesForward: laneCount(t['lanes:forward']),
+    lanesBackward: laneCount(t['lanes:backward']),
+    width: meters(t.width),
+    oneway: edge.one,
+    bridge: flag(t.bridge),
+    tunnel: flag(t.tunnel),
+    surface: t.surface,
+    dir,
+    evidence: 'way',
+    sources: [url(w)],
+  }
+}
+
+// Use explicit turn and destination lane tags together. A side is never
+// inferred from the fact that a driver stays on or leaves a freeway.
+function turnLane(approach, dest) {
+  const { tags } = approach.w
+  const lanes = tags['turn:lanes:' + approach.dir] || (approach.one && tags['turn:lanes'])
+  if (!lanes) return
+  const names = tags['destination:lanes:' + approach.dir] || (approach.one && tags['destination:lanes'])
+  const found = new Map()
+  for (const [i, lane] of lanes.split('|').entries()) {
+    const side = lane.match(/(?:^|;)(?:slight_|sharp_)?(left|right)(?:;|$)/)?.[1]
+    if (!side) continue
+    const targets =
+      names
+        ?.split('|')
+        [i]?.split(';')
+        .filter((s) => s && s !== 'none') || []
+    if (dest && !dest.split(';').some((s) => targets.includes(s))) continue
+    if (!found.has(side)) found.set(side, new Set())
+    targets.forEach((s) => found.get(side).add(s))
+  }
+  if (found.size !== 1) return
+  const [[side, targets]] = found
+  return { side, dest: targets.size === 1 ? [...targets][0] : undefined }
+}
+function exit(node, ways, outgoing, approach) {
   // A freeway fork can be two motorway ways, with no motorway_link at all.
   // A numbered branch is authoritative even if the drive stays on the mainline.
   const branches = ways.filter((w) => {
@@ -146,16 +203,21 @@ function exit(node, ways, outgoing) {
     node.tags.exit_to
   const number = tags['junction:ref'] || node.tags.ref
   const highway = ref(tags['destination:ref'])
+  const arrow = turnLane(approach, dest)
+  const sources = [url(node)]
+  if (ramp) sources.push(url(ramp))
+  if (arrow && !sources.includes(url(approach.w))) sources.push(url(approach.w))
   if (!number && !dest && !highway) return
   return {
     type: 'exit',
     exit: number,
     ref: highway,
-    dest,
+    dest: dest || (!ramp && arrow?.dest) || undefined,
+    side: arrow?.side,
     name: node.tags.name,
     taken: ramp && outgoing ? ramp === outgoing : undefined,
     evidence: 'motorway_junction',
-    sources: ramp ? [url(node), url(ramp)] : [url(node)],
+    sources,
   }
 }
 
@@ -171,7 +233,7 @@ export function extractSigns(route, osm) {
   const { nodes, touching, match } = indexMap(osm.elements)
   const edges = route.coordinates.slice(1).map((c, i) => match(route.coordinates[i], c))
   const results = []
-  let lastLimit, lastRef, lastStreet
+  let lastLimit, lastRef, lastStreet, lastRoad
   for (let i = 0; i < edges.length; i++) {
     const approach = edges[i - 1],
       edge = edges[i],
@@ -192,7 +254,7 @@ export function extractSigns(route, osm) {
       const linked = edge && edge.w.nodes[edge.i] === key
       if (t && same(node, place) && applies) {
         if (t.highway === 'motorway_junction') {
-          const record = exit(node, ways, linked ? edge.w : null)
+          const record = exit(node, ways, linked ? edge.w : null, approach)
           if (record) add(record)
         }
         if (
@@ -235,8 +297,11 @@ export function extractSigns(route, osm) {
     if (!edge) {
       lastLimit = undefined
       lastRef = undefined
+      lastRoad = undefined
       continue
     }
+    if (lastRoad?.id !== edge.w.id || lastRoad.dir !== edge.dir) lastRoad = add(road(edge))
+    lastRoad.until = offsets[i + 1]
     const tags = edge.w.tags
     const limit = speed(tags, edge.dir)
     if (!limit) lastLimit = undefined
@@ -278,5 +343,44 @@ export async function signsAlong(route) {
   } catch (error) {
     cache.delete(key)
     throw error
+  }
+}
+
+// API coordinates are normalized to the same linear measure as the player.
+// Keep the Overpass request bounded even on a transcontinental route.
+const measures = new WeakMap()
+export async function signsWindow(route, at = 0) {
+  if (!Number.isFinite(at)) throw Error('Invalid road position.')
+  if (route?.coordinates?.length <= 6500 && route.distance <= 250000) {
+    return { start: 0, end: route.distance, rows: await signsAlong(route) }
+  }
+  if (!measures.has(route)) measures.set(route, distances(route, true))
+  const points = measures.get(route)
+  const here = Math.max(0, Math.min(route.distance, at))
+  const index = (d) => {
+    let lo = 0,
+      hi = points.length - 1
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1
+      if (points[mid] <= d) lo = mid
+      else hi = mid
+    }
+    return lo
+  }
+  const center = index(here)
+  const i = Math.max(index(here - 12000), center - 1650)
+  const j = Math.min(index(here + 35000) + 1, i + 6499)
+  const start = points[i],
+    end = points[j]
+  const local = { coordinates: route.coordinates.slice(i, j + 1), distance: end - start }
+  const rows = await signsAlong(local)
+  return {
+    start,
+    end,
+    rows: rows.map((s) => {
+      const item = { ...s, at: tenth(s.at + start) }
+      if (s.until !== undefined) item.until = tenth(s.until + start)
+      return item
+    }),
   }
 }

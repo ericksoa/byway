@@ -1115,3 +1115,212 @@ input[type='range'] {
 .moving:has(#record.recording) footer {
   visibility: hidden;
 }
+.plannerHead,
+.pinFields {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plannerHead {
+  margin-bottom: 19px;
+}
+.plannerHead h1 {
+  margin: 0;
+  font-size: clamp(28px, 2.26vw, 38px);
+}
+#pinPicker {
+  gap: 4px;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+#pinPicker svg {
+  width: 15px;
+}
+.pinFields {
+  margin-bottom: 14px;
+}
+.mapChoice {
+  font-size: 14px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff29;
+  min-width: 0;
+  padding: 10px 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 11px;
+  justify-content: start;
+}
+.pinFields button:not(.primary) {
+  flex: 1;
+}
+.mapChoice.primary {
+  background: var(--amber);
+  color: #1e211b;
+  font-weight: 700;
+}
+.mapChoice[aria-pressed='true'] {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+#snapNote {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  .pinFields {
+    flex-wrap: wrap;
+  }
+  .pinFields .mapChoice {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  .pinFields button:not(.primary) {
+    flex-basis: 100%;
+  }
+  .pinFields .primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .mapFind + .bigMap {
+    height: 38svh;
+  }
+  .plannerHead h1 {
+    font-size: 26px;
+  }
+  #pinPicker {
+    font-size: 12px;
+  }
+  .plannerHead {
+    margin-bottom: 14px;
+  }
+}
+#elevation,
+#nearby {
+  display: flex;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 550;
+}
+#elevation {
+  right: var(--gutter);
+  bottom: 190px;
+  pointer-events: auto;
+}
+#elevation svg,
+#nearby svg,
+#clock svg {
+  width: 17px;
+  height: 17px;
+  color: var(--amber);
+}
+#nearby {
+  left: var(--gutter);
+  bottom: calc(72px + min(23vh, 190px));
+  max-width: min(285px, 29vw);
+}
+#nearby span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#clock {
+  width: auto;
+  padding: 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+#hour {
+  width: 100%;
+  margin: 10px 0 18px;
+}
+#times {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#times button:hover {
+  color: var(--amber);
+}
+#content > a {
+  display: inline-block;
+  margin: 0 12px 14px 0;
+  font-size: 14px;
+}
+.row small {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  #elevation {
+    bottom: 218px;
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+  #nearby {
+    bottom: 248px;
+    max-width: 55vw;
+    font-size: 12px;
+  }
+  #clock {
+    position: absolute;
+    top: 68px;
+    right: var(--gutter);
+    height: 32px;
+    font-size: 12px;
+  }
+  #sign {
+    top: 147px;
+  }
+  #times button {
+    padding: 8px 9px;
+  }
+}
+
+.mapFind {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.mapFind input {
+  min-width: 0;
+  flex: 1;
+  background: #ffffff0c;
+  border-radius: 11px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.mapFind button {
+  gap: 6px;
+}
+.mapFind svg {
+  width: 15px;
+  height: 15px;
+}
+@media (min-width: 601px) {
+  .mapFind + .bigMap {
+    height: min(54vh, 620px);
+  }
+}
+
+dialog.lighting {
+  margin: 96px var(--gutter) auto auto;
+  background: #171f1be8;
+  box-shadow: 0 12px 40px #0005;
+  backdrop-filter: blur(20px);
+}
+dialog.lighting::backdrop {
+  background: #0001;
+  backdrop-filter: none;
+}
+@media (max-width: 760px) {
+  dialog.lighting {
+    margin: auto auto 15px;
+  }
+}

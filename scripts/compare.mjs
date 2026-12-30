@@ -61,7 +61,8 @@ try {
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
         const at = route.distance * frac
         const world = makeWorld(document.querySelector('main'), route, trackFor(route), () => {}, stage)
-        world.signs.events(signs)
+        await world.prepare()
+        world.events(signs)
         for (let i = 0; i < 12; i++) {
           world.render(at, 0)
           await frame()

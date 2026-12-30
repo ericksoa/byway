@@ -74,6 +74,7 @@ function glowMaterial() {
   return new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    uniforms: { darkness: { value: 0 } },
     blending: T.AdditiveBlending,
     vertexShader: `
       varying vec2 radial;
@@ -87,16 +88,17 @@ function glowMaterial() {
           pos.xy += radial * vec2(0.86, 0.56);
           strength = 0.215;
         } else {
-          strength = 0.055;
+          strength = 0.11;
         }
         gl_Position = projectionMatrix * pos;
       }`,
     fragmentShader: `
+      uniform float darkness;
       varying vec2 radial;
       varying float strength;
       void main() {
         float fade = max(0.0, 1.0 - dot(radial, radial));
-        gl_FragColor = vec4(1.0, 0.48, 0.14, strength * fade * fade * fade * fade);
+        gl_FragColor = vec4(1.0, 0.48, 0.14, strength * darkness * fade * fade);
         #include <colorspace_fragment>
       }`,
   })
@@ -104,7 +106,7 @@ function glowMaterial() {
 
 let template
 export function addLights(group, sites) {
-  if (!sites.length) return () => {}
+  if (!sites.length) return Object.assign(() => {}, { night: () => {} })
   template ??= makeLamp()
   const materials = [
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.52 }),
@@ -120,14 +122,17 @@ export function addLights(group, sites) {
     const mesh = new T.InstancedMesh(template[i].clone(), material, sites.length)
     mesh.castShadow = mesh.receiveShadow = i === 0
     const matrix = new T.Matrix4()
-    sites.forEach(({ x, z, dx, dz, side }, index) => {
-      matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, 0, z)
+    sites.forEach(({ x, y = 0, z, dx, dz, side, grade = 0 }, index) => {
+      matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, y, z)
+      // The local Z axis points along the road on the right side. Tilt
+      // the projected light pool while keeping its pole upright.
+      if (i === 2) matrix.elements[9] = grade * side
       mesh.setMatrixAt(index, matrix)
     })
     group.add(mesh)
     return mesh
   })
-  return () => {
+  function dispose() {
     for (const mesh of fixtures) {
       mesh.removeFromParent()
       mesh.dispose()
@@ -135,4 +140,13 @@ export function addLights(group, sites) {
       mesh.material.dispose()
     }
   }
+
+  dispose.night = (value) => {
+    const power = T.MathUtils.smoothstep(value, 0.01, 0.65)
+    materials[1].emissiveIntensity = 2.1 * power
+    materials[2].uniforms.darkness.value = power
+    fixtures[2].visible = power > 0.005
+  }
+  dispose.night(0)
+  return dispose
 }

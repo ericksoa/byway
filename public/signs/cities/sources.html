@@ -19,6 +19,11 @@
     <a href="/">← Byway</a>
     <h1>Street signs</h1>
     <p>Byway draws signs from map and inventory records. The graphics, mounting heights and missing dimensions are approximations. Sign records can be incomplete or out of date. Use posted signs on the road for actual driving.</p>
+    <h2>San Francisco sign inventory and block numbers</h2>
+    <p>The <a href="https://data.sfgov.org/d/m48z-6ji4">SFMTA Street Signs inventory</a> supplies legends, sign codes, dimensions and support types for in-service street blades. The city warns that many locations represent an intersection or block midpoint. We match both street names and the mapped location to an OpenStreetMap crossing, then estimate a curb position. When a matching municipal record is unavailable, the crossing alone supplies the street name.</p>
+    <p>Block tabs use the starting address range and orientation of active <a href="https://data.sfgov.org/d/3psu-pn9h">San Francisco Public Works street centerlines</a>. For example, <a href="https://data.sfgov.org/resource/3psu-pn9h.json?cnn=10678000">Powell at Geary</a> begins the 300 block. The records support the number and direction. The tab itself is illustrative.</p>
+    <p>Visual references include <a href="https://commons.wikimedia.org/?curid=110049613">O’Farrell Street</a>, <a href="https://commons.wikimedia.org/?curid=121075745">Lombard and Hyde</a> and the <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">Federal Highway Administration sign manual</a>. This simulation draws its own lettering and panels. Outside supported inventories, colors and mounting conventions are approximate.</p>
+    <p>Both DataSF datasets use the <a href="https://opendatacommons.org/licenses/pddl/1-0/">Open Data Commons PDDL</a>. The <a href="sf-blades.json.gz" download>San Francisco crossing extract</a> incorporates OpenStreetMap data under the ODbL.</p>
     <h2>Seattle sign inventory</h2>
     <p>The <a href="https://www.arcgis.com/home/item.html?id=f4ba1c9fd5ac43edadf6565835269b51">City of Seattle, Seattle Department of Transportation</a> publishes the locations, descriptions and inventory IDs of street signs. The version used here was updated <time id="date"></time>.</p>
     <p>This extract covers selected in-service signs in central Seattle. It keeps a sign only when its type, text and compass direction are clear. Each street blade can have a different label on either side. The simulator converts compass directions to angles, dimensions to meters and arrow descriptions to arrow symbols.</p>
@@ -32,6 +37,7 @@
       <li><a href="us-seattle.json.gz" download>Seattle</a></li>
       <li><a href="us-bellevue.json.gz" download>Bellevue</a></li>
       <li><a href="us-san-francisco.json.gz" download>San Francisco</a></li>
+      <li><a href="us-oakland.json.gz" download>Oakland</a></li>
       <li><a href="us-daly-city.json.gz" download>Daly City</a></li>
     </ul>
     <a href="catalog.json" download>Coverage and source revision</a> · <a href="/cities/credits.html">Full map credits and license notices</a>

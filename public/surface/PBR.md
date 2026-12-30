@@ -11,3 +11,5 @@ The following 1K OpenGL tangent-space normal maps (`nor_gl`) and packed ambient 
 | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | Galvanized guardrails and shop trim |
 
 The filenames retain the Poly Haven asset and map identifiers. JPGs are original files. WebPs are 1K conversions of the corresponding 1K JPGs, encoded with libwebp at quality 93. The app generates facade relief, glass, trim, and interior lighting masks locally using its own facade and storefront atlases.
+
+Byway also uses [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) and [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), both from Poly Haven under CC0, on masonry and lower stories. Shop names, house numbers and operating hours come from map records. The finish, lettering and arrangement of the window displays are visual estimates.

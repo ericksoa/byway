@@ -55,13 +55,13 @@ async function nearby([lon, lat], topic) {
 
 export async function getStories({ id, topic, reverse, points }) {
   if (!['history', 'economy', 'food'].includes(topic)) throw Error('Unknown narration topic.')
-  if (['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey'].includes(id)) {
+  if (['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oakland'].includes(id)) {
     const stories = JSON.parse(await readFile('data/stories.json', 'utf8'))
     return stories[id]
-      .map(({ at, title, sources, ...texts }, i) => {
+      .map(({ at, reverseAt, title, sources, ...texts }, i) => {
         const path = '/guide/' + [id, i, topic].join('-') + '.mp3'
         return {
-          at: reverse ? Math.min(0.94, 1 - at) : at,
+          at: reverse ? (reverseAt ?? Math.min(0.94, 1 - at)) : at,
           title,
           text: texts[topic],
           sources,

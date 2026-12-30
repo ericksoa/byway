@@ -187,5 +187,72 @@
         "https://www.montereybayaquarium.org/about-us/about-the-aquarium/our-history"
       ]
     }
+  ],
+  "sf-oakland": [
+    {
+      "at": 0,
+      "title": "San Francisco waterfront",
+      "history": "Picture San Francisco from the deck of a ferry in 1898. The new clock tower at the foot of Market Street stood two hundred and forty-five feet tall. For generations of travelers, that tower was the front door to the city.",
+      "food": "If you like to see what local chefs buy for dinner, try a Saturday morning at the Ferry Building. The farmers market spills out onto both sides of the building, with over a hundred vendors and a cooking demonstration down by the bay.",
+      "economy": "A commuter building can have a second life. As cars took over the bay crossing, the Ferry Building lost passengers and its great hall filled with offices. A restoration brought the waterfront back to small shopkeepers and food producers.",
+      "sources": [
+        "https://www.ferrybuildingmarketplace.com/about/",
+        "https://www.ferrybuildingmarketplace.com/farmers-market/"
+      ],
+      "reverseAt": 0.92
+    },
+    {
+      "at": 0.14,
+      "title": "The western suspension span",
+      "history": "The Bay Bridge opened in November 1936. On this side of the bay, look for four towers and a great concrete anchorage in the middle. The trick was to hang two suspension bridges in a row, each carrying a pair of roadways.",
+      "food": "Before there was a bridge here, San Francisco had a ferry terminal. Today, on the waterfront beside it, the market changes with the day. Tuesday and Thursday bring smaller lunch markets, while Saturday is the day for a much bigger spread.",
+      "economy": "Try putting a price on a bridge in the middle of the Great Depression. The original Bay Bridge cost seventy-seven million dollars. That figure also covered the transit terminal on the San Francisco side, where travelers could change from one connection to the next.",
+      "sources": [
+        "https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge",
+        "https://www.loc.gov/pictures/item/ca1352/",
+        "https://www.ferrybuildingmarketplace.com/farmers-market/"
+      ],
+      "reverseAt": 0.68
+    },
+    {
+      "at": 0.34,
+      "title": "Yerba Buena Island",
+      "history": "This tunnel passes through the hill on Yerba Buena Island. Just north of here, engineers built another island out of mud dredged from the bay. Treasure Island hosted a world’s fair in 1939 and 1940 that celebrated the bridges and the dawn of passenger flights across the Pacific.",
+      "food": "For lunch on neighboring Treasure Island, look for a restaurant built in the style of shipping containers. At Mersea, you order at the counter and check the chalkboard for the day’s specials. Across the water, San Francisco makes quite a backdrop.",
+      "economy": "The three permanent buildings on Treasure Island were meant for a future airport. Flying boats used the terminal, but the airport never took shape. Decades later, after the naval station closed, two giant hangars found new work as movie sound stages.",
+      "sources": [
+        "https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge",
+        "https://www.treasureislandmuseum.org/island-history",
+        "https://www.mersea.restaurant/",
+        "https://www.mersea.restaurant/menu"
+      ],
+      "reverseAt": 0.62
+    },
+    {
+      "at": 0.52,
+      "title": "The eastern skyway",
+      "history": "The eastern half of this bridge is a different generation of engineering. An earthquake damaged the original span in 1989. Its replacement opened in September 2013, with a single suspension tower over the shipping channel and a long skyway over the shallows.",
+      "food": "What might be inside a shipping container on the Oakland waterfront? Think about the rice in a bowl or a handful of almonds. In 2017, the port counted both California crops among its leading exports. A valley harvest can travel a long way by sea.",
+      "economy": "On the Oakland side, the bridge collects tolls in just one direction, toward San Francisco. Even with only westbound drivers paying, the crossing brought in more than two hundred and seventy million dollars in tolls in the fiscal year ending in 2023.",
+      "sources": [
+        "https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge",
+        "https://www.portofoakland.com/port-oakland-ag-exports-42-7-percent-last-four-years",
+        "https://www.bayareafastrak.org/en/tolls/san-francisco-oakland-bridge.shtml"
+      ],
+      "reverseAt": 0.41
+    },
+    {
+      "at": 0.93,
+      "title": "Oakland waterfront",
+      "history": "Oakland made its port an independent city department in 1927. The waterfront became a major military supply depot during the Second World War. Then, in the nineteen sixties, Oakland helped pioneer a new way to move cargo in large, standardized containers.",
+      "food": "Down at Jack London Square, the floor of the First and Last Chance Saloon has a story to tell. The earthquake of 1906 left it tilted. The saloon had already been serving the people of Oakland for more than twenty years.",
+      "economy": "Think about how much of Northern California depends on this stretch of waterfront. The Oakland seaport handles more than ninety-nine percent of the region’s containerized cargo. In 2023, nearly three quarters of the port’s trade was with Asia.",
+      "sources": [
+        "https://www.portofoakland.com/port/history/",
+        "https://www.heinoldsfirstandlastchance.com/",
+        "https://www.oaklandseaport.com/business/facts-figures/"
+      ],
+      "reverseAt": 0
+    }
   ]
 }

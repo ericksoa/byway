@@ -1,0 +1,365 @@
+import { isBaySupport } from './bay-bridge.js'
+import * as T from 'three'
+
+// Commercial bays are generated only where a source record matched the
+// footprint. Address-only records receive a plaque rather than a shop.
+const hash = (text) => {
+  let value = 5381
+  for (const ch of String(text)) value = Math.imul(value, 33) ^ ch.charCodeAt(0)
+  return value >>> 0
+}
+const neutral = [0xa49b91, 0xb9b0a5, 0x999087, 0x90827a, 0xb8b2a0, 0xaeb1b3]
+const palette = [
+  '#163530',
+  '#2b2d34',
+  '#683d34',
+  '#203748',
+  '#e9d8bb',
+  '#771e27',
+  '#263e33',
+  '#e0dacd',
+  '#43372e',
+]
+const color = (code) => new T.Color(code).toArray()
+const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const food = /cafe|ice_cream|restaurant|bakery|coffee|bar|pub|deli|tea|food/
+function style(b, meta, seed) {
+  const tag = meta?.material || meta?.use || ''
+  if (/glass|office|commercial/.test(tag)) return 0
+  if (/brick|warehouse|industrial/.test(tag)) return 1
+  if (/stone|hotel|historic/.test(tag)) return 2
+  if (/concrete|apartments/.test(tag)) return 3
+  return b.height > 50 ? [0, 3, 0, 2][seed % 4] : [1, 2, 3, 0, 2, 1][seed % 6]
+}
+function facadeTone(meta, seed) {
+  const val = meta?.color
+  if (typeof val === 'string' && /^#[a-f\d]{6}$/i.test(val))
+    return new T.Color(val).lerp(new T.Color(0xffffff), 0.35).toArray()
+  return new T.Color(neutral[seed % neutral.length])
+    .multiplyScalar(1.45 + ((seed >> 4) & 31) * 0.026)
+    .toArray()
+}
+function outward(outline) {
+  let sum = 0
+  for (let i = 0; i < outline.length; i++) {
+    const [x, z] = outline[i],
+      [u, v] = outline[(i + 1) % outline.length]
+    sum += x * v - u * z
+  }
+  return sum > 0 ? 1 : -1
+}
+function drawLegend(ctx, x, y, record, seed) {
+  const number = record.address?.match(/^\d+[\w-]*/)?.[0]
+  const addressOnly = !record.name
+  const bg = addressOnly ? '#282821' : palette[seed % palette.length]
+  const ink = ['#e9d8bb', '#e0dacd'].includes(bg) ? '#21231f' : '#fff4d7'
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 512, 96)
+  ctx.fillStyle = ink
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'center'
+  if (addressOnly) {
+    ctx.font = 'bold 71px Georgia'
+    ctx.fillText(number || record.address, 256, 52, 458)
+  } else {
+    const serif = seed % 3 === 1 || /cafe|hotel|boutique|jewelry/.test(record.category)
+    const text = seed % 5 === 2 ? record.name.toLocaleUpperCase() : record.name
+    ctx.font = serif ? 'bold 60px Georgia' : 'bold 60px Arial'
+    ctx.fillText(text, 256, 50, 462)
+    if (seed % 3 === 1) {
+      ctx.fillRect(6, 5, 500, 2)
+      ctx.fillRect(6, 89, 500, 2)
+    }
+  }
+  ctx.restore()
+}
+
+// A single atlas per visible neighborhood keeps the number of draw calls
+// independent of the number of tenants along the street.
+export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
+  let material
+  const found = []
+  function build(city, records, skip, x, z, roofs, polygon) {
+    found.length = 0
+    const surfaces = walls.map(() => new Batch()),
+      lower = masonry.map(() => new Batch())
+    const edges = new Batch(),
+      canvas = document.createElement('canvas'),
+      g = canvas.getContext('2d')
+    const placards = new Batch(),
+      awnings = new Batch(),
+      queued = []
+    canvas.width = 2048
+    canvas.height = 1536
+    for (const b of [...city.buildings, ...(records?.additionalBuildings || [])]) {
+      if (!b.outline.length || b.height < 1 || skip.has(b.id) || isBaySupport(city, b)) continue
+      const [u, v] = b.outline[0]
+      const distance = Math.hypot(u - x, v - z)
+      if (distance > (b.height > 60 ? 2600 : b.height > 18 ? 840 : 470)) continue
+      const meta = records?.materials?.get(b)
+      const seed = hash(b.id || [u, v])
+      const kind = style(b, meta, seed)
+      const tint = facadeTone(meta, seed)
+      const winding = outward(b.outline)
+      const all = records?.get(b) || []
+      const grounds = b.outline.map(([a, c]) => city.ground(a, c))
+      const base = grounds.reduce((a, c) => a + c, 0) / grounds.length
+      const bottom = b.base > 0 ? base + b.base : Math.min(...grounds) - 1.3
+      const top = Math.max(base + b.base + b.height, Math.max(...grounds) + 1)
+      const levels = meta?.levels || Math.max(1, Math.round(b.height / 3.45))
+      for (let i = 0; i < b.outline.length; i++) {
+        const a = b.outline[i],
+          e = b.outline[(i + 1) % b.outline.length]
+        const width = Math.hypot(a[0] - e[0], a[1] - e[1])
+        if (width < 0.05) continue
+        const nx = (winding * (e[1] - a[1])) / width,
+          nz = (winding * (a[0] - e[0])) / width
+        const pt = (t, h, o = 0) => [
+          a[0] + (e[0] - a[0]) * t + nx * o,
+          h,
+          a[1] + (e[1] - a[1]) * t + nz * o,
+        ]
+        const recordsOnEdge = all.filter((r) => r.edge === i)
+        const detailed = distance < 260 && !b.base && width > 2.4
+        const y1 = grounds[i],
+          y2 = grounds[(i + 1) % grounds.length]
+        const lobby = detailed ? Math.min(top, Math.max(y1, y2) + 3.85) : bottom
+        const shell = kind === 1 ? lower[0] : lower[1]
+        const mass = meta?.use === 'garage' || /industrial|parking|shed|storage/.test(meta?.use || '')
+        if (top - lobby > 0.15) {
+          const floors = Math.max(1, levels - (detailed ? 1 : 0))
+          const windows = width >= 1.8 && !mass
+          const face = windows ? surfaces[kind] : shell
+          face.quad(
+            pt(0, lobby),
+            pt(1, lobby),
+            pt(1, top),
+            pt(0, top),
+            windows ? Math.max(1, Math.round(width / (2.55 + (seed % 7) * 0.17))) / 5 : width / 4,
+            windows ? floors / (kind === 1 ? 4 : 5) : (top - lobby) / 4,
+            tint,
+            ((seed + i) % 5) / 5,
+          )
+        }
+        if (!detailed) continue
+        shell.quad(
+          pt(0, bottom),
+          pt(1, bottom),
+          pt(1, lobby),
+          pt(0, lobby),
+          width / 4,
+          (lobby - bottom) / 4,
+          tint,
+        )
+        // Stone coping and projecting cornices give side light an actual edge.
+        edges.quad(
+          pt(0, lobby, -0.01),
+          pt(1, lobby, -0.01),
+          pt(1, lobby, 0.24),
+          pt(0, lobby, 0.24),
+          width / 2,
+          0.2,
+          tint,
+        )
+        edges.quad(
+          pt(0, lobby - 0.12, 0.24),
+          pt(1, lobby - 0.12, 0.24),
+          pt(1, lobby + 0.03, 0.24),
+          pt(0, lobby + 0.03, 0.24),
+          width / 2,
+          0.1,
+          tint,
+        )
+        const tenants = recordsOnEdge.filter((r) => r.name)
+        if (!mass && width > 4.8) {
+          const tenantPos = tenants.map((r) => Math.hypot(r.frontX - a[0], r.frontZ - a[1]))
+          const count = Math.max(1, Math.floor(width / (3.2 + (seed % 3))))
+          for (let k = 0; k < count; k++) {
+            const start = (k + 0.15) / count,
+              end = (k + 0.85) / count
+            const t = (start + end) / 2
+            if (tenantPos.some((at) => Math.abs(at - width * t) < 8.7)) continue
+            const y = city.ground(...along(a, e, t))
+            if (y + 2.9 > lobby) continue
+            const entry = k === seed % count && !tenants.length && width > 6
+            const sill = entry ? y - 0.06 : y + 0.45
+            const dark = [0.126, 0.13, 0.144]
+            const windowShade = tint.map((c) => c * (0.59 + ((k + seed) % 9) * 0.044))
+            edges.quad(
+              pt(start - 0.012 / count, sill - 0.07, 0.021),
+              pt(end + 0.012 / count, sill - 0.07, 0.021),
+              pt(end + 0.012 / count, y + 2.92, 0.021),
+              pt(start - 0.012 / count, y + 2.92, 0.021),
+              1,
+              1,
+              dark,
+            )
+            surfaces[entry ? 4 : kind].quad(
+              pt(start, sill, 0.042),
+              pt(end, sill, 0.042),
+              pt(end, y + 2.85, 0.042),
+              pt(start, y + 2.85, 0.042),
+              entry ? 0.28 : 0.2,
+              entry ? 1 : 0.2,
+              windowShade,
+              entry ? 0.36 : ((seed + k) % 5) / 5,
+              entry ? 0 : (seed % 4) / 5,
+            )
+            if (entry) continue
+            edges.quad(
+              pt(start, y + 0.53, 0.11),
+              pt(end, y + 0.53, 0.11),
+              pt(end, y + 0.64, 0.11),
+              pt(start, y + 0.64, 0.11),
+              1,
+              0.1,
+              tint,
+            )
+          }
+        }
+        const loc = (record) =>
+          clamp(Math.hypot(record.frontX - a[0], record.frontZ - a[1]) / width, 0, 1)
+        const sections = recordsOnEdge.sort((a, b) => loc(a) - loc(b))
+        sections.forEach((r, k) => {
+          const seed = hash(r.id || r.name),
+            t = loc(r)
+          const start = k > 0 ? (loc(sections[k - 1]) + t) / 2 : 0
+          const end = k + 1 < sections.length ? (loc(sections[k + 1]) + t) / 2 : 1
+          const space = (end - start) * width
+          if (space < 1.2) return
+          const span = (r.name ? Math.min(14, space * 0.92) : Math.min(1.05, space * 0.7)) / width
+          const center = clamp(t, start + span * 0.51, end - span * 0.51)
+          const l = center - span / 2,
+            rr = center + span / 2
+          const [fx, fz] = along(a, e, center),
+            ground = city.ground(fx, fz)
+          const h = Math.min(lobby - ground - 0.13, 3.5)
+          if (h < 1.5) return
+          found.push({ ...r, frontX: fx, frontZ: fz })
+          const canopy = food.test(r.category) || seed % 4 === 1
+          if (r.name) {
+            // Vary the visible portion and bay geometry instead of tiling a
+            // photograph over the entire block. One frontage per matched POI.
+            const type = food.test(r.category)
+              ? 5
+              : /hotel|office|bank/.test(r.category)
+                ? 4
+                : /boutique|clothes|jewelry/.test(r.category)
+                  ? 6
+                  : 4 + (seed % 4)
+            const section = clamp((span * width) / 14, 0.35, 1)
+            surfaces[type].quad(
+              pt(l, ground - 0.29, 0.065),
+              pt(rr, ground - 0.29, 0.065),
+              pt(rr, ground + h, 0.065),
+              pt(l, ground + h, 0.065),
+              section,
+              1,
+              tint,
+              (1 - section) * ((seed % 7) / 6),
+            )
+            if (canopy) {
+              const cloth = color(palette[seed % palette.length])
+              awnings.quad(
+                pt(l, ground + h, 0.13),
+                pt(rr, ground + h, 0.13),
+                pt(rr, ground + h - 0.36, 1.06),
+                pt(l, ground + h - 0.36, 1.06),
+                1,
+                1,
+                cloth,
+              )
+              awnings.quad(
+                pt(l, ground + h - 0.39, 1.06),
+                pt(rr, ground + h - 0.39, 1.06),
+                pt(rr, ground + h - 0.57, 1.06),
+                pt(l, ground + h - 0.57, 1.06),
+                1,
+                1,
+                cloth,
+              )
+            }
+          }
+          const y = ground + (r.name ? h - 0.19 : 1.92)
+          const w = r.name ? Math.min(span * width, Math.max(2.6, r.name.length * 0.34)) : span * width
+          const height = r.name ? clamp(w / 5.35, 0.47, 0.88) : 0.42
+          const q = pt(center, y, 0.13)
+          const dist = Math.hypot(fx - x, fz - z)
+          if (dist < 145) queued.push({ r, seed, dist, q, nx, nz, w, height })
+        })
+      }
+      polygon(roofs, b.outline, top, [0.185, 0.172, 0.15])
+    }
+    queued
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 64)
+      .forEach(({ r, seed, q, nx, nz, w, height }, i) => {
+        const col = i % 4,
+          row = Math.floor(i / 4)
+        drawLegend(g, col * 512, row * 96, r, seed)
+        const corner = (h, y) => [q[0] + nz * h, q[1] + y, q[2] - nx * h]
+        placards.quad(
+          corner(-w / 2, -height / 2),
+          corner(w / 2, -height / 2),
+          corner(w / 2, height / 2),
+          corner(-w / 2, height / 2),
+          0.248,
+          0.0615,
+          [1, 1, 1],
+          col / 4 + 0.001,
+          1 - (row + 1) / 16 + 0.0005,
+        )
+      })
+    surfaces.forEach((b, i) => b.draw(group, walls[i], true))
+    lower.forEach((b, i) => b.draw(group, masonry[i], true))
+    edges.draw(group, trim, true)
+    awnings.draw(group, solid, true)
+    dispose()
+    if (!queued.length) return
+    const texture = new T.CanvasTexture(canvas)
+    texture.colorSpace = T.SRGBColorSpace
+    texture.anisotropy = 8
+    material = new T.MeshStandardMaterial({
+      map: texture,
+      emissiveMap: texture,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.21,
+      roughness: 0.55,
+      side: T.DoubleSide,
+    })
+    placards.draw(group, material, true)
+  }
+  function dispose() {
+    if (material) {
+      material.map.dispose()
+      material.dispose()
+      material = null
+    }
+  }
+  function nearby(p) {
+    return found
+      .map((r) => {
+        const x = r.frontX - p.x,
+          z = r.frontZ - p.z
+        return {
+          ...r,
+          distance: Math.hypot(x, z),
+          ahead: x * p.dz - z * p.dx,
+          right: x * p.dx + z * p.dz > 0,
+        }
+      })
+      .filter((r) => r.distance <= 90 && r.ahead > -24)
+      .sort((a, b) => a.distance - b.distance)
+  }
+  return {
+    build,
+    nearby,
+    dispose,
+    night(value) {
+      if (material) material.emissiveIntensity = 0.22 + 1.1 * value
+    },
+  }
+}

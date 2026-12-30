@@ -35,7 +35,7 @@ void main(){
 const composite = `
 uniform sampler2D sceneColor, depthMap, scatterMap;
 uniform vec2 pixel;
-uniform float focus;
+uniform float focus, darkness, solarStrength;
 uniform vec3 sunView;
 uniform mat4 inverseProjection;
 varying vec2 vUv;
@@ -78,6 +78,7 @@ void main(){
       float farWeight=1.-exp(-max(dist-24.,0.)*.00158);
       float facing=max(0.,dot(normalize(ray),sunView));
       vec3 air=mix(vec3(.282,.351,.465),vec3(.83,.58,.361),pow(facing,6.));
+      air=mix(air,vec3(.006,.013,.029),darkness);
       float luma=dot(color,vec3(.2126,.7152,.0722));
       color=mix(color,vec3(luma),farWeight*.33);
       color=mix(color,air,farWeight*.83);
@@ -87,7 +88,18 @@ void main(){
   float beam=texture2D(scatterMap,vUv).r*.4;
   beam+=.15*(texture2D(scatterMap,vUv+stepUV).r+texture2D(scatterMap,vUv-stepUV).r+
     texture2D(scatterMap,vUv+vec2(stepUV.x,-stepUV.y)).r+texture2D(scatterMap,vUv+vec2(-stepUV.x,stepUV.y)).r);
-  color+=vec3(1.,.63,.27)*beam;
+  color+=vec3(1.,.63,.27)*beam*solarStrength;
+  // Small amber blooms around night-time streetlights and headlamps.
+  if(darkness>.01){
+    vec3 bloom=vec3(0.);
+    for(int i=0;i<10;i++){
+      float phi=float(i)*2.399963;
+      vec2 uv=vUv+vec2(cos(phi),sin(phi))*pixel*(1.2+float(i)*.83);
+      vec3 light=texture2D(sceneColor,uv).rgb;
+      bloom+=max(light-.46,vec3(0.));
+    }
+    color+=bloom*.036*darkness;
+  }
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }
@@ -108,6 +120,8 @@ export function photography(renderer, scene, camera, sun, stage) {
     inverseProjection: { value: camera.projectionMatrixInverse },
     eyeToShadow: { value: new T.Matrix4() },
     focus: { value: 26 },
+    darkness: { value: 0 },
+    solarStrength: { value: 1 },
     sunView: { value: new T.Vector3() },
     shadowDepth: { value: null },
     depthMap: { value: source.depthTexture },
@@ -131,7 +145,9 @@ export function photography(renderer, scene, camera, sun, stage) {
   if (stage >= 5) lens.material.defines.CINEMA_LENS = 1
   let lastFocusTime = 0
   return {
-    draw(targetFocus = 26) {
+    draw(targetFocus = 26, night = 0) {
+      uniforms.darkness.value = night
+      uniforms.solarStrength.value = Math.min(1, sun.intensity / 3.5) * (1 - night)
       const now = performance.now()
       const blend = 1 - Math.exp(-Math.min(1000, now - lastFocusTime) / 185)
       uniforms.focus.value += (targetFocus - uniforms.focus.value) * blend
@@ -149,8 +165,10 @@ export function photography(renderer, scene, camera, sun, stage) {
         .transformDirection(camera.matrixWorldInverse)
       uniforms.shadowDepth.value = sun.shadow.map.depthTexture
       uniforms.eyeToShadow.value.multiplyMatrices(sun.shadow.matrix, camera.matrixWorld)
-      renderer.setRenderTarget(air)
-      rays.render(renderer)
+      if (uniforms.solarStrength.value > 0) {
+        renderer.setRenderTarget(air)
+        rays.render(renderer)
+      }
       renderer.setRenderTarget(null)
       lens.render(renderer)
     },

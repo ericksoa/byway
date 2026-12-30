@@ -146,6 +146,7 @@ async function decode(place) {
     ...projection(place.center, place.reach),
     sources: credits[place.id],
     ground: terrain(data.hills),
+    elevated: !!data.hills,
     buildings,
     trees,
     models: data.models ?? [],

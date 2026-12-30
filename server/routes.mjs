@@ -24,26 +24,40 @@ function routeData(from, to, route) {
     throw new Error('Choose two places farther apart on the road network.')
   }
   let meters = 0
-  const roads = []
+  const roads = [],
+    drivingSides = []
   for (const leg of legs) {
     for (const step of leg.steps) {
       const name = roadName(step)
+      if (step.driving_side && drivingSides.at(-1)?.side !== step.driving_side)
+        drivingSides.push({ at: meters, side: step.driving_side })
       if (step.distance > 0 && roads.at(-1)?.name !== name) {
         roads.push({ at: +meters.toFixed(1), name })
       }
       meters += step.distance
     }
   }
-  return { from, to, distance, duration, roads, coordinates: geometry.coordinates, attribution }
+  return {
+    from,
+    to,
+    distance,
+    duration,
+    roads,
+    coordinates: geometry.coordinates,
+    drivingSides,
+    attribution,
+  }
 }
 
 // Opposite directions have different ramps, one-way streets and travel times.
-const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey'].flatMap((id) =>
-  ['', '-reverse'].map((suffix) =>
-    JSON.parse(
+const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oakland'].flatMap((id) =>
+  ['', '-reverse'].map((suffix) => ({
+    preset: id,
+    reverse: !!suffix,
+    ...JSON.parse(
       readFileSync(new URL('../data/routes/' + id + suffix + '.json', import.meta.url), 'utf8'),
     ),
-  ),
+  })),
 )
 
 function key(text) {
@@ -145,7 +159,12 @@ export async function searchPlaces(query) {
     .map((match) => {
       const address = match.address || {}
       const state = address['ISO3166-2-lvl4']?.match(/^(?:US|CA)-(.+)$/)?.[1]
-      const label = match.name || match.display_name.split(',')[0]
+      const street = [address.house_number, address.road].filter(Boolean).join(' ')
+      const label =
+        match.name ||
+        (street
+          ? [street, address.city || address.town || address.village].filter(Boolean).join(', ')
+          : match.display_name.split(',')[0])
       const region = state || address.country
       return validatePlace({
         name: region && region !== label ? label + ', ' + region : label,
@@ -182,5 +201,8 @@ export async function routeBetween(start, end) {
     throw new Error('No connected road route found. Choose points within 5 km of the same road network.')
   if (result.code !== 'Ok' || !result.routes?.[0])
     throw new Error('No connected road route found between these places.')
-  return routeData(from, to, result.routes[0])
+  const data = routeData(from, to, result.routes[0])
+  if (result.waypoints)
+    data.snaps = result.waypoints.map((w) => ({ name: w.name, meters: w.distance, point: w.location }))
+  return data
 }

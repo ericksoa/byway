@@ -1,0 +1,249 @@
+import * as T from 'three'
+
+const rad = Math.PI / 180
+const smooth = T.MathUtils.smoothstep
+// Local solar time already accounts for longitude. An equinox gives a
+// repeatable sunrise across routes without needing a date or time zone.
+export function sunDirection(hour, lat, out = new T.Vector3()) {
+  const phi = T.MathUtils.clamp(lat, -89.9, 89.9) * rad
+  const angle = ((hour - 12) * Math.PI) / 12
+  return out.set(-Math.sin(angle), Math.cos(phi) * Math.cos(angle), Math.sin(phi) * Math.cos(angle))
+}
+
+function createSky(scene, backdrop) {
+  const loader = new T.TextureLoader()
+  function skyTexture(name) {
+    const map = loader.load('/surface/' + name + '.webp')
+    map.colorSpace = T.SRGBColorSpace
+    map.wrapS = T.RepeatWrapping
+    return map
+  }
+  const clouds = skyTexture('kloofendal_38d_partly_cloudy_puresky')
+  const stars = skyTexture('qwantani_night_puresky')
+  const uniforms = {
+    cloudSky: { value: clouds },
+    twilightSky: { value: backdrop },
+    stars: { value: stars },
+    solar: { value: new T.Vector3() },
+    azimuth: { value: 0 },
+    hourAngle: { value: 0 },
+    day: { value: 1 },
+    night: { value: 0 },
+  }
+  // The sky lives at the far plane in both the driver's and the reflection
+  // camera. Only the azimuth responds to the compass, never the car's yaw.
+  const mesh = new T.Mesh(
+    new T.BoxGeometry(),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms,
+      vertexShader: `
+      varying vec3 direction;
+      void main(){
+        direction=position;
+        vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+        gl_Position=p.xyww;
+      }`,
+      fragmentShader: `
+      uniform sampler2D cloudSky,twilightSky,stars;
+      uniform float azimuth,hourAngle,day,night;
+      uniform vec3 solar;
+      varying vec3 direction;
+      void main(){
+        vec3 ray=normalize(direction);
+        float elevation=asin(clamp(ray.y,-1.,1.));
+        float yaw=atan(ray.x,-ray.z);
+        float turn=(yaw-azimuth)*.15915494;
+        float v=.5+max(0.,elevation)*.31830989;
+        float alignment=max(0.,dot(ray,solar));
+        float disk=1.-smoothstep(.004,.007,length(ray-solar));
+        float rays=pow(alignment,70.);
+        float warm=pow(alignment,5.);
+        float horizon=exp(-max(elevation,0.)*3.5);
+
+        vec3 clouds=texture2D(cloudSky,vec2(turn+.60,v)).rgb;
+        vec3 dusk=texture2D(twilightSky,vec2(turn+.635,v)).rgb;
+        vec3 sunset=mix(dusk*vec3(1.10,.92,.90),vec3(1.18,.49,.13),warm*horizon*.53);
+        sunset+=vec3(.47,.182,.05)*warm*horizon+vec3(.72,.40,.16)*rays;
+        vec3 daylight=mix(sunset,clouds*vec3(1.,1.04,1.14),day);
+        float diskVisibility=smoothstep(-.024,.014,solar.y);
+        daylight+=diskVisibility*(vec3(3.3,2.9,2.4)*disk+vec3(.25,.21,.16)*pow(alignment,1100.));
+
+        vec3 stellar=texture2D(stars,vec2(yaw*.15915494+hourAngle,max(v,.545))).rgb;
+        float luma=dot(stellar,vec3(.30,.59,.11));
+        vec3 midnight=vec3(.0015,.0035,.012)+vec3(.02,.032,.075)*horizon;
+        midnight+=stellar*vec3(.045,.084,.186)+vec3(1.,.94,.85)*smoothstep(.26,.8,luma)*.41*smoothstep(.565,.625,v);
+        vec3 blueHour=vec3(.029,.052,.139)*(1.+horizon)+warm*horizon*vec3(.36,.086,.04);
+        vec3 sky=mix(daylight,blueHour,smoothstep(0.,.86,night));
+        sky=mix(sky,midnight,smoothstep(.52,1.,night));
+        gl_FragColor=vec4(sky,1.);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  )
+  mesh.name = 'Sky'
+  mesh.frustumCulled = false
+  mesh.renderOrder = 80
+  scene.add(mesh)
+  return {
+    uniforms,
+    dispose() {
+      mesh.removeFromParent()
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+      clouds.dispose()
+      stars.dispose()
+    },
+  }
+}
+
+// The material atlas supplies glass masks. Light selected rooms and vary
+// their color temperatures using a stable hash of the bay and wall position.
+function officeLights(wall, level) {
+  const original = wall.onBeforeCompile
+  const cache = wall.customProgramCacheKey
+  wall.customProgramCacheKey = () => cache.call(wall) + '-night'
+  wall.onBeforeCompile = function (shader, renderer) {
+    original.call(this, shader, renderer)
+    shader.uniforms.officeNight = level
+    shader.vertexShader =
+      'flat out float wallID;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nwallID=floor(abs(dot(position,normal))+.5);',
+      )
+    shader.fragmentShader =
+      'flat in float wallID; uniform float officeNight;\n' +
+      shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `
+      #include <emissivemap_fragment>
+      #if defined(USE_MAP) && defined(USE_ROUGHNESSMAP)
+        float windowMask=1.-smoothstep(.24,.43,texelRoughness.g);
+        vec2 bay=floor(vMapUv*5.);
+        float seed=fract(sin(dot(bay,vec2(41.59,13.623))+wallID)*1978.91);
+        vec3 warm=mix(vec3(.72,.78,.89),vec3(1.,.53,.217),fract(seed*15.87));
+        float on=smoothstep(.67,.75,seed);
+        float interior=.055+.68*texture2D(map,vMapUv).r;
+        totalEmissiveRadiance+=warm*interior*on*officeNight*windowMask;
+      #endif`,
+      )
+  }
+  wall.needsUpdate = true
+  return () => {
+    wall.onBeforeCompile = original
+    wall.customProgramCacheKey = cache
+    wall.needsUpdate = true
+  }
+}
+
+// Low beams are asymmetric. The reflector diffuses the light at the edge
+// of the lane and sharply limits illumination above the horizon.
+function lowBeam() {
+  const n = 128,
+    bytes = new Uint8Array(n * n * 4)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const lateral = (x + 0.5) / n - 0.5,
+        rise = (y + 0.5) / n
+      const shoulder = 1 - smooth(Math.abs(lateral), 0.02, 0.49)
+      const band = smooth(rise, 0.13, 0.56) * (1 - smooth(rise, 0.537, 0.592))
+      const energy = Math.round(255 * shoulder * band)
+      bytes.set([energy, energy, energy, 255], 4 * (x + y * n))
+    }
+  const texture = new T.DataTexture(bytes, n, n)
+  texture.minFilter = texture.magFilter = T.LinearFilter
+  texture.needsUpdate = true
+  return texture
+}
+
+export function daylight({ scene, sun, hemi, walls, backdrop }) {
+  const background = scene.background
+  scene.background = null
+  const sky = createSky(scene, backdrop)
+  const { solar, azimuth, day, night, hourAngle } = sky.uniforms
+  const undo = walls.slice(0, 4).map((w) => officeLights(w, night))
+  const originalFog = scene.fog?.color.clone()
+  const cookie = lowBeam()
+  const headlights = [-1, 1].map(() => {
+    const spot = new T.SpotLight(0xfff1d9, 0, 46, 0.56, 0.87, 1.86)
+    spot.map = cookie
+    scene.add(spot, spot.target)
+    return spot
+  })
+  const dayFog = new T.Color(0xaec4dc),
+    sunsetFog = new T.Color(0xe4b6a0),
+    nightFog = new T.Color(0x16243c)
+  const sunDay = new T.Color(0xfff4df),
+    sunset = new T.Color(0xff984e)
+  const blue = new T.Color(0xc9d9ff),
+    pale = new T.Color(0xdceaff),
+    moonlit = new T.Color(0x879bcc)
+  const groundDay = new T.Color(0xb4ada8),
+    groundNight = new T.Color(0x626589)
+  return {
+    update(hour, lat, lon, p, heading) {
+      const vector = sunDirection(hour, lat, solar.value)
+      const elevation = Math.asin(vector.y) / rad
+      day.value = smooth(elevation, 1, 29)
+      night.value = 1 - smooth(elevation, -12, 3)
+      const dark = night.value
+      const sunshine = smooth(elevation, -0.6, 5)
+      const horizon = smooth(elevation, -8, 3)
+      azimuth.value = Math.atan2(vector.x, -vector.z)
+      hourAngle.value = hour / 24 + lon / 360
+      const y = p.y ?? 0
+      sun.target.position.set(p.x, y, p.z)
+      sun.position.copy(sun.target.position).addScaledVector(vector, 272)
+      sun.intensity = sunshine * (3.65 + 0.22 * day.value)
+      sun.color.copy(sunset).lerp(sunDay, smooth(elevation, 0, 22))
+      hemi.intensity = 0.53 + 0.68 * horizon + 0.26 * day.value
+      hemi.color.copy(blue).lerp(pale, day.value).lerp(moonlit, dark)
+      hemi.groundColor.copy(groundDay).lerp(groundNight, dark)
+      scene.environmentIntensity = 0.066 + 0.38 * horizon + 0.17 * day.value
+      scene.environmentRotation.y = azimuth.value + 0.72
+      scene.fog?.color.copy(sunsetFog).lerp(dayFog, day.value).lerp(nightFog, dark)
+      for (const [i, wall] of walls.entries()) {
+        const pbr = !!wall.roughnessMap
+        wall.emissiveIntensity =
+          i >= 4
+            ? (pbr ? 0.32 : 0.075) + dark * (pbr ? 1.44 : 0.72)
+            : (pbr ? 0.08 : 0.013) + dark * (pbr ? 0.89 : 0.068)
+      }
+      const side = Math.cos(heading),
+        forward = Math.sin(heading),
+        lane = p.offset ?? 1.94
+      const grade = p.grade ?? 0
+      for (let i = 0; i < 2; i++) {
+        const lamp = headlights[i],
+          offset = lane + (i - 0.5) * 1.28
+        lamp.position.set(
+          p.x + side * offset + forward * 2.26,
+          y + 0.68 + grade * 2.26,
+          p.z + forward * offset - side * 2.26,
+        )
+        const aim = lane + (i - 0.5) * 2.2
+        lamp.target.position.set(
+          p.x + side * aim + forward * 22,
+          y + grade * 22 - 1.54,
+          p.z + forward * aim - side * 22,
+        )
+        lamp.intensity = 743 * dark
+      }
+      return dark
+    },
+    dispose() {
+      for (const restore of undo) restore()
+      for (const lamp of headlights) {
+        lamp.removeFromParent()
+        lamp.target.removeFromParent()
+        lamp.dispose()
+      }
+      cookie.dispose()
+      sky.dispose()
+      scene.background = background
+      if (originalFog) scene.fog?.color.copy(originalFog)
+    },
+  }
+}

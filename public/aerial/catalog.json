@@ -1,0 +1,26 @@
+{
+  "us/bellevue": {
+    "file": "us-bellevue.webp",
+    "radius": 5250
+  },
+  "us/daly-city": {
+    "file": "us-daly-city.webp",
+    "radius": 7875
+  },
+  "us/oakland": {
+    "file": "us-oakland.webp",
+    "radius": 4200
+  },
+  "us/san-francisco": {
+    "file": "us-san-francisco.webp",
+    "radius": 6400
+  },
+  "us/santa-cruz": {
+    "file": "us-santa-cruz.webp",
+    "radius": 6300
+  },
+  "us/seattle": {
+    "file": "us-seattle.webp",
+    "radius": 6300
+  }
+}

@@ -1,0 +1,326 @@
+// Fetch just the neighborhood around the car, including locations outside the
+// OpenCities catalog. These public sources use Web Mercator tile coordinates.
+import { VectorTile } from '@mapbox/vector-tile'
+import { PbfReader } from 'pbf'
+
+const rad = Math.PI / 180
+const vectorCache = new Map(),
+  heightCache = new Map()
+const xTile = (lon, n) => ((lon + 180) / 360) * n
+const yTile = (lat, n) => ((1 - Math.asinh(Math.tan(lat * rad)) / Math.PI) / 2) * n
+const wrap = (x, n) => ((x % n) + n) % n
+let planet
+async function get(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10500) })
+  if (!response.ok) throw Error('Map tile unavailable')
+  return response
+}
+function cached(cache, key, load) {
+  if (!cache.has(key)) {
+    if (cache.size > 25) cache.delete(cache.keys().next().value)
+    cache.set(
+      key,
+      load().catch((err) => {
+        cache.delete(key)
+        throw err
+      }),
+    )
+  }
+  return cache.get(key)
+}
+export function projection(lat, lon) {
+  const unit = 111320 * Math.cos(lat * rad)
+  return {
+    project: (y, x) => [(wrap(x - lon + 180, 360) - 180) * unit, (lat - y) * 111320],
+    unproject: (x, z) => [lat - z / 111320, lon + x / unit],
+  }
+}
+async function grid(lat, lon, zoom, reach, loader) {
+  const n = 2 ** zoom,
+    dx = reach / (111320 * Math.cos(lat * rad)),
+    dy = reach / 111320
+  const pending = []
+  for (let i = Math.floor(xTile(lon - dx, n)); i <= Math.floor(xTile(lon + dx, n)); i++)
+    for (let j = Math.floor(yTile(lat + dy, n)); j <= Math.floor(yTile(lat - dy, n)); j++)
+      if (j >= 0 && j < n) pending.push(loader(zoom, wrap(i, n), j))
+  return (await Promise.allSettled(pending)).flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+}
+
+function elevation(z, x, y) {
+  return cached(heightCache, [z, x, y].join('/'), async () => {
+    const r = await get(
+      'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + z + '/' + x + '/' + y + '.png',
+    )
+    const img = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 256
+    const g = canvas.getContext('2d')
+    g.drawImage(img, 0, 0)
+    img.close()
+    const { data } = g.getImageData(0, 0, 256, 256)
+    const h = new Float32Array(256 * 256)
+    for (let i = 0; i < h.length; i++)
+      h[i] = data[i * 4] * 256 + data[i * 4 + 1] + data[i * 4 + 2] / 256 - 32768
+    return { x, y, h }
+  })
+}
+
+export async function loadHeights(lat, lon) {
+  const z = Math.max(9, Math.round(12 + Math.log2(Math.max(0.1, Math.cos(lat * rad)))))
+  const tiles = await grid(lat, lon, z, 3200, elevation),
+    n = 2 ** z
+  if (!tiles.length) return null
+  function height(y, x) {
+    const u = xTile(x, n),
+      v = yTile(y, n)
+    let tile = tiles.find((t) => t.x === wrap(Math.floor(u), n) && t.y === Math.floor(v))
+    if (!tile)
+      tile = tiles.reduce((best, next) =>
+        Math.abs(next.x - u + 0.5) + Math.abs(next.y - v + 0.5) <
+        Math.abs(best.x - u + 0.5) + Math.abs(best.y - v + 0.5)
+          ? next
+          : best,
+      )
+    const col = Math.max(0, Math.min(255, (u - tile.x) * 256 - 0.5))
+    const row = Math.max(0, Math.min(255, (v - tile.y) * 256 - 0.5))
+    const a = Math.min(254, Math.floor(col)),
+      b = Math.min(254, Math.floor(row)),
+      i = b * 256 + a
+    const sample = (k) => tile.h[k] * (1 - col + a) + tile.h[k + 1] * (col - a)
+    return sample(i) * (1 - row + b) + sample(i + 256) * (row - b)
+  }
+  return height
+}
+
+async function vector(z, x, y) {
+  return cached(vectorCache, [z, x, y].join('/'), async () => {
+    planet ??= get('https://tiles.openfreemap.org/planet')
+      .then((r) => r.json())
+      .then((p) => p.tiles[0])
+      .catch((e) => {
+        planet = null
+        throw e
+      })
+    const r = await get((await planet).replace('{z}', z).replace('{x}', x).replace('{y}', y))
+    let bytes = new Uint8Array(await r.arrayBuffer())
+    if (bytes[0] === 31 && bytes[1] === 139)
+      bytes = new Uint8Array(
+        await new Response(
+          new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),
+        ).arrayBuffer(),
+      )
+    return { z, x, y, layers: new VectorTile(new PbfReader(bytes)).layers }
+  })
+}
+
+const classes = {
+  motorway: 9,
+  trunk: 9,
+  primary: 8,
+  secondary: 7,
+  tertiary: 6,
+  minor: 6,
+  service: 3,
+  track: 3,
+  unclassified: 5,
+}
+const facilities = new Set([
+  'shop',
+  'restaurant',
+  'bar',
+  'cafe',
+  'fast_food',
+  'bank',
+  'bakery',
+  'pharmacy',
+  'food',
+  'lodging',
+  'grocery',
+  'clothing',
+  'store',
+  'supermarket',
+  'hotel',
+  'mall',
+  'post',
+  'library',
+  'bakery',
+  'ice_cream',
+  'theatre',
+  'cinema',
+  'fuel',
+  'convenience',
+  'doctors',
+  'pub',
+  'beauty',
+  'hairdresser',
+  'books',
+  'laundry',
+  'dentist',
+  'museum',
+  'alcohol',
+  'florist',
+  'sports',
+  'clothes',
+  'car_repair',
+  'electronics',
+])
+export async function loadNeighborhood(lat, lon) {
+  const frame = projection(lat, lon)
+  const [tiles, dem] = await Promise.all([
+    grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 870, vector),
+    loadHeights(lat, lon),
+  ])
+  if (!tiles.length && !dem) throw Error('No map data')
+  const city = {
+    ...frame,
+    name: 'OpenStreetMap',
+    id: 'tiles/' + lat + '/' + lon,
+    tiled: true,
+    center: [lat, lon],
+    buildings: [],
+    roads: [],
+    trees: [],
+    models: [],
+    bridges: [],
+    parks: [],
+    water: [],
+    land: [],
+    islands: [],
+    piers: [],
+    woods: [],
+    pois: [],
+    ground: (x, z) => dem?.(...frame.unproject(x, z)) ?? 0,
+    elevated: !!dem,
+    sources: [{ name: 'OpenFreeMap · OpenMapTiles' }, { name: 'Terrain Tiles · Mapzen' }],
+  }
+  const seen = new Set()
+  for (const { x, y, z, layers } of tiles) {
+    for (const name of [
+      'building',
+      'transportation',
+      'water',
+      'landcover',
+      'park',
+      'poi',
+      'housenumber',
+    ]) {
+      const layer = layers[name]
+      if (!layer) continue
+      for (let i = 0; i < layer.length; i++) {
+        const f = layer.feature(i),
+          p = f.properties
+        if (name === 'transportation' && !Object.hasOwn(classes, p.class)) continue
+        if (name === 'poi' && (!p.name || (!facilities.has(p.class) && !facilities.has(p.subclass))))
+          continue
+        const { type, coordinates } = f.toGeoJSON(x, y, z).geometry
+        const xy = ([lng, lat]) => frame.project(lat, lng)
+        if (type === 'Point' && (name === 'poi' || name === 'housenumber')) {
+          const [u, v] = xy(coordinates)
+          if (Math.hypot(u, v) > 1000) continue
+          const label = (p.name || p.housenumber) + ':' + Math.round(u) + ':' + Math.round(v)
+          if (seen.has(label)) continue
+          seen.add(label)
+          city.pois.push({
+            x: u,
+            z: v,
+            name: p.name || '',
+            address: p.housenumber || '',
+            addressSource: p.housenumber ? 'number' : null,
+            category: name === 'housenumber' ? 'address' : p.subclass || p.class,
+            source: 'OpenFreeMap · OpenStreetMap',
+            url:
+              'https://www.openstreetmap.org/?mlat=' +
+              coordinates[1] +
+              '&mlon=' +
+              coordinates[0] +
+              '#map=19/' +
+              coordinates[1] +
+              '/' +
+              coordinates[0],
+          })
+        }
+        if (type.endsWith('LineString') && name === 'transportation') {
+          for (const line of type === 'LineString' ? [coordinates] : coordinates)
+            city.roads.push({ line: line.map(xy), width: classes[p.class], ...p })
+        }
+        if (!type.endsWith('Polygon')) continue
+        for (const shape of type === 'MultiPolygon' ? coordinates : [coordinates]) {
+          const outline = shape[0].slice(0, -1).map(xy)
+          if (outline.length < 3) continue
+          const [u, v] = outline[0]
+          if (name === 'building') {
+            if (Math.hypot(u, v) > 1450) continue
+            const key = Math.round(u) + ':' + Math.round(v) + ':' + p.render_height
+            if (seen.has(key)) continue
+            seen.add(key)
+            const base = +p.render_min_height || 0
+            city.buildings.push({
+              id: 'tile-' + key,
+              outline,
+              base,
+              height: Math.max(1, (+p.render_height || 6) - base),
+            })
+          } else if (name === 'water') {
+            if (p.class === 'ocean' || p.class === 'sea') city.ocean = true
+            city.water.push(outline)
+          } else if (p.class === 'wood' || p.subclass === 'forest') city.woods.push(outline)
+          else if (name === 'park' || ['grass', 'grassland', 'farmland'].includes(p.class))
+            city.parks.push(outline)
+        }
+      }
+    }
+  }
+  return city
+}
+
+// Ground cover is sampled in its real geographic position. The US base layer
+// has finer aerial photography. Elsewhere use the CC BY 4.0 Copernicus mosaic.
+// Cache only the small working set around the driver's current neighborhood.
+const images = new Map()
+export async function aerialPatch(lat, lon, city) {
+  const usa =
+    city.id.startsWith('us/') || (city.tiled && lat >= 24.5 && lat < 49 && lon >= -124.9 && lon <= -66.9)
+  const radius = city.tiled ? 1650 : 3100
+  const z = Math.max(8, Math.floor((usa ? 14 : 13) + Math.log2(Math.cos(lat * rad))))
+  const n = 2 ** z
+  const tiles = await grid(lat, lon, z, radius, async (z, x, y) => {
+    const id = [usa, z, x, y].join('/')
+    const url = usa
+      ? 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/' +
+        z +
+        '/' +
+        y +
+        '/' +
+        x
+      : 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/' +
+        z +
+        '/' +
+        x +
+        '/' +
+        y +
+        '.jpg'
+    const image = await cached(images, id, async () => createImageBitmap(await (await get(url)).blob()))
+    return { x, y, image }
+  })
+  if (!tiles.length) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1024
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#868476'
+  ctx.fillRect(0, 0, 1024, 1024)
+  const u = xTile(lon, n),
+    v = yTile(lat, n)
+  const scale = (1024 * 40075016.7 * Math.cos(lat * rad)) / (n * 2 * radius)
+  for (const t of tiles)
+    ctx.drawImage(t.image, 512 + (t.x - u) * scale, 512 + (t.y - v) * scale, scale + 0.5, scale + 0.5)
+  const [x, z0] = city.project(lat, lon)
+  return {
+    canvas,
+    radius,
+    x,
+    z: z0,
+    source: usa
+      ? 'USDA / USGS The National Map'
+      : 'EOxCloudless · EOX IT Services GmbH · modified Copernicus Sentinel data 2016 · CC BY 4.0',
+  }
+}

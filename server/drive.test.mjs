@@ -13,6 +13,7 @@ const trips = [
   ['seattle-snoqualmie', 'Seattle', 'Snoqualmie Falls'],
   ['seattle-rainier', 'Seattle', 'Mount Rainier'],
   ['sf-monterey', 'San Francisco', 'Monterey'],
+  ['sf-oakland', 'San Francisco', 'Oakland'],
 ]
 test('route measures and sign references follow the same road in either direction', async () => {
   for (const [id, a, b] of trips)

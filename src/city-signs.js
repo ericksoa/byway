@@ -38,6 +38,8 @@ export function citySigns(city) {
       ? root + city.id.replace('/', '-') + '.json.gz'
       : `https://raw.githubusercontent.com/william-wei-zhu/opencities/${catalog.revision}/places/${city.id}/signs.json`
     const { names, nodes, corners, style, read } = await data(path)
+    const inventory =
+      city.id === 'us/san-francisco' ? await data(root + 'sf-blades.json.gz').catch(() => null) : null
     return corners.flatMap(([lat, lon, a, bearingA, b, bearingB, generic], i) => {
       const nodeId = nodes?.[i]
       if (!nodeId || !names[a]?.[0] || !names[b]?.[0]) return []
@@ -52,9 +54,10 @@ export function citySigns(city) {
           style: generic ? 'generic' : style,
           sourceUrl: 'https://www.openstreetmap.org/node/' + nodeId,
           sourceDate: read,
+          sf: inventory?.result[nodeId],
           streets: [
-            { name: names[a][0], bearing: bearingA },
-            { name: names[b][0], bearing: bearingB },
+            { name: names[a][0], alternative: names[a][1], bearing: bearingA },
+            { name: names[b][0], alternative: names[b][1], bearing: bearingB },
           ],
         },
       ]

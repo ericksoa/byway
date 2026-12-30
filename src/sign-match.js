@@ -103,6 +103,43 @@ function supportedPole(city, face, approach) {
   return supported && !ambiguous
 }
 
+// DataSF publishes a face and size, but not always an exact pole. Keep
+// crossing-level evidence distinct from SDOT's surveyed pole locations.
+function mappedBlade(row, name, heading) {
+  const linked = row.sf?.[name]
+  const sources = [row.sourceUrl]
+  const info = {
+    style: row.style,
+    sources,
+    alternative: row.streets.find((s) => s.name === name)?.alternative,
+  }
+  if (!linked) return info
+  const [blades, range] = linked
+  const face =
+    blades.find((b) => b[5] !== null && angle(heading, b[5]) < 30) || blades.find((b) => b[5] === null)
+  if (face) {
+    const [inventoryId, code, legend, width, height, , support] = face
+    Object.assign(info, {
+      sfmta: true,
+      inventoryId,
+      code,
+      legend,
+      width: width * 0.0254,
+      height: height * 0.0254,
+      support,
+    })
+    sources.push(
+      'https://data.sfgov.org/resource/m48z-6ji4.json?asset_id=' + encodeURIComponent(inventoryId),
+    )
+  }
+  if (range && axis(heading, range[2]) > 38) {
+    info.block = range[1]
+    info.blockRight = Math.sin((range[2] - heading) * rad) > 0
+    sources.push('https://data.sfgov.org/resource/3psu-pn9h.json?cnn=' + encodeURIComponent(range[0]))
+  }
+  return info
+}
+
 function scan({ city, controls, crossings, route, track }, start, end) {
   const nearCrossing = grid(crossings),
     nearFace = grid(controls)
@@ -141,7 +178,11 @@ function scan({ city, controls, crossings, route, track }, start, end) {
     const at = Math.max(0, hit.at - 6)
     const heading = track.bearing(at, 5)
     const road = streetKey(roadAt(route, at))
-    const along = row.streets.find((s) => streetKey(s.name) === road && axis(s.bearing, heading) < 23)
+    const along = row.streets.find(
+      (s) =>
+        (streetKey(s.name) === road || (s.alternative && streetKey(s.alternative) === road)) &&
+        axis(s.bearing, heading) < 23,
+    )
     const other = row.streets.find(
       (s) => s !== along && streetKey(s.name) !== road && axis(s.bearing, heading) > 28,
     )
@@ -225,7 +266,7 @@ function scan({ city, controls, crossings, route, track }, start, end) {
       type: 'street',
       name,
       at: p,
-      sources: [row.sourceUrl],
+      ...mappedBlade(row, name, heading),
       evidence: 'intersection',
       x: xx + Math.cos(heading * rad) * offset,
       z: zz + Math.sin(heading * rad) * offset,

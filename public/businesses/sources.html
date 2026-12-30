@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Addresses and storefronts · Byway</title>
+  <style>
+    :root {
+      color: #23332b;
+      background: #faf7ed;
+      font:
+        16px/1.58 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 680px;
+      margin: auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    h1,
+    h2 {
+      font:
+        400 2.6rem/1.12 Georgia,
+        serif;
+    }
+    h2 {
+      font-size: 1.8rem;
+      margin: 1.6em 0 0.6em;
+    }
+    a {
+      color: #12574d;
+      text-underline-offset: 0.14em;
+    }
+    li {
+      margin: 0.45em 0;
+    }
+    code {
+      font-size: 0.9em;
+    }
+  </style>
+  <main>
+    <a href="/">← Byway</a>
+    <h1>Addresses and storefronts</h1>
+    <p>
+      Map: <a href="https://opencities.dev">OpenCities</a>, ©
+      <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the
+      <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a>. Some
+      building details come from
+      <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata</a> under CC0.
+    </p>
+    <h2>How a place gets its name</h2>
+    <p>
+      Names come from mapped businesses and named public places, including museums, libraries and hotels.
+      The
+      <a
+        href="https://github.com/william-wei-zhu/opencities/tree/ff94e7d4a9fc7b6e3d74c744cf20e0ba331206af/places"
+        >OpenCities snapshot</a
+      >
+      includes shop and building records in <code>street.json</code>, <code>about.json</code> and
+      <code>facts.json</code>. Additional OpenStreetMap extracts dated December 30, 2026 supply building
+      outlines, height and material tags in parts of San Francisco, Oakland and Seattle. The Oakland
+      address supplement requires matching shop IDs and names. Elsewhere, the app can use points of
+      interest from <a href="https://openfreemap.org">OpenFreeMap</a>, ©
+      <a href="https://openmaptiles.org">OpenMapTiles</a>.
+    </p>
+    <p>
+      A business can have a different address from the building that contains it. Byway keeps those
+      addresses separate. An address alone does not identify a tenant. Business listings, signs, hours
+      and building use can change. A listed business may have moved or closed since the source was
+      recorded.
+    </p>
+    <h2>What is estimated</h2>
+    <p>
+      Byway matches the source ID when possible. Otherwise it checks whether the point falls inside one
+      ground-level footprint or lies within 1.7 meters of one unambiguous boundary. Known upper-floor
+      tenants are omitted. The likely front wall is estimated from the point, nearby roads and mapped
+      street directions. The exact door, sign placement, lettering, lighting and finishes are simulated.
+      When a supplemental building has no measured height, the app estimates 3.2 meters per mapped floor,
+      or two floors if the count is unknown.
+    </p>
+    <h2>Download local records</h2>
+    <p>
+      Each file is gzip-compressed JSON released under the ODbL. Entries are indexed to the corresponding
+      <a href="/cities/credits.html">OpenCities geometry and source notes</a>. The files include
+      supplementary footprints, original map links, matching methods, source dates and material metadata
+      where available.
+    </p>
+    <ul>
+      <li><a href="us-san-francisco.json.gz" download>San Francisco</a></li>
+      <li><a href="us-oakland.json.gz" download>Oakland</a></li>
+      <li><a href="us-daly-city.json.gz" download>Daly City</a></li>
+      <li><a href="us-santa-cruz.json.gz" download>Santa Cruz</a></li>
+      <li><a href="us-seattle.json.gz" download>Seattle</a></li>
+      <li><a href="us-bellevue.json.gz" download>Bellevue</a></li>
+    </ul>
+  </main>
+</html>

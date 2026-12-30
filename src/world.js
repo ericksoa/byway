@@ -1,13 +1,21 @@
+import { loadFurniture, addFurniture } from './furniture.js'
+import { loadBusinesses } from './businesses.js'
+import { createFrontages } from './frontages.js'
+import { roadProfile } from './profile.js'
+import { roadRibbon, pos } from './roadway.js'
+import { terrainPatch } from './terrain.js'
+import { projection, loadNeighborhood, loadHeights, aerialPatch } from './geography.js'
+import { inBay, addBayBridge } from './bay-bridge.js'
+import { daylight } from './daylight.js'
 import { makeRidges } from './ridges'
 import { enableReflections } from './reflections'
 import { upgradeMaterials } from './pbr'
 import { photography } from './photography'
 import { signLayer } from './signs'
 import { car } from './car'
-import { addLights } from './lighting'
+
 import * as T from 'three'
 import { findCity, loadCity, landmarks } from './cities'
-import { roadAt } from './trip'
 
 const PI = Math.PI
 const hash = (n) => {
@@ -71,7 +79,7 @@ function polygon(batch, outline, y, tone) {
     }
   }
 }
-function line(batch, a, b, width, y, color) {
+function line(batch, a, b, width, y, color, h = y) {
   const [x, z] = a,
     [u, v] = b
   const len = Math.hypot(x - u, z - v)
@@ -80,8 +88,8 @@ function line(batch, a, b, width, y, color) {
     dx = ((z - v) * width) / len / 2
   batch.quad(
     [x + dx, y, z + dz],
-    [u + dx, y, v + dz],
-    [u - dx, y, v - dz],
+    [u + dx, h, v + dz],
+    [u - dx, h, v - dz],
     [x - dx, y, z - dz],
     len / 6,
     width / 6,
@@ -121,17 +129,17 @@ function facadeMap(atlas, i, store = false) {
   map.colorSpace = T.SRGBColorSpace
   return map
 }
-function tileTree(batch, x, z, h, broad, tint = 1) {
+function tileTree(batch, x, z, h, broad, tint = 1, ground = 0) {
   const size = h * (broad ? 0.87 : 0.64)
   const a = hash(x + z) * PI
   for (let k = 0; k < 3; k++) {
     const dx = (size * Math.cos(a + (k * PI) / 3)) / 2,
       dz = (size * Math.sin(a + (k * PI) / 3)) / 2
     batch.quad(
-      [x - dx, -0.18, z - dz],
-      [x + dx, -0.18, z + dz],
-      [x + dx, h, z + dz],
-      [x - dx, h, z - dz],
+      [x - dx, ground - 0.18, z - dz],
+      [x + dx, ground - 0.18, z + dz],
+      [x + dx, h + ground, z + dz],
+      [x - dx, h + ground, z - dz],
       broad ? 0.565 : 0.426,
       1,
       gray(tint),
@@ -244,6 +252,27 @@ export function makeWorld(host, route, track, status, stage = 5) {
     lastCity = -1e6,
     anchor,
     project
+  // Mix a second scale and angle of the same surveyed asphalt surface
+  // so a single tar seam cannot run down an entire road.
+  asphalt.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      #include <map_fragment>
+      vec2 grainUV=mat2(.798,-.612,.612,.798)*vMapUv*1.37;
+      float variation=sin(vMapUv.y*.67+vMapUv.x*.31)*.15;
+      vec3 second=texture2D(map,grainUV).rgb;
+      diffuseColor.rgb=mix(diffuseColor.rgb,second*vColor.rgb,.49+variation);
+    `,
+    )
+  }
+  const masonry = ['brick_wall_001', 'concrete_wall_007'].map((name) =>
+    mat({ map: map(name), roughness: 0.89 }),
+  )
+  const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
+  const skyCycle = daylight({ scene, camera, renderer, sun, hemi, walls, backdrop })
+  let hour = 17.3,
+    night = 0
   const releasePBR =
     stage >= 2
       ? upgradeMaterials({
@@ -262,302 +291,275 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const reflections =
     stage >= 3 ? enableReflections({ scene, ground, waterGroup: backdropLand, sun, renderer }) : null
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
+  const profile = roadProfile(route, track)
+  const sample = profile.sample
+  let furniture = [],
+    removeFurniture = () => {},
+    records,
+    cleanupLights = () => {},
+    bay,
+    driver,
+    coastal = false,
+    nearBay = false
   const signs = signLayer(scene, route, track, sample, () => {
     dirty = true
   })
+  const aerialIndex = fetch('/aerial/catalog.json')
+    .then((r) => r.json())
+    .catch(() => ({}))
+  const originFor = (lon, lat) => lat >= 37.75 && lat <= 37.86 && lon >= -122.43 && lon <= -122.285
+  const betweenCities = (lon, lat) => inBay(lon, lat) && lon > -122.378 && lon < -122.315 && lat > 37.79
+
+  const unavailable = new Set()
   function checkCity(d) {
-    const [lon, lat] = track.point(d)
-    const token = ++serial
-    findCity(lat, lon).then(async (info) => {
-      if (!alive || token !== serial || info?.id === requested) return
-      requested = info?.id
-      if (!info) {
-        install(null)
+    const [lon, lat] = track.point(d),
+      token = ++serial
+    return findCity(lat, lon).then(async (info) => {
+      if (!alive || token !== serial) return
+      const connector =
+        betweenCities(lon, lat) &&
+        !info &&
+        /^I[- ]80/.test(route.roads.findLast((r) => r.at <= d)?.name || '')
+      if (connector) {
+        if (requested !== 'connector') {
+          requested = 'connector'
+          install(null)
+          status('Bay Bridge · OpenCities')
+        }
         return
       }
-      if (city) install(null)
-      status(info.name + ' · Loading 3D map')
+      if (info && unavailable.has(info.id)) info = null
+      if (info && city?.id === info.id) {
+        requested = info.id
+        if (city?.id === info.id && city.aerial?.dynamic) {
+          const [x, z] = city.project(lat, lon)
+          if (Math.hypot(x - city.aerial.x, z - city.aerial.z) > 1450) loadGroundPhoto(city, lat, lon)
+        }
+        return
+      }
+      if (!info && city?.tiled && Math.hypot(...city.project(lat, lon)) < 420) {
+        requested = city.id
+        status('OpenStreetMap · ' + (city.elevated ? 'Terrain Tiles' : 'Elevation unavailable'))
+        return
+      }
+      const key = info?.id || 'tile-' + Math.floor(lon * 230) + '-' + Math.floor(lat * 265)
+      if (requested === key) return
+      requested = key
+      if (city && Math.hypot(...city.project(lat, lon)) > (city.reach || 1200) + 250) install(null)
+      status(info ? info.name + ' · Loading map' : 'Loading mapped surroundings')
       try {
-        const next = await loadCity(lat, lon)
-        if (alive && requested === info.id) install(next)
-      } catch {
-        if (alive && requested === info.id) {
+        let next = info ? await loadCity(lat, lon).catch(() => null) : null
+        if (!next) {
+          if (info) unavailable.add(info.id)
+          next = await loadNeighborhood(lat, lon)
+        }
+        if (!alive || requested !== key) return
+        install(next)
+        requested = next.id
+        if (!next.tiled && !next.elevated) {
+          loadHeights(lat, lon)
+            .then((dem) => {
+              if (dem && alive && city === next) {
+                next.ground = (x, z) => dem(...next.unproject(x, z))
+                next.elevated = true
+                dirty = true
+              }
+            })
+            .catch(() => {})
+        }
+        loadFurniture(next)
+          .then((rows) => {
+            if (alive && city === next) {
+              furniture = rows
+              dirty = true
+            }
+          })
+          .catch(() => {})
+        loadBusinesses(next)
+          .then((rows) => {
+            if (alive && city === next) {
+              records = rows
+              dirty = true
+            }
+          })
+          .catch(() => {})
+        const img = (await aerialIndex)[next.id]
+        if (!img && alive && city === next) loadGroundPhoto(next, lat, lon)
+        if (img && alive && city === next) {
+          sky.load('/aerial/' + img.file, (texture) => {
+            if (!alive || city !== next) {
+              texture.dispose()
+              return
+            }
+            texture.colorSpace = T.SRGBColorSpace
+            texture.anisotropy = 8
+            next.aerial = {
+              texture,
+              radius: img.radius,
+              material: mat({ map: texture, roughness: 0.88 }),
+            }
+            dirty = true
+          })
+        }
+      } catch (e) {
+        if (alive && requested === key) {
           install(null)
-          status('Scenic simulation · City data unavailable')
+          requested = null
+          status('OSM route · Surroundings unavailable')
         }
       }
     })
   }
+  let aerialRequest
+  function loadGroundPhoto(next, lat, lon) {
+    if (aerialRequest === next) return
+    aerialRequest = next
+    aerialPatch(lat, lon, next)
+      .then((img) => {
+        if (!img || !alive || city !== next) return
+        const texture = new T.CanvasTexture(img.canvas)
+        texture.colorSpace = T.SRGBColorSpace
+        texture.anisotropy = 8
+        freeAerial()
+        city.aerial = {
+          ...img,
+          dynamic: true,
+          texture,
+          material: mat({ map: texture, roughness: 0.93 }),
+        }
+        creditFor = null
+        dirty = true
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (aerialRequest === next) aerialRequest = null
+      })
+  }
+  function freeAerial() {
+    if (city?.aerial) {
+      city.aerial.texture.dispose()
+      city.aerial.material.dispose()
+      delete city.aerial
+    }
+  }
   function install(next) {
+    freeAerial()
     clear(landmarksGroup, true)
     clear(backdropLand)
     city = next
+    records = null
+    furniture = []
     anchor = null
     dirty = true
     signs.city(city)
-    if (!city) {
-      status('Scenic simulation')
-      return
-    }
-    status(city.name + ' · OpenCities')
+    if (!city) return
+    status(
+      city.tiled
+        ? 'OpenStreetMap · ' + (city.elevated ? 'Terrain Tiles' : 'Elevation unavailable')
+        : city.name + ' · OpenCities',
+    )
     const detailed = landmarks(city)
+    for (const model of detailed.group.children) {
+      model.geometry.computeBoundingBox()
+      const center = model.geometry.boundingBox.getCenter(new T.Vector3())
+      if (!/bridge|pier/i.test(model.name)) model.position.y = city.ground(center.x, center.z)
+    }
     landmarksGroup.add(detailed.group)
     skip = detailed.skip
-    const land = new Batch(),
-      blue = new Batch()
-    for (const p of city.land) polygon(land, p, -0.16, [0.29, 0.267, 0.215])
-    for (const p of city.water) polygon(blue, p, -0.125, [0.11, 0.28, 0.38])
-    for (const p of [...city.islands, ...city.piers]) polygon(land, p, -0.1, [0.29, 0.267, 0.215])
-    for (const p of city.parks) polygon(land, p, -0.09, [0.11, 0.18, 0.048])
-    land.draw(backdropLand, concrete)
+    const blue = new Batch()
+    for (const outline of city.water) {
+      if (!outline.length) continue
+      let h = Infinity
+      for (const point of outline) h = Math.min(h, city.ground(...point))
+      polygon(
+        blue,
+        outline,
+        city.ocean || city.land.length ? Math.max(-0.12, h - 0.09) : h - 0.09,
+        [0.11, 0.28, 0.38],
+      )
+    }
     const lake = blue.draw(backdropLand, water)
-    if (lake) lake.name = 'lake-water'
+    if (lake) {
+      lake.name = 'lake-water'
+      lake.geometry.computeBoundingBox()
+    }
   }
-  function streets(x, z) {
+  function resetOrigin(d) {
+    const [lon, lat] = track.point(d)
+    anchor = [lon, lat]
+    project = city?.project ?? projection(lat, lon).project
+    profile.setMap(city, project)
+    bay?.()
+    bay = null
+    nearBay = originFor(lon, lat)
+    if (nearBay) bay = addBayBridge(scene, project)
+    coastal = !!city?.land.length || nearBay || !!city?.ocean
+    ground.material.color.set(coastal ? 0x48647a : 0x555143)
+  }
+  function streets(p, points) {
+    removeFurniture()
     clear(urban)
     if (!city) return
-    const near = (u, v, r) => (u - x) ** 2 + (v - z) ** 2 < r * r
-    const facadeBatches = walls.map(() => new Batch())
     const roofs = new Batch(),
       side = new Batch(),
-      leaves = new Batch(),
-      cornice = new Batch()
-    for (const b of city.buildings) {
-      if (b.height < 1 || !b.outline.length || skip.has(b.id)) continue
-      const [u, v] = b.outline[0]
-      const close = near(u, v, 380)
-      if (!close && !(b.height > 13 && near(u, v, b.height > 45 ? 1350 : 590))) continue
-      const top = b.base + b.height,
-        rnd = hash(u + v * 0.67)
-      const type = b.height > 38 && rnd < 0.65 ? 0 : 1 + Math.floor(hash(u - v * 2) * 3)
-      const tint = gray(0.64 + 0.6 * rnd)
-      const batch = facadeBatches[type]
-      const bottom = b.base ? b.base : -0.4
-      for (let i = 0; i < b.outline.length; i++) {
-        const [a, c] = b.outline[i],
-          [e, f] = b.outline[(i + 1) % b.outline.length]
-        const width = Math.hypot(a - e, c - f)
-        if (width < 0.05) continue
-        const shop = close && !b.base && b.height > 5 && width > 4.8
-        const lobby = shop ? Math.min(top - 1.7, 4.25) : bottom
-        const floors = Math.max(1, Math.round((top - lobby) / 3.45))
-        batch.quad(
-          [a, lobby, c],
-          [e, lobby, f],
-          [e, top, f],
-          [a, top, c],
-          Math.max(1, Math.round(width / 3)) / 5,
-          floors / 5,
-          tint,
-          Math.round(rnd * 5) / 5,
-        )
-        if (shop) {
-          facadeBatches[type + 4].quad(
-            [a, bottom, c],
-            [e, bottom, f],
-            [e, lobby, f],
-            [a, lobby, c],
-            Math.max(1, Math.round(width / 16)),
-            1,
-            tint,
+      leaves = new Batch()
+    removeFurniture = addFurniture(urban, city, furniture, p, points)
+    frontages.build(city, records, skip, p.x, p.z, roofs, polygon)
+    const height = (x, z) => city.ground(x, z)
+    const near = (x, z, r) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r
+    for (const road of city.roads) {
+      const linePts = road.line
+      if (!linePts.length || road.brunnel === 'tunnel') continue
+      for (let i = 1; i < linePts.length; i++) {
+        const a = linePts[i - 1],
+          b = linePts[i]
+        if (!near(...a, 460) && !near(...b, 460)) continue
+        const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 11))
+        let last = a
+        for (let j = 1; j <= n; j++) {
+          const next = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]
+          line(
+            side,
+            last,
+            next,
+            clamped(Number(road.width) || 5, 2, 18),
+            height(...last) - 0.135,
+            greyRoad,
+            height(...next) - 0.135,
           )
-          for (const sign of [-1, 1]) {
-            const dx = ((f - c) / width) * sign * 0.32,
-              dz = ((a - e) / width) * sign * 0.32
-            cornice.quad(
-              [a, lobby, c],
-              [e, lobby, f],
-              [e + dx, lobby + 0.12, f + dz],
-              [a + dx, lobby + 0.12, c + dz],
-              1,
-              1,
-              gray(0.12),
-            )
-            cornice.quad(
-              [a + dx, lobby - 0.12, c + dz],
-              [e + dx, lobby - 0.12, f + dz],
-              [e + dx, lobby + 0.13, f + dz],
-              [a + dx, lobby + 0.13, c + dz],
-              1,
-              1,
-              gray(0.08),
-            )
-          }
+          last = next
         }
-      }
-      polygon(roofs, b.outline, top, gray(0.14 + 0.17 * rnd))
-    }
-    for (const { width, line: points } of city.roads) {
-      if (!points.length) continue
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1],
-          b = points[i]
-        if (near(...a, 410) || near(...b, 410))
-          line(side, a, b, clamped(width, 3, 17), -0.045, gray(0.52))
       }
     }
     for (const t of city.trees)
-      if (near(t.x, t.z, 350))
-        tileTree(leaves, t.x, t.z, clamped(t.height, 3, 21), true, 0.64 + hash(t.x) * 0.35)
-    facadeBatches.forEach((b, i) => b.draw(urban, walls[i], true))
-    cornice.draw(urban, trim, true)
+      if (near(t.x, t.z, 335))
+        tileTree(
+          leaves,
+          t.x,
+          t.z,
+          clamped(t.height, 3, 21),
+          true,
+          0.61 + hash(t.x) * 0.44,
+          height(t.x, t.z),
+        )
+    terrainPatch({
+      group: urban,
+      city,
+      x: p.x,
+      z: p.z,
+      roadPoints: points,
+      soil,
+      concrete,
+      coastal,
+      plant: (u, v, h) => tileTree(leaves, u, v, h, false, 0.5 + hash(u) * 0.4, height(u, v)),
+    })
     roofs.draw(urban, solid, true)
     side.draw(urban, asphalt)
     leaves.draw(urban, trees, true)
   }
-  function xy(d) {
-    const [lon, lat] = track.point(d)
-    const [x, z] = project(lat, lon)
-    if (d >= 0 && d <= route.distance) return [x, z]
-    const beyond = d < 0 ? d : d - route.distance
-    const a = (track.bearing(d < 0 ? 0 : route.distance) * PI) / 180
-    return [x + beyond * Math.sin(a), z - beyond * Math.cos(a)]
-  }
-  function sample(d) {
-    const [u, v] = xy(d - 5),
-      [x, z] = xy(d),
-      [a, b] = xy(d + 5)
-    const dir = Math.atan2(a - u, v - b)
-    return {
-      x: x * 0.54 + (a + u) * 0.23,
-      z: z * 0.54 + (b + v) * 0.23,
-      dx: Math.cos(dir),
-      dz: Math.sin(dir),
-      dir,
-    }
-  }
-  const pos = (p, w, y = 0) => [p.x + p.dx * w, y, p.z + p.dz * w]
-  let cleanupLights = () => {}
-  function corridor(d) {
-    cleanupLights()
-    const lights = [],
-      sidewalk = new Batch(),
-      rails = new Batch()
-    clear(road)
-    const pavement = new Batch(),
-      paint = new Batch(),
-      forest = new Batch(),
-      detail = new Batch(),
-      land = new Batch()
-    const start = Math.floor((d - 320) / 4) * 4
-    let before = sample(start)
-    const highway = /^(I-|US-|A\d|M\d|Freeway|CA-)/i.test(roadAt(route, d))
-    const wide = highway && !/CA-1$/.test(roadAt(route, d)) ? 7.95 : 4.32
-    signs.draw(d, wide)
-    const coast = route.from.name.includes('Monterey') || route.to.name.includes('Monterey')
-    const reverse = route.from.name.includes('Monterey')
-    for (let s = start + 4; s <= d + 860; s += 4) {
-      const p = sample(s),
-        k = s / 4
-      const strip = (batch, left, right, h, color, h2 = h) =>
-        batch.quad(
-          pos(before, left, h),
-          pos(before, right, h2),
-          pos(p, right, h2),
-          pos(p, left, h),
-          (right - left) / 6,
-          0.66667,
-          color,
-          0,
-          (s - 4) / 6,
-        )
-      strip(pavement, -wide, wide, 0, gray(0.35 + 0.024 * hash(k)))
-      const junction = signs.junction(s - 2)
-      for (const side of [-1, 1]) {
-        if (junction) continue
-        strip(paint, side * 0.06, side * 0.19, 0.017, [2.4, 1.29, 0.11])
-        strip(paint, side * (wide - 0.42), side * (wide - 0.28), 0.014, gray(2.55))
-        if (wide > 5 && k % 3 === 0) strip(paint, side * 3.75, side * 3.89, 0.02, gray(2.7))
-        const rand = hash(k * 4 + side)
-        const openWater = !city && coast && side === (reverse ? -1 : 1)
-        const rail = highway || openWater
-        const edge = side * (wide + 0.12)
-        if (rail) {
-          strip(rails, edge, edge, 0.35, gray(0.28), 0.65)
-          strip(rails, edge, edge + side * 0.18, 0.66, gray(0.58))
-          detail.quad(
-            pos(p, edge, 0),
-            pos(p, edge + side * 0.1, 0),
-            pos(p, edge + side * 0.1, 0.66),
-            pos(p, edge, 0.66),
-            1,
-            1,
-            gray(0.26),
-          )
-        } else {
-          strip(detail, edge, edge + side * 0.22, 0, gray(0.27), 0.12)
-          strip(sidewalk, edge + side * 0.22, edge + side * 2.7, 0.12, gray(0.85))
-        }
-        if (!city && !openWater) {
-          for (let m = 0; m < 3; m++) {
-            const size = hash(k * 7 + m + side * 3)
-            const [tx, , tz] = pos(p, side * (wide + 3 + rand * 4 + m * 8 + size * 5))
-            tileTree(forest, tx, tz, 5 + size * 15 + m * 3, rand > 0.79, 0.42 + size * 0.52)
-          }
-          strip(land, side * 6, side * 33, -0.28, [0.39, 0.52, 0.29], 0.9)
-        }
-        if (k % 10 === 0 && city) {
-          const [tx, , tz] = pos(p, edge + side * 1)
-          lights.push({ x: tx, z: tz, dx: p.dx, dz: p.dz, side })
-          if (!rail && rand > 0.32)
-            tileTree(forest, tx + 4 * p.dz, tz - 4 * p.dx, 6 + rand * 4, true, 0.81)
-        }
-      }
-      before = p
-    }
-    cleanupLights = addLights(road, lights)
-    rails.draw(road, trim, true)
-    sidewalk.draw(road, concrete)
-    land.draw(road, soil)
-    pavement.draw(road, asphalt)
-    paint.draw(road, pavementInk)
-    detail.draw(road, solid, true)
-    forest.draw(road, trees, true)
-  }
-  // Distant ridgelines are silhouettes, never connected triangles across
-  // tight road bends. Coastal drives keep the seaward horizon open.
-  const ridges = new T.Group()
+  const greyRoad = gray(0.49)
+  const ridges = makeRidges(false)
   scene.add(ridges)
-  const coastal = /Monterey/.test(route.from.name + route.to.name)
-  if (stage >= 4) ridges.add(makeRidges(coastal))
-  else
-    for (let j = 0; j < 3; j++) {
-      const hills = new Batch(),
-        r = 550 + j * 185
-      const crest = (i) => {
-        const a = (2 * PI * i) / 1024
-        const h =
-          36 +
-          j * 31 +
-          22 * Math.sin(8 * a + j * 4) +
-          20 * Math.cos(4 * a - j) +
-          6 * Math.sin(a * 49) +
-          hash(i % 1024) * 6
-        return [r * Math.sin(a), coastal && Math.sin(a) < -0.62 ? -2 : h, r * Math.cos(a)]
-      }
-      for (let i = 0; i < 1024; i++) {
-        const [x, y, z] = crest(i),
-          [u, v, w] = crest(i + 1)
-        const tone = [0.04, 0.067, 0.064].map((k) => k * (1 + 0.2 * Math.cos(i * 0.31)))
-        hills.quad([x, -10, z], [u, -10, w], [u, v, w], [x, y, z], 1, 1, tone)
-      }
-      hills.draw(ridges, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
-    }
-  function resetOrigin(d) {
-    const [lon, lat] = track.point(d)
-    const xScale = Math.cos((lat * PI) / 180) * 111320
-    anchor = [lon, lat]
-    project = city?.project ?? ((y, x) => [(x - lon) * xScale, (lat - y) * 111320])
-    ground.material.color.set(
-      city
-        ? city.land.length
-          ? 0x456678
-          : 0x958b77
-        : /Monterey/.test(route.from.name + route.to.name)
-          ? 0x416986
-          : 0x626438,
-    )
-  }
 
   // CaptureStream reads only the WebGL canvas. Include source attribution
   // inside exported frames even though navigation controls stay off camera.
@@ -576,6 +578,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       creditFor = city?.id
       const label = document.createElement('canvas')
       const names = (city?.sources || []).map((s) => s.name).filter((n) => !n.includes('OpenStreetMap'))
+      if (city?.aerial?.source) names.push(city.aerial.source)
       const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
       if (names.length) lines.push(names.join(' · '))
       label.width = 1400
@@ -605,56 +608,113 @@ export function makeWorld(host, route, track, status, stage = 5) {
   }
   function render(d, mode = 0) {
     if (!alive) return
-    if (Math.abs(lastCity - d) > 320 || (d === 0 && lastCity !== 0)) {
+    const [lon, lat] = track.point(d)
+    if (Math.abs(lastCity - d) > 155 || (d === 0 && lastCity !== 0)) {
       checkCity(d)
       lastCity = d
     }
-    if (!anchor || (!city && Math.abs(track.point(d)[1] - anchor[1]) > 0.08)) {
+    if (!anchor || (!city && Math.abs(lat - anchor[1]) > 0.06) || nearBay !== originFor(lon, lat)) {
       resetOrigin(d)
       dirty = true
     }
-    const p = sample(d)
-    if (dirty || Math.abs(d - lastBuild) > 155) {
-      streets(p.x, p.z)
-      corridor(d)
-      ground.position.set(p.x, -0.22, p.z)
-      lastBuild = d
+    if (dirty || Math.abs(d - lastBuild) > 165) {
       dirty = false
+      profile.build(d)
+      const center = sample(d)
+      cleanupLights()
+      clear(road)
+      const { points, lights } = roadRibbon({
+        Batch,
+        group: road,
+        track,
+        sample,
+        signs,
+        d,
+        city,
+        route,
+        materials: { asphalt, paint: pavementInk, solid, trim, concrete },
+      })
+      cleanupLights = lights
+      streets(center, points)
+      ground.position.set(
+        center.x,
+        coastal ? -0.22 : city ? Math.min(-350, center.y - 450) : -0.22,
+        center.z,
+      )
+      lastBuild = d
     }
-    ridges.position.set(p.x, 0, p.z)
+    const p = (driver = sample(d))
+    p.elevationKnown = p.bay || !!city?.elevated
     const dir = (track.bearing(d + 2, 9) * PI) / 180
-    const eyeHeight = [1.69, 4.6, 105][mode]
     const back = [0, 9.5, 61][mode]
-    const [x, y, z] = pos(p, 1.94, eyeHeight)
-    camera.position.set(x - back * Math.sin(dir), y, z + back * Math.cos(dir))
-    const pitch = [-0.015, -0.18, -0.93][mode]
-    camera.rotation.set(pitch, -dir, 0, 'YXZ')
-    sun.position.set(p.x + 122, 147, p.z - 182)
-    sun.target.position.set(p.x, 0, p.z)
-    const carAt = (i, along, lane, opposite = false) => {
+    const [x, y, z] = pos(p, p.offset, [1.64, 4.65, 120][mode])
+    const slope = Math.atan((profile.height(d + 14) - profile.height(d - 4)) / 18)
+    camera.position.set(
+      x - back * Math.sin(dir),
+      y - (mode === 1 ? back * p.grade : 0),
+      z + back * Math.cos(dir),
+    )
+    camera.rotation.set([slope - 0.024, slope - 0.18, -1.075][mode], -dir, 0, 'YXZ')
+    ridges.visible = !coastal && !city?.elevated
+    ridges.position.set(p.x, p.y - 3, p.z)
+    night = skyCycle.update(hour, lat, lon, p, dir)
+    bay?.night(night)
+    signs.update(night)
+    cleanupLights.night?.(night)
+    frontages.night(night)
+    const carAt = (i, along, kind) => {
       const c = cars[i],
         q = sample(along)
+      const parallel = kind === 'passing'
+      const opposite = kind === 'opposite'
+      const offset = opposite
+        ? q.divider - q.direction * q.lane * 0.5
+        : parallel
+          ? q.offset + (q.lanes % 2 ? 1 : -1) * q.direction * q.lane
+          : q.offset
+      c.visible =
+        along >= 0 &&
+        along <= track.distance &&
+        (!opposite || (!q.oneway && q.lanes > 1)) &&
+        Math.abs(offset) < q.half - 0.72
+      if (!c.visible) return
       c.userData.roll(opposite ? -along : along)
-      c.position.set(...pos(q, lane, 0.018))
-      c.rotation.y = -q.dir + (opposite ? PI : 0)
+      c.position.set(...pos(q, offset, 0.018))
+      c.rotation.set((opposite ? -1 : 1) * Math.atan(q.grade), -q.dir + (opposite ? PI : 0), 0, 'YXZ')
     }
     cars[0].visible = mode !== 0
-    if (mode !== 0) carAt(0, d, 1.94)
-    carAt(1, d + 34 + Math.sin(d * 0.012) * 4, 1.94)
-    for (let i = 2; i < 4; i++) carAt(i, d + 210 - ((d * 1.88 + 137 * i) % 312), -1.94, true)
-    reflections?.update({
-      active: !!city?.land.length || (!city && coastal),
-      coast: !city && coastal,
-      d,
-      time: performance.now() / 1000,
-    })
-    if (cameraFx) cameraFx.draw(mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33)
+    if (mode !== 0) carAt(0, d, 'driver')
+    carAt(1, d + 34 + Math.sin(d * 0.012) * 4, 'ahead')
+    for (let i = 2; i < 4; i++) {
+      if (p.oneway) carAt(i, d + 125 - ((d * 0.13 + 101 * i) % 195), 'passing')
+      else carAt(i, d + 210 - ((d * 1.88 + 137 * i) % 312), 'opposite')
+    }
+    reflections?.update({ active: coastal, coast: nearBay && p.bay, d, time: performance.now() / 1000 })
+    if (cameraFx) cameraFx.draw(mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33, night)
     else renderer.render(scene, camera)
     if (creditOn) creditLayer()
   }
   return {
     render,
+    async prepare() {
+      lastCity = 0
+      await Promise.race([checkCity(0), new Promise((resolve) => setTimeout(resolve, 7500))])
+    },
     signs,
+    events(rows) {
+      profile.events(rows)
+      signs.events(rows)
+      dirty = true
+    },
+    setTime(value) {
+      hour = value
+    },
+    get driver() {
+      return driver
+    },
+    nearby() {
+      return driver && city ? frontages.nearby(driver) : []
+    },
     credit(value) {
       creditOn = value
       dirty = true
@@ -668,6 +728,11 @@ export function makeWorld(host, route, track, status, stage = 5) {
         overlay.children[0].material.dispose()
       }
       alive = false
+      removeFurniture()
+      frontages.dispose()
+      skyCycle.dispose()
+      freeAerial()
+      bay?.()
       signs.dispose()
       cameraFx?.dispose()
       window.removeEventListener('resize', resize)
@@ -676,7 +741,18 @@ export function makeWorld(host, route, track, status, stage = 5) {
       releasePBR?.()
       wallAtlas.dispose()
       storeAtlas.dispose()
-      for (const m of [...walls, solid, trees, asphalt, water, concrete, soil, trim, pavementInk]) {
+      for (const m of [
+        ...walls,
+        ...masonry,
+        solid,
+        trees,
+        asphalt,
+        water,
+        concrete,
+        soil,
+        trim,
+        pavementInk,
+      ]) {
         m.map?.dispose()
         m.dispose()
       }

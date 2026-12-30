@@ -155,7 +155,7 @@ export function enableReflections({ scene, ground, waterGroup, sun, renderer }) 
       sea.visible = active
       if (!active && !lake) return
       sea.position.copy(ground.position)
-      if (!active) sea.position.y = -0.125
+      if (!active) sea.position.y = lake?.geometry.boundingBox?.min.y ?? -0.125
       sea.updateMatrixWorld(true)
       uniforms.time.value = time * (open ? 0.69 : 0.47)
       uniforms.size.value = open ? 4.8 : 9

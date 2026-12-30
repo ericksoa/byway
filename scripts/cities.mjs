@@ -6,7 +6,14 @@ import { ShapeUtils, Vector2 } from 'three'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const revision = 'ff94e7d4a9fc7b6e3d74c744cf20e0ba331206af'
-const bundled = ['us/seattle', 'us/san-francisco', 'us/bellevue', 'us/daly-city', 'us/santa-cruz']
+const bundled = [
+  'us/seattle',
+  'us/san-francisco',
+  'us/bellevue',
+  'us/daly-city',
+  'us/santa-cruz',
+  'us/oakland',
+]
 const repository = 'william-wei-zhu/opencities'
 const raw = `https://raw.githubusercontent.com/${repository}/${revision}`
 const folder = new URL('../public/cities/', import.meta.url)
@@ -129,6 +136,8 @@ for (const name of ['DATA-LICENSE.md', 'LICENSE', 'ATTRIBUTION.md']) {
   await writeFile(file(name), await (await get(`${raw}/${name}`)).text())
 }
 for (const id of bundled) {
+  if (process.argv.includes('--only') && id !== process.argv[process.argv.indexOf('--only') + 1])
+    continue
   const base = `${raw}/places/${id}`
   const scene = await (await get(`${base}/scene.json`)).json()
   const trees = await (await get(`${base}/trees.bin`)).arrayBuffer()

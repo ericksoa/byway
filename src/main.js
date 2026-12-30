@@ -1,5 +1,8 @@
 import {
   createElement,
+  Mountain,
+  Sun,
+  Moon,
   CircleDot,
   Volume2,
   VolumeX,
@@ -36,6 +39,8 @@ import { DriveAudio } from './audio'
 
 const $ = (s) => document.querySelector(s)
 const icons = {
+  Mountain,
+  Building2,
   CircleDot,
   Volume2,
   Route,
@@ -61,6 +66,14 @@ const icons = {
 const icon = (node) => createElement(node, { 'aria-hidden': 'true' })
 document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(icons[el.dataset.icon])))
 const presets = [
+  {
+    id: 'sf-oakland',
+    name: 'Across the Bay',
+    from: 'San Francisco, CA',
+    to: 'Oakland, CA',
+    picture: 'bay-bridge',
+    location: 'San Francisco Bay',
+  },
   {
     id: 'seattle-snoqualmie',
     name: 'Cascade Foothills',
@@ -160,7 +173,7 @@ function draw() {
     heading = trip?.track.bearing(trip.at)
   if (trip) drawAtlas($('#mini canvas'), { ...route, progress, heading })
   else drawAtlas($('#atlas'), route)
-  if ($('.bigMap')) drawAtlas($('.bigMap'), { ...route, zoom, center, progress, heading })
+  if ($('.bigMap')) drawAtlas($('.bigMap'), { ...route, zoom, center, progress, heading, ...pinState })
 }
 new ResizeObserver(draw).observe(document.body)
 window.addEventListener('resize', draw)
@@ -189,6 +202,7 @@ function edit() {
   dirty = true
   $('#overview').disabled = true
   $('#stats').style.opacity = '.4'
+  $('#snapNote').hidden = true
   action('Find route')
   problem()
 }
@@ -203,24 +217,37 @@ async function plan(from = getField(fields[0]), to = getField(fields[1])) {
     const found = await api('route', { from, to })
     if (id !== routeId) return
     route = found
+    const snaps =
+      found.snaps?.flatMap((snap, i) =>
+        snap.meters > 20
+          ? [
+              (i ? 'End' : 'Start') +
+                ' on ' +
+                (snap.name || 'a drivable road') +
+                ' · ' +
+                Math.round(snap.meters) +
+                ' m from pin',
+            ]
+          : [],
+      ) || []
+    $('#snapNote').textContent = snaps.join('   /   ')
+    $('#snapNote').hidden = !snaps.length
     setField(fields[0], route.from)
     setField(fields[1], route.to)
-    active = presets.findIndex(
-      (p) => [p.from, p.to].includes(route.from.name) && [p.from, p.to].includes(route.to.name),
-    )
+    active = presets.findIndex((p) => p.id === route.preset)
     const scene = presets[active]
     const background =
       scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
     $('#landscape').style.backgroundImage = 'url("/' + background + '.webp")'
     $('#sceneName').textContent = scene?.location || 'Custom drive'
     $('#coords').textContent = coords(
-      active === 2
+      scene?.id === 'seattle-rainier'
         ? [-121.76, 46.85]
         : scene && scene.to === route.from.name
           ? [route.to.lon, route.to.lat]
           : [route.from.lon, route.from.lat],
     )
-    $('#next').title = 'Next drive · ' + presets[(active + 1) % 3].name
+    $('#next').title = 'Next drive · ' + presets[(active + 1) % presets.length].name
     dirty = false
     $('#overview').disabled = false
     $('#stats').style.opacity = ''
@@ -234,8 +261,8 @@ async function plan(from = getField(fields[0]), to = getField(fields[1])) {
   }
 }
 const choose = (i) => plan(presets[i].from, presets[i].to)
-$('#prev').onclick = () => choose((active + 2) % 3)
-$('#next').onclick = () => choose((active + 1) % 3)
+$('#prev').onclick = () => choose((active + presets.length - 1) % presets.length)
+$('#next').onclick = () => choose((active + 1) % presets.length)
 $('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
 const catalog = fetch('/cities/catalog.json')
   .then((r) => r.json())
@@ -260,7 +287,7 @@ const fold = (text) =>
 const matching = (query) =>
   cities.filter((p) => fold(p.name + ' ' + p.region + ' ' + p.country).includes(fold(query).trim()))
 function asPlace(city) {
-  if (city.id === 'us/seattle' || city.id === 'us/san-francisco') return city.name
+  if (['us/seattle', 'us/san-francisco', 'us/oakland'].includes(city.id)) return city.name
   return {
     name: city.name + ', ' + (city.region || city.country),
     lat: city.center[0],
@@ -297,6 +324,21 @@ function suggestions(input, focus = false) {
     const b = btn(label, fn)
     b.prepend(icon(symbol))
     sug.append(b)
+  }
+  if (!query) {
+    candidate('Pick a point on the map', () => largeMap(input === fields[0] ? 0 : 1), MapPin)
+    if (navigator.geolocation)
+      candidate(
+        'Use my location',
+        () => {
+          closeSearch()
+          navigator.geolocation.getCurrentPosition(
+            ({ coords: c }) => pick(input, { name: 'My location', lat: c.latitude, lon: c.longitude }),
+            () => problem('Location unavailable. Try a street address or drop a pin.'),
+          )
+        },
+        Locate,
+      )
   }
   if (query)
     candidate(
@@ -365,6 +407,7 @@ function popup(title, wide = false) {
     pause(true)
   }
   modal.classList.toggle('wide', wide)
+  modal.classList.toggle('lighting', title === 'Time of day' && !!trip)
   $('h2').textContent = title
   content.replaceChildren()
   modal.showModal()
@@ -437,17 +480,115 @@ $('#explore').onclick = async () => {
 }
 let zoom = 1,
   center
-function largeMap() {
-  popup('Road atlas', true)
+let pinState = {}
+function largeMap(pickIndex) {
+  closeSearch()
+  const picking = typeof pickIndex === 'number'
+  const names = []
+  const pins = fields.map((f) => {
+    const val = getField(f)
+    return Number.isFinite(val?.lat) ? [val.lon, val.lat] : null
+  })
+  pinState = { picking, pins }
+  const changed = new Set()
+
+  popup(picking ? 'Choose your route' : 'Road atlas', true)
+  if (!route) return
   zoom = 1
   center = undefined
   const canvas = el('canvas', '')
   canvas.className = 'bigMap'
   const actions = el('div', '')
   actions.className = 'mapActions'
-  actions.append(el('span', distance(route.distance) + ' · ' + formatTime(route.duration)))
+
+  const caption = el('span', distance(route.distance) + ' · ' + formatTime(route.duration))
+  actions.append(caption)
+  if (!picking && !trip) {
+    actions.append(btn('Pick on map', () => largeMap(0), 'mapChoice'))
+  }
+  if (picking) {
+    const row = el('div', '')
+    row.className = 'pinFields'
+    const use = btn(
+      'Find route',
+      () => {
+        const places = fields.map((f, i) =>
+          changed.has(i)
+            ? {
+                name: names[i] || pins[i][1].toFixed(5) + ', ' + pins[i][0].toFixed(5),
+                lon: pins[i][0],
+                lat: pins[i][1],
+              }
+            : getField(f),
+        )
+        modal.close()
+        plan(...places)
+      },
+      'mapChoice primary',
+    )
+    const inputs = fields.map((field, i) =>
+      btn(
+        '',
+        () => {
+          pickIndex = i
+          refresh()
+        },
+        'mapChoice',
+      ),
+    )
+    function refresh() {
+      inputs.forEach((b, i) => {
+        b.textContent =
+          (i ? 'B · To  ' : 'A · From  ') +
+          (changed.has(i)
+            ? names[i] || pins[i][1].toFixed(5) + ', ' + pins[i][0].toFixed(5)
+            : fields[i].value || 'Pick a point')
+        b.setAttribute('aria-pressed', i === pickIndex)
+      })
+      caption.textContent = 'Tap to set ' + (pickIndex ? 'destination' : 'start') + ' · Drag to pan'
+      use.disabled = fields.some((f, i) => !changed.has(i) && !f.value.trim())
+    }
+    row.append(...inputs, use)
+    const search = el('form', '')
+    search.className = 'mapFind'
+    const address = el('input', '')
+    address.id = 'atlasQuery'
+    address.placeholder = 'Find a place, street address or coordinates…'
+    address.setAttribute('aria-label', address.placeholder)
+    const find = btn('Search', null, 'mapChoice')
+    find.prepend(icon(Search))
+    search.append(address, find)
+    search.onsubmit = async (e) => {
+      e.preventDefault()
+      if (!address.value.trim()) return
+      find.disabled = true
+      caption.textContent = 'Finding place…'
+      try {
+        const [hit] = await api('search', { query: address.value })
+        if (!hit) throw Error('Try a more specific location.')
+        center = [hit.lon, hit.lat]
+        zoom *= 2 ** 23 / canvas.geoView.scale
+        canvas.pick(center, hit.name)
+        address.value = ''
+      } catch (e) {
+        caption.textContent = e.message
+      } finally {
+        find.disabled = false
+      }
+    }
+    content.append(row, search)
+    canvas.pick = (lonLat, name) => {
+      names[pickIndex] = name
+      changed.add(pickIndex)
+      pins[pickIndex] = lonLat
+      pickIndex = 1 - pickIndex
+      refresh()
+      draw()
+    }
+    refresh()
+  }
   function change(value) {
-    zoom = Math.min(64, Math.max(1, value))
+    zoom = Math.min(262144, Math.max(0.00001, value))
     if (zoom === 1) center = undefined
     else if (!center && trip) center = trip.track.point(trip.at)
     draw()
@@ -474,20 +615,34 @@ function largeMap() {
     center = pan.unproject(pan.x - e.clientX, pan.y - e.clientY)
     draw()
   }
-  canvas.onpointerup = canvas.onpointercancel = () => (pan = null)
+  canvas.onpointerup = (e) => {
+    if (canvas.pick && pan?.unproject && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 5) {
+      const r = canvas.getBoundingClientRect()
+      const point = pan.unproject(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
+      if (Math.abs(point[1]) <= 85) canvas.pick(point)
+    }
+    pan = null
+  }
+  canvas.onpointercancel = () => {
+    pan = null
+  }
   canvas.onwheel = (e) => {
     e.preventDefault()
     change(zoom * (e.deltaY > 0 ? 0.8 : 1.25))
   }
   draw()
 }
-$('#overview').onclick = $('#mini').onclick = largeMap
+$('#overview').onclick = $('#mini').onclick = () => largeMap()
+$('#pinPicker').onclick = () => largeMap(0)
 $('#credit').onclick = () => {
   popup('Map data & credits')
   content.innerHTML = `<p>Map: <a href="https://opencities.dev">OpenCities</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. <a href="/cities/credits.html">All local data sources and downloads</a>.</p>
   <p>Road atlas by Byway with <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and OpenStreetMap. Place search by <a href="https://nominatim.org/">Nominatim</a>. Routing by <a href="https://project-osrm.org/">OSRM</a>.</p>
-  <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
-  <p>The planner uses generated scenic illustrations. The simulated drive follows the route with modeled OpenCities buildings where available. Trees, lighting, traffic, and rural scenery are impressions. Road grades and multilevel crossings are simplified.</p>
+  <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT, SFMTA, SF Public Works and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
+  <p><a href="/businesses/sources.html">Business and address records</a> are matched to footprints. Graphics, exact entrances, traffic and signal phases are simulated. The planner uses scenic illustrations.</p>
+  <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
+  <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
+  <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Sky and asphalt textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard featured voice by Kokoro. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
@@ -505,6 +660,8 @@ $('#settings').onclick = async () => {
   const { elevenLabs } = await config
   popup('Settings')
   content.append($('#prefs').content.cloneNode(true))
+  $('#setClock').textContent = formatClock(trip?.hour ?? prefs.hour ?? 16.75)
+  $('#setClock').onclick = timeControls
   $('#units').value = prefs.metric ? 'km' : 'mi'
   $('#units').onchange = (e) => {
     prefs.metric = e.target.value === 'km'
@@ -571,7 +728,7 @@ $('#sound').onclick = () => {
   b.replaceChildren(icon(muted ? VolumeX : Volume2))
   audio.mute(muted)
 }
-choose(0)
+choose(1)
 
 async function loadGuide() {
   const id = ++guideId
@@ -660,9 +817,184 @@ function speed() {
   const delta = ((trip.track.bearing(trip.at + 21) - trip.track.bearing(trip.at) + 540) % 360) - 180
   return Math.max(3, Math.min(cap, cruising) / (1 + Math.abs(delta) * 0.019))
 }
+function formatClock(hour) {
+  const mins = Math.floor(hour * 60 + 0.0001) % 1440
+  return (
+    (Math.floor(mins / 60) % 12 || 12) +
+    ':' +
+    String(mins % 60).padStart(2, '0') +
+    ' ' +
+    (mins >= 720 ? 'PM' : 'AM')
+  )
+}
+function timeControls() {
+  popup('Time of day')
+  content.append($('#timeControls').content.cloneNode(true))
+  const slider = $('#hour'),
+    cycle = $('#cycle')
+  const setHour = (h, saveValue = true) => {
+    slider.value = Math.round(h * 60)
+    $('#hourText').textContent = formatClock(h)
+    if (!saveValue) return
+    prefs.hour = h
+    save()
+    if (trip) {
+      trip.hour = h
+      trip.world.setTime(h)
+      trip.world.render(trip.at, camera)
+      hud()
+    }
+  }
+  setHour(trip?.hour ?? prefs.hour ?? 16.75, false)
+  slider.oninput = () => setHour(+slider.value / 60)
+  for (const [name, t] of [
+    ['Dawn', 6.1],
+    ['Noon', 12],
+    ['Sunset', 17.7],
+    ['Night', 22],
+  ])
+    $('#times').append(btn(name, () => setHour(t), 'mapChoice'))
+  cycle.value = prefs.cycle ?? 48
+  cycle.onchange = () => {
+    prefs.cycle = +cycle.value
+    save()
+  }
+}
+$('#clock').onclick = timeControls
+function sourceLink(text, url) {
+  if (!url?.startsWith('https://')) return
+  const link = el('a', text + ' ↗')
+  link.href = url
+  link.target = '_blank'
+  link.rel = 'noopener'
+  content.append(link)
+}
+$('#nearby').onclick = () => {
+  popup('Along the street')
+  content.append(
+    el(
+      'p',
+      'Places near this stretch of road. Shop positions are estimated along the mapped building wall.',
+    ),
+  )
+  for (const place of trip.world.nearby().slice(0, 12)) {
+    const row = el('div', place.name || place.address)
+    row.className = 'row'
+    const dist = prefs.metric
+      ? Math.round(place.distance) + ' m'
+      : Math.round(place.distance * 3.28084) + ' ft'
+    row.append(el('small', dist + ' · ' + (place.right ? 'Right' : 'Left')))
+    content.append(row)
+    const address = place.address || place.buildingAddress
+    if (address && place.name)
+      content.append(
+        el(
+          'p',
+          (place.addressSource === 'business'
+            ? ''
+            : place.addressSource === 'number'
+              ? 'Building number · '
+              : 'Building · ') + address,
+        ),
+      )
+    if (place.hours) content.append(el('p', 'Listed hours · ' + place.hours))
+    if (place.sourceDate) content.append(el('small', 'Map record · ' + place.sourceDate + ' '))
+    sourceLink(place.source || 'OpenStreetMap', place.url)
+    if (place.buildingUrl && place.buildingUrl !== place.url) sourceLink('Building', place.buildingUrl)
+  }
+}
+$('#elevation').onclick = () => {
+  const p = trip.world.driver
+  if (!p) return
+  popup('Road details')
+  const [lon, lat] = trip.track.point(trip.at)
+  content.append(el('p', roadAt(route, trip.at) + ' · ' + lat.toFixed(5) + ', ' + lon.toFixed(5)))
+  content.append(
+    el(
+      'p',
+      p.elevationKnown
+        ? $('#elevation span').textContent + ' · Estimated road elevation and grade'
+        : 'Elevation measurements unavailable for this stretch.',
+    ),
+  )
+  const source = p.row
+  content.append(
+    el(
+      'p',
+      [
+        source?.name,
+        source?.ref,
+        source?.surface,
+        source?.lanes ? source.lanes + ' lanes' : null,
+        source?.bridge ? 'Bridge' : null,
+        source?.tunnel ? 'Tunnel' : null,
+        source?.oneway ? 'One way' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ') || 'OpenStreetMap route geometry',
+    ),
+  )
+  content.append(
+    el(
+      'p',
+      'The drive follows the routed centerline. Widths, heights and details without a recorded measurement are estimated.',
+    ),
+  )
+  sourceLink(
+    'View road on OpenStreetMap',
+    source?.sources?.[0] ||
+      'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=18/' + lat + '/' + lon,
+  )
+}
+async function roadData() {
+  const t = trip
+  if (!t || t.pending || performance.now() < (t.retry ?? 0)) return
+  const { at } = t
+  if (t.coverage && at >= t.coverage.start && at <= t.coverage.end) return
+  t.pending = true
+  const preset = presets[active]
+  try {
+    const reply = await api('signs', {
+      id: preset?.id,
+      reverse: route.from.name === preset?.to,
+      from: route.from,
+      to: route.to,
+      at,
+    })
+    if (trip !== t) return
+    const coverage = Array.isArray(reply) ? { start: 0, end: route.distance, rows: reply } : reply
+    t.coverage = coverage
+    t.world.events(coverage.rows)
+  } catch {
+    t.retry = performance.now() + 30000
+  } finally {
+    t.pending = false
+  }
+}
 function hud() {
   const { at } = trip
   const frac = at / route.distance
+  roadData()
+  const p = trip.world.driver
+  $('#clock span').textContent = formatClock(trip.hour)
+  const dark = trip.hour < 6 || trip.hour >= 18
+  if ($('#clock').dataset.dark !== String(dark)) {
+    $('#clock').dataset.dark = dark
+    $('#clock svg').replaceWith(icon(dark ? Moon : Sun))
+  }
+  if (p) {
+    $('#elevation span').textContent = !p.elevationKnown
+      ? 'Road details'
+      : (prefs.metric ? Math.round(p.y) + ' m' : Math.round(p.y * 3.28084) + ' ft') +
+        ' · ' +
+        (p.grade > 0 ? '+' : '') +
+        (p.grade * 100).toFixed(1) +
+        '%'
+    const places = trip.world.nearby()
+    const name = places.find((r) => r.name)?.name || places[0]?.address
+    $('#nearby').hidden = !name
+    if (name) $('#nearby span').textContent = name
+  }
   showSign(trip.world.signs.next(at))
   $('#currentRoad').textContent = frac >= 1 ? 'You’ve arrived' : roadAt(route, at)
   $('#towards').textContent = route.to.name
@@ -698,7 +1030,12 @@ function frame(t) {
   if (!trip) return
   const dt = Math.min(0.2, (t - trip.last) / 1000)
   trip.last = t
-  if (!paused) trip.at = Math.min(route.distance, trip.at + Math.max(0, dt) * speed() * trip.rate)
+  if (!paused) {
+    const elapsed = Math.max(0, dt) * trip.rate
+    trip.at = Math.min(route.distance, trip.at + elapsed * speed())
+    trip.hour = (trip.hour + (elapsed * (prefs.cycle ?? 48)) / 3600) % 24
+    trip.world.setTime(trip.hour)
+  }
   if (!paused || trip.world.dirty) {
     trip.world.render(trip.at, camera)
     if (paused) hud()
@@ -719,12 +1056,14 @@ async function start() {
   if (dirty) return plan()
   if (!route || planning || trip) return
   planning = true
+  const id = routeId
   audio.start()
   action('Preparing drive…', true)
   try {
     const { makeWorld, face } = await import('./world')
     signFace = face
     const track = trackFor(route)
+    $('#source').textContent = ''
     const world = makeWorld(
       $('#world'),
       route,
@@ -732,8 +1071,25 @@ async function start() {
       (text) => ($('#source').textContent = '· ' + text),
       prefs.stage ?? 5,
     )
-    trip = { world, track, at: 0, rate: 1, last: performance.now(), update: 0 }
-    $('#source').textContent = '· Scenic simulation'
+    await world.prepare()
+    if (routeId !== id) {
+      world.dispose()
+      audio.stop()
+      return
+    }
+    trip = {
+      world,
+      track,
+      at: 0,
+      rate: 1,
+      last: performance.now(),
+      update: 0,
+      hour: prefs.hour ?? 16.75,
+    }
+    world.setTime(trip.hour)
+    $('#clock').hidden = false
+    $('#nearby').hidden = true
+    if (!$('#source').textContent) $('#source').textContent = '· Scenic simulation'
     $('#rate').textContent = '1×'
     document.body.classList.add('moving')
     $('main').hidden = true
@@ -744,24 +1100,13 @@ async function start() {
     pause(false)
     loadGuide()
     world.render(0, camera)
-    const preset = presets[active]
-    api('signs', {
-      id: preset?.id,
-      reverse: route.from.name === preset?.to,
-      from: route.from,
-      to: route.to,
-    })
-      .then((rows) => {
-        if (trip?.world === world) world.signs.events(rows)
-      })
-      .catch(() => {})
     trip.frame = requestAnimationFrame(frame)
   } catch (error) {
     console.error(error)
     if (trip) end()
     problem('The 3D drive needs WebGL 2. Enable graphics acceleration and try again.')
   } finally {
-    action('Start drive')
+    if (routeId === id) action('Start drive')
     planning = false
   }
 }
@@ -780,6 +1125,7 @@ function end() {
   $('main').hidden = false
   $('#explore').hidden = false
   $('#driving').hidden = true
+  $('#clock').hidden = true
   draw()
 }
 $('#start').onclick = start
@@ -839,15 +1185,21 @@ $('#sign').onclick = () => {
   content.append(
     el(
       'p',
-      s.evidence === 'inventory'
-        ? 'Seattle Department of Transportation record ' +
+      s.sfmta
+        ? 'SFMTA record ' +
+            s.inventoryId +
+            ' supplies the legend and dimensions. The pole position and orientation are estimated from the intersection.'
+        : s.evidence === 'inventory'
+          ? 'Seattle Department of Transportation record ' +
             s.id +
             '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
-        : 'Reconstructed from OpenStreetMap ' +
+          : 'Reconstructed from OpenStreetMap ' +
             (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
             ' The lettering, dimensions and pole position are simulated.',
     ),
   )
+  if (s.block)
+    content.append(el('p', 'Block ' + s.block + ' and its direction use DataSF street address ranges.'))
   for (const href of s.sources) {
     const a = el(
       'a',
