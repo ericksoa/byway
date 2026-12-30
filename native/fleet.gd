@@ -1,0 +1,434 @@
+extends Node3D
+## World-space traffic poses. X east, Y up, heading zero toward -Z.
+## Strada: Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0.
+## See public/vehicle/credits.html. Trim and traffic reuse Byway's own meshes.
+
+const SCALE := 0.935
+const WHEEL_RADIUS := 0.384 * SCALE
+const SHAPES := {
+	"sedan": Vector2(0.967, 1.066),
+	"crossover": Vector2(1.0, 1.0),
+	"wagon": Vector2(1.012, 1.082),
+	"van": Vector2(1.036, 1.177)
+}
+const CAPACITY := 32
+var player := Node3D.new()
+var _wheels: Array[Node3D] = []
+var _rolls: Array[Node3D] = []
+var _brakes: Array[StandardMaterial3D] = []
+var _lamps: Array[SpotLight3D] = []
+var _headlights := Node3D.new()
+var _rear: Array[OmniLight3D] = []
+var _traffic_beams: Array[SpotLight3D] = []
+var _front: StandardMaterial3D
+var _signals: StandardMaterial3D
+var _plate: StandardMaterial3D
+var _batches := {}
+var _counts := {}
+var _surface := ShaderMaterial.new()
+var _loaded := false
+
+# UV.x stores the finish from vehicleBody(). The instance channels encode
+# the enamel and current brake pressure. All body finishes share one draw.
+const SHELL := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform float darkness = 0.;
+varying flat vec4 state;
+varying flat float finish;
+void vertex() {
+    state = INSTANCE_CUSTOM;
+    finish = UV.x;
+}
+void fragment(){
+    vec3 tint = COLOR.rgb;
+    float brake = fract(state.w) * 2.;
+    float coverage = floor(state.w) / 255.;
+    if(coverage < .999 && coverage < fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))) discard;
+    if(finish<.5){
+        tint *= state.rgb;
+        ROUGHNESS=.215; METALLIC=.54; CLEARCOAT=.92; CLEARCOAT_ROUGHNESS=.16;
+    }else if(finish<1.5){
+        ROUGHNESS=.105; METALLIC=.52; CLEARCOAT=.65; CLEARCOAT_ROUGHNESS=.09;
+    }else if(finish<2.5){
+        ROUGHNESS=.64; METALLIC=.04;
+    }else {
+        ROUGHNESS=.27; METALLIC=.69;
+        if(finish>3.5){
+            float power=finish<4.5?.52+darkness*7.9:(tint.g>.36?.1+darkness*.31:.38+darkness*2.68+brake*4.4);
+            EMISSION=tint*power;
+        }
+    }
+    ALBEDO = tint;
+}
+"""
+# Baked from the same local photographs, marks and vinyl geometry as
+# src/livery.js. Two side panels and both rear doors share one instance.
+const VINYL := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D vinyl : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+varying flat vec3 placement;
+void vertex() {
+    placement = INSTANCE_CUSTOM.rgb;
+}
+void fragment() {
+    float coverage = placement.y;
+    if (coverage < .999 && coverage < fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))) discard;
+    vec2 cell=vec2(mod(placement.x,3.),floor(placement.x/3.));
+    vec2 resolution=vec2(textureSize(vinyl,0));
+    vec2 cell_size=resolution/vec2(3.,2.);
+    // Leave 16 px of bleed per border when sampling the atlas.
+    vec2 uv=(cell_size*cell+16.+UV*(cell_size-32.))/resolution;
+    vec3 color=texture(vinyl,uv).rgb;
+    ALBEDO=color;
+    ROUGHNESS=.38;
+    METALLIC=.06;
+    EMISSION=color*(.084+placement.z*.076);
+}
+"""
+const CONTACT := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+varying float opacity;
+void vertex(){opacity=INSTANCE_CUSTOM.r;}
+void fragment(){
+    vec2 d=abs(UV*2.-1.);
+    float shadow=1.-smoothstep(.31,1.,pow(d.x,3.)+pow(d.y,4.));
+    float footprint=1.-smoothstep(.01,.14,length((d-vec2(.60,.49))*vec2(1.,1.45)));
+    ALBEDO=vec3(.002,.003,.005);
+    ALPHA=opacity*max(.44*shadow,.83*footprint);
+}
+"""
+
+
+func _asset(path: String) -> Node3D:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var status := document.append_from_file(path, state)
+	if status != OK:
+		push_error("Cannot load Byway model %s (%s)" % [path, error_string(status)])
+		return null
+	return document.generate_scene(state) as Node3D
+
+
+func _finish(model: Node3D, folder: String) -> void:
+	var seen := {}
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 2
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(i) as StandardMaterial3D
+			if not material:
+				continue
+			var label := material.resource_name
+			if label == "License":
+				mesh.hide()
+			if label == "Glass":
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if seen.has(material):
+				continue
+			seen[material] = true
+			match label:
+				"Paint 1 Carmine", "Paint 2 Carmine":
+					var main := label == "Paint 1 Carmine"
+					material.albedo_color = Color("ab0f0d") if main else Color("353941")
+					material.metallic = .48 if main else .66
+					material.roughness = .215 if main else .31
+					material.clearcoat_enabled = true
+					material.clearcoat = 1.
+					material.clearcoat_roughness = .108
+					material.normal_scale = .105
+				"Glass":
+					material.albedo_color = Color("15273a", .83)
+					material.roughness = .065
+					material.metallic = .36
+					material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				"Brakelight", "strip":
+					material.emission_enabled = true
+					material.emission = Color("ff0401")
+					_brakes.append(material)
+				"Headlight":
+					_front = material
+				"Signallight":
+					_signals = material
+				"plate":
+					_plate = material
+					var image := Image.load_from_file(folder.path_join("plate.png"))
+					if image:
+						# PlaneGeometry has UV.y = 1 at the upper edge.
+						image.flip_y()
+						image.generate_mipmaps()
+						_plate.roughness = .63
+						_plate.albedo_color = Color("d2d4d5")
+						_plate.albedo_texture = ImageTexture.create_from_image(image)
+						_plate.emission_texture = _plate.albedo_texture
+						_plate.emission = Color("ffefd7")
+						_plate.emission_enabled = true
+						_plate.texture_filter = (
+							BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+						)
+
+
+func _articulate(car: Node3D) -> void:
+	# The source uses Z-up artwork and posed, pre-rotated wheels. Preserve
+	# translation only. Brake calipers steer with the hub but never spin.
+	var body := car.find_child("BodyUnderside", true, false) as Node3D
+	body.basis = Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP)
+	body.position.y = -.019
+	for label in ["WheelFrontL", "WheelFrontR", "WheelRearL", "WheelRearR"]:
+		var joint := body.find_child(label, true, false) as Node3D
+		joint.basis = Basis.IDENTITY
+		var rim := Node3D.new()
+		rim.name = "Rolling assembly"
+		for child in joint.get_children():
+			if not child.name.contains("BrakePad"):
+				child.reparent(rim, false)
+		joint.add_child(rim)
+		_wheels.append(joint)
+		_rolls.append(rim)
+
+
+# Smooth projector cutoff at the road horizon. Weaken short grazing
+# rays to keep the two lamps from drawing hard circles on the asphalt.
+func _beam_profile() -> ImageTexture:
+	const SIDE := 96
+	var image := Image.create(SIDE, SIDE, false, Image.FORMAT_RGBA8)
+	for y in SIDE:
+		var v := .5 - (y + .5) / SIDE
+		var vertical := (
+			(.022 + .978 * pow(smoothstep(-.154, .028, v), 2.5)) * (1. - smoothstep(.026, .056, v))
+		)
+		for x in SIDE:
+			var u := (x + .5) / SIDE - .5
+			var energy := vertical * exp(-u * u * 16.)
+			image.set_pixel(x, y, Color(energy, energy, energy).linear_to_srgb())
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+func _lights() -> void:
+	# The headlights live on a separate rig so hiding the exterior for
+	# the driver's camera cannot suppress light on the pavement.
+	_headlights.name = "Low beams"
+	add_child(_headlights)
+	var profile := _beam_profile()
+	for side in [-1., 1.]:
+		var beam := SpotLight3D.new()
+		beam.position = Vector3(side * .655, .571, -2.14)
+		beam.rotation = Vector3(-.083, -side * .045, 0.)
+		beam.light_color = Color("fff4df")
+		beam.spot_range = 57.
+		beam.spot_angle = 47.
+		beam.spot_angle_attenuation = .61
+		beam.shadow_enabled = true
+		beam.light_projector = profile
+		beam.spot_attenuation = 1.16
+		beam.light_volumetric_fog_energy = .13
+		beam.light_specular = .53
+		beam.light_cull_mask = 1
+		beam.light_energy = 0.
+		_headlights.add_child(beam)
+		_lamps.append(beam)
+		var tail := OmniLight3D.new()
+		tail.position = Vector3(side * .68, .58, 2.04)
+		tail.light_cull_mask = 1
+		tail.omni_range = 2.72
+		tail.light_color = Color("ff2410")
+		tail.light_energy = 0.
+		player.add_child(tail)
+		_rear.append(tail)
+	# A single broad low beam per nearby road user. Keep shadowed, textured
+	# projectors on the player's vehicle only.
+	for i in 4:
+		var traffic_beam := SpotLight3D.new()
+		traffic_beam.light_color = Color("e8efff")
+		traffic_beam.light_specular = .16
+		traffic_beam.light_volumetric_fog_energy = .08
+		traffic_beam.spot_angle = 36.
+		traffic_beam.spot_range = 22.
+		traffic_beam.spot_angle_attenuation = .34
+		traffic_beam.spot_attenuation = 1.16
+		traffic_beam.hide()
+		add_child(traffic_beam)
+		_traffic_beams.append(traffic_beam)
+
+
+func _batch(label: String, mesh: Mesh, material: Material, capacity: int) -> void:
+	var node := MultiMeshInstance3D.new()
+	node.name = label
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = mesh
+	batch.instance_count = capacity
+	batch.visible_instance_count = 0
+	node.multimesh = batch
+	node.material_override = material
+	if label == "contact" or label == "wrap":
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(node)
+	_batches[label] = batch
+
+
+func _delivery_graphics(folder: String) -> void:
+	var panels := _asset(folder.path_join("wrap.glb"))
+	if not panels:
+		return
+	var meshes := panels.find_children("*", "MeshInstance3D", true, false)
+	var image := Image.load_from_file(folder.path_join("van-atlas.webp"))
+	if meshes.size() == 1 and image and image.get_size() == Vector2i(3168, 1408):
+		image.generate_mipmaps()
+		var material := ShaderMaterial.new()
+		material.shader = Shader.new()
+		material.shader.code = VINYL
+		material.set_shader_parameter("vinyl", ImageTexture.create_from_image(image))
+		_batch("wrap", meshes[0].mesh, material, CAPACITY)
+	panels.free()
+
+
+func setup(public_root: String) -> bool:
+	if _loaded:
+		return true
+	var folder := ProjectSettings.globalize_path("res://vehicles")
+	var car := _asset(public_root.path_join("vehicle/strada.glb"))
+	var trim := _asset(folder.path_join("trim.glb"))
+	var traffic := _asset(folder.path_join("traffic.glb"))
+	if not car or not trim or not traffic:
+		for part in [car, trim, traffic]:
+			if part:
+				part.free()
+		return false
+	player.name = "Strada"
+	add_child(player)
+	var shell := Node3D.new()
+	player.add_child(shell)
+	shell.add_child(car)
+	shell.add_child(trim)
+	shell.scale = Vector3.ONE * SCALE
+	_articulate(car)
+	_finish(shell, folder)
+	_lights()
+	_surface.shader = Shader.new()
+	_surface.shader.code = SHELL
+	for node: MeshInstance3D in traffic.find_children("*", "MeshInstance3D", true, false):
+		_batch(node.name, node.mesh, _surface, CAPACITY * 4 if node.name == "wheel" else CAPACITY)
+	traffic.free()
+	_delivery_graphics(folder)
+	var contact := ShaderMaterial.new()
+	contact.shader = Shader.new()
+	contact.shader.code = CONTACT
+	var patch := PlaneMesh.new()
+	patch.size = Vector2(2.8, 5.32)
+	_batch("contact", patch, contact, CAPACITY + 1)
+	_loaded = true
+	return true
+
+
+func _append(kind: String, pose: Transform3D, params: Color) -> void:
+	var batch: MultiMesh = _batches[kind]
+	var at: int = _counts.get(kind, 0)
+	if at >= batch.instance_count:
+		return
+	batch.set_instance_transform(at, pose)
+	batch.set_instance_custom_data(at, params)
+	_counts[kind] = at + 1
+
+
+func _hero(pose: Transform3D, station: float, steer: float, brake: float, night: float) -> void:
+	player.transform = pose
+	for lamp in _brakes:
+		lamp.emission_energy_multiplier = .56 + night * 1.02 + brake * 3.75
+	if _front:
+		_front.emission_energy_multiplier = .48 + night * 7.9
+	if _signals:
+		_signals.emission_energy_multiplier = .025 + night * .11
+	if _plate:
+		_plate.emission_energy_multiplier = .025 + night * .204
+	for tail in _rear:
+		tail.light_energy = night * (.137 + .45 * brake)
+	for i in _wheels.size():
+		var joint := _wheels[i]
+		joint.rotation.z = -steer if i < 2 else 0.
+		_rolls[i].rotation.x = fmod(station / WHEEL_RADIUS, TAU)
+
+
+func update(cars: Array, night: float, show_player: bool = true) -> void:
+	if not _loaded:
+		return
+	var hero_visible := false
+	_counts.clear()
+	var power := smoothstep(.01, .74, night)
+	var car_present := false
+	var beam_count := 0
+	_surface.set_shader_parameter("darkness", power)
+	for c: Dictionary in cars:
+		var own := int(c.get("id", 0)) == 0
+		var opacity := clampf(c.get("opacity", 1.), 0., 1.)
+		if opacity < .002:
+			continue
+		var yaw: float = c.get("yaw", 0.)
+		var pitch: float = c.get("pitch", 0.)
+		var station: float = c.get("station", 0.)
+		var steer := clampf(c.get("steer", 0.), -.59, .59)
+		var brake := clampf(c.get("brake", 0.), 0., 1.)
+		var position_m := Vector3(c.x, c.y, c.z)
+		var pose := Transform3D(Basis(Vector3.UP, -yaw) * Basis(Vector3.RIGHT, pitch), position_m)
+		if own:
+			car_present = true
+			_headlights.transform = pose.translated(Vector3.DOWN * .018)
+			if not show_player:
+				continue
+		var kind: String = c.get("kind", "sedan")
+		var size: Vector2 = SHAPES.get(kind, SHAPES.sedan)
+		var track := Vector3(size.x, 1., size.y) if not own else Vector3(1.02, 1., .88)
+		_append(
+			"contact",
+			pose.translated_local(Vector3.UP * .028).scaled_local(track),
+			Color(opacity, 0, 0)
+		)
+		if own:
+			pose.origin.y -= .018
+			hero_visible = true
+			_hero(pose, station, steer, brake, power)
+			continue
+		if not SHAPES.has(kind):
+			kind = "sedan"
+		var tint = c.get("tint", 0x4a5c73)
+		var paint: Color = tint if tint is Color else Color.hex((int(tint) << 8) | 255)
+		paint = paint.srgb_to_linear()
+		paint.a = roundf(opacity * 255.) + brake * .5
+		_append(kind, pose, paint)
+		if power > .001 and beam_count < _traffic_beams.size() and car_present:
+			var d := position_m.distance_to(_headlights.position)
+			if d < 49.:
+				var head := _traffic_beams[beam_count]
+				beam_count += 1
+				head.transform = (
+					pose * Transform3D(Basis(Vector3.RIGHT, -.10), Vector3(0, .64, -2.29 * size.y))
+				)
+				head.light_energy = power * opacity * 7.5 * (1. - smoothstep(28., 49., d))
+				head.visible = true
+		if kind == "van" and _batches.has("wrap"):
+			# Match Math.imul(id,31) in the web player, including int32 rollover.
+			var key := wrapi(int(c.id) * 31, -2147483648, 2147483648)
+			var slot := absi(key + 3) % 6
+			_append("wrap", pose, Color(slot, floorf(paint.a) / 255., night))
+		var roll := fmod(station / .339, TAU) * (1. if c.get("against", false) else -1.)
+		for side in [-1., 1.]:
+			for axle in [-1.36, 1.38]:
+				var rotation_y := (-steer if axle < 0. else 0.) + (PI if side < 0. else 0.)
+				var local := Transform3D(
+					Basis(Vector3.UP, rotation_y) * Basis(Vector3.RIGHT, roll * side),
+					Vector3(side * .803 * size.x, .339, axle * size.y)
+				)
+				_append("wheel", pose * local, Color(0, 0, 0, paint.a))
+	_headlights.visible = car_present and power > .001
+	for lamp in _lamps:
+		lamp.light_energy = 37. * power
+	for i in range(beam_count, _traffic_beams.size()):
+		_traffic_beams[i].visible = false
+	player.visible = hero_visible
+	for label in _batches:
+		_batches[label].visible_instance_count = _counts.get(label, 0)

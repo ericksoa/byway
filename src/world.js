@@ -275,6 +275,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     stage >= 3 ? enableReflections({ scene, ground, waterGroup: backdropLand, sun, renderer }) : null
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
   const profile = roadProfile(route, track)
+  let lastPoints
   const traffic = createTraffic(scene, track, profile)
   const parking = createParking(scene, traffic)
   const probe = reflectionProbe(renderer, scene, architecture.materials.glazing, traffic, stage)
@@ -712,6 +713,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         materials: { asphalt, paint: pavementInk, solid, trim, concrete },
       })
       cleanupLights = lights
+      lastPoints = points
       streets(center, points)
       ground.position.set(
         center.x,
@@ -801,6 +803,41 @@ export function makeWorld(host, route, track, status, stage = 5) {
   }
   return {
     render,
+    // The native exporter snapshots one stable coordinate frame between
+    // district rebuilds and extracts the other camera poses in that frame.
+    nativeView() {
+      return {
+        scene,
+        camera,
+        traffic,
+        touring,
+        livery,
+        road,
+        city,
+        ground,
+        backdropLand,
+        urban,
+        landmarksGroup,
+        profile,
+        records,
+        furniture,
+        points: lastPoints,
+        materials: {
+          ...architecture.materials,
+          ...vegetation.materials,
+          asphalt,
+          paint: pavementInk,
+          concrete,
+          solid,
+          trim,
+          trees,
+          water,
+          walls,
+          masonry,
+          soil,
+        },
+      }
+    },
     async prepare(at = 0, requireMap = false) {
       lastCity = at
       const loading = checkCity(at)

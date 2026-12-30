@@ -1,10 +1,12 @@
 # Byway
 
-Pick two places, follow the road in 3D and hear stories as you pass through. Byway runs locally in a browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
+Pick two places, follow the road in 3D and hear stories as you pass through. The local browser planner launches a native Godot window on Apple Silicon or plays a drive in the browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
 
-![Chase view on US 33 with InstantNuRec depth and original road photography](docs/neural-trail.jpg)
+[Watch San Francisco at dusk](docs/metal-san-francisco.mp4) · [Native setup, performance and screenshots](docs/native-metal.md)
 
-US 33 source by [Andy Arthur](data/camera/README.md) under Creative Commons Attribution. Touring car adapted from [Car Concept](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+![Native drive on Geary Street with Godot and Metal](docs/metal-hud.jpg)
+
+Map data from [OpenCities](https://opencities.dev) and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Touring car adapted from [Car Concept](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Start a drive
 
@@ -16,11 +18,13 @@ npm run build
 npm start
 ```
 
+On an Apple Silicon Mac with Chrome, run `npm run native:install` and optionally `npm run native:prewarm` before starting the server. The planner then defaults to [San Francisco to Oakland on Metal](http://127.0.0.1:5173/?drive=sf-oakland&view=metal). Choose **Start drive** and leave the browser tab open for audio.
+
 Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` instead. The Node server handles routing and narration and binds to the loopback interface. A static file host alone cannot run the app.
 
 ## Choose a road view
 
-The default drive starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
+On a browser-only installation, the default drive starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
 
 | Drive | Original camera frames | Position source |
 | --- | --- | --- |
@@ -28,11 +32,13 @@ The default drive starts on Randolph Street in San Francisco and reaches I-280 i
 | [Blue Gray Trail](http://127.0.0.1:5173/?drive=blue-gray-trail) | 1,800 at 2560 × 1440 | 61 GPS readouts on US 33 and measured lane markings |
 | [Pelješac coast](http://127.0.0.1:5173/?drive=peljesac) | 944 at 3840 × 2160 | Estimated from landmarks and lane positions along the D414 |
 
-The **Road view** menu distinguishes three renderers on covered drives.
+The **Road view** menu shows modes available for each route.
+
+- **Godot · Metal** renders the route in a separate native window. Choose driver or chase camera, surface condition, resolution and solar clock before launch. Press Space to pause, C to change camera or Escape to close. See [controls and coverage](docs/native-metal.md).
 
 - **NVIDIA InstantNuRec** projects the original road imagery onto a changing surface using model-estimated depth. The chase camera adds a simulated car with a measured or fitted trajectory, brake lights, reflections and a tire contact shadow. This mode renders at 1920 × 1080. It retains the source weather, traffic and signs. Depth is estimated at five frames per second and aligned with the intervening images using optical flow. Edges can stretch during camera shifts. The car can appear close to recorded traffic. Drive speed follows the source recording.
 - **Recorded drive** shows the [original camera footage](data/camera/README.md) at its native resolution. Use this for an unmodified viewpoint and original sign details.
-- **Interactive 3D** uses map geometry with adjustable cameras, clock and pavement. Other routes use this renderer unless their entire path matches a registered capture in the correct direction. Buildings, parking, pedestrians, materials and lane layouts vary with map quality. [Curb parking](data/parking/README.md) uses OpenStreetMap tags or local parking inventories, with estimated vehicle occupancy. Bay windows, parapets, rooftop equipment, staircases and other details are inferred when the sources lack them.
+- **Interactive 3D** uses map geometry with adjustable cameras, clock and pavement. Browser drives without a matching capture use this renderer. Buildings, parking, pedestrians, materials and lane layouts vary with map quality. [Curb parking](data/parking/README.md) uses OpenStreetMap tags or local parking inventories, with estimated vehicle occupancy. Bay windows, parapets, rooftop equipment, staircases and other details are inferred when the sources lack them.
 
 ### Move through a reconstructed street
 
@@ -71,7 +77,7 @@ In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%
 
 ![Pinecrest Diner at 401 Geary Street, using Simon Cobb’s CC0 photograph from 2018](docs/pinecrest.jpg)
 
-## On the road
+## Browser drive controls
 
 - The clock opens time controls. Choose dawn, noon, sunset, night or a specific time. The sun follows an equinox path at the car’s latitude. Choose a fixed time, a real-time clock, or a day every 2, 10 or 30 minutes of playback at 1×. The clock pauses with the car. The default is a 30-minute day starting at 4:45 pm solar time.
 - Click the elevation indicator for grade, coordinates, mapped lane count where available, and a link to the road in OpenStreetMap. Click the name above the map to see nearby businesses, addresses, hours and source records.
@@ -132,7 +138,7 @@ The last command exercises live map providers for a custom trip. Use two connect
 
 ## Rendering and verification
 
-**Ultra** is the default for new installations. It supersamples lower resolution displays, with a 4K pixel budget, four-sample antialiasing where supported and a 4096-pixel shadow map. Reflective materials sample the local street and sky. **Damp** and **After rain** use depth-tested screen-space road reflections in the higher graphics settings. Reflections can disappear when a source leaves the frame. Choose **Dry** to see uncoated asphalt. Close buildings use [scanned finishes and room panoramas](public/architecture/README.md). Grades and clipping depend on the available terrain and building data. Far hills use lower-resolution Mapzen elevations.
+In the browser renderer, **Ultra** is the default for new installations. It supersamples lower resolution displays, with a 4K pixel budget, four-sample antialiasing where supported and a 4096-pixel shadow map. Reflective materials sample the local street and sky. **Damp** and **After rain** use depth-tested screen-space road reflections in the higher graphics settings. Reflections can disappear when a source leaves the frame. Choose **Dry** to see uncoated asphalt. Close buildings use [scanned finishes and room panoramas](public/architecture/README.md). Grades and clipping depend on the available terrain and building data. Far hills use lower-resolution Mapzen elevations.
 
 **Cinematic** uses shadow-tested volumetric scattering, physically based materials, planar reflections, atmospheric perspective and depth-dependent lens blur. **Deep focus** keeps the first four effects. **Performance** skips those effects while preserving route and elevation data. The graphics choice applies to the next drive.
 

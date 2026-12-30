@@ -1,0 +1,482 @@
+import { trackFor } from './trip.js'
+import { trafficPlan } from './traffic.js'
+import * as T from 'three'
+import { walkingPaths } from './pedestrians.js'
+import { createClearance } from './clearance.js'
+
+// Interpolate the actual concrete triangles. The walking planner checks
+// parked lanes, storefronts, traffic shoulders and street furniture, but a
+// side street may also interrupt an otherwise usable straight sidewalk.
+function sidewalkPaths(view, signs, start, end) {
+  const { points, city, records, furniture, profile, road, materials } = view
+  if (!points?.length || !city || !records?.size) return []
+  const walk = road.children.find((o) => o.material === materials.concrete && !o.castShadow)
+  if (!walk) return []
+  const triangles = walk.geometry.attributes.position.array
+  function ground(x, z, y) {
+    for (let i = 0; i < triangles.length; i += 9) {
+      const a = triangles[i],
+        b = triangles[i + 2],
+        u = x - a,
+        v = z - b
+      if (Math.abs(u) > 9 || Math.abs(v) > 9) continue
+      const p = triangles[i + 3] - a,
+        q = triangles[i + 5] - b,
+        r = triangles[i + 6] - a,
+        s = triangles[i + 8] - b
+      const det = p * s - q * r
+      if (Math.abs(det) < 1e-6) continue
+      const j = (s * u - r * v) / det,
+        k = (p * v - q * u) / det
+      if (j < 0 || k < 0 || j + k > 1) continue
+      const h = (1 - j - k) * triangles[i + 1] + j * triangles[i + 4] + k * triangles[i + 7]
+      if (Math.abs(h - y) < 0.09) return h
+    }
+  }
+  const clearance = createClearance(points, city)
+  const paths = walkingPaths({
+    points,
+    city,
+    records,
+    furniture,
+    p: profile.sample(start),
+    signs,
+    clearance,
+  })
+  const walkers = []
+  for (const { path, scale, speed, id } of paths) {
+    let run = []
+    const finish = () => {
+      if (run.length >= 6) {
+        const n = Math.max(1, Math.floor(run.length / 11))
+        for (let k = 0; k < n; k++) {
+          const track = run.slice(
+            Math.floor((k * run.length) / n),
+            Math.floor(((k + 1) * run.length) / n),
+          )
+          walkers.push({
+            id: id * 1000 + track[0][3],
+            scale,
+            speed,
+            path: track.map(([x, y, z]) => [x, y, z]),
+          })
+        }
+      }
+      run = []
+    }
+    for (const p of path) {
+      const y = ground(p.x, p.z, p.y)
+      if (y === undefined || p.d > end + 80 || Math.abs((run.at(-1)?.[1] ?? y) - y) > 0.18) finish()
+      if (y !== undefined && p.d <= end + 80) run.push([p.x, y, p.z, p.d])
+    }
+    finish()
+  }
+  return walkers
+}
+
+// All binary spans are [byte offset, byte count]. Three and Godot share the
+// X-east, Y-up, Z-south frame. Godot expects clockwise front faces.
+const fields = { position: 3, normal: 3, color: 3, uv: 2, roadSection: 4 }
+
+export function geometryArrays(g) {
+  const arrays = {}
+  for (const [name, size] of Object.entries(fields)) {
+    const a = g.attributes[name]
+    if (!a) continue
+    if (!a.isInterleavedBufferAttribute && a.itemSize === size && a.array instanceof Float32Array)
+      arrays[name] = a.array
+    else {
+      const values = new Float32Array(a.count * size)
+      for (let j = 0; j < values.length; j++) values[j] = a.getComponent(Math.floor(j / size), j % size)
+      arrays[name] = values
+    }
+  }
+  const count = g.index?.count ?? g.attributes.position.count
+  if (count % 3) throw Error('Expected a triangle mesh')
+  const index = new Int32Array(count)
+  if (g.index) {
+    for (let i = 0; i < count; i++) index[i] = g.index.getX(i)
+  } else {
+    // The district worker emits two triangles per quad, duplicating two
+    // corners. Share only exact duplicates, retaining hard normals, paint
+    // boundaries, atlas seams and HDR vertex colors.
+    const data = Object.entries(arrays).map(([key, values]) => [values, fields[key]])
+    function equal(i, j) {
+      for (const [values, size] of data)
+        for (let k = 0; k < size; k++) if (values[i * size + k] !== values[j * size + k]) return false
+      return true
+    }
+    const used = new Uint32Array(count)
+    let vertices = 0
+    for (let i = 0; i < count; i++) {
+      const candidate = i % 6 === 3 ? i - 1 : i % 6 === 5 ? i - 5 : -1
+      if (candidate >= 0 && equal(candidate, i)) index[i] = index[candidate]
+      else {
+        used[vertices] = i
+        index[i] = vertices++
+      }
+    }
+    if (vertices < count)
+      for (const [key, values] of Object.entries(arrays)) {
+        const size = fields[key]
+        const compact = new Float32Array(vertices * size)
+        for (let i = 0; i < vertices; i++)
+          for (let k = 0; k < size; k++) compact[i * size + k] = values[used[i] * size + k]
+        arrays[key] = compact
+      }
+  }
+  for (let i = 0; i < count; i += 3) {
+    const b = index[i + 1]
+    index[i + 1] = index[i + 2]
+    index[i + 2] = b
+  }
+  return { ...arrays, index }
+}
+
+export function nativeInstances(obj, box) {
+  const g = obj.geometry
+  const count = obj.isInstancedMesh ? obj.count : 1
+  const matrix = new T.Matrix4(),
+    instances = [],
+    colors = []
+  if (!g.boundingBox) g.computeBoundingBox()
+  const bounds = new T.Box3()
+  for (let j = 0; j < count; j++) {
+    if (obj.isInstancedMesh) {
+      obj.getMatrixAt(j, matrix)
+      matrix.premultiply(obj.matrixWorld)
+    } else matrix.copy(obj.matrixWorld)
+    if (box && !bounds.copy(g.boundingBox).applyMatrix4(matrix).intersectsBox(box)) continue
+    instances.push(...matrix.elements)
+    const tint = obj.instanceColor || g.attributes.enamel
+    if (tint) colors.push(tint.getX(j), tint.getY(j), tint.getZ(j))
+  }
+  return {
+    instances: new Float32Array(instances),
+    instanceColors: colors.length ? new Float32Array(colors) : null,
+  }
+}
+
+function textureWriter(post) {
+  const images = new Map()
+  return async function texture(t) {
+    const img = t?.image
+    if (!img?.width || !img?.height || t.isRenderTargetTexture) return null
+    if (!images.has(img)) {
+      let blob
+      if (img.src?.startsWith(location.origin + '/') && /\.(png|webp|jpe?g)$/i.test(img.src)) {
+        const response = await fetch(img.src)
+        if (!response.ok) throw Error('Texture unavailable ' + img.src)
+        blob = await response.blob()
+      } else {
+        const canvas = document.createElement('canvas')
+        canvas.width = img.width
+        canvas.height = img.height
+        const ctx = canvas.getContext('2d')
+        if (img.data) {
+          if (img.data.length !== img.width * img.height * 4 || img.data.BYTES_PER_ELEMENT !== 1)
+            return null
+          ctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0)
+        } else ctx.drawImage(img, 0, 0)
+        blob = await new Promise((resolve) => canvas.toBlob(resolve))
+      }
+      const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/jpeg' ? 'jpg' : 'png'
+      const path = 'textures/' + images.size + '.' + ext
+      images.set(img, path)
+      await post(path, blob)
+    }
+    // Original glTF UVs for PLATEAU, canvas UVs for signs. Consumers must
+    // apply flipY after repeat/offset and only when the texture asks for it.
+    return {
+      path: images.get(img),
+      repeat: t.repeat.toArray(),
+      offset: t.offset.toArray(),
+      flipY: t.flipY,
+      wrap: t.wrapS === T.RepeatWrapping,
+    }
+  }
+}
+// Limit lateral acceleration and leave braking room *before* a tight bend.
+// Solve over a wider interval so two exports meeting on a turn agree on
+// arrival speed. Each sample still follows the original mapped stations.
+function travelTimes(profile, track, start, end, cruise) {
+  const lo = Math.max(0, start - 160),
+    hi = Math.min(track.distance, end + 160)
+  const path = []
+  function add(d) {
+    const a = profile.pose(d - 4),
+      b = profile.pose(d + 4)
+    const curvature = Math.abs(Math.atan2(Math.sin(b.dir - a.dir), Math.cos(b.dir - a.dir))) / 8
+    const v2 = Math.min(cruise ** 2, Math.max(3.2 ** 2, 2.3 / Math.max(0.00001, curvature)))
+    path.push({ d, v2 })
+  }
+  for (let d = lo; d < start; d++) add(d)
+  const first = path.length
+  for (let d = start; d < end; d++) add(d)
+  const last = path.length
+  for (let d = end; d <= hi; d++) add(d)
+  for (let i = path.length - 2; i >= 0; i--) {
+    const a = path[i],
+      b = path[i + 1]
+    a.v2 = Math.min(a.v2, b.v2 + 2 * 3.2 * (b.d - a.d))
+  }
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      b = path[i]
+    b.v2 = Math.min(b.v2, a.v2 + 2 * 2.15 * (b.d - a.d))
+  }
+  path[first].t = 0
+  for (let i = first + 1; i <= last; i++) {
+    const a = path[i - 1],
+      b = path[i]
+    b.t = a.t + (2 * (b.d - a.d)) / (Math.sqrt(a.v2) + Math.sqrt(b.v2))
+  }
+  return path.slice(first, last + 1)
+}
+
+// A neighboring vehicle can fail a clearance check for several frames at a
+// corner. Omit unsafe encounters before they enter the shot, instead of
+// letting a car blink out beside the camera and reappear after the corner.
+function continuousTraffic(frames) {
+  const omit = new Set()
+  let prior
+  for (const frame of frames) {
+    const current = new Map(frame.cars.map((c) => [c.id, c]))
+    if (prior) {
+      for (const [before, after] of [
+        [prior, current],
+        [current, prior],
+      ]) {
+        for (const [id, c] of before) {
+          const ahead = c.station - frame.distanceM
+          if (id !== 0 && !after.has(id) && ahead > -9 && ahead < 31 && c.opacity > 0.15) omit.add(id)
+        }
+      }
+    }
+    prior = current
+  }
+  for (const f of frames) f.cars = f.cars.filter((c) => !omit.has(c.id))
+}
+
+export function sampleFrames(profile, track, start, end, speed, fps) {
+  const frames = []
+  const q = new T.Quaternion()
+  const path = travelTimes(profile, track, start, end, speed)
+  const duration = path.at(-1).t
+  const steps = Math.max(1, Math.ceil(duration * fps - 1e-8))
+  let leg = 1
+  for (let i = 0; i <= steps; i++) {
+    const time = duration * (i / steps)
+    while (leg < path.length - 1 && path[leg].t < time) leg++
+    const a = path[leg - 1],
+      b = path[leg]
+    const dt = time - a.t
+    const acceleration = (b.v2 - a.v2) / (2 * (b.d - a.d))
+    const distanceM = i === steps ? end : a.d + Math.sqrt(a.v2) * dt + 0.5 * acceleration * dt * dt
+    const p = profile.pose(distanceM)
+    const position = [p.x, p.y + 1.64, p.z]
+    const quaternion = q.setFromEuler(new T.Euler(p.pitch - 0.024, -p.dir, 0, 'YXZ')).toArray()
+    const cars = trafficPlan(distanceM, track, profile)
+    const ego = cars.find((c) => c.id === 0)
+    if (ego) {
+      // Orient the chassis along its smoothed tire path. Raw road vertex
+      // tangents can change by a right angle inside one wheelbase.
+      const rear = profile.pose(distanceM - 3.8),
+        front = profile.pose(distanceM + 3.8)
+      ego.yaw = Math.atan2(front.x - rear.x, rear.z - front.z)
+      ego.brake = Math.max(ego.brake, Math.min(1, -acceleration / 3.2))
+    }
+    frames.push({ distanceM, timeS: i / fps, position, quaternion, cars })
+  }
+  continuousTraffic(frames)
+  return frames
+}
+export async function capture({
+  route,
+  start,
+  end,
+  fps,
+  speed,
+  hour,
+  signs,
+  supplemental,
+  radius,
+  token,
+}) {
+  const { makeWorld } = await import('./world.js')
+  // The road/sign window extends at least 165m behind the current station.
+  // Keep the complete clip in a single, stable projection for the native app.
+  const station = (start + end) / 2
+  const track = trackFor(route)
+  const world = makeWorld(document.querySelector('main'), route, track, console.log, 5)
+  await world.prepare(station)
+  world.events(signs)
+  world.signs.roadside(supplemental.rows)
+  if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
+  world.setTime(hour)
+  for (let i = 0; i < 18; i++) {
+    world.render(station, 0)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+  }
+  const [lon, lat] = track.point(station)
+  if (lon >= 120 && lon <= 158 && lat >= 15 && lat <= 49) {
+    for (let i = 0; i < 110 && !world.surveyCredits?.length; i++)
+      await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  await document.fonts.ready
+  world.render(station, 0)
+  const view = world.nativeView()
+  const {
+    scene,
+    profile,
+    city,
+    traffic,
+    touring,
+    livery,
+    road,
+    urban,
+    backdropLand,
+    landmarksGroup,
+    ground,
+  } = view
+  scene.updateMatrixWorld(true)
+  const frames = sampleFrames(profile, track, start, end, speed, fps)
+  const box = new T.Box3()
+    .setFromPoints(frames.map((f) => new T.Vector3(...f.position)))
+    .expandByScalar(radius)
+  const post = async (file, body) => {
+    const r = await fetch(token + file, { method: 'POST', body })
+    if (!r.ok) throw Error('Write failed ' + file)
+  }
+  const meshes = [],
+    materials = [],
+    parts = [],
+    materialIds = new Map(),
+    keys = new Map()
+  let byteLength = 0
+  function store(data) {
+    if (!data) return null
+    const field = [byteLength, data.byteLength]
+    parts.push(data)
+    byteLength += data.byteLength
+    return field
+  }
+  for (const [k, m] of Object.entries(view.materials)) {
+    if (Array.isArray(m)) m.forEach((el, i) => keys.set(el, k + i))
+    else keys.set(m, k)
+  }
+  const texture = textureWriter(post)
+  async function material(m, name) {
+    if (!materialIds.has(m)) {
+      const data = {
+        name: keys.get(m) || m.name || name,
+        color: m.color?.toArray() || [1, 1, 1],
+        emissive: m.emissive?.toArray() || [0, 0, 0],
+        emissiveIntensity: m.emissiveIntensity ?? 0,
+        opacity: m.opacity,
+        roughness: m.roughness ?? 0.85,
+        metalness: m.metalness ?? 0,
+        alphaTest: m.alphaTest,
+        doubleSided: m.side === T.DoubleSide,
+        vertexColors: !!m.vertexColors,
+        transparent: m.transparent,
+        normalScale: m.normalScale?.toArray(),
+        aoMapIntensity: m.aoMapIntensity,
+      }
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
+        data[k] = await texture(m[k])
+      materialIds.set(m, materials.length)
+      materials.push(data)
+    }
+    return materialIds.get(m)
+  }
+  const layers = new Map([
+    [urban, 'urban'],
+    [road, 'road'],
+    [landmarksGroup, 'landmarks'],
+    [backdropLand, 'backdrop'],
+  ])
+  const omit = new Set([traffic.group, touring?.group, livery.group, ground])
+  // Keep the entire structure when the drive crosses it. Other routes
+  // use the same distance culling as buildings for distant infrastructure.
+  const onBridge = [start, station, end].some((d) => profile.sample(d).bay)
+  const todo = []
+  scene.traverseVisible((obj) => {
+    if (
+      !obj.isMesh ||
+      !obj.geometry.attributes.position ||
+      !obj.material.visible ||
+      obj.material.isShaderMaterial
+    )
+      return
+    let layer = 'other'
+    for (let p = obj; p; p = p.parent) {
+      if (omit.has(p) || p.name === 'Sidewalk pedestrians' || p.name === 'Sky') return
+      if (layers.has(p)) layer = layers.get(p)
+      if (p.name === 'MLIT PLATEAU') layer = 'plateau'
+      if (p.name === 'San Francisco–Oakland Bay Bridge') layer = 'bridge'
+      if (p.name === 'Mapped curb parking') layer = 'parking'
+    }
+    if (layer === 'other' && obj.material.map?.image instanceof HTMLCanvasElement) layer = 'signs'
+    todo.push({ obj, layer })
+  })
+  for (const { obj, layer } of todo) {
+    const g = obj.geometry,
+      m = obj.material
+    const unlimited =
+      (layer === 'bridge' && onBridge) || layer === 'backdrop' || ['terrain', 'earth'].includes(obj.name)
+    const { instances, instanceColors } = nativeInstances(obj, unlimited ? null : box)
+    if (!instances.length) continue
+    const arrays = geometryArrays(g)
+    const spans = {}
+    for (const key of [...Object.keys(fields), 'index']) spans[key] = store(arrays[key])
+    const name = obj.name || keys.get(m) || (layer === 'plateau' ? obj.parent.name : layer)
+    meshes.push({
+      name,
+      layer,
+      source: obj.parent.userData.source,
+      material: await material(m, name),
+      ...spans,
+      instances: store(instances),
+      instanceColors: store(instanceColors),
+      castShadow: obj.castShadow,
+    })
+  }
+  console.log('Native mesh bytes', byteLength)
+  await post('scene.bin', new Blob(parts))
+  return {
+    schema: 'byway.native.v1',
+    walkers: sidewalkPaths(view, world.signs, start, end),
+    mapRoads: (city?.roads || [])
+      .filter((r) =>
+        r.line.some(([x, z]) => Math.hypot(x - frames[0].position[0], z - frames[0].position[2]) < 825),
+      )
+      .map(({ line, width }) => ({ line, width })),
+    timeOffsetS: start / speed,
+    route,
+    city: city?.id,
+    coastal: !!(city?.ocean || city?.land?.length || onBridge),
+    center: city?.center || [lat, lon],
+    frames,
+    // Chase camera history stays in this section's own map projection.
+    approach: Array.from({ length: Math.min(28, Math.floor(start * 4)) + 1 }, (_, i) => {
+      const p = profile.pose(start - 0.25 * (Math.min(28, Math.floor(start * 4)) - i))
+      return [p.x, p.y + 1.64, p.z]
+    }),
+    startM: start,
+    endM: end,
+    hour,
+    fps,
+    fov: view.camera.fov,
+    materials,
+    meshes,
+    byteLength,
+    surveyCredits: world.surveyCredits,
+    sources: [
+      ...(route.attribution || []),
+      ...(city?.sources || []),
+      ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
+    ],
+    signs: signs.filter((s) => s.at >= start - 80 && s.at <= end + 350),
+  }
+}

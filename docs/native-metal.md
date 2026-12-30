@@ -1,0 +1,89 @@
+# Native driving on Apple Silicon
+
+[Watch the narrated San Francisco drive](metal-san-francisco.mp4). The 27.7-second shot runs continuously from Geary Street onto Powell Street at 1920 × 1080. It uses an accelerated sunset and the bundled Kokoro history guide.
+
+![Geary Street with the native driving controls](metal-hud.jpg)
+
+## Start from the planner
+
+Install Node 22.14 or later for arm64 and Google Chrome. Run the following in the repository directory.
+
+```sh
+npm ci
+npm run native:install
+npm run native:prewarm
+npm run build
+npm start
+```
+
+The installer downloads [Godot 4.8 stable](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable), verifies the pinned SHA-256 digest and extracts it to the local project cache. An absolute `BYWAY_GODOT` executable path can select a separate installation. The optional prewarm command prepares the first 900 m of the San Francisco to Oakland drive. Preparing a new route can take tens of seconds. Keep the browser tab open for the guide and road ambience.
+
+Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=metal), choose **Godot · Metal** under **Road view** and press **Start drive**. A native window opens. The car follows the route automatically. Any connected route from the planner can use this mode. A recorded clip or a Gaussian reconstruction keeps its own trajectory and viewer. Choose [Interactive 3D](http://127.0.0.1:5173/?drive=sf-oakland&view=3d) to stay in the browser.
+
+| Control | Action |
+| --- | --- |
+| Space | Pause or resume |
+| C | Switch between driver and chase cameras |
+| Drag, then release | Look around and ease back to center |
+| R | Recenter immediately |
+| Left and right | Seek two seconds within the current section |
+| Up and down | Change playback speed from ¼× to 3× |
+| Escape or End drive in the browser | Close the drive |
+
+The on-screen time bar covers the current 300 m section. The browser shows progress along the full route and plays narration according to actual road distance. Select History, Food, Economy or Off before launch. Configure an authorized ElevenLabs voice in the local environment and select it in Settings to use that provider. The default uses Kokoro. The standalone command below launches a silent window.
+
+```sh
+npm run native -- --from "San Francisco, CA" --to "Oakland, CA" --hour 16.45 --cycle 48
+npm run native -- --from "35.681236, 139.767125" --to "35.65858, 139.74543" --camera driver
+```
+
+## Rendering and coverage
+
+Chrome prepares mapped geometry, texture files, traffic and camera positions in a local coordinate system. Godot renders the meshes directly with Forward+ on Metal. The native renderer uses scanned asphalt and stone, material normals, reflective glass, interior parallax, moving vegetation, shadows, screen-space reflections and indirect lighting, volumetric fog and temporal antialiasing. A changing equinox sun follows latitude. Street lamps use the positions of the modeled light fixtures. Headlights illuminate the road in both camera views.
+
+The planner and native scene builder resolve the endpoints with the same OSRM provider. Native sections share one route. The car follows a smoothed lane path, slows before bends and picks up speed after them. The native session builds up to two sections ahead. Preparing the next area can cause a pause, especially at high playback speeds or on a slow connection. Geometry, traffic and lighting can still change visibly where sections meet. The optional 480 MiB scenery cache only retains the first three sections of bundled routes. It excludes custom addresses and expires after seven days.
+
+The models reconstruct whatever the source data describes. Real-world accuracy varies by place. Distant skylines, industrial lots, inferred facades and pedestrians can look simplified. The app uses tagged businesses and available storefront photos. Most lettering and mounting geometry are reconstructed. Advertising artwork is illustrative. The buildings and traffic in this demo are a simulation. See the [map, signage and asset sources](../README.md#data-coverage-and-limits).
+
+| Browser Ultra | Godot Forward+ on Metal |
+| --- | --- |
+| ![Browser chase camera at 18 m](browser-geary.jpg) | ![Native chase camera at 18 m](../public/metal-sf.jpg) |
+
+Both views follow the same San Francisco route at approximately 18 m in damp afternoon conditions. The cameras and traffic planners differ. The native camera excludes a van that loses clearance in the upcoming turn.
+
+![Powell Street at night](metal-night.jpg)
+![Mapped I-80 destinations from the driver camera](metal-highway.jpg)
+![Illustrative advertising in San Francisco](metal-billboards.jpg)
+![Driver camera near Mount Rainier](metal-rainier.jpg)
+
+## Measurements
+
+On an Apple M2 Pro, Godot reported Metal 4.0, Forward+ and Apple8. These two offscreen runs used a moving chase camera, the HUD, a 48× clock, damp pavement and 600 displayed frames after warmup in the first San Francisco section. They exclude section loading and video encoding. The two highest settings use the same lighting features.
+
+| Resolution | Average fps | 95th percentile frame time | Longest frame |
+| --- | ---: | ---: | ---: |
+| 1920 × 1080 | 39.3 | 31.2 ms | 84.5 ms |
+| 1600 × 900 | 49.8 | 25.9 ms | 43.5 ms |
+
+The 30 fps film uses an independent simulation clock. Capturing each frame can take longer than displaying it. No remote renderer is required.
+
+## Reproduce a shot
+
+The following exports one section, benchmarks it and captures a film. Film encoding requires FFmpeg and FFprobe with libx264 support. Use a new output directory for each clip.
+
+```sh
+npm run native:scene -- --preset sf-oakland --out .cache/native --start 0 --length 300 --speed 12 --hour 16.45
+.cache/godot/Godot.app/Contents/MacOS/Godot --position -6000,-6000 --rendering-driver metal --audio-driver Dummy --path native -- --scene="$PWD/.cache/native" --hour=16.45 --cycle=48 --damp=.8 --benchmark=600 --width=1920 --height=1080
+npm run native:film -- --scene .cache/native --out previews/metal/union-square --camera chase --hour 16.45 --cycle 400 --damp .8 --title "Union Square at dusk"
+BYWAY_CAMERA_DIR="$PWD/previews/metal" npm start
+```
+
+A single export covers up to 320 m. Use `--from` and `--to` or `--route-file` in place of `--preset` for another route. Interactive playback automatically advances through successive exports. The film tool writes a silent MP4, poster, per-frame geographic timeline and source information for **Explore drives**. The example in this repository also includes a separately mixed guide chapter and road noise.
+
+## Credits
+
+- Godot Engine contributors, Juan Linietsky and Ariel Manzur, [MIT license](../native/GODOT-LICENSE.txt). The engine downloads separately.
+- Greg Zaal and Jarod Guest, [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky), [Poly Haven CC0](https://polyhaven.com/license).
+- [Surface scans](../public/surface/PBR.md), [facades and room panoramas](../public/architecture/README.md) and [Mapzen terrain](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- [Car Concept](../public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, based on a design by Unity Fan, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified paint, lights, trim and animation. See [van artwork](../native/vehicles/LIVERY.md) and [campaign credits](../public/campaigns/credits.json).
+- [OpenCities](https://opencities.dev), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [OSRM](https://project-osrm.org/), [local survey credits](../public/cities/credits.html) and [storefront sources](../public/storefronts/credits.html). The San Francisco clip includes adapted photography credited in the MP4 and the storefront sources. Retain the corresponding licenses when redistributing.

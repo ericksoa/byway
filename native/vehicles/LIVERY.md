@@ -1,0 +1,7 @@
+# Delivery van graphics
+
+The six designs are illustrative. Byway selects a design from the simulated vehicle ID, so the same van keeps the same graphics during a drive and on replay. These placements imply no sponsorship or endorsement. Trademarks belong to their respective owners.
+
+Byway cropped, resized and composited the images, recolored selected wordmarks and masked the bottle silhouette. The atlas includes [Starbucks Frappuccino](https://commons.wikimedia.org/wiki/File:Starbucks_Frappuccino_(24564745748).jpg) by Push Doctor, 2017, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The remaining photographs are public domain or CC0 works by Chris Woodrich, Evan-Amos, Carol M Highsmith, Ralf Roletschek and Daniel Lobo. See [photo and logo credits](../../public/campaigns/credits.json) for each source, license and date.
+
+To regenerate the fitted mesh and atlas along with the other native fleet assets, run `node native/vehicles/bake.mjs` from the repository root after installing the project dependencies and Google Chrome. The script renders the same [van graphics](../../src/livery.js) and [campaigns](../../src/campaigns.js) as the browser version using the bundled photographs and marks. It places the six 1024 × 672 designs into three columns and two rows, with 16 pixels of edge padding around each design to prevent neighboring colors from bleeding into smaller mip levels.

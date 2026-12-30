@@ -1,3 +1,4 @@
+import { nativeSession } from './native.mjs'
 import { serveCamera, matchCamera } from './camera-library.mjs'
 import { roadsideFor, roadsideWindow } from './roadside.mjs'
 import { signsFor, signsWindow } from './signs.mjs'
@@ -9,6 +10,7 @@ import { routeBetween, searchPlaces } from './routes.mjs'
 import { getStories } from './stories.mjs'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
+const native = nativeSession()
 const port = Number(process.env.PORT || 5173)
 const dev = !process.argv.includes('--production')
 const { ELEVENLABS_API_KEY: apiKey, ELEVENLABS_VOICE_ID: voice } = process.env
@@ -59,9 +61,11 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     const ok = (body) => res.end(JSON.stringify(body))
-    if (req.url === '/api/config') return ok({ elevenLabs: narration.enabled })
+    if (req.url === '/api/config')
+      return ok({ elevenLabs: narration.enabled, nativeMetal: native.available })
     if (
       req.method !== 'POST' ||
+      (req.url.startsWith('/api/native/') && req.headers.origin !== 'http://' + host) ||
       req.headers['content-type'] !== 'application/json' ||
       (req.headers.origin && req.headers.origin !== 'http://' + host)
     )
@@ -74,6 +78,12 @@ const server = http.createServer(async (req, res) => {
     }
     const data = JSON.parse(body)
     switch (req.url) {
+      case '/api/native/start':
+        return ok(native.start(data))
+      case '/api/native/status':
+        return ok(native.status(data))
+      case '/api/native/stop':
+        return ok(await native.stop(data))
       case '/api/search':
         return ok(await searchPlaces(data.query))
       case '/api/roadside':
@@ -113,7 +123,7 @@ const server = http.createServer(async (req, res) => {
     }
   } catch (error) {
     if (res.headersSent) return res.destroy()
-    res.writeHead(400).end(JSON.stringify({ error: error.message }))
+    res.writeHead(error.statusCode || 400).end(JSON.stringify({ error: error.message }))
   }
 })
 const middleware = dev
@@ -132,3 +142,11 @@ const middleware = dev
     ).middlewares
   : serve
 server.listen(port, '127.0.0.1', () => console.log('Byway  http://127.0.0.1:' + port))
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, async () => {
+    server.close()
+    await native.close()
+    process.exit(0)
+  })
+}

@@ -193,7 +193,7 @@ const localDistance = (meters) =>
 function stats() {
   if (!route) return
   $('#dist').textContent = localDistance(route.distance)
-  const film = route.camera && $('#scenery').value !== 'simulation'
+  const film = route.camera && !['simulation', 'metal'].includes($('#scenery').value)
   if (film) {
     const clock = videoClock(route.camera, route.distance)
     const seconds = Math.round($('#scenery').value === 'scan' ? route.duration : clock.end - clock.start)
@@ -284,21 +284,36 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     const scene = presets[active]
     const background =
       scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
-    $('#sceneChoice').hidden = !route.camera
-    $('#scenery').querySelector('[value="neural"]').hidden = !route.camera?.neural
-    $('#scenery').querySelector('[value="scan"]').hidden = !route.camera?.scan
-    const view =
-      clip?.id === new URLSearchParams(location.search).get('drive') &&
-      new URLSearchParams(location.search).get('view')
-    $('#scenery').value =
-      !route.camera || view === '3d'
+    const { nativeMetal } = await config
+    if (id !== routeId) return
+    const select = $('#scenery')
+    // Captures have their own measured trajectory. Re-routing their two end
+    // points could silently substitute a different road in the native window.
+    const canLaunch = nativeMetal && !clip
+    $('#sceneChoice').hidden = !route.camera && !canLaunch
+    for (const [mode, available] of Object.entries({
+      capture: route.camera,
+      neural: route.camera?.neural,
+      scan: route.camera?.scan,
+      metal: canLaunch,
+    })) {
+      const option = select.querySelector('[value="' + mode + '"]')
+      option.hidden = option.disabled = !available
+    }
+    const view = linkedDrive === (clip?.id ?? route.preset) ? query.get('view') : null
+    select.value =
+      view === '3d'
         ? 'simulation'
-        : route.camera.scan && view !== 'capture' && view !== 'neural'
-          ? 'scan'
-          : route.camera.neural && view !== 'capture'
-            ? 'neural'
-            : 'capture'
-    $('#scenery').options[0].textContent =
+        : canLaunch && !['capture', 'neural', 'scan'].includes(view)
+          ? 'metal'
+          : !route.camera
+            ? 'simulation'
+            : route.camera.scan && view !== 'capture' && view !== 'neural'
+              ? 'scan'
+              : route.camera.neural && view !== 'capture'
+                ? 'neural'
+                : 'capture'
+    select.options[0].textContent =
       route.camera?.kind === 'rendered' ? 'Rendered film' : 'Recorded drive'
     $('#landscape').style.backgroundImage =
       'url("' +
@@ -306,18 +321,12 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
         ? clip.neural.root + '/' + clip.scan.slug + '/poster.jpg'
         : route.camera?.poster || '/' + background + '.webp') +
       '")'
+    $('#landscape').classList.toggle(
+      'nativeSF',
+      canLaunch && route.preset === 'sf-oakland' && !route.reverse,
+    )
     $('#sceneName').textContent = route.camera?.title || scene?.location || 'Custom drive'
-    $('.sceneMeta span').textContent = route.camera
-      ? $('#scenery').value === 'scan'
-        ? '3D Gaussians'
-        : $('#scenery').value === 'neural'
-          ? 'InstantNuRec'
-          : $('#scenery').value === 'simulation'
-            ? 'Interactive 3D'
-            : route.camera.kind === 'recorded'
-              ? 'Recorded'
-              : 'Rendered'
-      : 'Golden hour'
+    updateSceneLabel()
     $('#coords').textContent = coords(
       scene?.id === 'seattle-rainier'
         ? [-121.76, 46.85]
@@ -340,15 +349,17 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
 }
 function updateSceneLabel() {
   const label = {
+    metal: 'Godot · Metal',
     scan: '3D Gaussians',
     neural: 'InstantNuRec',
     simulation: 'Interactive 3D',
     capture: route.camera?.kind === 'recorded' ? 'Recorded' : 'Rendered',
   }
-  $('.sceneMeta span').textContent = route.camera ? label[$('#scenery').value] : 'Golden hour'
+  $('.sceneMeta span').textContent = label[$('#scenery').value]
+  $('#landscape').classList.toggle('metal', $('#scenery').value === 'metal')
 }
 $('#scenery').onchange = () => {
-  if (route?.camera) {
+  if (route) {
     updateSceneLabel()
     stats()
   }
@@ -835,6 +846,7 @@ $('#credit').onclick = () => {
   <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
+  <p>The native Mac drive uses <a href="https://godotengine.org/license/">Godot 4.8</a> with Metal. The browser runs the audio guide. Distance, route geometry and signs follow the same map sources.</p>
   <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
@@ -852,7 +864,9 @@ $('#settings').onclick = async () => {
   const { elevenLabs } = await config
   popup('Settings')
   content.append($('#prefs').content.cloneNode(true))
-  $('#setClock').textContent = formatClock(trip?.hour ?? prefs.hour ?? 16.75)
+  $('#setClock').textContent = formatClock(
+    trip?.hour ?? prefs.hour ?? ($('#scenery').value === 'metal' ? 16.45 : 16.75),
+  )
   $('#setClock').onclick = timeControls
   $('#units').value = prefs.metric ? 'km' : 'mi'
   $('#units').onchange = (e) => {
@@ -880,6 +894,18 @@ $('#settings').onclick = async () => {
   $('#voiceNote').textContent = elevenLabs
     ? 'ElevenLabs uses your configured voice. Each new chapter uses your ElevenLabs credits.'
     : 'Standard narration uses Kokoro. The first custom trip downloads a verified 92 MB model once, then synthesizes on this computer. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
+  const metal = $('#scenery').value === 'metal'
+  if (metal) {
+    for (const option of $('#camera').options)
+      if (+option.value > 1) option.hidden = option.disabled = true
+    const resolutions = {
+      6: 'Ultra · 1080p',
+      5: 'Cinematic · 900p',
+      4: 'Balanced · 810p',
+      0: 'Performance · 720p',
+    }
+    for (const option of $('#graphics').options) option.textContent = resolutions[option.value]
+  }
   $('#graphics').value = prefs.stage ?? 6
   $('#graphics').onchange = (e) => {
     prefs.stage = Number(e.target.value)
@@ -894,7 +920,7 @@ $('#settings').onclick = async () => {
   }
   const playback = !!trip?.playback
   for (const id of ['camera', 'pavement', 'setClock', 'graphics']) $('#' + id).disabled = playback
-  $('#camera').value = camera
+  $('#camera').value = metal && camera > 1 ? 1 : camera
   $('#camera').onchange = (e) => setCamera(Number(e.target.value))
 }
 function setCamera(n) {
@@ -942,15 +968,29 @@ $('#sound').onclick = () => {
   b.replaceChildren(icon(muted ? VolumeX : Volume2))
   audio.mute(muted)
 }
-const linkedDrive = new URLSearchParams(location.search).get('drive')
-libraryReady.then(() => {
+const query = new URLSearchParams(location.search)
+const linkedDrive = query.get('drive')
+Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   if (routeId || dirty || trip) return
+  const index = presets.findIndex((p) => p.id === linkedDrive)
+  if (index !== -1) return choose(index)
   const selected = linkedDrive
     ? [...cameraDrives, ...scans()].find((c) => c.id === linkedDrive)
-    : cameraDrives.find((c) => c.neural?.scans?.length) || cameraDrives.find((c) => c.neural)
+    : !nativeMetal &&
+      (cameraDrives.find((c) => c.neural?.scans?.length) || cameraDrives.find((c) => c.neural))
   if (selected) selectDrive(selected)
-  else choose(1)
+  else choose(nativeMetal ? 0 : 1)
 })
+
+function guideFor(route, track, topic) {
+  const preset = presets.find((p) => p.id === route.preset)
+  const n = Math.min(7, Math.max(2, Math.ceil(route.distance / 8500)))
+  const points = Array.from({ length: n }, (_, i) => {
+    const at = (i / (n - 1)) * 0.92
+    return { at, point: track.point(route.distance * at) }
+  })
+  return api('guide', { id: preset?.id, reverse: preset?.from === route.to.name, topic, points })
+}
 
 async function loadGuide() {
   const id = ++guideId
@@ -958,19 +998,8 @@ async function loadGuide() {
   audio.cancel()
   $('#story').hidden = true
   if (!trip || topic === 'off') return
-  const preset = presets[active]
-  const n = Math.min(7, Math.max(2, Math.ceil(route.distance / 8500)))
-  const points = Array.from({ length: n }, (_, i) => {
-    const at = (i / (n - 1)) * 0.92
-    return { at, point: trip.track.point(route.distance * at) }
-  })
   try {
-    const chapters = await api('guide', {
-      id: preset?.id,
-      reverse: preset?.from === route.to.name,
-      topic,
-      points,
-    })
+    const chapters = await guideFor(route, trip.track, topic)
     if (id !== guideId || !trip) return
     if (!chapters.length) {
       notice('No nearby guide entries available for this drive.')
@@ -1067,7 +1096,7 @@ function timeControls() {
       hud()
     }
   }
-  setHour(trip?.hour ?? prefs.hour ?? 16.75, false)
+  setHour(trip?.hour ?? prefs.hour ?? ($('#scenery').value === 'metal' ? 16.45 : 16.75), false)
   slider.oninput = () => setHour(+slider.value / 60)
   for (const [name, t] of [
     ['Dawn', 6.1],
@@ -1538,10 +1567,124 @@ function frame(t) {
   }
   trip.frame = requestAnimationFrame(frame)
 }
+async function launchMetal(drive) {
+  planning = true
+  audio.start()
+  audio.pause(true)
+  audio.volume(prefs.ambient ?? 40)
+  popup('Godot · Metal')
+  const state = el('strong', 'Preparing the road…')
+  state.setAttribute('role', 'status')
+  const bar = el('progress')
+  bar.setAttribute('aria-label', 'Route progress')
+  bar.max = drive.distance
+  const road = el('p', drive.from.name + ' → ' + drive.to.name)
+  const help = el('p', 'A separate window will open on your Mac. Keep this tab open for audio.')
+  const story = el('p', '')
+  const exit = btn('Cancel', () => modal.close(), 'go')
+  content.append(state, bar, road, help, story, exit)
+
+  let closed = false,
+    id,
+    timer,
+    chapters,
+    current
+  function stop() {
+    if (!id) return
+    fetch('/api/native/stop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+      keepalive: true,
+    }).catch(() => {})
+    id = null
+  }
+  function close() {
+    if (closed) return
+    closed = true
+    clearTimeout(timer)
+    planning = false
+    window.removeEventListener('pagehide', close)
+    audio.stop()
+    stop()
+  }
+  modal.addEventListener('close', close, { once: true })
+  window.addEventListener('pagehide', close)
+  function failed(error) {
+    if (closed) return
+    audio.stop()
+    stop()
+    state.textContent = 'Drive unavailable'
+    help.textContent = error.message
+    bar.hidden = true
+    exit.textContent = 'Back to route'
+  }
+  async function poll() {
+    try {
+      const status = await api('native/status', { id })
+      if (closed) return
+      if (status.state === 'error') throw Error(status.message)
+      if (status.state === 'done') return modal.close()
+      if (status.state !== 'preparing') {
+        const at = status.distanceM
+        const waiting = status.state === 'buffering'
+        state.textContent = waiting
+          ? 'Loading the next stretch…'
+          : status.paused
+            ? 'Paused'
+            : 'Driving · ' + status.rate + '×'
+        road.textContent =
+          roadAt(drive, at) + ' · ' + localDistance(at) + ' of ' + localDistance(drive.distance)
+        bar.value = at
+        help.textContent =
+          'In the drive window, press Space to pause, C to change camera and ↑ or ↓ to adjust speed. Keep this tab open for audio.'
+        exit.textContent = 'End drive'
+        audio.pause(waiting || status.paused)
+        const chapter = chapters?.findLast((c) => c.at <= at / drive.distance)
+        if (current !== chapter) {
+          current = chapter
+          story.textContent = chapter?.title || ''
+          audio.read(chapter, prefs.eleven)
+        }
+      }
+      timer = setTimeout(poll, 350)
+    } catch (error) {
+      failed(error)
+    }
+  }
+  try {
+    const job = await api('native/start', {
+      from: drive.from,
+      to: drive.to,
+      hour: prefs.hour ?? 16.45,
+      cycle: prefs.cycle ?? 48,
+      damp: prefs.moisture ?? 0.8,
+      camera: camera === 0 ? 'driver' : 'chase',
+      quality: prefs.stage ?? 6,
+      metric: !!prefs.metric,
+    })
+    id = job.id
+    if (closed) return stop()
+    if (topic !== 'off')
+      guideFor(drive, trackFor(drive), topic)
+        .then((rows) => {
+          chapters = rows
+          if (!rows.length) story.textContent = 'No nearby guide entries available.'
+        })
+        .catch(() => {
+          story.textContent = 'Audio guide unavailable.'
+        })
+    poll()
+  } catch (error) {
+    failed(error)
+  }
+}
+
 let signFace
 async function start() {
   if (dirty) return plan()
   if (!route || planning || trip) return
+  if ($('#scenery').value === 'metal') return launchMetal(route)
   planning = true
   const id = routeId
   audio.start()

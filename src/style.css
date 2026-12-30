@@ -1397,3 +1397,17 @@ dialog.lighting::backdrop {
   object-fit: contain;
   background: #0c1011;
 }
+#content progress {
+  display: block;
+  accent-color: var(--amber);
+  margin-top: 14px;
+  width: 100%;
+  height: 8px;
+}
+#content progress[hidden] {
+  display: none;
+}
+
+#landscape.nativeSF.metal {
+  background-image: url('/metal-sf.jpg') !important;
+}

@@ -440,6 +440,40 @@ export function roadRibbon({
     stops,
   })
   if (slots?.length) points.parking = slots
+  // Road intervals can be interrupted by junctions, parking tapers and
+  // nearby road arms. Build each connected sidewalk as one run so that
+  // its end faces can close against both the road and the lower DEM.
+  const sidewalks = [[], []]
+  function streetLamp(b, edge, side, crossing) {
+    if (
+      !crossing &&
+      b.d % 38 === 0 &&
+      (b.half >= 4 || side === 1) &&
+      clear(b, edge(b) + 0.62 * side, 0.26, 8)
+    ) {
+      const [x, y, z] = pos(b, edge(b) + 0.62 * side)
+      lights.push({ x, y, z, dx: b.dx, dz: b.dz, side, grade: b.grade })
+    }
+  }
+  function endFace(p, edge, side) {
+    const inner = edge(p),
+      lip = inner + 0.218 * side,
+      outer = inner + 2.65 * side
+    const h = curbHeight(p.d)
+    const face = (x, u, top, far) =>
+      curb.quad(
+        pos(p, x, top),
+        pos(p, u, far),
+        pos(p, u, -0.85),
+        pos(p, x, -0.85),
+        Math.abs(u - x) / 6,
+        1 / 6,
+        grey(0.49),
+      )
+    face(inner, inner + 0.024 * side, h - 0.024, h)
+    face(inner + 0.024 * side, lip, h, h)
+    face(lip, outer, h, 0.143)
+  }
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
@@ -484,6 +518,14 @@ export function roadRibbon({
       }
     }
     if (tunnel) strip(structure, left, right, 6.2, grey(0.14))
+    if (street) {
+      // Exposed shoulders at intersections otherwise have no thickness
+      // between the driving surface and the lower cross-street triangles.
+      for (const sign of [-1, 1]) {
+        const border = (p) => sign * (p.half + parkingWidth(slots, p.d, sign) - 0.004)
+        strip(curb, border, border, -0.002, grey(0.19), -0.85)
+      }
+    }
     if (junction && (!street || junction.sides.length !== 1)) continue
     // Index stripes relative to the driver's lane rather than always
     // recounting from the left edge. At a merge the surviving lane lines
@@ -568,13 +610,30 @@ export function roadRibbon({
       } else if (street) {
         if (!clear(a, line(2.65)(a)) || !clear(b, line(2.65)(b))) continue
 
+        const runs = sidewalks[Number(side > 0)]
+        const run = runs.at(-1)
+        if (!run || Math.abs(run.at(-1).b.d - a.d) > 0.0001) runs.push([])
+        runs.at(-1).push({ a, b, edge, line, crossing })
+      } else strip(walk, edge, line(0.58), 0, grey(0.41), -0.25)
+      if (b.freeway) streetLamp(b, edge, side, crossing)
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const run of sidewalks[Number(side > 0)]) {
+      const start = run[0].a,
+        end = run.at(-1).b
+      // Two curb returns need room for the 2.65m pavement plus a turn
+      // allowance at each end. Omit isolated fragments between openings.
+      if (end.d - start.d < 7 && start.d > first && end.d < last) continue
+      endFace(start, run[0].edge, side)
+      for (const { a, b, edge, line, crossing } of run) {
         const h = curbHeight(a.d),
           h2 = curbHeight(b.d)
         quad(a, b, curb, edge, edge, -0.17, grey(0.17), h - 0.024, 0, -0.17, h2 - 0.024)
         quad(a, b, curb, edge, line(0.024), h - 0.024, grey(0.35), h, 0, h2 - 0.024, h2)
         quad(a, b, walk, line(0.024), line(0.218), h, grey(0.94), h, 0, h2, h2)
         quad(a, b, walk, line(0.218), line(2.65), h, grey(0.74), 0.143, 0, h2, 0.143)
-        strip(curb, line(2.65), line(2.65), 0.143, grey(0.31), -0.85)
+        quad(a, b, curb, line(2.65), line(2.65), 0.143, grey(0.31), -0.85)
         if (b.d % 4 === 0) {
           const joint = sample(Math.max(b.d - 0.024, a.d))
           quad(joint, b, curb, edge, line(2.65), h2 + 0.002, grey(0.055), 0.145)
@@ -590,17 +649,9 @@ export function roadRibbon({
             quad(top, end, curb, line(-0.25), line(-0.03), 0.011, grey(0.008))
           }
         }
-      } else strip(walk, edge, line(0.58), 0, grey(0.41), -0.25)
-      if (
-        (street || b.freeway) &&
-        !crossing &&
-        b.d % 38 === 0 &&
-        (b.half >= 4 || side === 1) &&
-        clear(b, edge(b) + 0.62 * side, 0.26, 8)
-      ) {
-        const [x, y, z] = pos(b, edge(b) + 0.62 * side)
-        lights.push({ x, y, z, dx: b.dx, dz: b.dz, side, grade: b.grade })
+        streetLamp(b, edge, side, crossing)
       }
+      endFace(end, run.at(-1).edge, side)
     }
   }
   // Shade the existing vertices without adding a second, coplanar surface.

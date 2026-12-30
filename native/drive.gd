@@ -1,0 +1,478 @@
+extends Node3D
+## Byway's native game runs in metres with a fixed, route-relative clock.
+## Each adjacent section shares its last pose with the next section's first.
+const City = preload("res://scene_loader.gd")
+const Horizon = preload("res://horizon.gd")
+const Hud = preload("res://hud.gd")
+var fleet = preload("res://fleet.gd").new()
+var atmosphere = preload("res://atmosphere.gd").new()
+var walkers = preload("res://walkers.gd").new()
+var camera := Camera3D.new()
+var hud
+var active: Dictionary
+var scene: Dictionary
+var options: Dictionary = {}
+var assets := ""
+var stream := ""
+var section_index := 0
+var loader := Thread.new()
+var following: Dictionary = {}
+var position_s := 0.0
+var stopped := false
+var mode := "chase"
+var ready_to_play := false
+var fps := 30.0
+var speed := 1.0
+var capture_dir := ""
+var next_report := 0
+var orbit := Vector2.ZERO
+var dragging := false
+var wetness := .45
+var pending_label: Label
+var frame_count := 0
+var render_start := 0
+var last_frame_us := 0
+var frame_deltas := PackedInt64Array()
+var stations := PackedFloat64Array()
+var section_elapsed := 0.0
+var solar_hour := 16.45
+var clock_rate := 0.0
+
+
+func _ready():
+	for arg in OS.get_cmdline_user_args():
+		var values = arg.trim_prefix("--").split("=", true, 1)
+		options[values[0]] = values[1] if values.size() > 1 else true
+	var folder: String = options.get(
+		"scene", ProjectSettings.globalize_path("res://../.cache/native")
+	)
+	stream = options.get("stream", "")
+	if not FileAccess.file_exists(folder.path_join("scene.json")):
+		_fail("Use npm run native to prepare a drive or specify --scene=/absolute/path")
+		return
+	var api = RenderingServer.get_current_rendering_driver_name()
+	print(
+		"BYWAY renderer: ",
+		RenderingServer.get_current_rendering_method(),
+		" / ",
+		api,
+		" / ",
+		RenderingServer.get_video_adapter_name(),
+		" / ",
+		RenderingServer.get_video_adapter_api_version()
+	)
+	if OS.get_name() == "macOS" and api != "metal":
+		_fail("Byway needs --rendering-driver metal for this macOS project")
+		return
+	assets = ProjectSettings.globalize_path("res://").path_join("../public").simplify_path()
+	solar_hour = float(options.get("hour", 16.45))
+	clock_rate = clampf(float(options.get("cycle", 0)), 0., 720.)
+	var size = Vector2i(int(options.get("width", 1600)), int(options.get("height", 900)))
+	get_window().content_scale_size = size
+	get_window().size = size
+	get_viewport().use_taa = true
+	get_viewport().use_debanding = true
+	camera.near = .16
+	camera.far = 5200.
+	add_child(camera)
+	camera.current = true
+	mode = options.get("camera", "chase")
+	speed = clampf(float(options.get("rate", 1.)), .25, 3.)
+	capture_dir = options.get("output", "")
+	wetness = clampf(float(options.get("damp", .45)), 0, 1)
+	if capture_dir:
+		DirAccess.make_dir_recursive_absolute(capture_dir)
+	else:
+		pending_label = Label.new()
+		pending_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pending_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		pending_label.position.y = 24
+		pending_label.add_theme_font_size_override("font_size", 18)
+		pending_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+		add_child(pending_label)
+	var initial = _read_scene(folder)
+	if initial.is_empty():
+		_fail("Invalid drive scene")
+		return
+	atmosphere.install(self, initial.center[0], solar_hour, not options.has("fast"))
+	add_child(walkers)
+	add_child(fleet)
+	if not fleet.setup(assets):
+		_fail("Player model could not be loaded")
+		return
+	var first = _build_section(folder, initial)
+	if first.is_empty():
+		_fail("Could not build the first section")
+		return
+	_enter_section(first)
+	position_s = clampf(float(options.get("at", 0)), 0., scene.frames[-1].timeS)
+	_pose(position_s)
+	print(
+		"BYWAY ready: ",
+		scene.city,
+		"; ",
+		scene.meshes.size(),
+		" batches, ",
+		scene.frames.size(),
+		" poses"
+	)
+	if options.has("hud-still"):
+		for i in 36:
+			await RenderingServer.frame_post_draw
+		var frame = get_viewport().get_texture().get_image()
+		get_tree().quit(0 if frame.save_jpg(options["hud-still"], .97) == OK else 1)
+	elif capture_dir:
+		_capture()
+	else:
+		for i in 12:
+			await RenderingServer.frame_post_draw
+		ready_to_play = true
+		render_start = Time.get_ticks_usec()
+		last_frame_us = render_start
+
+
+func _fail(reason: String):
+	push_error(reason)
+	print("BYWAY_STATUS " + JSON.stringify({"state": "error", "message": reason}))
+	get_tree().quit(1)
+
+
+func _read_scene(folder: String) -> Dictionary:
+	var text = FileAccess.get_file_as_string(folder.path_join("scene.json"))
+	var chunk = JSON.parse_string(text)
+	if (
+		not chunk is Dictionary
+		or chunk.get("schema", "") != "byway.native.v1"
+		or chunk.frames.size() < 2
+	):
+		return {}
+	return chunk
+
+
+func _build_section(folder: String, chunk: Dictionary) -> Dictionary:
+	if chunk.is_empty():
+		return {}
+	var root := Node3D.new()
+	var city = City.new()
+	if not city.install(root, chunk, folder, assets, atmosphere.night, wetness):
+		root.free()
+		return {}
+	var horizon = Horizon.new()
+	horizon.install(root, chunk, folder, atmosphere.night)
+	return {"data": chunk, "root": root, "city": city, "horizon": horizon}
+
+
+func _prepare_section(folder: String) -> Dictionary:
+	return _build_section(folder, _read_scene(folder))
+
+
+func _enter_section(section: Dictionary):
+	if not active.is_empty():
+		section_elapsed += scene.frames[-1].timeS
+		remove_child(active.root)
+		active.root.queue_free()
+		section_index += 1
+	active = section
+	scene = section.data
+	add_child(section.root)
+	walkers.setup(scene, assets)
+	fps = scene.fps
+	stations.clear()
+	for pose in scene.frames:
+		stations.append(pose.distanceM)
+	position_s = 0
+	if not capture_dir and not options.has("no-hud"):
+		if hud:
+			remove_child(hud)
+			hud.queue_free()
+		hud = Hud.new()
+		add_child(hud)
+		hud.setup(scene, assets)
+		hud.toggle_pause.connect(_pause)
+		hud.toggle_camera.connect(_camera)
+		hud.exit_drive.connect(_exit_drive)
+		hud.seek_seconds.connect(_seek)
+		pending_label.move_to_front()
+	print(
+		"BYWAY_SECTION ",
+		section_index,
+		" ",
+		scene.frames[0].distanceM,
+		" ",
+		scene.frames[-1].distanceM
+	)
+
+
+func _vec(p) -> Vector3:
+	return Vector3(p[0], p[1], p[2])
+
+
+func _rot(q) -> Quaternion:
+	return Quaternion(q[0], q[1], q[2], q[3]).normalized()
+
+
+func _traffic(a: Array, b: Array, f: float) -> Array:
+	if f < .00001:
+		return a
+	var by_id = {}
+	for car in b:
+		by_id[car.id] = car
+	var list = []
+	for car in a:
+		var final = by_id.get(car.id)
+		if final == null:
+			list.append(car)
+			continue
+		var pose = car.duplicate()
+		for field in ["x", "y", "z", "pitch", "steer", "brake", "station", "opacity"]:
+			pose[field] = lerpf(car[field], final[field], f)
+		pose.yaw = lerp_angle(car.yaw, final.yaw, f)
+		list.append(pose)
+	return list
+
+
+func _pose(t: float):
+	var elapsed = section_elapsed + t
+	var hour = fposmod(solar_hour + elapsed * clock_rate / 3600., 24.)
+	if atmosphere.set_hour(scene.center[0], hour) or t == 0.:
+		active.horizon.set_night(atmosphere.night)
+		active.city.set_night(atmosphere.night)
+	var f = clampf(t * fps, 0., scene.frames.size() - 1.)
+	var i = mini(int(f), scene.frames.size() - 2)
+	var s = scene.frames[i]
+	var b = scene.frames[i + 1]
+	var alpha = f - i
+	var center = _vec(s.position).lerp(_vec(b.position), alpha)
+	var orient = _rot(s.quaternion).slerp(_rot(b.quaternion), alpha)
+	var forward = orient * Vector3.FORWARD
+	walkers.update(t)
+	fleet.update(_traffic(s.cars, b.cars, alpha), atmosphere.night, mode != "driver")
+	if mode == "chase":
+		var behind = 6.82 * cos(orbit.x)
+		var aim = lerpf(s.distanceM, b.distanceM, alpha) - behind
+		var k = clampi(stations.bsearch(aim) - 1, 0, stations.size() - 2)
+		var weight = clampf(inverse_lerp(stations[k], stations[k + 1], aim), 0., 1.)
+		var previous = _vec(scene.frames[k].position).lerp(
+			_vec(scene.frames[k + 1].position), weight
+		)
+		var pad = maxf(0., stations[0] - aim)
+		# Sample the previous metres in the same local coordinate frame
+		# when a section begins part way around a bend.
+		if pad > 0 and scene.has("approach") and scene.approach.size() > 1:
+			var history = scene.approach
+			var past = clampf(history.size() - 1 - pad / .25, 0., history.size() - 1.)
+			var m = mini(int(past), history.size() - 2)
+			previous = _vec(history[m]).lerp(_vec(history[m + 1]), past - m)
+			pad = maxf(0., pad - .25 * (history.size() - 1))
+		var lateral = (orient * Vector3.RIGHT) * sin(orbit.x) * 6.82
+		var p = previous - forward * pad + Vector3.UP * (.69 + orbit.y) + lateral
+		camera.position = p
+		camera.look_at(center - Vector3.UP * .90)
+		camera.rotation.x += .112
+		camera.fov = 53.
+	else:
+		camera.position = center
+		camera.quaternion = (
+			orient * Quaternion(Vector3.UP, orbit.x) * Quaternion(Vector3.RIGHT, -orbit.y * .18)
+		)
+		camera.fov = scene.fov
+	atmosphere.refresh(center)
+	active.horizon.update(camera.global_position, elapsed)
+	if active.city.leaves:
+		active.city.leaves.update(elapsed)
+	if hud:
+		hud.update(t, mode, stopped, speed)
+
+
+func _next_ready():
+	if (
+		stream.is_empty()
+		or not following.is_empty()
+		or scene.frames[-1].distanceM >= scene.route.distance - .05
+	):
+		return
+	if loader.is_started():
+		if not loader.is_alive():
+			following = loader.wait_to_finish()
+			if following.is_empty():
+				_fail("Failed to prepare the next road section")
+		return
+	var folder := stream.path_join(str(section_index + 1))
+	if FileAccess.file_exists(folder.path_join("READY")):
+		if loader.start(_prepare_section.bind(folder), Thread.PRIORITY_LOW) != OK:
+			_fail("Cannot start scene loading")
+
+
+func _process(delta):
+	if not ready_to_play:
+		return
+	_next_ready()
+	if not dragging and not stopped:
+		orbit = orbit.lerp(Vector2.ZERO, 1. - exp(-4. * delta))
+	var previous = position_s
+	if not stopped:
+		position_s = minf(scene.frames[-1].timeS, position_s + minf(delta, .1) * speed)
+	var buffering = false
+	if position_s >= scene.frames[-1].timeS and not stopped:
+		if not following.is_empty():
+			_enter_section(following)
+			following = {}
+		elif stream and scene.frames[-1].distanceM < scene.route.distance - .05:
+			if FileAccess.file_exists(stream.path_join("error.txt")):
+				_fail("The next section was unavailable")
+				return
+			buffering = true
+		else:
+			stopped = true
+			_report("done")
+			if stream:
+				_exit_drive()
+				return
+	if pending_label:
+		pending_label.text = (
+			"Loading the next stretch…"
+			if buffering
+			else ("Destination reached" if stopped and position_s >= scene.frames[-1].timeS else "")
+		)
+	if previous != position_s or not stopped:
+		_pose(position_s)
+	frame_count += 1
+	var now = Time.get_ticks_msec()
+	if now >= next_report:
+		_report("buffering" if buffering else "driving")
+		next_report = now + 200
+	if options.has("benchmark"):
+		var now_us = Time.get_ticks_usec()
+		frame_deltas.append(now_us - last_frame_us)
+		last_frame_us = now_us
+		if frame_count >= int(options.benchmark):
+			frame_deltas.sort()
+			print(
+				"BYWAY_BENCH ",
+				frame_count,
+				" frames, ",
+				1000000. * frame_count / maxi(1, now_us - render_start),
+				" fps, p95 ",
+				frame_deltas[int(.95 * (frame_count - 1))] / 1000.,
+				" ms, worst ",
+				frame_deltas[-1] / 1000.,
+				" ms, at ",
+				position_s,
+				" seconds, paused ",
+				stopped,
+				", buffering ",
+				buffering
+			)
+			_exit_drive()
+
+
+func _report(state: String):
+	if not stream:
+		return
+	var f = position_s * fps
+	var k = clampi(int(f), 0, stations.size() - 2)
+	var distance = lerpf(stations[k], stations[k + 1], clampf(f - k, 0., 1.))
+	print(
+		(
+			"BYWAY_STATUS "
+			+ JSON.stringify(
+				{
+					"state": state,
+					"paused": stopped,
+					"distanceM": distance,
+					"rate": speed,
+					"index": section_index
+				}
+			)
+		)
+	)
+
+
+func _exit_drive():
+	get_tree().quit()
+
+
+func _exit_tree():
+	if loader.is_started():
+		var pending = loader.wait_to_finish()
+		if not pending.is_empty():
+			pending.root.free()
+	if not following.is_empty():
+		following.root.free()
+
+
+func _seek(t: float):
+	position_s = clampf(t, 0., scene.frames[-1].timeS)
+	_pose(position_s)
+
+
+func _pause():
+	if stopped and position_s >= scene.frames[-1].timeS:
+		position_s = 0
+	stopped = not stopped
+	_pose(position_s)
+
+
+func _camera():
+	mode = "driver" if mode == "chase" else "chase"
+	orbit = Vector2.ZERO
+	_pose(position_s)
+
+
+func _unhandled_input(event):
+	if not ready_to_play:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		dragging = event.pressed
+	if event is InputEventMouseMotion and dragging:
+		orbit.x = clampf(orbit.x - event.relative.x * .005, -.39, .39)
+		orbit.y = clampf(orbit.y + event.relative.y * .006, -.56, 1.8)
+		_pose(position_s)
+
+
+func _unhandled_key_input(event):
+	if not ready_to_play or not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_ESCAPE:
+			_exit_drive()
+		KEY_SPACE:
+			_pause()
+		KEY_C:
+			_camera()
+		KEY_RIGHT:
+			_seek(position_s + 2.)
+		KEY_LEFT:
+			_seek(position_s - 2.)
+		KEY_UP:
+			speed = minf(3., speed + .25)
+		KEY_DOWN:
+			speed = maxf(.25, speed - .25)
+		KEY_R:
+			orbit = Vector2.ZERO
+
+
+func _capture():
+	var sample_times = options.get("stills", "").split(",", false)
+	var total = int(options.get("frames", scene.frames.size() - 1))
+	if sample_times.size():
+		total = sample_times.size()
+	var warmup = int(options.get("warmup", 28))
+	var begin = Time.get_ticks_msec()
+	for i in total:
+		var t = float(sample_times[i]) if sample_times.size() else position_s + i / fps
+		_pose(t)
+		if not i or sample_times.size():
+			for j in warmup:
+				await RenderingServer.frame_post_draw
+			if i == 0:
+				begin = Time.get_ticks_msec()
+		await RenderingServer.frame_post_draw
+		var frame = get_viewport().get_texture().get_image()
+		if frame.save_jpg(capture_dir.path_join("%06d.jpg" % i), .97) != OK:
+			get_tree().quit(1)
+			return
+		if i % 30 == 0:
+			print("BYWAY frame ", i, " at ", t, " size ", frame.get_size())
+	print("BYWAY wrote ", total, " frames in ", (Time.get_ticks_msec() - begin) / 1000.0, " s")
+	get_tree().quit()

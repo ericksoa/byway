@@ -1,0 +1,67 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+uniform sampler2D base : source_color, filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D packed : filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D relief : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D emission_map : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform bool texture_on=false;
+uniform bool packed_on=false;
+uniform bool relief_on=false;
+uniform bool emit_on=false;
+uniform bool flip_y=false;
+uniform bool clamped=false;
+uniform bool glazing=false;
+uniform bool painted=false;
+uniform bool scatter=false;
+uniform vec2 tiling=vec2(1.);
+uniform vec2 shift=vec2(0.);
+uniform vec3 tint=vec3(1.);
+uniform vec3 emit=vec3(0.);
+uniform float gloss=0.8;
+uniform float metal=0.0;
+uniform float cutout=0.;
+varying vec3 world_point;
+void vertex(){
+ world_point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+void fragment(){
+ vec2 q=UV*tiling+shift;
+ if(flip_y){q.y=1.-q.y;}
+ if(clamped){q=clamp(q,vec2(.0004),vec2(.9996));}
+ vec4 photo=texture_on?texture(base,q):vec4(1.);
+ if(photo.a<cutout) discard;
+ ALBEDO=photo.rgb*tint*COLOR.rgb;
+ vec3 data=packed_on?texture(packed,q).rgb:vec3(1.);
+ ROUGHNESS=clamp(gloss*data.g,.07,1.);
+ METALLIC=metal*(packed_on?data.b:1.);
+ AO=mix(1.,data.r,.73);
+ EMISSION=emit*(emit_on?texture(emission_map,q).rgb:vec3(1.));
+ if(relief_on) {
+  // Construct the tangent frame from the actual projected texture footprint.
+  vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+  vec2 s=dFdx(q),t=dFdy(q);
+  vec3 n=normalize(NORMAL);
+  vec3 d0=cross(dy,n),d1=cross(n,dx);
+  vec3 tangent=d0*s.x+d1*t.x;
+  vec3 bitangent=d0*s.y+d1*t.y;
+  float len=inversesqrt(max(1e-13,max(dot(tangent,tangent),dot(bitangent,bitangent))));
+  vec3 fine=texture(relief,q).xyz*2.-1.;
+  fine.y=-fine.y;
+  NORMAL=normalize(n*max(.4,fine.z)+.72*len*(fine.x*tangent+fine.y*bitangent));
+ }
+ if(glazing) {
+  float window=1.-smoothstep(.25,.52,data.g);
+  ROUGHNESS=mix(ROUGHNESS,.14,window);
+  METALLIC=mix(METALLIC,.58,window);
+  ALBEDO*=1.-.42*window;
+ }
+ if(painted){
+  SPECULAR=.27;
+  ROUGHNESS=max(ROUGHNESS,.43);
+ }
+ if(scatter) {
+  vec3 ground=COLOR.rgb;
+  float green=smoothstep(.04,.25,ground.g-ground.r);
+  ALBEDO=mix(ALBEDO,ALBEDO*vec3(.61,1.04,.47),green);
+ }
+}
