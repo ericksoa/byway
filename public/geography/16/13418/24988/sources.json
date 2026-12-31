@@ -7,12 +7,12 @@
     "license": "CC BY-SA 4.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:2022-09-10_12_02_25_Tabor_Opera_House_in_Leadville,_Lake_County,_Colorado.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/2022-09-10_12_02_25_Tabor_Opera_House_in_Leadville%2C_Lake_County%2C_Colorado.jpg/1280px-2022-09-10_12_02_25_Tabor_Opera_House_in_Leadville%2C_Lake_County%2C_Colorado.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/2022-09-10_12_02_25_Tabor_Opera_House_in_Leadville%2C_Lake_County%2C_Colorado.jpg/3840px-2022-09-10_12_02_25_Tabor_Opera_House_in_Leadville%2C_Lake_County%2C_Colorado.jpg",
     "size": [
-      1280,
-      960
+      3840,
+      2880
     ],
-    "sha256": "df3f010381ae7f507868f8f12503b2c1d89ca109cecf4b7e4b8d213cc6e1cba5"
+    "sha256": "e7cbe36dc187e0c55f57e42e782b3a877977be2a8c19bedf535de2fd21ddc1b8"
   },
   "tabor-opera-house": {
     "file": "tabor-opera-house.jpg",
@@ -22,12 +22,12 @@
     "license": "CC BY-SA 4.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Tabor_Opera_House.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Tabor_Opera_House.jpg/1280px-Tabor_Opera_House.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/9/97/Tabor_Opera_House.jpg",
     "size": [
-      1280,
-      1707
+      3024,
+      4032
     ],
-    "sha256": "daf5f5d467d561a6d6b77ffc521f32509c069f89242251a820b0c958df5eb79e"
+    "sha256": "dda18824117e0f614d9dd47facea5b87567afdf5026dd1982cb738279b6ae7ac"
   },
   "silver-dollar": {
     "file": "silver-dollar.jpg",
@@ -37,12 +37,12 @@
     "license": "CC BY-SA 4.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Silver_dollar_saloon_2023.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Silver_dollar_saloon_2023.jpg/1280px-Silver_dollar_saloon_2023.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Silver_dollar_saloon_2023.jpg/3840px-Silver_dollar_saloon_2023.jpg",
     "size": [
-      1280,
-      853
+      3840,
+      2560
     ],
-    "sha256": "51d3c855a7ee9cb9ec1cb37865e5e2ee2d8a16074b314771d3145729032aecf8"
+    "sha256": "51c42392fad55e74a40f326f2d5ea3f00b85c589e717496695b903dceaece972"
   },
   "hyman": {
     "file": "hyman.jpg",
@@ -52,12 +52,12 @@
     "license": "CC BY-SA 4.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Leadville,_Harrison_Ave,_Opera_House.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Leadville%2C_Harrison_Ave%2C_Opera_House.jpg/1280px-Leadville%2C_Harrison_Ave%2C_Opera_House.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Leadville%2C_Harrison_Ave%2C_Opera_House.jpg",
     "size": [
-      1280,
-      960
+      2592,
+      1944
     ],
-    "sha256": "f1cd4e270f8e799341bdfda7517f52af53698977eac430ca88f3181668dc6577"
+    "sha256": "33e5be239f9474397d6920522e68a9b90fe70d52969f86b2c58e82a68debbc2c"
   },
   "breene": {
     "file": "breene.jpg",
@@ -67,12 +67,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Breene-Block.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Breene-Block.jpg/1280px-Breene-Block.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Breene-Block.jpg",
     "size": [
-      1280,
-      1039
+      3790,
+      3077
     ],
-    "sha256": "bdd4ff076d747e02055907cdb6a4ca515bb7739403771d75371e289e73ff9d1e"
+    "sha256": "d1a0406a249fc37e8a8a677906154492aed11a846319f4c3549dff5b8d618e0b"
   },
   "western-hardware": {
     "file": "western-hardware.jpg",
@@ -82,12 +82,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Western-Hardware.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Western-Hardware.jpg/1280px-Western-Hardware.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Western-Hardware.jpg",
     "size": [
-      1280,
-      1698
+      3238,
+      4296
     ],
-    "sha256": "5327f2d98c5e64c1e731ba337fa519e8afd6c20337f342a1adf5fffe1e544818"
+    "sha256": "e6415621c6b251f3681f55e70e5d2af8bea13cef6ab8b14833867e8d9bea13f6"
   },
   "american-national-bank": {
     "file": "american-national-bank.jpg",
@@ -97,12 +97,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:American-Nat.-Bank.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/American-Nat.-Bank.jpg/1280px-American-Nat.-Bank.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/2/25/American-Nat.-Bank.jpg",
     "size": [
-      1280,
-      1920
+      3456,
+      5184
     ],
-    "sha256": "384172ea1caa3d28c099853d2fe4824960ce4634a0f9943c53afe8fd113b961a"
+    "sha256": "c908804d563be0837baab100ce4ec90d82e5e6d1c47dbb23e712578b7f0ab03e"
   },
   "iron-building": {
     "file": "iron-building.jpg",
@@ -118,5 +118,35 @@
       877
     ],
     "sha256": "254bad1954cef2659ce807649116ec73af5ed93695a9816cff362fb1dfde7610"
+  },
+  "harrison-shops": {
+    "file": "harrison-shops.jpg",
+    "title": "Silver-Saloon.jpg",
+    "author": "Steven C. Price",
+    "date": "7 August 2015",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Silver-Saloon.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Silver-Saloon.jpg/3840px-Silver-Saloon.jpg",
+    "size": [
+      3840,
+      2692
+    ],
+    "sha256": "85940bc050052f78bf74665d203ecccae6cf62eb79803e0a404c6a9bcae67afb"
+  },
+  "quincy-block": {
+    "file": "quincy-block.jpg",
+    "title": "2022-09-10 11 59 33 View west along U.S. Route 24 (Harrison Avenue) at Fourth Street in Leadville, Lake County, Colorado.jpg",
+    "author": "Famartin",
+    "date": "10 September 2022, 11:59:33",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:2022-09-10_11_59_33_View_west_along_U.S._Route_24_(Harrison_Avenue)_at_Fourth_Street_in_Leadville,_Lake_County,_Colorado.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/2022-09-10_11_59_33_View_west_along_U.S._Route_24_%28Harrison_Avenue%29_at_Fourth_Street_in_Leadville%2C_Lake_County%2C_Colorado.jpg/3840px-2022-09-10_11_59_33_View_west_along_U.S._Route_24_%28Harrison_Avenue%29_at_Fourth_Street_in_Leadville%2C_Lake_County%2C_Colorado.jpg",
+    "size": [
+      3840,
+      2880
+    ],
+    "sha256": "dff392ae18088737a0293b0d7f2219f053f34a64d421f06d7689ee2ce77f3f8e"
   }
 }
