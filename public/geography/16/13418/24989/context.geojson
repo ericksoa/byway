@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","area":"leadville","sources":{"osm":{"name":"© OpenStreetMap contributors","license":"ODbL 1.0","url":"https://www.openstreetmap.org/copyright","retrieved":"2026-12-31T21:17:20Z"}},"features":[{"type":"Feature","id":"n5967149586","geometry":{"type":"Point","coordinates":[-106.290511,39.2445409]},"properties":{"source":"osm","kind":"hydrant"}}]}
