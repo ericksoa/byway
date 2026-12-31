@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w260282398",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4002605,
+              37.7917221
+            ],
+            [
+              -122.4002229,
+              37.7917266
+            ],
+            [
+              -122.4001523,
+              37.7913602
+            ],
+            [
+              -122.4001903,
+              37.7913556
+            ],
+            [
+              -122.4002124,
+              37.7914711
+            ],
+            [
+              -122.4002605,
+              37.7917221
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260282398,
+        "area": "San Francisco, California",
+        "name": "Heineman Building",
+        "address": "130 Bush Street",
+        "levels": 10,
+        "height": 34,
+        "wallColor": "#c9c2b6",
+        "trimColor": "#997852",
+        "heightSource": "estimate",
+        "levelSource": "OSM",
+        "asOf": "2026-12-31T18:49:35Z",
+        "observations": [
+          {
+            "id": "heineman",
+            "source": "heineman",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4001903,
+                37.7913556
+              ],
+              [
+                -122.4001523,
+                37.7913602
+              ]
+            ],
+            "quad": [
+              [
+                392,
+                147
+              ],
+              [
+                625,
+                85
+              ],
+              [
+                649,
+                1519
+              ],
+              [
+                322,
+                1519
+              ]
+            ],
+            "role": "front",
+            "entry": "Blue marquee above lobby.",
+            "notes": "Narrow vertical bay with dark glass and gold spandrels. Height estimated from ten mapped levels. Lower portion of photo cut above parked vehicles.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/260282398"
+            ],
+            "shape": "bay"
+          }
+        ]
+      }
+    }
+  ]
+}
