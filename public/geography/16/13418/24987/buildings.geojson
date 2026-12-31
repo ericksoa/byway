@@ -1,0 +1,453 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w132154087",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2923772,
+              39.2506578
+            ],
+            [
+              -106.2923595,
+              39.2506112
+            ],
+            [
+              -106.2923218,
+              39.250512
+            ],
+            [
+              -106.2920153,
+              39.2505818
+            ],
+            [
+              -106.2920706,
+              39.2507276
+            ],
+            [
+              -106.2923772,
+              39.2506578
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132154087,
+        "area": "Leadville, Colorado",
+        "name": "Leadville City Hall",
+        "address": "800 Harrison Avenue",
+        "levels": 2,
+        "height": 12.5,
+        "wallColor": "#993e30",
+        "trimColor": "#c7b29e",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "city-hall",
+            "source": "city-hall",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2923772,
+                39.2506578
+              ],
+              [
+                -106.2923218,
+                39.250512
+              ]
+            ],
+            "quad": [
+              [
+                140,
+                365
+              ],
+              [
+                1047,
+                301
+              ],
+              [
+                1062,
+                1082
+              ],
+              [
+                122,
+                1075
+              ]
+            ],
+            "role": "front",
+            "cap": "Steep slate hip roof above an overhanging dentilled cornice, one central dormer toward street",
+            "entry": "Cream gabled vestibule at left. Raised basement with pale stone belt.",
+            "notes": "The two upper stories have three window groups each. A bench, recycling bins and one streetlamp remain at the foot of the wall. Add the roof above this quad, not in place of a floor.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132154087",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w477130831",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2928389,
+              39.2497845
+            ],
+            [
+              -106.2927435,
+              39.2495333
+            ],
+            [
+              -106.2924058,
+              39.2496101
+            ],
+            [
+              -106.2925012,
+              39.2498614
+            ],
+            [
+              -106.2928389,
+              39.2497845
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130831,
+        "area": "Leadville, Colorado",
+        "name": "Tabor Grand Hotel building",
+        "address": "Northwest corner of Harrison Avenue and West 7th Street",
+        "levels": 4,
+        "height": 17.9,
+        "wallColor": "#933f34",
+        "trimColor": "#e1c797",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "tabor-grand",
+            "source": "tabor-grand",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2924058,
+                39.2496101
+              ],
+              [
+                -106.2925012,
+                39.2498614
+              ]
+            ],
+            "quad": [
+              [
+                259,
+                117
+              ],
+              [
+                1201,
+                385
+              ],
+              [
+                1200,
+                800
+              ],
+              [
+                241,
+                827
+              ]
+            ],
+            "role": "front",
+            "cap": "Pale mansard with dormers, decorative iron cresting and a higher left corner pavilion",
+            "entry": "Multiple shop doors behind a deep brown and cream frame.",
+            "notes": "Large red block opposite Delaware Hotel. All four levels including the mansard are in this quad. The raised corner pavilion is cropped at the top. The bottom is cropped near the pedestrians. The local walking tour and district list disagree about the number, so the street corner identifies it.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/477130831",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w477130838",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2921307,
+              39.2498585
+            ],
+            [
+              -106.2921812,
+              39.2499872
+            ],
+            [
+              -106.2918787,
+              39.25006
+            ],
+            [
+              -106.2918242,
+              39.2499232
+            ],
+            [
+              -106.2921307,
+              39.2498585
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130838,
+        "area": "Leadville, Colorado",
+        "name": "The Rock Hut and Firehouse General Store",
+        "address": "Harrison Avenue immediately north of the Delaware Hotel",
+        "levels": 2,
+        "height": 10.2,
+        "wallColor": "#a54c3b",
+        "trimColor": "#e0c7a8",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "rock-hut-firehouse",
+            "source": "seventh-east",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2921812,
+                39.2499872
+              ],
+              [
+                -106.2921307,
+                39.2498585
+              ]
+            ],
+            "quad": [
+              [
+                60,
+                438
+              ],
+              [
+                446,
+                419
+              ],
+              [
+                431,
+                731
+              ],
+              [
+                43,
+                745
+              ]
+            ],
+            "role": "front",
+            "cap": "Two narrow false fronts with independent parapets",
+            "entry": "Two shop bays, Rock Hut on the left and Firehouse at right with a red canopy.",
+            "notes": "One OSM frontage covers two stores. A single continuous quad preserves their real order in the shot. Lower doors cropped above a parked car. 2017 photograph. Separate POIs verify both storefronts.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/477130838",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.openstreetmap.org/node/12552368969",
+              "https://www.openstreetmap.org/node/12552368970"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w477130849",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2916054,
+              39.2499694
+            ],
+            [
+              -106.2915623,
+              39.2498465
+            ],
+            [
+              -106.2920793,
+              39.2497376
+            ],
+            [
+              -106.2921307,
+              39.2498585
+            ],
+            [
+              -106.2918242,
+              39.2499232
+            ],
+            [
+              -106.2916054,
+              39.2499694
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130849,
+        "area": "Leadville, Colorado",
+        "name": "Delaware Hotel",
+        "address": "700 Harrison Avenue",
+        "levels": 3,
+        "height": 13.7,
+        "wallColor": "#926055",
+        "trimColor": "#ede1ce",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "delaware",
+            "source": "seventh-east",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2921307,
+                39.2498585
+              ],
+              [
+                -106.2920793,
+                39.2497376
+              ]
+            ],
+            "quad": [
+              [
+                480,
+                220
+              ],
+              [
+                967,
+                128
+              ],
+              [
+                984,
+                744
+              ],
+              [
+                445,
+                741
+              ]
+            ],
+            "role": "front",
+            "cap": "Painted cream cornice and low reddish mansard rising at the right corner",
+            "entry": "Main door on clipped Seventh Street corner to the right, with striped dark green awnings along Harrison.",
+            "notes": "Four paired windows per upper floor, with pale lintels. Only the primary flat street panel is projected. OSM simplifies the entrance chamfer into the southwest corner. Cropped at parked car roofline. The projecting sign and lamp remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/477130849",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://delawarehotel.com/",
+              "https://www.loc.gov/pictures/item/2011632982/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w480819308",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2926916,
+              39.251405
+            ],
+            [
+              -106.2924703,
+              39.2514569
+            ],
+            [
+              -106.2924248,
+              39.2513406
+            ],
+            [
+              -106.2926461,
+              39.2512887
+            ],
+            [
+              -106.2926916,
+              39.251405
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480819308,
+        "area": "Leadville, Colorado",
+        "name": "Leadville Heritage Museum",
+        "address": "102 East 9th Street",
+        "levels": 2,
+        "height": 9.2,
+        "wallColor": "#94583b",
+        "trimColor": "#dfd2bf",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "heritage-museum",
+            "source": "heritage-museum",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2926461,
+                39.2512887
+              ],
+              [
+                -106.2924248,
+                39.2513406
+              ]
+            ],
+            "quad": [
+              [
+                108,
+                296
+              ],
+              [
+                1214,
+                377
+              ],
+              [
+                1240,
+                831
+              ],
+              [
+                75,
+                848
+              ]
+            ],
+            "role": "south",
+            "cap": "Low hipped shingle roof with small central dormer",
+            "entry": "Central recessed entrance under a small flat porch. Arched ground floor windows to either side.",
+            "notes": "CC0 south elevation, visible facing the driver from the northeast corner as Harrison reaches Ninth. The Heritage Museum and Carnegie lettering faces East Ninth, not Harrison. This wall starts just beyond the northbound route endpoint.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/480819308",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

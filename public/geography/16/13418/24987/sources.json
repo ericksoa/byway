@@ -1,0 +1,62 @@
+{
+  "seventh-east": {
+    "file": "seventh-east.jpg",
+    "title": "Leadville, Harrison Ave (corner with East 7th St.).jpg",
+    "author": "Pimlico27",
+    "date": "August 2017",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Leadville,_Harrison_Ave_(corner_with_East_7th_St.).jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Leadville%2C_Harrison_Ave_%28corner_with_East_7th_St.%29.jpg/1280px-Leadville%2C_Harrison_Ave_%28corner_with_East_7th_St.%29.jpg",
+    "size": [
+      1280,
+      960
+    ],
+    "sha256": "d060f756c4842d71dbc6d7928d95a0582168d22b3d5c3b83d5a344669de378c4"
+  },
+  "tabor-grand": {
+    "file": "tabor-grand.jpg",
+    "title": "Tabor-Hotel.jpg",
+    "author": "Steven C. Price",
+    "date": "7 August 2015",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Tabor-Hotel.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Tabor-Hotel.jpg/1280px-Tabor-Hotel.jpg",
+    "size": [
+      1280,
+      937
+    ],
+    "sha256": "45fbf8821e480fb25132f15e058269ce1e8653c0b90c80ca965986778e32daad"
+  },
+  "city-hall": {
+    "file": "city-hall.jpg",
+    "title": "City-Hall.jpg",
+    "author": "Steven C. Price",
+    "date": "7 August 2015",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:City-Hall.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/City-Hall.jpg/1280px-City-Hall.jpg",
+    "size": [
+      1280,
+      1116
+    ],
+    "sha256": "07a8ebd2f3b22c373ca7e02b3f69142d428b8c1bc859c6715ebd9b2c3eeddaaa"
+  },
+  "heritage-museum": {
+    "file": "heritage-museum.jpg",
+    "title": "Leadville Heritage Museum.jpeg",
+    "author": "Ntsimp",
+    "date": "20 June 2018",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Leadville_Heritage_Museum.jpeg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Leadville_Heritage_Museum.jpeg/1280px-Leadville_Heritage_Museum.jpeg",
+    "size": [
+      1280,
+      960
+    ],
+    "sha256": "14e8c8806348bc8b3153ecc26877ae348f2eb56707750542549ab203e1ed8a9e"
+  }
+}
