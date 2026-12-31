@@ -1,0 +1,827 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w132158143",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2912582,
+              39.2479579
+            ],
+            [
+              -106.2910373,
+              39.2480082
+            ],
+            [
+              -106.2909817,
+              39.2478618
+            ],
+            [
+              -106.2908324,
+              39.2478958
+            ],
+            [
+              -106.2909165,
+              39.2481171
+            ],
+            [
+              -106.2914521,
+              39.2479951
+            ],
+            [
+              -106.2914236,
+              39.2479202
+            ],
+            [
+              -106.2912582,
+              39.2479579
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158143,
+        "area": "Leadville, Colorado",
+        "name": "American National Bank building",
+        "address": "460 Harrison Avenue",
+        "levels": 3,
+        "height": 14.3,
+        "wallColor": "#994732",
+        "trimColor": "#b0785b",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "american-national-bank",
+            "source": "american-national-bank",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2914521,
+                39.2479951
+              ],
+              [
+                -106.2914236,
+                39.2479202
+              ]
+            ],
+            "quad": [
+              [
+                590,
+                663
+              ],
+              [
+                1205,
+                679
+              ],
+              [
+                1192,
+                1732
+              ],
+              [
+                591,
+                1735
+              ]
+            ],
+            "role": "front",
+            "cap": "Domed corner turret above a dentilled red brick parapet",
+            "entry": "Left corner stone arch with recessed wood double door, broad window to right.",
+            "notes": "Three arched windows plus two on the rounded corner. The left third of this quad flattens a curved face onto the rectangular OSM outline. Streetlamp near the entrance. The walking tour reports 25 by 110 feet with a 17 foot tower. OSM includes rear extensions so the mapped front edge is somewhat wider than 25 ft.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158143",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.loc.gov/pictures/item/2017885346/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158149",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2921194,
+              39.2476606
+            ],
+            [
+              -106.2920895,
+              39.2475815
+            ],
+            [
+              -106.2916508,
+              39.2476808
+            ],
+            [
+              -106.2916551,
+              39.2476922
+            ],
+            [
+              -106.2916727,
+              39.2477388
+            ],
+            [
+              -106.2916913,
+              39.2477467
+            ],
+            [
+              -106.2917077,
+              39.2477538
+            ],
+            [
+              -106.2921194,
+              39.2476606
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158149,
+        "area": "Leadville, Colorado",
+        "name": "Western Hardware",
+        "address": "431 Harrison Avenue",
+        "levels": 2,
+        "height": 11.6,
+        "wallColor": "#cb8d6b",
+        "trimColor": "#3a796f",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "western-hardware",
+            "source": "western-hardware",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2916508,
+                39.2476808
+              ],
+              [
+                -106.2916727,
+                39.2477388
+              ]
+            ],
+            "quad": [
+              [
+                122,
+                325
+              ],
+              [
+                773,
+                236
+              ],
+              [
+                769,
+                1451
+              ],
+              [
+                116,
+                1455
+              ]
+            ],
+            "role": "front",
+            "cap": "Tall teal cornice with paired scroll brackets",
+            "entry": "Chamfered entrance to the right. Two display bays with teal cast-iron pilasters.",
+            "notes": "Four sash windows on the principal facade above the antique mall. The suspended Antique Mall sign and a streetlamp are visible. The smaller blank doorway left of the shop is not the main entrance.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158149",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          },
+          {
+            "id": "western-hardware-entry",
+            "source": "western-hardware",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2916727,
+                39.2477388
+              ],
+              [
+                -106.2917077,
+                39.2477538
+              ]
+            ],
+            "quad": [
+              [
+                783,
+                237
+              ],
+              [
+                1022,
+                292
+              ],
+              [
+                1011,
+                1277
+              ],
+              [
+                781,
+                1281
+              ]
+            ],
+            "role": "chamfer",
+            "cap": "Teal cornice around cut corner",
+            "entry": "Tall transom above corner door.",
+            "notes": "Use only on the chamfer. Lower part of the door omitted to exclude two people crossing in front.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158149",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158152",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2909996,
+              39.2471565
+            ],
+            [
+              -106.2910041,
+              39.2471693
+            ],
+            [
+              -106.2909065,
+              39.2471898
+            ],
+            [
+              -106.2908819,
+              39.2471199
+            ],
+            [
+              -106.2907836,
+              39.2471406
+            ],
+            [
+              -106.2908352,
+              39.2472874
+            ],
+            [
+              -106.291137,
+              39.2472238
+            ],
+            [
+              -106.2911448,
+              39.2472088
+            ],
+            [
+              -106.2911524,
+              39.2471941
+            ],
+            [
+              -106.291133,
+              39.2471386
+            ],
+            [
+              -106.2911296,
+              39.2471291
+            ],
+            [
+              -106.2909996,
+              39.2471565
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158152,
+        "area": "Leadville, Colorado",
+        "name": "Breene Block and Scarlet Tavern",
+        "address": "326 Harrison Avenue",
+        "levels": 3,
+        "height": 13.8,
+        "wallColor": "#ad4f43",
+        "trimColor": "#d2b580",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "breene",
+            "source": "breene",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2911524,
+                39.2471941
+              ],
+              [
+                -106.2911296,
+                39.2471291
+              ]
+            ],
+            "quad": [
+              [
+                900,
+                57
+              ],
+              [
+                1207,
+                156
+              ],
+              [
+                1200,
+                939
+              ],
+              [
+                902,
+                936
+              ]
+            ],
+            "role": "front",
+            "cap": "Projecting tan bracketed cornice over flat parapet",
+            "entry": "Door on the clipped corner at the left of the frontage, facing Fourth Street and Harrison.",
+            "notes": "Three narrow sash windows per upper floor over cream paint and tavern glazing. White sign and lamp in storefront. Front wall is the right-facing short plane in this image. Do not stretch the long Fourth Street elevation onto Harrison.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158152",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.openstreetmap.org/node/8417459644"
+            ]
+          },
+          {
+            "id": "breene-entry",
+            "source": "breene",
+            "use": "texture",
+            "wall": [
+              [
+                -106.291137,
+                39.2472238
+              ],
+              [
+                -106.2911524,
+                39.2471941
+              ]
+            ],
+            "quad": [
+              [
+                730,
+                63
+              ],
+              [
+                891,
+                56
+              ],
+              [
+                887,
+                853
+              ],
+              [
+                708,
+                853
+              ]
+            ],
+            "role": "chamfer",
+            "cap": "Tan bracketed cornice",
+            "entry": "Central doorway with a 326 address lintel.",
+            "notes": "Use only on the short diagonal face. The quad finishes above three pedestrians, omitting the door base.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158152",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.openstreetmap.org/node/8417459644"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158160",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2910011,
+              39.2467783
+            ],
+            [
+              -106.2909865,
+              39.2467382
+            ],
+            [
+              -106.2909716,
+              39.2466973
+            ],
+            [
+              -106.2909567,
+              39.2466564
+            ],
+            [
+              -106.2909416,
+              39.2466147
+            ],
+            [
+              -106.2904176,
+              39.246729
+            ],
+            [
+              -106.2904771,
+              39.2468926
+            ],
+            [
+              -106.2906189,
+              39.2468616
+            ],
+            [
+              -106.2910011,
+              39.2467783
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158160,
+        "area": "Leadville, Colorado",
+        "name": "Tabor Opera House",
+        "address": "308 Harrison Avenue",
+        "levels": 3,
+        "height": 16,
+        "wallColor": "#a44732",
+        "trimColor": "#e4d4b9",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "tabor-opera-south",
+            "source": "tabor-opera-south",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2909416,
+                39.2466147
+              ],
+              [
+                -106.2904176,
+                39.246729
+              ]
+            ],
+            "quad": [
+              [
+                448,
+                126
+              ],
+              [
+                1108,
+                465
+              ],
+              [
+                1139,
+                732
+              ],
+              [
+                421,
+                803
+              ]
+            ],
+            "role": "south",
+            "cap": "Flat parapet with brick chimneys",
+            "entry": "Secondary service doors on the right half. Main entrance on Harrison.",
+            "notes": "Broad exposed side wall visible on the northbound approach. Faded painted advertisements near the street end. The far end is foreshortened. A lamp, chain and the edge of a pedestrian are in the source. Do not put this shot on the front.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158160",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://taboroperahouse.org/"
+            ]
+          },
+          {
+            "id": "tabor-opera-house",
+            "source": "tabor-opera-house",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2910011,
+                39.2467783
+              ],
+              [
+                -106.2909416,
+                39.2466147
+              ]
+            ],
+            "quad": [
+              [
+                278,
+                363
+              ],
+              [
+                1095,
+                609
+              ],
+              [
+                1164,
+                1469
+              ],
+              [
+                220,
+                1470
+              ]
+            ],
+            "role": "front",
+            "cap": "Flat parapet with a bracketed cream cornice and shallow central triangular pediment",
+            "entry": "Recessed center doors beneath a short green balcony. Dark columns flank the storefronts.",
+            "notes": "Seven arched bays with doubled center opening and the name in white capitals on red brick. Quad stops above the foreground vehicle, clipping the lowest meter of doors. A small streetlamp remains near the lower right. Historic view from 2018 before rehabilitation.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/132158160",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://taboroperahouse.org/",
+              "https://www.loc.gov/pictures/item/2017885495/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w304373442",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2917269,
+              39.2465837
+            ],
+            [
+              -106.2917531,
+              39.2466574
+            ],
+            [
+              -106.2913096,
+              39.246752
+            ],
+            [
+              -106.2912834,
+              39.2466783
+            ],
+            [
+              -106.2915769,
+              39.2466157
+            ],
+            [
+              -106.2917269,
+              39.2465837
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 304373442,
+        "area": "Leadville, Colorado",
+        "name": "Silver Dollar Saloon",
+        "address": "315 Harrison Avenue",
+        "levels": 2,
+        "height": 11.4,
+        "wallColor": "#4b3428",
+        "trimColor": "#aa4b37",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "silver-dollar",
+            "source": "silver-dollar",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2912834,
+                39.2466783
+              ],
+              [
+                -106.2913096,
+                39.246752
+              ]
+            ],
+            "quad": [
+              [
+                434,
+                42
+              ],
+              [
+                891,
+                55
+              ],
+              [
+                901,
+                694
+              ],
+              [
+                435,
+                697
+              ]
+            ],
+            "role": "front",
+            "cap": "Tall timber false front with green and red bracketed cornice",
+            "entry": "Dark entry right of center beneath the full-width timber porch.",
+            "notes": "Gothic lettering over four windows, separate 1879 band, wagon wheels, striped red wood trim and flag. The awning projects beyond the facade plane, with the far right of the porch cropped. The painted date is a sign detail, not evidence of a founding date.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/304373442",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.openstreetmap.org/node/8417506459",
+              "https://legendarysilverdollarsaloon.com/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w319511155",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2917255,
+              39.2487702
+            ],
+            [
+              -106.2916825,
+              39.2486454
+            ],
+            [
+              -106.2911705,
+              39.2487512
+            ],
+            [
+              -106.2912135,
+              39.248876
+            ],
+            [
+              -106.2917255,
+              39.2487702
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 319511155,
+        "area": "Leadville, Colorado",
+        "name": "Iron Building",
+        "address": "518 Harrison Avenue",
+        "levels": 2,
+        "height": 10.4,
+        "wallColor": "#a55142",
+        "trimColor": "#dfccbc",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "iron-building",
+            "source": "iron-building",
+            "use": "reference",
+            "wall": [
+              [
+                -106.2917255,
+                39.2487702
+              ],
+              [
+                -106.2916825,
+                39.2486454
+              ]
+            ],
+            "quad": [
+              [
+                494,
+                138
+              ],
+              [
+                1240,
+                239
+              ],
+              [
+                1246,
+                721
+              ],
+              [
+                499,
+                734
+              ]
+            ],
+            "role": "front",
+            "cap": "Flat cream cornice with two triangular pediments and turned finials",
+            "entry": "Book Mine door on the cut left corner. Two shop entrances face the street.",
+            "notes": "Reference only unless the baked-in traffic-light head and signal arm can be masked. The crop avoids the pedestrians below. Fearnley and 1893 are on the northwest corner.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/319511155",
+              "https://leadville.com/historic-leadville-walking-tour/",
+              "https://www.openstreetmap.org/node/3259287418"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w906466863",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2910011,
+              39.2467783
+            ],
+            [
+              -106.2910041,
+              39.2467866
+            ],
+            [
+              -106.2910207,
+              39.2468323
+            ],
+            [
+              -106.2910403,
+              39.2468863
+            ],
+            [
+              -106.2906582,
+              39.2469696
+            ],
+            [
+              -106.2906189,
+              39.2468616
+            ],
+            [
+              -106.2910011,
+              39.2467783
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 906466863,
+        "area": "Leadville, Colorado",
+        "name": "Hyman Block",
+        "address": "316 Harrison Avenue",
+        "levels": 2,
+        "height": 10.1,
+        "wallColor": "#83665c",
+        "trimColor": "#d7bca0",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "hyman",
+            "source": "hyman",
+            "use": "texture",
+            "wall": [
+              [
+                -106.2910403,
+                39.2468863
+              ],
+              [
+                -106.2910011,
+                39.2467783
+              ]
+            ],
+            "quad": [
+              [
+                298,
+                441
+              ],
+              [
+                656,
+                521
+              ],
+              [
+                655,
+                814
+              ],
+              [
+                268,
+                830
+              ]
+            ],
+            "role": "front",
+            "cap": "Flat cornice with rectangular reliefs and a central name cap",
+            "entry": "Recessed pair of shop doors near the middle, framed by display windows.",
+            "notes": "Six narrow windows over the shop. Localized to the left building in the source showing both blocks. The crop omits the projecting name cap and the bottom of the doors to exclude a parked car. A hanging sign and a lamp remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/906466863",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
