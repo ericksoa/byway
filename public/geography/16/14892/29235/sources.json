@@ -1,0 +1,47 @@
+{
+  "san-pedro": {
+    "file": "san-pedro.jpg",
+    "title": "San Pedro Museo de Arte.jpg",
+    "author": "CarArtGar",
+    "date": "23 October 2026, 13:42:02",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:San_Pedro_Museo_de_Arte.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/San_Pedro_Museo_de_Arte.jpg/1280px-San_Pedro_Museo_de_Arte.jpg",
+    "size": [
+      1280,
+      639
+    ],
+    "sha256": "bee7f354fdd4665ff4bd8159c5cb4710e8f3e9210329a0be8f8f67c949563654"
+  },
+  "cuatro-oriente": {
+    "file": "cuatro-oriente.jpg",
+    "title": "Oficinas de la Secretaría de Salubridad y Asistencia.JPG",
+    "author": "Pakco2099",
+    "date": "30 September 2013, 07:59:33",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oficinas_de_la_Secretar%C3%ADa_de_Salubridad_y_Asistencia.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Oficinas_de_la_Secretar%C3%ADa_de_Salubridad_y_Asistencia.JPG/1280px-Oficinas_de_la_Secretar%C3%ADa_de_Salubridad_y_Asistencia.JPG",
+    "size": [
+      1280,
+      853
+    ],
+    "sha256": "56152eece170caeb45df7e33df332d304d2dfafb554e44c36f98359a5938871e"
+  },
+  "alfenique": {
+    "file": "alfenique.jpg",
+    "title": "2013-12-26 Puebla Casa de Alfenique anagoria.JPG",
+    "author": "Anagoria",
+    "date": "26 December 2013",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG/1280px-2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG",
+    "size": [
+      1280,
+      853
+    ],
+    "sha256": "916b3b51254bf2859caa06f4a39c1a221e0dec6d25fba03eed4359fbe953d242"
+  }
+}

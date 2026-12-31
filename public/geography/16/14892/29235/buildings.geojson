@@ -1,0 +1,401 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w159973359",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -98.1934126,
+              19.0438086
+            ],
+            [
+              -98.1932998,
+              19.0440079
+            ],
+            [
+              -98.1930971,
+              19.0439055
+            ],
+            [
+              -98.1932098,
+              19.0437062
+            ],
+            [
+              -98.1934126,
+              19.0438086
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 159973359,
+        "relation": 2141123,
+        "area": "Puebla, Mexico",
+        "name": "Museo Regional Casa de Alfeñique",
+        "address": "4 Oriente 416",
+        "levels": 3,
+        "height": 17.6,
+        "wallColor": "#9c4930",
+        "trimColor": "#fbf5e8",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:02:36Z",
+        "observations": [
+          {
+            "id": "alfenique",
+            "source": "alfenique",
+            "use": "texture",
+            "wall": [
+              [
+                -98.1934126,
+                19.0438086
+              ],
+              [
+                -98.1932098,
+                19.0437062
+              ]
+            ],
+            "quad": [
+              [
+                209,
+                438
+              ],
+              [
+                617,
+                168
+              ],
+              [
+                615,
+                697
+              ],
+              [
+                177,
+                721
+              ]
+            ],
+            "role": "front",
+            "cap": "Deep white scroll cornice and ornate raised corner finial",
+            "entry": "Studded central doors under a carved white cartouche facing 4 Oriente.",
+            "notes": "Four balcony openings on each upper floor and white stucco frames against red tile. Entrance is on the left panel of the source photograph. The photo quad ends above a passerby and retains an ornamental lamp. The OSM relation reports 20 m overall. Wall and finial split is approximate.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/159973359",
+              "https://www.openstreetmap.org/relation/2141123",
+              "https://museospuebla.puebla.gob.mx/museos/item/139-museo-regional-casa-del-alfenique",
+              "https://www.openstreetmap.org/node/11331567471",
+              "https://commons.wikimedia.org/wiki/File:Vista_de_la_Casa_de_Alfe%C3%B1ique_(Puebla,_M%C3%A9xico)_01.JPG"
+            ]
+          },
+          {
+            "id": "alfenique-east",
+            "source": "alfenique",
+            "use": "texture",
+            "wall": [
+              [
+                -98.1932098,
+                19.0437062
+              ],
+              [
+                -98.1930971,
+                19.0439055
+              ]
+            ],
+            "quad": [
+              [
+                645,
+                153
+              ],
+              [
+                1233,
+                388
+              ],
+              [
+                1233,
+                734
+              ],
+              [
+                637,
+                765
+              ]
+            ],
+            "role": "east",
+            "cap": "White scrollwork over red and white tile",
+            "entry": "Barred windows with a stone plinth under wrought iron balconies. Door is on 4 Oriente.",
+            "notes": "Right-hand panel in the same 2013 photograph. Corner street names identify both sides. Crop excludes most sidewalk objects and a green car, but includes a black lamp and a parking sign.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/159973359",
+              "https://www.openstreetmap.org/relation/2141123",
+              "https://museospuebla.puebla.gob.mx/museos/item/139-museo-regional-casa-del-alfenique",
+              "https://www.openstreetmap.org/node/11331567471",
+              "https://commons.wikimedia.org/wiki/File:Vista_de_la_Casa_de_Alfe%C3%B1ique_(Puebla,_M%C3%A9xico)_01.JPG"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w418870598",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -98.1951668,
+              19.043807
+            ],
+            [
+              -98.1954873,
+              19.0439746
+            ],
+            [
+              -98.1955266,
+              19.0439075
+            ],
+            [
+              -98.1956607,
+              19.0439777
+            ],
+            [
+              -98.1956418,
+              19.04401
+            ],
+            [
+              -98.1956797,
+              19.0440299
+            ],
+            [
+              -98.1956395,
+              19.0440986
+            ],
+            [
+              -98.1955884,
+              19.0441857
+            ],
+            [
+              -98.1955295,
+              19.0442864
+            ],
+            [
+              -98.1957392,
+              19.0443961
+            ],
+            [
+              -98.1957013,
+              19.0444609
+            ],
+            [
+              -98.1955128,
+              19.0447828
+            ],
+            [
+              -98.1948106,
+              19.0444155
+            ],
+            [
+              -98.19492458399999,
+              19.04422078
+            ],
+            [
+              -98.1951668,
+              19.043807
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 418870598,
+        "area": "Puebla, Mexico",
+        "name": "San Pedro Museo de Arte",
+        "address": "4 Norte 203",
+        "levels": 2,
+        "height": 11.7,
+        "wallColor": "#944e3a",
+        "trimColor": "#efe8dd",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:02:36Z",
+        "observations": [
+          {
+            "id": "san-pedro",
+            "source": "san-pedro",
+            "use": "texture",
+            "wall": [
+              [
+                -98.19492458,
+                19.04422078
+              ],
+              [
+                -98.1948106,
+                19.0444155
+              ]
+            ],
+            "wallFraction": [
+              0.68,
+              1
+            ],
+            "quad": [
+              [
+                754,
+                27
+              ],
+              [
+                1151,
+                224
+              ],
+              [
+                1171,
+                494
+              ],
+              [
+                757,
+                474
+              ]
+            ],
+            "role": "east",
+            "cap": "White stepped parapet over a herringbone brick wall",
+            "entry": "Former hospital frontage. Main visitor door lies farther down 4 Norte, outside this crop.",
+            "notes": "The eastern return faces Calle 4 Norte. The CC0 image covers the four bays nearest the corner, ending at the small balcony. Only the last part of the mapped wall is textured. The upper-left cornice and the vehicle-obscured lower masonry are omitted. The span of the bays is an estimate. Compare the rightmost bays in the second Commons view of the main door.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/418870598",
+              "https://museospuebla.puebla.gob.mx/museos/item/2-san-pedro-museo-de-arte",
+              "https://commons.wikimedia.org/wiki/File:San_Pedro_Museo_de_Arte,_Puebla.jpg"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527070648",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -98.1941033,
+              19.0445938
+            ],
+            [
+              -98.1940902,
+              19.0446165
+            ],
+            [
+              -98.1941107,
+              19.0446271
+            ],
+            [
+              -98.1940102,
+              19.0448008
+            ],
+            [
+              -98.1938396,
+              19.0447126
+            ],
+            [
+              -98.1936536,
+              19.0446168
+            ],
+            [
+              -98.1936938,
+              19.0445471
+            ],
+            [
+              -98.1937342,
+              19.0444764
+            ],
+            [
+              -98.1937693,
+              19.0444158
+            ],
+            [
+              -98.1938677,
+              19.0444666
+            ],
+            [
+              -98.194058,
+              19.0441379
+            ],
+            [
+              -98.1942959,
+              19.0442609
+            ],
+            [
+              -98.1941486,
+              19.0445153
+            ],
+            [
+              -98.1941033,
+              19.0445938
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527070648,
+        "relation": 7606480,
+        "placement": "inferred",
+        "area": "Puebla, Mexico",
+        "name": "Historic health offices, monument 03879",
+        "address": "4 Oriente 408",
+        "levels": 2,
+        "height": 11.6,
+        "wallColor": "#b96a4e",
+        "trimColor": "#f0e7d0",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:02:36Z",
+        "observations": [
+          {
+            "id": "cuatro-oriente",
+            "source": "cuatro-oriente",
+            "use": "reference",
+            "wall": [
+              [
+                -98.1942959,
+                19.0442609
+              ],
+              [
+                -98.194058,
+                19.0441379
+              ]
+            ],
+            "quad": [
+              [
+                263,
+                32
+              ],
+              [
+                1008,
+                345
+              ],
+              [
+                1020,
+                645
+              ],
+              [
+                259,
+                650
+              ]
+            ],
+            "role": "front",
+            "cap": "White balustrade over deep scalloped eaves with a raised central crest",
+            "entry": "Studded wooden door right of center below a continuous iron balcony.",
+            "notes": "Photo identification follows the monument record, visible 408 number in the second photo, and matching tiled pattern. Outer way placement is inferred by counting four even-numbered plots west of 416. The OSM way itself has no address. The coarse location attached to the heritage image differs from the street address and is not used as a pin. This identifies the historic office facade, not its current occupants. The quad is cropped above sidewalk vendors and retains a pole.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/527070648",
+              "https://www.openstreetmap.org/relation/7606480",
+              "https://commons.wikimedia.org/wiki/File:Antigua_casa_de_la_4_oriente_408,_en_Puebla,_M%C3%A9xico.JPG",
+              "https://heritage.toolforge.org/api/api.php?action=search&format=html&srcountry=mx&srid=03879",
+              "https://commons.wikimedia.org/wiki/Category:Casa_de_la_4_oriente_408,_Puebla"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
