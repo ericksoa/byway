@@ -27,8 +27,8 @@ vec3 apartment(vec3 p) {
  return fract((p.xxy+p.yxx)*p.zyx);
 }
 
-vec3 shopRoom(vec2 p) {
- return texture(rooms,vec2(p.x,1.-p.y)).rgb;
+vec3 roomTap(vec2 p,vec2 dx,vec2 dy) {
+ return textureGrad(rooms,vec2(p.x,1.-p.y),vec2(dx.x,-dx.y),vec2(dy.x,-dy.y)).rgb;
 }
 vec3 shopDisplay(vec2 p, vec2 sx, vec2 sy, float kind) {
  if(kind<3.5)return textureGrad(stores,p,sx,sy).rgb;
@@ -37,6 +37,27 @@ vec3 shopDisplay(vec2 p, vec2 sx, vec2 sy, float kind) {
 
 // Retail optics. Both renderers use the same ray in units of window height.
 // Only the display goods are cropped from the artwork, never a door or fascia.
+// The same suite always selects the same room. Different rows hold
+// dwellings, studios, lobbies, merchandise and dining rooms.
+float roomIndex(float kind, float suite) {
+ float slot=fract((suite+1.)*.61803399);
+ if(kind<.5) return floor(slot*6.);
+ if(kind<1.5) return 6.+floor(slot*3.);
+ if(kind<2.5) return 9.+floor(slot*3.);
+ if(kind==6.)return 14.;
+ if(kind==4.||(kind>=7.&&kind<=9.))return 15.+floor(slot*3.);
+ return 12.+floor(slot*2.);
+}
+vec3 roomView(vec2 angle, float tileIndex) {
+ vec2 cell=vec2(mod(tileIndex,3.),floor(tileIndex/3.));
+ vec2 uv=(cell+.5+vec2(fract(angle.x)-.5,clamp(angle.y,.0,1.)-.5)*(.95238095))/vec2(3.,6.);
+ // Correct the panorama seam before choosing the mip level.
+ vec2 dx=dFdx(angle),dy=dFdy(angle);
+ dx.x-=round(dx.x);
+ dy.x-=round(dy.x);
+ vec2 sizeUV=vec2(.95238095)/vec2(3.,6.);
+ return roomTap(uv,dx*sizeUV,dy*sizeUV);
+}
 vec4 displayCrop(float kind, bool alternate) {
  if(kind<.5) return alternate?vec4(824.,43.,1210.,275.):vec4(49.,43.,436.,275.);
  if(kind<1.5) return alternate?vec4(831.,404.,1177.,560.):vec4(86.,404.,461.,560.);
@@ -59,8 +80,7 @@ vec3 retailInterior(vec2 q, vec3 toEye, float suiteID, float kind, float aspect,
  vec2 back=(q-.5)*sizeM-ray*depth;
  vec3 dir=normalize(vec3(back,depth-.39));
  vec2 sphere=vec2(atan(dir.x,dir.z)*.15915494+key.y,.5+asin(clamp(dir.y,-1.,1.))*.31830989);
- sphere.y=(floor(4.*key.z)+clamp(sphere.y,.028,.972))*.25;
- vec3 room=shopRoom(sphere);
+ vec3 room=roomView(sphere,roomIndex(3.+kind,suiteID));
 
  // The near display sits between the glazing and the back of the room.
  // Compute derivatives before wrapping coordinates to keep the mip level
@@ -87,7 +107,9 @@ vec3 retailInterior(vec2 q, vec3 toEye, float suiteID, float kind, float aspect,
  lamp*=smoothstep(.41,.46,depth);
  vec3 warm=mix(vec3(1.,.61,.31),vec3(1.,.89,.74),key.x);
  float openAtNight=mix(.11,1.,step(.12,key.y));
- vec3 light=mix(room*.43,stock*1.25,.92*show)+warm*lamp*1.6;
+ float aisle=1.-step(.5,abs(floor(page.x)-floor(key.z*bays)));
+ float stocking=mix(.86,.26,aisle*step(1.5,bays));
+ vec3 light=mix(room*.64,stock*1.16,stocking*show)+warm*lamp*1.6;
  light*=mix(vec3(.81,.85,.89),warm*1.8*openAtNight,nightMix);
  float clearance=min(min(q.x,1.-q.x)*aspect,min(q.y,1.-q.y));
  float contact=smoothstep(.0,.08,clearance)*mix(.38,1.,smoothstep(.01,.22,depth));
@@ -128,9 +150,7 @@ void fragment(){
  float yaw=orientation*angle+seed+.032*(2.*choice.x-1.)*dir.x;
  pitch+=(furnishing.z-.5)*.135+(pitch-.5)*(.24*choice.z-.12);
 
- // Select from all four room interiors for street entrances, retaining
- // their selection as the sun sets rather than swapping a facade at dusk.
- float row=lobby?floor(furnishing.y*4.):floor(furnishing.y*2.);
+ float row=roomIndex(id.y,id.x);
  vec2 aa=min(fwidth(q),vec2(.16));
  float edge=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
  float frame=1.-smoothstep(.010,.019+aa.x,edge);
@@ -153,7 +173,7 @@ void fragment(){
  ROUGHNESS=mix(.081+.032*shade,.45,frame);
  METALLIC=mix(.68,.33,frame);
  SPECULAR=.89;
- vec3 interior=texture(rooms,vec2(yaw,1.-(row+clamp(pitch,.02,.98))*.25)).rgb;
+ vec3 interior=roomView(vec2(yaw,pitch),row);
  float visible=(1.-frame)*(1.-.91*max(blind,fabric))*(1.-.59*shade_edge);
  float daylight_gain=mix(.042,lobby?.33:.21,smoothstep(.14,.94,choice.x));
  vec3 day=interior*visible*daylight_gain*mix(vec3(.87,.94,1.),vec3(1.,.89,.77),furnishing.y);

@@ -30,24 +30,4 @@ async function run() {
 }
 await Promise.all([run(), run(), run(), run()])
 
-// One sampler for all four panoramas, two upstairs and two lobby variants.
-const rooms = ['blender_institute', 'poly_haven_studio', 'entrance_hall', 'st_fagans_interior']
-const inputs = await Promise.all(
-  rooms.map(async (name, i) => {
-    const info = await fetch('https://api.polyhaven.com/files/' + name)
-    if (!info.ok) throw Error('missing ' + name)
-    const { tonemapped } = await info.json()
-    const r = await fetch(tonemapped.url)
-    const bytes = Buffer.from(await r.arrayBuffer())
-    if (!r.ok || bytes.length !== tonemapped.size) throw Error('incomplete ' + name)
-    return {
-      input: await sharp(bytes).resize(2048, 1024).png().toBuffer(),
-      top: (3 - i) * 1024,
-      left: 0,
-    }
-  }),
-)
-await sharp({ create: { width: 2048, height: 4096, channels: 3, background: 'black' } })
-  .composite(inputs)
-  .webp({ quality: 89 })
-  .toFile(target + 'rooms.webp')
+await (await import('./interiors.mjs')).compileInteriors()

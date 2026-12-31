@@ -1,0 +1,187 @@
+{
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "assets": [
+    {
+      "id": "lythwood_lounge",
+      "use": "domestic",
+      "title": "Lythwood Lounge",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/lythwood_lounge",
+      "sha256": "14fb89bdaadfcc3f3974d1bad29656db0354bf7d96d72f69bc137d991d2fa119"
+    },
+    {
+      "id": "kiara_interior",
+      "use": "domestic",
+      "title": "Kiara Interior",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/kiara_interior",
+      "sha256": "9da7e2ecc283b21d98ae431eafe3ea8fee264a92d0821a7ae596bd1a901b6a09"
+    },
+    {
+      "id": "reading_room",
+      "use": "domestic",
+      "title": "Reading Room",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/reading_room",
+      "sha256": "878a79b90bac614f1785b031919db47e9f71cf1374fa6e860cab22266e5331b6"
+    },
+    {
+      "id": "hotel_room",
+      "use": "domestic",
+      "title": "Hotel Room",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/hotel_room",
+      "sha256": "361bbf703206f58255390e609c622cf45e9b373276a19b938f0ce04bc5208553"
+    },
+    {
+      "id": "wooden_lounge",
+      "use": "domestic",
+      "title": "Wooden Lounge",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/wooden_lounge",
+      "sha256": "b0286664d1a0780561a551bf6f571640654db67e30ea75efc6f7b2fc24d37acf"
+    },
+    {
+      "id": "lythwood_room",
+      "use": "domestic",
+      "title": "Lythwood Room",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/lythwood_room",
+      "sha256": "6c7a6f1e9aab94d7810e142dfbcb2eaf73aa57861462b41e743a184c4f6fd5d3"
+    },
+    {
+      "id": "poly_haven_studio",
+      "use": "studio",
+      "title": "Poly Haven Studio",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/poly_haven_studio",
+      "sha256": "82b99d2198bfa82ea38c3bea84db5c369cb75676303e7a6a8d3c4e7892d1e04f"
+    },
+    {
+      "id": "artist_workshop",
+      "use": "studio",
+      "title": "Artist Workshop",
+      "authors": [
+        "Oliksiy Yakovlyev"
+      ],
+      "url": "https://polyhaven.com/a/artist_workshop",
+      "sha256": "3d1a24d3255246fd53a3eeefca5b30dc0540c62406dd5be93ada1912557f61b1"
+    },
+    {
+      "id": "art_studio",
+      "use": "studio",
+      "title": "Art Studio",
+      "authors": [
+        "Oliksiy Yakovlyev"
+      ],
+      "url": "https://polyhaven.com/a/art_studio",
+      "sha256": "440a6f7440b1dad2f5a95e765e5d88a288631fe17429dfa368a1808aacfe8c57"
+    },
+    {
+      "id": "entrance_hall",
+      "use": "entrance",
+      "title": "Entrance Hall",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "url": "https://polyhaven.com/a/entrance_hall",
+      "sha256": "4cf8de63a3243a9a761c542db839924a408a4f5bbfe2ed4c9a829d8c760b48a4"
+    },
+    {
+      "id": "st_fagans_interior",
+      "use": "entrance",
+      "title": "St. Fagans Interior",
+      "authors": [
+        "Morgan Evans"
+      ],
+      "url": "https://polyhaven.com/a/st_fagans_interior",
+      "sha256": "73430b59f8eb62c9e7930dbfae8c48fe29b09c205e4984f1199869c691f454a3"
+    },
+    {
+      "id": "cinema_lobby",
+      "use": "entrance",
+      "title": "Cinema Lobby",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "url": "https://polyhaven.com/a/cinema_lobby",
+      "sha256": "24ae8a8c67125784f53bd9c97dd0745c2fc28b6db6488abc918e190b807abb6b"
+    },
+    {
+      "id": "gear_store",
+      "use": "displays",
+      "title": "Gear Store",
+      "authors": [
+        "Dimitrios Savva",
+        "Jarod Guest"
+      ],
+      "url": "https://polyhaven.com/a/gear_store",
+      "sha256": "e761adb6c840f5719f844c8588dbd86c7d9ac9893e72825eb7905f7272f94a21"
+    },
+    {
+      "id": "decor_shop",
+      "use": "displays",
+      "title": "Decor Shop",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "url": "https://polyhaven.com/a/decor_shop",
+      "sha256": "e89978b2e8dcc1304a425e3eaf350ed0a49a0c5bf1bf13231398ec3cb337fcb2"
+    },
+    {
+      "id": "phone_shop",
+      "use": "displays",
+      "title": "Phone Shop",
+      "authors": [
+        "Philip Modin"
+      ],
+      "url": "https://polyhaven.com/a/phone_shop",
+      "sha256": "c98c468a09bc8567e90a5153f1649ebbfc28e8932c51cbde9d7b28a8e66b39f3"
+    },
+    {
+      "id": "comfy_cafe",
+      "use": "dining",
+      "title": "Comfy Café",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "url": "https://polyhaven.com/a/comfy_cafe",
+      "sha256": "64e76bffd91e17c96c8f5211ff9f16f64f22c6ce95686304c07719410a8b45ef"
+    },
+    {
+      "id": "newman_cafeteria",
+      "use": "dining",
+      "title": "Newman Cafeteria",
+      "authors": [
+        "Savva Zakharov"
+      ],
+      "url": "https://polyhaven.com/a/newman_cafeteria",
+      "sha256": "8b9c50980e7d6ccd9f8e4d0b8187ca86bf2f4f049ff0ab35d7085469886a274f"
+    },
+    {
+      "id": "bush_restaurant",
+      "use": "dining",
+      "title": "Bush Restaurant",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "url": "https://polyhaven.com/a/bush_restaurant",
+      "sha256": "3c7d2071725715ce320c2777332cd011aa7a0bbfbca060c388782df589a02ec2"
+    }
+  ]
+}
