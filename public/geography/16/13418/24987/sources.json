@@ -7,12 +7,12 @@
     "license": "CC BY-SA 4.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Leadville,_Harrison_Ave_(corner_with_East_7th_St.).jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Leadville%2C_Harrison_Ave_%28corner_with_East_7th_St.%29.jpg/1280px-Leadville%2C_Harrison_Ave_%28corner_with_East_7th_St.%29.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Leadville%2C_Harrison_Ave_%28corner_with_East_7th_St.%29.jpg",
     "size": [
-      1280,
-      960
+      2592,
+      1944
     ],
-    "sha256": "d060f756c4842d71dbc6d7928d95a0582168d22b3d5c3b83d5a344669de378c4"
+    "sha256": "7c15a9af7881f0f453e11e9e731a408bd20d1eed63bbe57cf6bab913b8193ca0"
   },
   "tabor-grand": {
     "file": "tabor-grand.jpg",
@@ -22,12 +22,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Tabor-Hotel.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Tabor-Hotel.jpg/1280px-Tabor-Hotel.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Tabor-Hotel.jpg/3840px-Tabor-Hotel.jpg",
     "size": [
-      1280,
-      937
+      3840,
+      2811
     ],
-    "sha256": "45fbf8821e480fb25132f15e058269ce1e8653c0b90c80ca965986778e32daad"
+    "sha256": "0f96bb020c39dbc03130394b09a38747698b2712697816d27435f77cc275013f"
   },
   "city-hall": {
     "file": "city-hall.jpg",
@@ -37,12 +37,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:City-Hall.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/City-Hall.jpg/1280px-City-Hall.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/City-Hall.jpg/3840px-City-Hall.jpg",
     "size": [
-      1280,
-      1116
+      3840,
+      3348
     ],
-    "sha256": "07a8ebd2f3b22c373ca7e02b3f69142d428b8c1bc859c6715ebd9b2c3eeddaaa"
+    "sha256": "719ff8d39b7d5408ada375e32fd4756b9ae69ab51331860e01eb1b020b747de1"
   },
   "heritage-museum": {
     "file": "heritage-museum.jpg",
@@ -52,11 +52,11 @@
     "license": "CC0",
     "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Leadville_Heritage_Museum.jpeg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Leadville_Heritage_Museum.jpeg/1280px-Leadville_Heritage_Museum.jpeg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Leadville_Heritage_Museum.jpeg/3840px-Leadville_Heritage_Museum.jpeg",
     "size": [
-      1280,
-      960
+      3840,
+      2880
     ],
-    "sha256": "14e8c8806348bc8b3153ecc26877ae348f2eb56707750542549ab203e1ed8a9e"
+    "sha256": "d7e55c77709cf0c87b7d702c808865056fe7db057ab8bd265722ff5807c30151"
   }
 }
