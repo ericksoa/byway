@@ -235,7 +235,62 @@ const dark = '#465465',
   light = '#d8dad7',
   stone = '#aaaba6'
 
-function addSpans(steel, concrete, lamps) {
+// Test a pier footprint against the lower travel envelope and nearby
+// street centre lines. A bent can straddle several lanes at a flyover.
+function rampFootings(model, city) {
+  const world = (p) => p.clone().multiply(model.scale).add(model.position)
+  const firstRamp = first.line.map((a) => world(xyz(a))).map((p) => [p.x, p.z])
+  const mouth = world(xyz(east.line[0]))
+  const roads = [{ line: firstRamp, width: 20 }]
+  for (const deck of city?.bridges || []) {
+    const end = deck.line.at(-1)
+    if (deck.width > 10 && end && Math.hypot(end[0] - mouth.x, end[1] - mouth.z) < 1.2)
+      roads.push({ ...deck, width: deck.width + 8 })
+  }
+  for (const road of city?.roads || [])
+    if (road.line.some(([x, z]) => Math.abs(x - mouth.x) < 600 && Math.abs(z - mouth.z) < 620))
+      roads.push(road)
+  return (p) => {
+    const { x, z } = world(p)
+    for (const { line, width } of roads) {
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = line[i - 1],
+          u = line[i][0] - a,
+          v = line[i][1] - b
+        const t = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v || 1))
+        if ((x - a - t * u) ** 2 + (z - b - t * v) ** 2 < (width * 0.5 + 1.9) ** 2) return false
+      }
+    }
+    return true
+  }
+}
+
+// A connector model can end at a fork. Continue the broad slab along the
+// unique OpenCities deck sharing its endpoint, height and outgoing tangent.
+// The two surveys have different elevation datums. Ease their small offset
+// out along the first span, keeping the surveyed heights after that.
+function outletDeck(model, city, profile) {
+  const [end, prior] = profile.line.slice(-2).reverse().map(xyz)
+  const heading = end.clone().sub(prior).normalize()
+  const candidates = []
+  for (const { width, line } of city?.bridges || []) {
+    if (width < 11 || width > 22 || line.length < 2) continue
+    const local = ([x, z, y]) => new T.Vector3(x, y, z).sub(model.position).divide(model.scale)
+    const start = local(line[0])
+    if (Math.hypot(start.x - end.x, start.z - end.z) > 1.2 || Math.abs(start.y - end.y) > 2) continue
+    const lane = line.map(local)
+    if (lane[1].clone().sub(start).normalize().dot(heading) < 0.8) continue
+    let distance = 0
+    for (let i = 1; i < lane.length; i++) {
+      distance += Math.hypot(lane[i].x - lane[i - 1].x, lane[i].z - lane[i - 1].z)
+      lane[i].y += (end.y - start.y) * (1 - smooth(distance / 65))
+    }
+    if (distance > 45) candidates.push({ lane: lane.slice(1), half: width / 2 })
+  }
+  if (candidates.length === 1) return candidates[0]
+}
+
+function addSpans(steel, concrete, lamps, clear, outlet) {
   // Match both deck edges from the same cross section. The two directional
   // OSM carriageway centerlines differ by a few meters, even on stacked spans.
   function roadEdge(p, path, offset) {
@@ -310,7 +365,8 @@ function addSpans(steel, concrete, lamps) {
   }
   for (const path of [east, west, fremont]) {
     const lane = path.line.map(xyz)
-    const ramp = path === fremont
+    const split = lane.length
+    if (path === west && outlet) lane.push(...outlet.lane)
     let nextPost = 22,
       nextTie = 2,
       station = 0
@@ -320,9 +376,11 @@ function addSpans(steel, concrete, lamps) {
         b = lane[i],
         len = a.distanceTo(b)
       const point = frame(a, b)
-      const upper = path === west
+      const continuation = i >= split
+      const ramp = path === fremont || continuation
+      const upper = path === west && !continuation
       const stacked = a.x < -1790
-      const spanWidth = ramp ? 4.75 : stacked ? 10.1 : 11.5
+      const spanWidth = continuation ? outlet.half : ramp ? 4.75 : stacked ? 10.1 : 11.5
       const depth = ramp ? 1.35 : stacked ? 0.84 : 2.7
       const y = -0.28
       // Adjacent slabs meet along one bisector instead of leaving a changing
@@ -335,7 +393,7 @@ function addSpans(steel, concrete, lamps) {
       const endAt = (k, w, h) =>
         lane[k]
           .clone()
-          .addScaledVector(sideAt(k), w)
+          .addScaledVector(sideAt(k), continuation && k === split - 1 ? (w * 10.1) / spanWidth : w)
           .add(new T.Vector3(0, h, 0))
       const edge = (w, h) => [endAt(i - 1, w, h), endAt(i, w, h)]
       // Keep the traveled route's asphalt as the visible wearing surface.
@@ -347,7 +405,18 @@ function addSpans(steel, concrete, lamps) {
       for (const side of [-1, 1]) {
         const edgeWidth = side * spanWidth
         slab(edgeWidth, y, edgeWidth, y - depth, stacked ? grey : light)
-        if (ramp) continue
+        if (ramp) {
+          slab(edgeWidth, y, edgeWidth, 0.65, '#dcd9ce')
+          slab(edgeWidth, 0.65, edgeWidth - side * 0.26, 0.65, '#efebdf')
+          slab(edgeWidth - side * 0.26, 0.65, edgeWidth - side * 0.39, y, stone)
+          steel.beam(...edge(edgeWidth, 0.78), 0.13, 0.13, light)
+          steel.beam(...edge(edgeWidth, -1.45), 0.25, 0.22, '#e6e3db')
+          for (const w of [spanWidth * 0.24, spanWidth * 0.72]) {
+            steel.beam(...edge(side * w, -1.9), 0.22, 0.62, grey)
+            steel.beam(...edge(side * w, -2.21), 0.53, 0.09, light)
+          }
+          continue
+        }
         const sideOffset = side * 9.82
         slab(sideOffset, y, sideOffset, 0.57, stacked ? grey : light)
         slab(sideOffset, 0.57, sideOffset + side * 0.33, 0.57, '#e6e3d8')
@@ -355,6 +424,26 @@ function addSpans(steel, concrete, lamps) {
       }
       while (nextTie < station + len) {
         const t = (nextTie - station) / len
+        if (ramp) {
+          steel.beam(
+            point(t, 0.13 - spanWidth, -1.86),
+            point(t, spanWidth - 0.13, -1.86),
+            0.32,
+            0.43,
+            grey,
+          )
+          for (const side of [-1, 1]) {
+            const lens = point(t, side * 2.3, -2.13)
+            lamps.beam(lens, point(t, side * 2.3 + 1.04, -2.13), 0.27, 0.105, '#fff2d2')
+            steel.beam(
+              point(t, side * spanWidth, 0.55),
+              point(t, side * spanWidth, 1.02),
+              0.13,
+              0.14,
+              light,
+            )
+          }
+        }
         if (stacked && upper && a.x < -2040) {
           // Cross gates under the westbound deck and longitudinal girders
           // create depth and moving bands of shadow on the lower deck.
@@ -362,8 +451,15 @@ function addSpans(steel, concrete, lamps) {
           steel.beam(point(t, -10, -1.88), point(t, 10, -1.88), 0.67, 0.11, dark)
           if (Math.abs(a.x + 2080) > 145) {
             for (const side of [-1, 1]) {
-              const top = point(t, side * 10, -1.1)
-              const base = roadEdge(top, east, -side * 10.16)
+              const head = point(t, side * 10, -1.1)
+              const base = roadEdge(head, east, -side * 10.42)
+              // At a split, the upper centreline can be several metres
+              // off the lower one. Seat the column outside the lower lane
+              // and transfer the offset through a short overhead beam.
+              const shift = Math.hypot(head.x - base.x, head.z - base.z)
+              if (shift > 8) continue
+              const top = shift > 1 ? new T.Vector3(base.x, head.y, base.z) : head
+              if (top !== head) steel.beam(top, head, 0.6, 0.68, grey)
               const elbow = base.clone().lerp(top, 0.7)
               steel.beam(base, top, 0.4, 0.5, dark)
               steel.beam(elbow, point(t, side * 7.35, -1.5), 0.28, 0.32, grey)
@@ -395,10 +491,22 @@ function addSpans(steel, concrete, lamps) {
       while (nextPost < station + len) {
         const t = (nextPost - station) / len
         const inTunnel = a.x > -2165 && a.x < -1980
-        if (ramp) {
-          if (a.y > 13 && station > 125)
-            concrete.beam(point(t, 0, -1.4), point(t, 0, -a.y + 3), 1.65, 2.7, stone)
-        } else if (!inTunnel && (!stacked || upper)) {
+        if (ramp && a.y > 13) {
+          const foot = (side) => {
+            for (let w = 0; w <= 29; w += 1.5) if (clear(point(t, side * w, 0))) return side * w
+          }
+          const left = foot(-1),
+            right = foot(1)
+          if (left != null && right != null) {
+            const lo = Math.min(0.1 - spanWidth, left - 1.12),
+              hi = Math.max(spanWidth - 0.1, right + 1.12)
+            concrete.beam(point(t, lo, -2.63), point(t, hi, -2.63), 1.8, 0.98, '#d9d8d0')
+            for (const w of new Set([left, right])) {
+              concrete.beam(point(t, w, -2.67), point(t, w, -a.y + 3), 1.77, 2.12, stone)
+              concrete.beam(point(t, w, -3.56), point(t, w, -3.03), 2.25, 2.55, '#c7c5bd')
+            }
+          }
+        } else if (!ramp && !inTunnel && (!stacked || upper)) {
           for (const side of [-1, 1]) {
             const pole = point(t, side * 9.96, 8)
             steel.beam(point(t, side * 9.96, 0.3), pole, 0.135, 0.135, stacked ? dark : light)
@@ -531,7 +639,7 @@ function addTerrain(land, grove) {
 
 /** Construct once per geographic projection. Return a disposer with
  * .night(0..1) to track the simulation's day/night lighting. */
-export function addBayBridge(group, project) {
+export function addBayBridge(group, project, city) {
   const model = new T.Group()
   model.name = 'San Francisco–Oakland Bay Bridge'
   const [cx, cz] = project(lat0, lon0)
@@ -548,7 +656,7 @@ export function addBayBridge(group, project) {
     bulbs = new Batch(),
     ground = new Batch(),
     grove = new Batch()
-  addSpans(steel, concrete, lamps)
+  addSpans(steel, concrete, lamps, rampFootings(model, city), outletDeck(model, city, west))
   addTunnel(concrete, lining, bulbs)
   addTerrain(ground, grove)
   const maps = []

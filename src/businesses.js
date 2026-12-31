@@ -384,7 +384,14 @@ async function load(city) {
     const map = new Map()
     map.additionalBuildings = data.additionalBuildings || []
     map.materials = new Map()
-    const buildings = city.buildings.concat(map.additionalBuildings)
+    // The local file indexes the original catalog, followed by the
+    // additional footprints. A surveyed wall may replace an extra but
+    // must never shift unrelated addresses or leave duplicate geometry.
+    const surveyed = new Map(city.buildings.filter((b) => b.survey).map((b) => [b.id, b]))
+    const buildings = city.buildings
+      .slice(0, city.baseBuildingCount ?? city.buildings.length)
+      .concat(map.additionalBuildings.map((b) => surveyed.get(b.id) ?? b))
+    map.additionalBuildings = map.additionalBuildings.filter((b) => !surveyed.has(b.id))
     for (const [index, id, material] of data.materials || []) {
       const b = buildings[index]
       if (b?.id === id) map.materials.set(b, { ...material, url: osm(id) })

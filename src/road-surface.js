@@ -27,6 +27,47 @@ float joint(float x, float width) {
 }
 `
 
+const stones = `
+// Running bond in road metres. Each cell carries a mineral tint, a recessed
+// joint and the two components of the worn, rounded shoulder of the stone.
+vec4 pavingBlock(vec2 m, float sett, float grit) {
+	vec2 span = mix(vec2(0.384, 0.192), vec2(0.212, 0.141), sett);
+	vec2 footprint = max(fwidth(m), vec2(0.0001));
+	vec2 coverage = footprint / span;
+	float fade = 1.0 - smoothstep(0.21, 0.93, max(coverage.x, coverage.y));
+	vec2 coord = m + (grit - 0.5) * mix(0.003, 0.009, sett);
+	float row = floor(coord.y / span.y);
+	float shift = cellHash(vec2(row, 31.0)) - 0.5;
+	coord.x += span.x * (0.5 * mod(row, 2.0) + shift * mix(0.05, 0.47, sett));
+	vec2 tile = floor(coord / span);
+	float mineral = cellHash(tile) - 0.5;
+	vec2 local = coord - (tile + 0.5) * span;
+	float radius = mix(0.011, 0.024, sett) + 0.006 * mineral;
+	vec2 edge = abs(local) - span * 0.5 + radius;
+	vec2 rim = max(edge, vec2(0.0));
+	float d = radius - length(rim) - min(max(edge.x, edge.y), 0.0);
+	vec2 axis = edge.x > edge.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+	vec2 outward = sign(local) * (length(rim) > 0.0001 ? normalize(rim) : axis);
+	float aa = max(0.001, dot(abs(outward), footprint) * 0.57);
+	float gap = mix(0.0046, 0.0079, sett) + 0.002 * mineral;
+	float mortar = 1.0 - smoothstep(gap - aa, gap + aa, d);
+	float bevel = (1.0 - smoothstep(gap, gap + radius + aa, d)) * (1.0 - mortar);
+	vec2 slope = outward * bevel * mix(0.26, 0.48, sett);
+	return vec4(mineral * fade, mix(0.087, mortar, fade), slope * fade);
+}
+
+vec3 bevelNormal(vec3 n, vec3 point, vec2 metres, vec2 slope) {
+  vec3 px=dFdx(point), py=dFdy(point);
+  vec2 ux=dFdx(metres), uy=dFdy(metres);
+  float winding=sign(ux.x*uy.y-uy.x*ux.y);
+  vec3 t=(px*uy.y-py*ux.y)*winding;
+  vec3 b=(py*ux.x-px*uy.x)*winding;
+  t*=inversesqrt(max(1e-20,dot(t,t)));
+  b*=inversesqrt(max(1e-20,dot(b,b)));
+  return normalize(n+t*slope.x+b*slope.y);
+}
+`
+
 // Texture mixing is applied to the PBR albedo before lighting, so the
 // worn and unworn areas share physical shadows, reflections and normals.
 const asphalt = `
@@ -61,6 +102,7 @@ float inLane=driven*(1.-smoothstep(.57,1.5,abs(lateral)));
 float edge=1.-smoothstep(.02,.64,distanceFromCurb);
 float closeRange=1.-smoothstep(17.,70.,length(vViewPosition));
 float route=step(.1,section.x);
+float paved=step(2.5,section.w)*route;
 float deck=step(1.5,section.w)*route;
 float gutter=step(.5,section.w)*(1.-deck)*route;
 float uneven=.79+.37*coarse+.27*(mottled-.5)+.17*(fine-.5);
@@ -107,6 +149,15 @@ tar=mix(tar,iron,cover);
 float basin=grain(m*vec2(.56,.32))*.44+grain(m*vec2(1.8,.84))*.28+coarse*.28;
 float film=roadDamp*clamp(.18+.89*smoothstep(.46,.63,basin+.15*edge-.146*wheel)+.12*edge,0.,1.);
 film*=route*(1.-.74*pan);
+vec4 blockRelief=vec4(0.0);
+if(paved>.5){
+  float sett=step(3.5,section.w);
+  blockRelief=pavingBlock(m,sett,fine);
+  vec3 mineral=mix(vec3(.148,.141,.129),vec3(.116,.118,.122),sett);
+  vec3 baseStone=mineral*(.73+.32*coarse+.17*fine+.46*blockRelief.x);
+  tar=(baseStone+.56*diffuseColor.rgb)*(1.-.68*blockRelief.y-.15*rubber);
+  film=mix(film,roadDamp*.89,blockRelief.y);
+}
 diffuseColor.rgb=tar*(1.-film*.42);
 `
 
@@ -139,6 +190,7 @@ function customize(material, albedo, finish, damp, detail) {
     shader.fragmentShader =
       'uniform float roadDamp; uniform sampler2D fineAsphalt;\n' +
       common +
+      (albedo === asphalt ? stones : '') +
       shader.fragmentShader
         .replace('#include <map_fragment>', albedo)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + finish)
@@ -147,7 +199,9 @@ function customize(material, albedo, finish, damp, detail) {
         .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a=1.-.93*film;')
         .replace(
           '#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,.68*film));',
+          `#include <normal_fragment_maps>
+          if (paved>.5) normal=bevelNormal(normal,-vViewPosition,meters,blockRelief.zw);
+          normal=normalize(mix(normal,nonPerturbedNormal,.68*film));`,
         )
   }
   // Distinct shader keys prevent Three from reusing the paint program
@@ -166,6 +220,7 @@ export function roadSurfaces({ asphalt: road, paint, stage = 5, damp, detail }) 
     // concrete gutter scatter the specular lobe rather than acting as glass.
     roughnessFactor=clamp(.165+.82*roughnessFactor+.13*(mottled-.5)+.075*(fine-.5)
       +route*(.074*edge-.094*rubber+.12*pan+.085*deck)-.045*patchIn,.34,.84);
+    if (paved>.5) roughnessFactor=.635+.13*blockRelief.x+.2*blockRelief.y-.11*rubber;
 #ifdef ROAD_DETAIL
  roughnessFactor=mix(roughnessFactor,.56-.11*ring,cover);
  roughnessFactor=mix(roughnessFactor,.26,film*.83);

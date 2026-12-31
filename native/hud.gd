@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Native drive HUD. This only displays the currently loaded segment.
+## One HUD per drive. Only the local street geometry and samples rotate.
 signal seek_seconds(value: float)
 signal toggle_pause
 signal toggle_camera
@@ -27,6 +27,8 @@ var _streets := PackedVector2Array()
 var _city_center: Array
 var _duration := 0.
 var _time := 0.
+var _elapsed_before := 0.
+var _streaming := false
 var _station := 0.
 var _speed := 0
 var _unit := "MPH"
@@ -50,7 +52,7 @@ var _ask_enabled := false
 var _ask_rect := Rect2()
 
 
-func setup(scene_data: Dictionary, public_root: String) -> void:
+func setup(scene_data: Dictionary, public_root: String, streaming := false) -> void:
 	if OS.has_feature("movie") or OS.get_cmdline_args().has("--write-movie"):
 		hide()
 		return
@@ -76,11 +78,30 @@ func setup(scene_data: Dictionary, public_root: String) -> void:
 		and mark.load_svg_from_string(FileAccess.get_file_as_string(logo), 2.) == OK
 	):
 		_mark = ImageTexture.create_from_image(mark)
+	_streaming = streaming
+	_ui.draw.connect(_draw_hud)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	set_section(scene_data, public_root, 0.)
+	update(0., "chase", false, 1.)
+
+
+func set_section(scene_data: Dictionary, public_root: String, elapsed_before: float) -> void:
+	if not _ui:
+		return
+	_elapsed_before = elapsed_before
+	_times.clear()
+	_meters.clear()
+	_streets.clear()
+	var previous := _city_center
 	_route = scene_data.route
 	_city_center = scene_data.center if scene_data.get("center") is Array else []
 	if _city_center.size() < 2:
 		var first: Array = _route.coordinates[0]
 		_city_center = [first[1], first[0]]
+	if _city_center != previous:
+		_stations.clear()
+		_path.clear()
 	for frame in scene_data.frames:
 		_times.append(frame.timeS)
 		_meters.append(frame.distanceM)
@@ -99,10 +120,6 @@ func setup(scene_data: Dictionary, public_root: String) -> void:
 			_initial_unit = "MPH" if arg == "--units=mi" else "KM/H"
 			_unit_changes = []
 	_make_map(scene_data, public_root)
-	_ui.draw.connect(_draw_hud)
-	get_viewport().size_changed.connect(_layout)
-	_layout()
-	update(0., "chase", false, 1.)
 
 
 func _layout() -> void:
@@ -136,15 +153,20 @@ func _map_xy(lon: float, lat: float) -> Vector2:
 
 
 func _make_map(scene_data: Dictionary, public_root: String) -> void:
-	var total := 0.
-	for ll in _route.coordinates:
-		var p := _map_xy(ll[0], ll[1])
-		if not _path.is_empty():
-			total += p.distance_to(_path[-1])
-		_path.append(p)
-		_stations.append(total)
-	for i in _stations.size():
-		_stations[i] *= _route.distance / maxf(.001, total)
+	if _path.is_empty():
+		# Measure stations in the same frame as trackFor. A new projection
+		# changes map coordinates but never the driver's route distance.
+		var total := 0.
+		var prev_ll: Array = _route.coordinates[0]
+		for ll in _route.coordinates:
+			var east := wrapf(ll[0] - prev_ll[0], -180., 180.) * cos(deg_to_rad((ll[1] + prev_ll[1]) * .5))
+			var north: float = ll[1] - prev_ll[1]
+			total += sqrt(east * east + north * north)
+			_path.append(_map_xy(ll[0], ll[1]))
+			_stations.append(total)
+			prev_ll = ll
+		for i in _stations.size():
+			_stations[i] *= _route.distance / maxf(.00000001, total)
 	var origin := _locate(_meters[0])
 	if scene_data.has("mapRoads"):
 		for road in scene_data.mapRoads:
@@ -195,15 +217,17 @@ func _locate(at: float) -> Vector2:
 func update(t_seconds: float, mode: String, paused: bool, rate: float) -> void:
 	if _times.size() < 2:
 		return
-	if paused != _paused or mode != _mode or rate != _rate or absf(t_seconds - _time) > .6:
+	var local := clampf(t_seconds, 0., _duration)
+	var elapsed := _elapsed_before + local
+	if paused != _paused or mode != _mode or rate != _rate or absf(elapsed - _time) > .6:
 		_idle = 0.
-	_time = clampf(t_seconds, 0., _duration)
+	_time = elapsed
 	_mode = mode
 	_paused = paused
 	_rate = rate
-	var i := clampi(_times.bsearch(_time), 1, _times.size() - 1)
+	var i := clampi(_times.bsearch(local), 1, _times.size() - 1)
 	var dt := maxf(.0001, _times[i] - _times[i - 1])
-	_station = lerpf(_meters[i - 1], _meters[i], (_time - _times[i - 1]) / dt)
+	_station = lerpf(_meters[i - 1], _meters[i], (local - _times[i - 1]) / dt)
 	# Re-evaluate from the start on seeks in either direction.
 	_unit = _initial_unit
 	for change in _unit_changes:
@@ -387,6 +411,8 @@ func _dial(o: Vector2) -> void:
 
 
 func _stamp(t: float) -> String:
+	if t >= 3600.:
+		return "%d:%02d:%02d" % [floori(t / 3600.), floori(t / 60.) % 60, floori(t) % 60]
 	return "%d:%02d" % [floori(t / 60.), floori(t) % 60]
 
 
@@ -412,14 +438,26 @@ func _controls() -> void:
 	else:
 		for x in [-4, 1]:
 			_strip.draw_rect(Rect2(home + Vector2(x, -6), Vector2(3, 12)), INK)
-	_caption(_stamp(_time), 79, 15)
+	_caption(_stamp(_time), 82, 11 if _time >= 3600. else 15)
 	var a := o + Vector2(113, 27)
 	var b := a + Vector2(187, 0)
-	var thumb := a.lerp(b, _time / maxf(_duration, .001))
+	var section := (_time - _elapsed_before) / maxf(_duration, .001)
+	var progress := clampf(_station / maxf(_route.distance, .001), 0., 1.) if _streaming else section
+	var scrubbing := _hover == "seek" or _seeking
+	# A drive's elapsed time and distance never reset at a section boundary.
+	# While dragging, also show the finer time range available for local seeks.
+	if _streaming and scrubbing:
+		a.y -= 6.
+		b.y -= 6.
+		var offset := Vector2(0., 13.)
+		_strip.draw_line(a + offset, b + offset, Color("ffffff77"), 2., true)
+		_strip.draw_circle(a.lerp(b, section) + offset, 5., WHITE)
+	var thumb := a.lerp(b, progress)
 	_strip.draw_line(a, b, Color("ffffff55"), 3., true)
 	_strip.draw_line(a, thumb, AMBER, 3., true)
-	_strip.draw_circle(thumb, 6. if _hover == "seek" or _seeking else 4., AMBER)
-	_caption(_stamp(ceilf(_duration)), 328, 14, MUTED)
+	_strip.draw_circle(thumb, 6. if scrubbing and not _streaming else 4., AMBER)
+	var label := "%d%%" % floori(progress * 100.) if _streaming else _stamp(ceilf(_duration))
+	_caption(label, 328, 14, MUTED)
 	var highlighted := _hover == "rate"
 	var pill := StyleBoxFlat.new()
 	pill.set_corner_radius_all(14)

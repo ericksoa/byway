@@ -100,7 +100,11 @@ export function timeline(scene, at, frames) {
       [distanceM, longitude, latitude].every(Number.isFinite) &&
         distanceM >= 0 &&
         distanceM <= route.distance + 0.001 &&
-        (!frame || distanceM > samples.at(-1).distanceM),
+        (!frame ||
+          distanceM > samples.at(-1).distanceM ||
+          (distanceM === samples.at(-1).distanceM &&
+            (a.stopped || b.stopped) &&
+            at + timeS <= scene.frames.at(-1).timeS)),
       'Invalid route timeline',
     )
     samples.push({ frame, timeS, distanceM, longitude, latitude })

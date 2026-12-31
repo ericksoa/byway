@@ -1,6 +1,7 @@
 import { districtGrade, roadbed } from './ramps.js'
 import { vegetation } from './vegetation.js'
 import { createFrontages } from './frontages.js'
+import { frontageCorridor } from './frontage-corridor.js'
 import { createClearance } from './clearance.js'
 import { terrainPatch } from './terrain.js'
 import { Batch, polygon } from './batch.js'
@@ -53,7 +54,17 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   const clearance = createClearance(points, city)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
-  const { found, lettering } = frontages.build(city, records, skip, p.x, p.z, roofs, polygon, clearance)
+  const { found, lettering } = frontages.build(
+    city,
+    records,
+    skip,
+    p.x,
+    p.z,
+    roofs,
+    polygon,
+    clearance,
+    frontageCorridor(points, p),
+  )
   const lower = roadbed(points)
   const side = districtRoads(city, p, points, lower)
   const surface = terrainPatch({

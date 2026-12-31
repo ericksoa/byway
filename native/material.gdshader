@@ -17,6 +17,7 @@ uniform sampler2D stone_facade : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D glass_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool painted=false;
 uniform bool sheeting=false;
+uniform bool transit_screen=false;
 uniform bool scatter=false;
 uniform vec2 tiling=vec2(1.);
 uniform vec2 shift=vec2(0.);
@@ -41,6 +42,22 @@ void fragment(){
  METALLIC=metal*(packed_on?data.b:1.);
  AO=mix(1.,data.r,.73);
  EMISSION=emit*(emit_on?texture(emission_map,q).rgb:vec3(1.));
+ if(transit_screen){
+   // Sky fill on the curved aluminum in the deep street canyon. Only
+   // the patterned panels use the second repeat of the shared texture.
+   float day=1.-smoothstep(.0,.82,night);
+   if(UV.x>1.5){
+     vec3 world_n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+     float sky=clamp(.5+1.46*world_n.y+.91*(world_n.x-world_n.z),.06,.98);
+     vec3 bounce=vec3(.87,.94,1.)*(.25+.48*sky);
+     EMISSION+=ALBEDO*bounce*(.055+.945*day);
+     ALBEDO*=.79;
+     ROUGHNESS=.43;
+     METALLIC=.28;
+   }else{
+     EMISSION+=ALBEDO*vec3(.89,.95,1.)*(.026+.066*day);
+   }
+ }
  if(relief_on) {
   // Construct the tangent frame from the actual projected texture footprint.
   vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);

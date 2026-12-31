@@ -1,4 +1,5 @@
 import { setCorridor, oncoming } from './carriageways.js'
+import { enteringTraffic } from './deck-approaches.js'
 import { addGoldenGate } from './golden-gate.js'
 import { createParking } from './parking.js'
 import { horizon } from './horizon.js'
@@ -341,9 +342,16 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     driver,
     coastal = false,
     nearBay = false
-  const signs = signLayer(scene, route, track, sample, () => {
-    needsSignRefresh = true
-  })
+  const signs = signLayer(
+    scene,
+    route,
+    track,
+    sample,
+    () => {
+      needsSignRefresh = true
+    },
+    profile,
+  )
   let needsSignRefresh = false
   const aerialIndex = fetch('/aerial/catalog.json')
     .then((r) => r.json())
@@ -639,7 +647,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         ? 'OpenStreetMap · ' + (city.elevated ? 'Terrain Tiles' : 'Elevation unavailable')
         : city.name + ' · OpenCities',
     )
-    const detailed = landmarks(city)
+    const detailed = landmarks(city, vegetation.materials.canopies, architecture.materials.glazing)
     for (const model of detailed.group.children) {
       model.geometry.computeBoundingBox()
       architecture.clad(model)
@@ -699,7 +707,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     bay?.()
     bay = null
     nearBay = originFor(lon, lat)
-    if (nearBay) bay = addBayBridge(scene, project)
+    if (nearBay) bay = addBayBridge(scene, project, city)
     coastal = !!city?.land.length || nearBay || !!city?.ocean
     ground.material.color.set(coastal ? 0x48647a : 0x555143)
   }
@@ -771,6 +779,19 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         lines.push('Overture Maps ' + report.release + ' · ODbL 1.0 · Places credits in Map data')
       if (report?.trees)
         lines.push('High Resolution Canopy Height Maps · WRI and Meta 2024 · adapted · CC BY 4.0')
+      if (city?.observations?.length) {
+        const authors = new Set(
+          city.observations.flatMap((b) => b.photos.map((p) => p.author + ' · ' + p.license)),
+        )
+        lines.push(
+          'Building interpretations · /geography/credits.html',
+          ...[...authors].reduce((out, name, i) => {
+            if (i % 3 === 0) out.push(name)
+            else out[out.length - 1] += ' / ' + name
+            return out
+          }, []),
+        )
+      }
       if (city?.id === 'us/san-francisco')
         lines.push(
           'Westin St. Francis · Dietmar Rabich, Evan0512 · adapted · CC BY-SA 4.0 · /landmarks/credits.html',
@@ -891,6 +912,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       cleanupLights = lights
       lastPoints = points
       profile.opposing = (at) => oncoming(points.opposite, at)
+      profile.feed = (at) => enteringTraffic(points.feeders, at, sample)
       streets(center, points)
       targets = null
       ground.position.set(
@@ -957,7 +979,14 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     const chasing = mode === 1 && !lookAt
     const hood = mode === 3 && !lookAt && touring?.ready
     const detailed = (chasing || hood) && touring?.ready
-    const cars = traffic.update(d, lookAt || (mode === 3 && !hood) ? 0 : mode, night, detailed)
+    const cars = traffic.update(
+      d,
+      lookAt || (mode === 3 && !hood) ? 0 : mode,
+      night,
+      detailed,
+      signs.motion.brake,
+      signs.motion.flow,
+    )
     touring?.update(cars[0], detailed, night)
     livery.update(cars, night)
     spray.update(cars, d, night, damp.value, mode, velocity ?? (p.freeway ? 25 : 10))
@@ -1118,6 +1147,16 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     },
     get storefronts() {
       return districts.images()
+    },
+    nearbyBuildings() {
+      if (!driver || !city?.observations) return []
+      return city.observations
+        .map((b) => {
+          const [x, z] = city.project(b.location[1], b.location[0])
+          return { ...b, distance: Math.hypot(x - driver.x, z - driver.z) }
+        })
+        .filter((b) => b.distance <= 190)
+        .sort((a, b) => a.distance - b.distance)
     },
     get surveyCredits() {
       return survey?.credits || []

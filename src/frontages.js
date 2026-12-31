@@ -1,3 +1,5 @@
+import { terminalWall } from './terminal.js'
+import { photographedWall, retainedWall } from './building-atlas.js'
 import { cladding, wallFinish } from './cladding.js'
 import { streetBay } from './street-bays.js'
 import { retailBay } from './retail.js'
@@ -7,6 +9,29 @@ import { archetype, modelWall, detailBatches } from './architecture.js'
 import { buildingTop } from './crown.js'
 import { isBaySupport } from './bay-bridge.js'
 import * as T from 'three'
+
+// Ground-level tile estimates need their wall height above the high side
+// of a sloping lot. A mean over the outline can leave a single metre of
+// facade uphill. Do this before clipping so flyovers see the same envelope.
+export function gradedFootprint(b, detail) {
+  if (
+    !String(b.id).startsWith('tile-') ||
+    b.base ||
+    b.survey ||
+    b.facility ||
+    b.tapers ||
+    detail?.height ||
+    detail?.photos ||
+    (!b.estimatedHeight && (!b.defaultExtrusion || b.context))
+  )
+    return b
+  // Context already turns recorded levels into a height (with roof rise).
+  // A separate level-only match follows the same nominal floor spacing.
+  const levels = b.context?.levels ?? detail?.levels
+  const height =
+    !b.context && Number.isFinite(levels) && levels >= 1 && levels <= 120 ? levels * 3.35 : b.height
+  return { ...b, height, highSideGrade: true }
+}
 
 // Commercial bays are generated only where a source record matched the
 // footprint. Address-only records receive a plaque rather than a shop.
@@ -69,6 +94,16 @@ export function displayFor(category, seed) {
   return [4, 6, 7, 9][seed % 4]
 }
 function drawLegend(ctx, x, y, record, seed) {
+  if (record.facility) {
+    ctx.fillStyle = '#075986'
+    ctx.fillRect(x, y, 512, 96)
+    ctx.fillStyle = '#ffffff'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 55px Arial'
+    ctx.fillText(record.name, x + 256, y + 51, 472)
+    return
+  }
   const number = record.address?.match(/^\d+[\w-]*/)?.[0]
   const addressOnly = !record.name
   const bg = addressOnly ? '#282821' : palette[seed % palette.length]
@@ -100,7 +135,7 @@ function drawLegend(ctx, x, y, record, seed) {
 // independent of the number of tenants along the street.
 export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   const found = []
-  function build(city, records, skip, x, z, roofs, polygon, clearance) {
+  function build(city, records, skip, x, z, roofs, polygon, clearance, corridor) {
     found.length = 0
     const features = detailBatches(Batch, group)
     for (const key of Object.keys(cladding)) features.materials[key] ??= new Batch()
@@ -126,10 +161,15 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       const [u, v] = b.outline[0]
       const distance = Math.hypot(u - x, v - z)
       if (distance > (b.height > 60 ? 2600 : b.height > 18 ? 840 : 470)) continue
-      const meta = records?.materials?.get(original)
+      const detail = records?.materials?.get(original)
+      const meta = b.survey
+        ? { ...detail, height: b.height, levels: b.survey.levels, use: 'historic' }
+        : b.context
+          ? { ...detail, levels: b.context.levels || detail?.levels, height: b.height }
+          : detail
       const seed = hash(b.id || [u, v])
       for (const { building: b, entries: all } of clearance.clip(
-        original,
+        gradedFootprint(original, detail),
         records?.get(original) || [],
       )) {
         const hotel = b.outline === original.outline && stFrancisWing(city, b)
@@ -141,7 +181,10 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           : facadeTone(b.color ? { ...meta, color: b.color } : meta, seed)
         const winding = outward(b.outline)
         const grounds = b.outline.map(([a, c]) => city.ground(a, c))
-        const base = grounds.reduce((a, c) => a + c, 0) / grounds.length
+        const base =
+          b.highSideGrade && !b.base
+            ? Math.max(...grounds)
+            : grounds.reduce((a, c) => a + c, 0) / grounds.length
         const bottom = b.base > 0 ? base + b.base : Math.min(...grounds) - 1.3
         const fullTop = Math.max(base + b.base + (meta?.height ?? b.height), Math.max(...grounds) + 1)
         const { eave: top, removed } = buildingTop({
@@ -158,7 +201,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           edges,
           wall: surfaces[kind],
           tint,
-          distance,
+          distance: corridor.distance(u, v),
         })
         const levels = meta?.levels
           ? Math.max(1, meta.levels - removed)
@@ -176,7 +219,8 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             a[1] + (e[1] - a[1]) * t + nz * o,
           ]
           const recordsOnEdge = all.filter((r) => r.edge === i)
-          const detailed = distance < 310 && !b.base && width > 2.4
+          const { distance: wallDistance, facing } = corridor.wall(a, e, nx, nz, width)
+          const detailed = wallDistance < 310 && !b.base && width > 2.4
           const y1 = grounds[i],
             y2 = grounds[(i + 1) % grounds.length]
           // Only a single intact, measured bay can replace an upper story.
@@ -198,10 +242,56 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             b.look === 3 ||
             meta?.use === 'garage' ||
             /industrial|parking|shed|storage/.test(meta?.use || '')
-          const dx = a[0] - x,
-            dz = a[1] - z
-          const alongWall = clamp((-dx * (e[0] - a[0]) - dz * (e[1] - a[1])) / (width * width), 0, 1)
-          const wallDistance = Math.hypot(dx + (e[0] - a[0]) * alongWall, dz + (e[1] - a[1]) * alongWall)
+          const surveyed = retainedWall(original, b, i)
+          if (surveyed && distance < 300 && !b.base && top > Math.max(y1, y2) + 1) {
+            photographedWall({
+              face: surveyed,
+              pt,
+              width,
+              y1,
+              y2,
+              bottom,
+              top,
+              shell,
+              edges,
+              realSurface,
+              trim: b.survey.trim,
+              tint,
+            })
+            for (const r of recordsOnEdge)
+              found.push({
+                ...r,
+                buildingPhoto: surveyed.source,
+                nx,
+                nz,
+                location: city.unproject(r.frontX, r.frontZ).reverse(),
+              })
+            continue
+          }
+          if (b.facility) {
+            terminalWall({
+              facility: b.facility,
+              materials: features.materials,
+              pt,
+              width,
+              top,
+              bottom,
+              near: wallDistance < 230,
+              ground: base + b.base,
+              sign: (q) =>
+                queued.push({
+                  r: { name: b.facility.name, facility: true },
+                  seed,
+                  priority: wallDistance,
+                  q,
+                  nx,
+                  nz,
+                  w: 5.56,
+                  height: 1.02,
+                }),
+            })
+            continue
+          }
           const facade = meta?.photos?.[i]
           if (
             facade &&
@@ -235,11 +325,11 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             hotelFacade({ i, pt, width, lobby, top, realSurface, edges, shell })
           } else if (
             width > 2.1 &&
-            wallDistance < (dx * nx + dz * nz < 24 ? 264 : 148) &&
+            wallDistance < (facing < 24 ? 264 : 148) &&
             top - lobby > 0.28 &&
             width < 250
           ) {
-            const deep = wallDistance < 133 && !b.base && width > 2.6 && dx * nx + dz * nz < 2
+            const deep = wallDistance < 133 && !b.base && width > 2.6 && facing < 2
             modelWall({
               deep,
               parking: /parking|garage/.test(meta?.use || ''),
@@ -258,7 +348,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               lobby,
               levels: Math.max(1, levels - (detailed ? 1 : 0)),
               tint,
-              near: wallDistance < 159 && !b.base && width > 2.4 && dx * nx + dz * nz < 17,
+              near: wallDistance < 159 && !b.base && width > 2.4 && facing < 17,
               mass,
               hasTenants: recordsOnEdge.some((r) => r.name),
               y1,
@@ -443,7 +533,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             }
             const canopy =
               r.name && h > 3.04 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
-            const dist = Math.hypot(fx - x, fz - z)
+            const dist = corridor.distance(fx, fz)
             const bay = r.name
               ? retailBay({
                   materials: features.materials,
@@ -486,7 +576,12 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               )
               return
             }
-            if (dist < 145) queued.push({ r: placed, seed, dist, q, nx, nz, w, height })
+            if (dist < 145) {
+              // Prefer street-facing business names when the 64-label atlas
+              // fills up. Break equal-distance ties with the tenant identity.
+              const priority = dist + (r.name ? 0 : 42) + (facing < 2 ? 0 : 55)
+              queued.push({ r: placed, seed, priority, q, nx, nz, w, height })
+            }
           })
           const garage = mass && /garage|industrial|warehouse|parking|storage/.test(meta?.use || '')
           if ((!mass || garage) && width > 4.8) {
@@ -515,7 +610,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
                 design,
                 near: wallDistance < 100,
                 garage,
-                elaborate: wallDistance < 112 && dx * nx + dz * nz < 2,
+                elaborate: wallDistance < 112 && facing < 2,
               })
             }
           }
@@ -532,7 +627,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       g.scale(scale, scale)
     }
     queued
-      .sort((a, b) => a.dist - b.dist)
+      .sort((a, b) => a.priority - b.priority || a.seed - b.seed)
       .slice(0, 64)
       .forEach(({ r, seed, q, nx, nz, w, height }, i) => {
         const col = i % 4,

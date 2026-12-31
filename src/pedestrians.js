@@ -20,6 +20,24 @@ const hair = [0x352b26, 0x231c1b, 0x534037, 0x211a18, 0x887469, 0xbb8951]
 // The anchor is an actual commercial block. Keep the whole walking interval
 // clear of the route, intersecting streets, curbs, crosswalks and fixtures.
 const cachedAreas = new WeakMap()
+// Intersecting service aisles can interrupt even a long straight footway.
+// Use only mapped footprints and line widths, never a parking point's name.
+function* parkingAreas(city) {
+  for (const outline of city.parkingLots || []) yield { outline, margin: 1.1 }
+  for (const road of city.roads || []) {
+    if (
+      road.brunnel ||
+      !road.line ||
+      (road.class !== 'service' && road.service !== 'parking_aisle' && road.subclass !== 'parking_aisle')
+    )
+      continue
+    // A segment with a radius includes the turning space at both ends.
+    const margin = (Number(road.width) || 3) * 0.5 + 0.61
+    for (let i = 1; i < road.line.length; i++) {
+      yield { outline: [road.line[i - 1], road.line[i]], margin }
+    }
+  }
+}
 function obstacles(city, records, furniture, p) {
   const last = cachedAreas.get(records)
   if (last && last.furniture === furniture && Math.hypot(last.x - p.x, last.z - p.z) < 460) return last
@@ -42,17 +60,19 @@ function obstacles(city, records, furniture, p) {
   }
   for (const f of furniture)
     if (near(f.x, f.z)) add(f.x, f.z, { ...f, radius: f.kind === 'bench' ? 1.38 : 0.96 })
-  for (const set of [city.buildings, records.additionalBuildings || []])
+  for (const set of [city.buildings, records.additionalBuildings || [], parkingAreas(city)])
     for (const b of set) {
-      if (!b.outline.length || b.base > 2.2 || !near(b.outline[0][0], b.outline[0][1])) continue
+      if (!b.outline.length || b.base > 2.2 || (!b.margin && !near(b.outline[0][0], b.outline[0][1])))
+        continue
+      const margin = b.margin ?? 0.61
       const xx = b.outline.map((a) => a[0]),
         zz = b.outline.map((a) => a[1])
       const x0 = Math.max(p.x - 860, Math.min(...xx)),
         x1 = Math.min(p.x + 860, Math.max(...xx))
       const z0 = Math.max(p.z - 860, Math.min(...zz)),
         z1 = Math.min(p.z + 860, Math.max(...zz))
-      for (let x = Math.floor((x0 - 0.55) / 8); x <= Math.floor((x1 + 0.55) / 8); x++)
-        for (let z = Math.floor((z0 - 0.55) / 8); z <= Math.floor((z1 + 0.55) / 8); z++)
+      for (let x = Math.floor((x0 - margin) / 8); x <= Math.floor((x1 + margin) / 8); x++)
+        for (let z = Math.floor((z0 - margin) / 8); z <= Math.floor((z1 + margin) / 8); z++)
           add(x * 8, z * 8, b)
     }
   function wall(b, x, z) {
@@ -63,7 +83,7 @@ function obstacles(city, records, furniture, p) {
         [u, v] = ring[i]
       if (c > z !== v > z && x < a + ((u - a) * (z - c)) / (v - c)) inside = !inside
       const t = clamp(((x - a) * (u - a) + (z - c) * (v - c)) / ((u - a) ** 2 + (v - c) ** 2 || 1), 0, 1)
-      if ((x - a - (u - a) * t) ** 2 + (z - c - (v - c) * t) ** 2 < 0.61 ** 2) return true
+      if ((x - a - (u - a) * t) ** 2 + (z - c - (v - c) * t) ** 2 < (b.margin ?? 0.61) ** 2) return true
     }
     return inside
   }
@@ -85,7 +105,7 @@ function obstacles(city, records, furniture, p) {
   cachedAreas.set(records, area)
   return area
 }
-function sample(points, d) {
+function sample(points, d, side) {
   let lo = 0,
     hi = points.length - 1
   while (hi - lo > 1) {
@@ -96,24 +116,33 @@ function sample(points, d) {
   const a = points[lo],
     b = points[hi],
     t = clamp((d - a.d) / (b.d - a.d || 1), 0, 1)
-  const mix = (k) => a[k] * (1 - t) + b[k] * t
+  // drawOpposite builds an outer sidewalk on the paired urban way.
+  // Its tangent, grade and curb can diverge from the driver's lane.
+  // Do not join the two sidewalks across the start or end of a median.
+  const outer = (p) => (p.paired?.arterial && side === -p.paired.direction ? p.paired : p)
+  const start = outer(a),
+    end = outer(b),
+    paired = start !== a
+  if (paired !== (end !== b) || start.bridge || end.bridge) return
+  const mix = (k) => start[k] * (1 - t) + end[k] * t
   const angle = Math.atan2(mix('dz'), mix('dx'))
   return {
     d,
     x: mix('x'),
     z: mix('z'),
-    y: mix('y') + 0.143,
+    y: mix('y') + (paired ? 0.14 : 0.143),
     dx: cos(angle),
     dz: sin(angle),
     angle,
     half: mix('half'),
-    grade: mix('grade'),
+    grade: paired ? (end.y - start.y) / (b.d - a.d || 1) : mix('grade'),
+    paired,
     row: a.row,
     bay: a.bay,
     freeway: a.freeway || b.freeway,
   }
 }
-export function walkingPaths({ city, records, points, clearance, p, signs, furniture = [] }) {
+export function walkingPaths({ city, records, points, clearance, p, signs, furniture = [], span }) {
   if (!city || !records?.size || !points?.length || !p || (city.tiled && city.buildings.length <= 15))
     return []
   const area = obstacles(city, records, furniture, p)
@@ -125,8 +154,11 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
   )
   const clear = shoulderClearance(points)
   const entries = []
-  const start = Math.max(first + 2, p.d - 42),
-    end = Math.min(last - 2, Math.ceil((p.d + 325) / 32) * 32)
+  // A native export spans a full clip plus the camera's sight lines at
+  // either end. Include entire 32 m blocks so a handoff cannot shorten a
+  // path and thereby change the person's gait period or turn position.
+  const start = Math.max(first + 2, Math.floor((span?.start ?? p.d - 42) / 32) * 32),
+    end = Math.min(last - 2, Math.ceil((span?.end ?? p.d + 325) / 32) * 32)
   for (let side of [-1, 1]) {
     let path = []
     function flush() {
@@ -150,8 +182,12 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
     // district produces the same residents at the same simulation time.
     for (let d = Math.ceil(start / 32) * 32; d < end; d++) {
       if (d % 32 === 0) flush()
-      const q = sample(points, d)
-      q.half += parkingWidth(points.parking, d, side)
+      const q = sample(points, d, side)
+      if (!q) {
+        flush()
+        continue
+      }
+      if (!q.paired) q.half += parkingWidth(points.parking, d, side)
       const lateral = side * (q.half + 1.61)
       const x = q.x + lateral * q.dx,
         z = q.z + lateral * q.dz
@@ -170,7 +206,10 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
         clearance.point(x, z, q.y, 0.72, 2.3) ||
         area.blocked(x, z) ||
         (prev &&
-          (Math.abs(prev.y - q.y) > 0.19 || Math.abs(prev.dx - q.dx) + Math.abs(prev.dz - q.dz) > 0.13))
+          (prev.paired !== q.paired ||
+            hypot(x - prev.x, z - prev.z) > 1.9 ||
+            Math.abs(prev.y - q.y) > 0.19 ||
+            Math.abs(prev.dx - q.dx) + Math.abs(prev.dz - q.dz) > 0.13))
       ) {
         flush()
         continue
@@ -179,6 +218,10 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
     }
     flush()
   }
+  // The browser has fixed-size instance buffers. Native batches grow with
+  // the visible sidewalk count, so distance sorting must never evict a
+  // walker on the next section's approach.
+  if (span) return entries
   return entries.sort((a, b) => Math.abs(a.path[0].d - p.d) - Math.abs(b.path[0].d - p.d)).slice(0, 24)
 }
 

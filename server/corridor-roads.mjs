@@ -29,9 +29,17 @@ export function corridorRoads(osm) {
       })
       continue
     }
+    const arterial = ['primary', 'secondary', 'tertiary'].includes(t.highway)
     if (
       e.type !== 'way' ||
-      !['motorway', 'trunk'].includes(t.highway) ||
+      (!arterial && !['motorway', 'trunk'].includes(t.highway)) ||
+      (arterial &&
+        ((!t.name && !t.ref) ||
+          t.access === 'private' ||
+          t.motor_vehicle === 'private' ||
+          t.junction === 'roundabout' ||
+          t['oneway:conditional'] ||
+          (t.bridge && t.bridge !== 'no'))) ||
       (t.tunnel && t.tunnel !== 'no') ||
       t.access === 'no' ||
       t.motor_vehicle === 'no' ||
@@ -47,10 +55,12 @@ export function corridorRoads(osm) {
     const line = e.geometry.map((p) => [p.lon, p.lat])
     if (one === '-1') line.reverse()
     const lanes = /^[1-9]$/.test(t.lanes) ? +t.lanes : undefined
+    if (arterial && !lanes) continue
     ways.push({
       id: e.id,
       line,
       highway: t.highway,
+      ...(arterial && { oneway: true }),
       ref: t.ref,
       name: t.name,
       lanes,

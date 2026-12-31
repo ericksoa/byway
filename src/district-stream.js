@@ -26,6 +26,7 @@ export function districtStream({
       const path = name.slice('store:'.length)
       if (
         !path.startsWith('blob:' + location.origin + '/') &&
+        !/^\/geography\/16\/\d{1,5}\/\d{1,5}\/[a-z0-9-]+\.jpg$/.test(path) &&
         !/^\/(?:storefronts|brands|landmarks)\/[a-zA-Z0-9._-]+$/.test(path)
       )
         throw Error('Unexpected storefront image')
@@ -38,8 +39,9 @@ export function districtStream({
         const c = document.createElement('canvas')
         const ratio = Math.min(
           1,
-          (path.startsWith('/landmarks/') || path.startsWith('blob:') ? 4096 : 1536) /
-            Math.max(image.naturalWidth, image.naturalHeight),
+          (path.startsWith('/landmarks/') || path.startsWith('/geography/') || path.startsWith('blob:')
+            ? 4096
+            : 1536) / Math.max(image.naturalWidth, image.naturalHeight),
         )
         c.width = Math.max(1, Math.round(image.naturalWidth * ratio))
         c.height = Math.max(1, Math.round(image.naturalHeight * ratio))
@@ -56,7 +58,8 @@ export function districtStream({
         map,
         emissiveMap: map,
         emissive: 0xfff4e4,
-        emissiveIntensity: path.startsWith('/landmarks/') ? 0.025 : 0.24,
+        emissiveIntensity:
+          path.startsWith('/landmarks/') || path.startsWith('/geography/') ? 0.025 : 0.24,
         roughness: 0.64,
         side: T.DoubleSide,
         alphaTest: 0.32,

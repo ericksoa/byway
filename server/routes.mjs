@@ -1,3 +1,4 @@
+import { regionalSides } from '../src/traffic-regions.js'
 import { normalizeRefs } from '../src/route-shields.js'
 import { withCitySigns } from './route-cities.mjs'
 import { readFileSync } from 'node:fs'
@@ -328,5 +329,6 @@ export async function routeBetween(start, end) {
   const data = routeData(from, to, result.routes[0])
   if (result.waypoints)
     data.snaps = result.waypoints.map((w) => ({ name: w.name, meters: w.distance, point: w.location }))
+  data.drivingSides = regionalSides(data)
   return withCitySigns(data)
 }

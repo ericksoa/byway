@@ -42,6 +42,34 @@ float seam(float distance_m, float radius_m) {
 		* min(1.0, 2.0 * radius_m / aa);
 }
 
+// Running bond in road metres. Each cell carries a mineral tint, a recessed
+// joint and the two components of the worn, rounded shoulder of the stone.
+vec4 pavingBlock(vec2 m, float sett, float grit) {
+	vec2 span = mix(vec2(0.384, 0.192), vec2(0.212, 0.141), sett);
+	vec2 footprint = max(fwidth(m), vec2(0.0001));
+	vec2 coverage = footprint / span;
+	float fade = 1.0 - smoothstep(0.21, 0.93, max(coverage.x, coverage.y));
+	vec2 coord = m + (grit - 0.5) * mix(0.003, 0.009, sett);
+	float row = floor(coord.y / span.y);
+	float shift = hash2(vec2(row, 31.0)) - 0.5;
+	coord.x += span.x * (0.5 * mod(row, 2.0) + shift * mix(0.05, 0.47, sett));
+	vec2 tile = floor(coord / span);
+	float mineral = hash2(tile) - 0.5;
+	vec2 local = coord - (tile + 0.5) * span;
+	float radius = mix(0.011, 0.024, sett) + 0.006 * mineral;
+	vec2 edge = abs(local) - span * 0.5 + radius;
+	vec2 rim = max(edge, vec2(0.0));
+	float d = radius - length(rim) - min(max(edge.x, edge.y), 0.0);
+	vec2 axis = edge.x > edge.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+	vec2 outward = sign(local) * (length(rim) > 0.0001 ? normalize(rim) : axis);
+	float aa = max(0.001, dot(abs(outward), footprint) * 0.57);
+	float gap = mix(0.0046, 0.0079, sett) + 0.002 * mineral;
+	float mortar = 1.0 - smoothstep(gap - aa, gap + aa, d);
+	float bevel = (1.0 - smoothstep(gap, gap + radius + aa, d)) * (1.0 - mortar);
+	vec2 slope = outward * bevel * mix(0.26, 0.48, sett);
+	return vec4(mineral * fade, mix(0.087, mortar, fade), slope * fade);
+}
+
 // Derive the UV basis from the actual road triangles. No precomputed tangents
 // are needed, including on grade changes, wide turns and thin marking strips.
 vec3 perturb(vec3 n, vec3 point, vec2 metres, vec2 slope) {
@@ -77,6 +105,7 @@ void fragment() {
 	float strength = 0.70;
 	float film = 0.0;
 	float spec = 0.42;
+	vec2 bevel_slope = vec2(0.0);
 	vec3 tint = COLOR.rgb;
 
 	if (surface_kind == 0) {
@@ -99,6 +128,7 @@ void fragment() {
 		albedo *= clamp(tint * 1.39, vec3(0.21), vec3(1.1));
 		albedo *= 0.84 + 0.19 * coarse + 0.14 * grit;
 
+		vec3 aggregate = albedo;
 		float route = step(0.1, section.x);
 		float deck = route * step(1.5, section.w);
 		float gutter = (1.0 - deck) * route * step(0.5, section.w);
@@ -162,6 +192,20 @@ void fragment() {
 		metal = mix(metal, 0.74, iron);
 		rough = mix(rough, 0.52 - 0.11 * rim, iron);
 		strength *= 1.0 - iron * 0.72;
+		// Blocks replace the asphalt seams, tar patches and concrete joins on
+		// explicitly mapped paving_stones and sett spans only.
+		if (route > 0.5 && section.w > 2.5) {
+			float sett = step(3.5, section.w);
+			vec4 relief = pavingBlock(m, sett, grit);
+			vec3 mineral = mix(vec3(0.148, 0.141, 0.129), vec3(0.116, 0.118, 0.122), sett);
+			vec3 base_stone = mineral * (0.73 + 0.32 * coarse + 0.17 * grit + 0.46 * relief.x);
+			albedo = (base_stone + 0.56 * aggregate) * (1.0 - 0.68 * relief.y - 0.15 * rubber);
+			rough = 0.635 + 0.13 * relief.x + 0.20 * relief.y - 0.11 * rubber;
+			film = mix(film, dampness * 0.89, relief.y);
+			visibility *= 1.0 - 0.39 * relief.y;
+			strength *= 0.61;
+			bevel_slope = relief.zw;
+		}
 	} else if (surface_kind == 1) {
 		float fine = noise2(m * vec2(85.0, 49.0));
 		float grit = noise2(m * vec2(13.0, 9.0));
@@ -232,7 +276,7 @@ void fragment() {
 		float lip = 1.0-smoothstep(.0,.045,m.y);
 		geometric = normalize(geometric + up*side*(.18+.65*lip));
 	}
-	NORMAL = perturb(geometric, VERTEX, m, slope * strength * (1.0 - 0.71 * film));
+	NORMAL = perturb(geometric, VERTEX, m, (slope * strength + bevel_slope) * (1.0 - 0.71 * film));
 	ALBEDO = max(vec3(0.0), albedo * (1.0 - 0.39 * film));
 	ROUGHNESS = clamp(mix(rough, 0.27, film) + variance * 0.30, 0.2, 0.96);
 	METALLIC = metal;

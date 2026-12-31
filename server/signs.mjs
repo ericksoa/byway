@@ -169,6 +169,7 @@ function road(edge) {
     lanesBackward: laneCount(t['lanes:backward']),
     width: meters(t.width),
     oneway: edge.one,
+    drivingSide: ['left', 'right'].includes(t.driving_side) ? t.driving_side : undefined,
     bridge: flag(t.bridge),
     tunnel: flag(t.tunnel),
     surface: t.surface,

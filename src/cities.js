@@ -1,3 +1,5 @@
+import { isTransitCenter, transitCenter, transitShell } from './transit-center.js'
+import { withBuildings } from './building-atlas.js'
 import * as THREE from 'three'
 import { deweyMonument } from './dewey-monument.js'
 
@@ -181,10 +183,12 @@ export async function loadCity(lat, lon) {
   const { id } = place
   if (!cache.has(id)) {
     if (cache.size >= 2) cache.delete(cache.keys().next().value)
-    const pending = decode(place).catch((error) => {
-      if (cache.get(id) === pending) cache.delete(id)
-      throw error
-    })
+    const pending = decode(place)
+      .then(withBuildings)
+      .catch((error) => {
+        if (cache.get(id) === pending) cache.delete(id)
+        throw error
+      })
     cache.set(id, pending)
   }
   return cache.get(id)
@@ -195,12 +199,12 @@ export async function loadCity(lat, lon) {
  * Exclude any matching IDs in skip when extruding the ordinary footprints.
  * Face colors are combined in one draw call per landmark.
  */
-export function landmarks(city) {
+export function landmarks(city, canopy, glazing) {
   const group = new THREE.Group()
   const skip = new Set()
   group.name = city.name + ' landmarks'
   for (const model of city.models) {
-    const { corners, faces, foot = 0 } = model
+    const { corners, foot = 0 } = model
     // Corner deltas are decimeters in [east, up, north] order.
     const vertices = new Float32Array(corners.length)
     let x = 0,
@@ -211,6 +215,8 @@ export function landmarks(city) {
       vertices[i + 1] = (y += corners[i + 1]) / 10
       vertices[i + 2] = (z -= corners[i + 2]) / 10
     }
+    const portal = model.id === 'w542375290' && isTransitCenter(city)
+    const faces = portal && canopy ? transitShell(model, vertices) : model.faces
     const count = faces.reduce((n, f) => n + f.length - 2, 0)
     if (!count) continue
     const positions = new Float32Array(count * 3)
@@ -239,6 +245,7 @@ export function landmarks(city) {
     const mesh = new THREE.Mesh(geometry, material)
     mesh.name = model.name
     mesh.userData.id = model.id
+    if (portal) transitCenter(mesh, vertices, group, canopy, glazing)
     mesh.castShadow = mesh.receiveShadow = true
     group.add(mesh)
     if (model.id) skip.add(model.id)

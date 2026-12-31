@@ -1,3 +1,4 @@
+import { withBuildings, localContext } from './building-atlas.js'
 // Fetch just the neighborhood around the car, including locations outside the
 // OpenCities catalog. These public sources use Web Mercator tile coordinates.
 import { VectorTile } from '@mapbox/vector-tile'
@@ -204,6 +205,7 @@ export async function loadNeighborhood(lat, lon) {
     models: [],
     bridges: [],
     parks: [],
+    parkingLots: [],
     water: [],
     land: [],
     islands: [],
@@ -225,6 +227,7 @@ export async function loadNeighborhood(lat, lon) {
       'transportation_name',
       'water',
       'landcover',
+      'landuse',
       'park',
       'poi',
       'housenumber',
@@ -241,6 +244,14 @@ export async function loadNeighborhood(lat, lon) {
         }
         const f = layer.feature(i),
           p = f.properties
+        if (
+          name === 'landuse' &&
+          (f.type !== 3 ||
+            (p.class !== 'parking' && p.subclass !== 'parking' && p.amenity !== 'parking') ||
+            p.parking === 'underground' ||
+            p.parking === 'multi-storey')
+        )
+          continue
         if (name === 'transportation_name') {
           // A junction point's ref is an exit identifier. Ignore the route
           // numbers carried by line features in this same vector layer.
@@ -308,9 +319,14 @@ export async function loadNeighborhood(lat, lon) {
               id: 'tile-' + key,
               outline,
               base,
+              // OpenMapTiles also uses 5 m for untagged buildings. Keep
+              // this rendering hint distinct from an explicit measurement.
+              defaultExtrusion: p.render_height === 5 && p.height == null,
               estimatedHeight: !Number.isFinite(p.render_height),
               height: Math.max(1, (+p.render_height || 6) - base),
             })
+          } else if (name === 'landuse') {
+            city.parkingLots.push(outline)
           } else if (name === 'water') {
             if (p.class === 'ocean' || p.class === 'sea') city.ocean = true
             city.water.push(outline)
@@ -321,7 +337,7 @@ export async function loadNeighborhood(lat, lon) {
       }
     }
   }
-  return city
+  return localContext(await withBuildings(city))
 }
 
 // Ground cover is sampled in its real geographic position. The US base layer
@@ -336,20 +352,13 @@ export async function aerialPatch(lat, lon, city) {
   const n = 2 ** z
   const tiles = await grid(lat, lon, z, radius, async (z, x, y) => {
     const id = [usa, z, x, y].join('/')
+    // Both services use zoom / row / column. The EOX WMTS also returns
+    // successful JPEGs for transposed indices, often of a different ocean.
+    // https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml
+    const path = [z, y, x].join('/')
     const url = usa
-      ? 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/' +
-        z +
-        '/' +
-        y +
-        '/' +
-        x
-      : 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/' +
-        z +
-        '/' +
-        x +
-        '/' +
-        y +
-        '.jpg'
+      ? 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/' + path
+      : 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/' + path + '.jpg'
     const image = await cached(images, id, async () => createImageBitmap(await (await get(url)).blob()))
     return { x, y, image }
   })
@@ -362,17 +371,31 @@ export async function aerialPatch(lat, lon, city) {
   const u = xTile(lon, n),
     v = yTile(lat, n)
   const scale = (1024 * 40075016.7 * Math.cos(lat * rad)) / (n * 2 * radius)
-  for (const t of tiles)
-    ctx.drawImage(t.image, 512 + (t.x - u) * scale, 512 + (t.y - v) * scale, scale + 0.5, scale + 0.5)
+  for (const t of tiles) {
+    const column = wrap(t.x - u + n / 2, n) - n / 2
+    ctx.drawImage(t.image, 512 + column * scale, 512 + (t.y - v) * scale, scale + 0.5, scale + 0.5)
+  }
   const [x, z0] = city.project(lat, lon)
+  const source = usa
+    ? 'USDA / USGS The National Map'
+    : 'EOxCloudless · EOX IT Services GmbH · modified Copernicus Sentinel data 2016 · CC BY 4.0'
   return {
     canvas,
     radius,
     x,
     z: z0,
-    source: usa
-      ? 'USDA / USGS The National Map'
-      : 'EOxCloudless · EOX IT Services GmbH · modified Copernicus Sentinel data 2016 · CC BY 4.0',
+    source,
+    attribution: usa
+      ? {
+          name: source,
+          url: 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer',
+        }
+      : {
+          name: source + ' · resampled for terrain',
+          url: 'https://cloudless.eox.at/',
+          license: 'CC BY 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        },
   }
 }
 

@@ -1,4 +1,5 @@
 import { reflectiveSheet } from './sign-material.js'
+import { liveMotion } from './drive-motion.js'
 import { guideFace, countdownFace } from './freeway-guides.js'
 import { warningFace } from './road-warnings.js'
 import { signStandard } from './sign-standards.js'
@@ -306,13 +307,12 @@ function fixtures(group) {
     -Math.PI / 2,
   )
   const brass = new T.MeshStandardMaterial({ metalness: 0.55, roughness: 0.47, side: T.DoubleSide })
-  const signal = new T.MeshStandardMaterial({
-    color: 0x218d64,
-    emissive: 0x3cffbd,
-    emissiveIntensity: 1.2,
-    roughness: 0.33,
-  })
-  const batches = [prism, shaft, lens, hood, lens].map((geometry) => ({ geometry, transforms: [] }))
+  const signal = [0xff2014, 0xffad0b, 0x3cffbd].map(
+    (emissive) =>
+      new T.MeshStandardMaterial({ color: emissive, emissive, emissiveIntensity: 1.2, roughness: 0.33 }),
+  )
+  const lamps = []
+  const batches = [prism, shaft, lens, hood].map((geometry) => ({ geometry, transforms: [] }))
   const up = new T.Vector3(0, 1, 0)
   const transform = new T.Matrix4()
   const local = new T.Matrix4()
@@ -337,6 +337,16 @@ function fixtures(group) {
   const rod = (x1, y1, x2, y2, d, z = 0, c) =>
     bar(new T.Vector3(x1, y1, z), new T.Vector3(x2, y2, z), d, c)
   return {
+    reset() {
+      lamps.length = 0
+    },
+    lights(motion) {
+      for (const { mesh, id } of lamps) {
+        const phase = motion.light(id)
+        mesh.material = signal[phase]
+        mesh.position.y = (2 - phase) * 0.4
+      }
+    },
     mount(s, p, wide, attached, previous) {
       const exit = s.type === 'exit',
         traffic = s.type === 'signal',
@@ -414,27 +424,32 @@ function fixtures(group) {
       }
       const fg = tube / 2 + 0.063
       if (traffic) {
-        // Signal heads have an opaque back, metal visor over each lens and
-        // an illuminated green aspect. Signal state is simulated.
+        // Each mapped signal has a pair of heads sharing a staged aspect.
+        // The illuminated lens starts on green. Its vertical displacement
+        // is replayed from the same timeline as the driver in both players.
+        const id = Math.round(s.at * 10)
+        const mesh = new T.InstancedMesh(lens, signal[2], 2)
+        mesh.name = 'traffic-light-' + id
+        lamps.push({ id, mesh })
+        group.add(mesh)
         rod(0, frameY + 0.19, reach, frameY + 0.58, 0.13)
         rod(0, frameY - 0.32, reach * 0.36, frameY + 0.33, 0.06)
-        const head = (cx, cy) => {
+        const head = (cx, cy, n) => {
           box(cx, cy, 0.09, 0.58, 1.33, 0.065, 0x202222)
           box(cx, cy, 0.165, 0.448, 1.245, 0.28, 0x222526)
           for (let i = 0; i < 3; i++) {
             const y = cy + (1 - i) * 0.4
             const pos = new T.Vector3(cx, y, 0.316)
-            add(
-              i === 2 ? 4 : 2,
-              [0x541a1c, 0x493816, 0xffffff][i],
-              pos,
-              new T.Vector3(0.31, 0.31, 0.065),
-            )
+            add(2, [0x541a1c, 0x493816, 0x103e30][i], pos, new T.Vector3(0.31, 0.31, 0.065))
+            if (i === 2) {
+              local.makeScale(0.296, 0.296, 0.064).setPosition(cx, y, 0.327)
+              mesh.setMatrixAt(n, new T.Matrix4().multiplyMatrices(transform, local))
+            }
             add(3, 0x171a1a, new T.Vector3(cx, y, 0.447), new T.Vector3(0.349, 0.349, 0.28))
           }
         }
-        head(reach, frameY)
-        head(0, 3.41)
+        head(reach, frameY, 0)
+        head(0, 3.41, 1)
         return null
       }
       if (exit) {
@@ -485,7 +500,7 @@ function fixtures(group) {
     flush() {
       batches.forEach(({ geometry, transforms }, i) => {
         if (!transforms.length) return
-        const mesh = new T.InstancedMesh(geometry, i === 4 ? signal : brass, transforms.length)
+        const mesh = new T.InstancedMesh(geometry, brass, transforms.length)
         transforms.forEach(([matrix, tint], index) => {
           mesh.setMatrixAt(index, matrix)
           mesh.setColorAt(index, color.setHex(tint))
@@ -497,14 +512,15 @@ function fixtures(group) {
       })
     },
     dispose() {
-      for (const r of [prism, shaft, lens, hood, brass, signal]) r.dispose()
+      for (const r of [prism, shaft, lens, hood, brass, ...signal]) r.dispose()
     },
   }
 }
 
 // Keep road attributes (e.g. a way's maxspeed) distinct from observations
 // of actual roadside signs. Never infer a physical speed-limit plate from them.
-export function signLayer(scene, route, track, sample, changed) {
+export function signLayer(scene, route, track, sample, changed, profile) {
+  const motion = liveMotion(track, profile)
   const layer = new T.Group()
   scene.add(layer)
   const hardware = fixtures(layer)
@@ -530,6 +546,7 @@ export function signLayer(scene, route, track, sample, changed) {
     if (live) changed()
   })
   function reset() {
+    hardware.reset()
     for (const mesh of layer.children) if (mesh.isInstancedMesh) mesh.dispose()
     layer.clear()
     generation++
@@ -590,13 +607,16 @@ export function signLayer(scene, route, track, sample, changed) {
     layer.add(plate)
   }
   return {
+    motion,
     update(value = 0) {
+      hardware.lights(motion)
       roadsides.update(value)
       if (value === night) return
       night = value
       for (const plate of plates.values()) plate.material.emissiveIntensity = 0.17 + night * 0.47
     },
     events(rows) {
+      motion.events(rows)
       plan = null
       events = rows
       changed()

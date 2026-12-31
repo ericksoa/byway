@@ -91,6 +91,7 @@ export async function queryRoadside(route) {
     ')->.near;node.near[~"^traffic_sign(:forward|:backward)?$"~"."]->.signs;(.signs;way(bn.signs)["highway"];way(bn.near)["traffic_sign"];' +
     filters.map((t) => 'node.near' + t + ';way(bn.near)' + t + ';').join('') +
     'way(bn.near)["highway"~"^(motorway|trunk)$"];node.near["highway"="street_lamp"];' +
+    'way(bn.near)["highway"~"^(primary|secondary|tertiary)$"]["oneway"~"^(yes|true|1|-1)$"];' +
     'node.near["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|pub|bar)$"]["name"];' +
     'node.near["shop"~"^(bakery|pastry|coffee|confectionery|deli|convenience)$"]["name"];' +
     'rel(bn.near)["type"="destination_sign"];);out geom;'

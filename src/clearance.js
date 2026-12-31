@@ -118,7 +118,10 @@ function elevation(building, city) {
     high = Math.max(high, h)
     sum += h
   }
-  const floor = sum / building.outline.length + (building.base || 0)
+  const floor =
+    building.highSideGrade && !building.base
+      ? high
+      : sum / building.outline.length + (building.base || 0)
   return {
     min: building.base > 0 ? floor : low - 1.3,
     max: Math.max(floor + building.height, high + 1),
@@ -178,7 +181,7 @@ export function createClearance(points, city) {
   function station(p, sign) {
     return [p.x + p.dx * sign * p.half, p.z + p.dz * sign * p.half]
   }
-  for (const ribbon of [points, ...(points.opposite || [])])
+  for (const ribbon of [points, ...(points.opposite || []), ...(points.feeders || [])])
     for (let i = 1; i < ribbon.length; i++) {
       const a = ribbon[i - 1],
         b = ribbon[i]

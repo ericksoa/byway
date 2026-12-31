@@ -469,10 +469,10 @@ func update(cars: Array, night: float, show_player: bool = true) -> void:
 				)
 				head.light_energy = power * opacity * 7.5 * (1. - smoothstep(28., 49., d))
 				head.visible = true
-		if kind == "van" and _batches.has("wrap"):
+		if kind == "van" and _batches.has("wrap") and int(c.get("livery",0)) >= 0:
 			# Match Math.imul(id,31) in the web player, including int32 rollover.
 			var key := wrapi(int(c.id) * 31, -2147483648, 2147483648)
-			var slot := absi(key + 3) % 6
+			var slot := int(c.get("livery",absi(key + 3) % 6))
 			_append("wrap", pose, Color(slot, floorf(paint.a) / 255., night))
 		var roll := fmod(station / .339, TAU) * (1. if c.get("against", false) else -1.)
 		for side in [-1., 1.]:

@@ -25,6 +25,25 @@ var _glass: Array[ShaderMaterial] = []
 var _towers: Array[ShaderMaterial] = []
 var _lamps: Dictionary = {}
 var _signs: Dictionary = {}
+var _traffic_lights: Array = []
+
+
+func update_signals(t: float) -> void:
+	# Times are in local playback seconds. Pausing, seeking and changing the
+	# playback rate affect the driver and both signal heads together.
+	for lamp in _traffic_lights:
+		var phase: Dictionary = lamp.phase
+		var aspect := 2
+		if t >= phase.amber and t < phase.green:
+			aspect = 1 if t < phase.red else 0
+		if lamp.aspect == aspect:
+			continue
+		lamp.aspect = aspect
+		var tint: Color = [Color("ff2014"), Color("ffad0b"), Color("3cffbd")][aspect].srgb_to_linear()
+		var rgb := Vector3(tint.r, tint.g, tint.b)
+		lamp.mesh.position.y = lamp.base_y + (2 - aspect) * .4
+		lamp.mat.set_shader_parameter("tint", rgb)
+		lamp.mat.set_shader_parameter("emit", rgb * 1.2)
 
 
 func set_night(amount: float) -> void:
@@ -143,6 +162,10 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 		return m
 	m.shader = SURFACE
 	m.set_shader_parameter("tint", _rgb(spec.color))
+	if role == "transit-metal":
+		m.set_shader_parameter("transit_screen", true)
+		m.set_shader_parameter("night", night)
+		_towers.append(m)
 	if spec.get("towerStone") and spec.get("towerGlass"):
 		m.set_shader_parameter("tower", true)
 		m.set_shader_parameter("stone_facade", _image(spec.towerStone))
@@ -153,7 +176,7 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 	if role == "road" and _rgb(spec.emissive).x > 0:
 		_lamps[m] = _rgb(spec.emissive) * 5.
 		emission = _lamps[m] * night
-	if role.begins_with("store:/landmarks/"):
+	if role.begins_with("store:/landmarks/") or role.begins_with("store:/geography/"):
 		# Photographed stone and windows receive the light of the street.
 		emission = _rgb(spec.emissive) * 0.027
 	elif role in ["placards", "signs", "traffic-sign"] or role.begins_with("store:"):
@@ -278,10 +301,22 @@ func install(
 	if data.size() != int(scene.byteLength):
 		push_error("Missing or incomplete scene.bin")
 		return false
+	var phases := {}
+	for phase in scene.get("signalPhases", []):
+		phases["traffic-light-" + str(int(phase.id))] = phase
 	for item in scene.meshes:
 		var spec = scene.materials[int(item.material)]
 		var obj = _instance(item, spec)
 		obj.name = item.name.validate_node_name()
+		if phases.has(item.name):
+			# Each signal gets independent uniforms, even when the exporter
+			# shared its initial green material across all the intersections.
+			var mat := _material(spec, item).duplicate() as ShaderMaterial
+			obj.material_override = mat
+			_traffic_lights.append({
+				"mesh": obj, "mat": mat, "phase": phases[item.name],
+				"aspect": 2, "base_y": obj.position.y
+			})
 		if item.layer == "landmarks" and spec.name != "Paving stone":
 			obj.set_meta("landmark", item.name)
 		obj.cast_shadow = (

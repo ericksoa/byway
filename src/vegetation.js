@@ -164,7 +164,7 @@ function deciduous(set, tree, form, radius, close) {
 // Three disjoint depth slices preserve the relative position of overhanging
 // foliage and interior branches. A second orientation fills the side view.
 // These remain fixed in the world when the camera turns.
-function crown(batch, x, y, z, h, r, broad, seed, close) {
+export function crown(batch, x, y, z, h, r, broad, seed, close) {
   const species = broad ? 3 : Math.min(2, Math.floor(fract(seed * 19.11) * 2.71))
   const shift = fract(seed * 31.52)
   const tint = hue(

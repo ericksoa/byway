@@ -220,7 +220,8 @@ export function vanLivery(scene, changed = () => {}) {
       for (const mesh of group.children) mesh.count = 0
       for (const car of cars) {
         if (car.kind !== 'van' || car.opacity <= 0.001) continue
-        const id = Math.abs(Math.imul(car.id, 31) + 3) % 6
+        const id = car.livery ?? Math.abs(Math.imul(car.id, 31) + 3) % 6
+        if (id < 0) continue
         const mesh = batch(id)
         if (mesh.count >= mesh.instanceMatrix.count) continue
         pose

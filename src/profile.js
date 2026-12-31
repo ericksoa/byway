@@ -1,7 +1,9 @@
+import { fitTrackBeds } from './track-reservations.js'
 import { goldenGateHeight } from './golden-gate.js'
 import { roadAt } from './trip.js'
 import { crookedWay, lombardRow } from './lombard.js'
 import { bayHeight, onBayBridge } from './bay-bridge.js'
+import { deckJoins, alignEntrance } from './deck-approaches.js'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 const radians = Math.PI / 180
@@ -75,7 +77,8 @@ export function section(route, at, row, bay, gate = false) {
       : fallback?.freeway || /^(?:I-\d|Golden Gate Bridge)/.test(fallback?.name))
   const freeway = motorway || row?.highway === 'trunk'
   const oneway = gate || bay || !!(row?.oneway ?? motorway)
-  const left = route.drivingSides?.findLast((side) => side.at <= at)?.side === 'left'
+  const left =
+    (row?.drivingSide || route.drivingSides?.findLast((side) => side.at <= at)?.side) === 'left'
   const lanes = gate
     ? 3
     : bay
@@ -192,7 +195,7 @@ function throughLanes(route, rows, events) {
   return result
 }
 
-function shapeRoad(samples) {
+function shapeRoad(samples, joins) {
   const last = samples.length - 1
   const index = (i) => samples[clamp(i, 0, last)]
   for (let i = 0; i <= last; i++) {
@@ -234,6 +237,7 @@ function shapeRoad(samples) {
     s.half = mix(sum ? half / sum : s.cs.half, join?.half ?? 0, t)
     s.offset = mix(sum ? offset / sum : s.cs.offset, join?.offset ?? 0, t)
     s.lane = mix(sum ? lane / sum : s.cs.lane, join?.lane ?? 0, t)
+    if (joins.length) alignEntrance(s, joins)
 
     // Average unit vectors, not compass angles that wrap at ±180°. Widen
     // the support on broad roads to avoid inverted curbs at sharp corners.
@@ -276,7 +280,9 @@ export function roadProfile(route, track) {
   let city,
     project,
     deck,
+    joins = [],
     rows = [],
+    motionEvents = [],
     start,
     end,
     samples = [],
@@ -289,6 +295,7 @@ export function roadProfile(route, track) {
     samples = []
   }
   function events(features) {
+    motionEvents = features.filter((s) => ['signal', 'stop', 'speed'].includes(s.type))
     rows = features.filter((s) => s.type === 'road').sort((a, b) => a.at - b.at)
     slots = throughLanes(route, rows, features)
     structures = []
@@ -367,7 +374,12 @@ export function roadProfile(route, track) {
         s = samples[i]
       if (!s.bay) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
     }
-    shapeRoad(samples)
+    joins = city ? deckJoins(track, rows, project, start, end) : []
+    shapeRoad(samples, joins)
+    if (city?.tramways?.size) {
+      for (const s of samples) s.bedShift = 0
+      fitTrackBeds(samples, city.tramways)
+    }
     const elevations = samples.map((s) => s.y)
     samples.forEach((s, i) => {
       let sum = 0,
@@ -414,11 +426,20 @@ export function roadProfile(route, track) {
       cs.offset = curve(m, 'offset')
       cs.lane = curve(m, 'lane')
       cs.divider = cs.offset - cs.direction * cs.lane * 0.5
+      if (joins.length) {
+        const join = joins.find((j) => m >= j.at - j.length && m < j.at + 265)
+        if (join) {
+          cs.entrance = join
+          if (m >= join.at) cs.paintOffset = curve(m, 'paintOffset')
+        }
+      }
     }
+    const shift = samples.length && city?.tramways?.size ? curve(m, 'bedShift') : 0
     return {
       d: m,
-      x,
-      z,
+      bedShift: shift,
+      x: x + Math.cos(dir) * shift,
+      z: z + Math.sin(dir) * shift,
       y: height(m),
       grade: (height(m + 5) - height(m - 5)) / 10,
       dir,
@@ -451,5 +472,15 @@ export function roadProfile(route, track) {
       pitch: Math.atan2(height(b) - height(a), b - a),
     }
   }
-  return { setMap, events, build, sample, pose, height }
+  return {
+    setMap,
+    events,
+    build,
+    sample,
+    pose,
+    height,
+    get motionEvents() {
+      return motionEvents
+    },
+  }
 }

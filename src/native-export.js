@@ -1,10 +1,11 @@
+import { isTransitCenter } from './transit-center.js'
 import { sceneWindows } from './scene-detail.js'
 import { findCity } from './cities.js'
 import { warmNeighborhood } from './geography.js'
 import { trackFor } from './trip.js'
 import { regionAt } from './regions.js'
 import { signStandard } from './sign-standards.js'
-import { crookedWay } from './lombard.js'
+import { driveMotion } from './drive-motion.js'
 import { trafficPlan } from './traffic.js'
 import * as T from 'three'
 import { walkingPaths } from './pedestrians.js'
@@ -38,7 +39,7 @@ export function nativeRoadUnits(track, start, end) {
 // Interpolate the actual concrete triangles. The walking planner checks
 // parked lanes, storefronts, traffic shoulders and street furniture, but a
 // side street may also interrupt an otherwise usable straight sidewalk.
-function sidewalkPaths(view, signs, start, end) {
+export function sidewalkPaths(view, signs, start, end) {
   const { points, city, records, furniture, profile, road, materials } = view
   if (!points?.length || !city || !records?.size) return []
   const walk = road.children.find((o) => o.material === materials.concrete && !o.castShadow)
@@ -71,6 +72,7 @@ function sidewalkPaths(view, signs, start, end) {
     records,
     furniture,
     p: profile.sample(start),
+    span: { start: start - 96, end: end + 196 },
     signs,
     clearance,
   })
@@ -87,6 +89,8 @@ function sidewalkPaths(view, signs, start, end) {
           )
           walkers.push({
             id: id * 1000 + track[0][3],
+            startM: track[0][3],
+            endM: track.at(-1)[3],
             scale,
             speed,
             path: track.map(([x, y, z]) => [x, y, z]),
@@ -97,12 +101,34 @@ function sidewalkPaths(view, signs, start, end) {
     }
     for (const p of path) {
       const y = ground(p.x, p.z, p.y)
-      if (y === undefined || p.d > end + 80 || Math.abs((run.at(-1)?.[1] ?? y) - y) > 0.18) finish()
-      if (y !== undefined && p.d <= end + 80) run.push([p.x, y, p.z, p.d])
+      if (y === undefined || Math.abs((run.at(-1)?.[1] ?? y) - y) > 0.18) finish()
+      if (y !== undefined) run.push([p.x, y, p.z, p.d])
     }
     finish()
   }
   return walkers
+}
+
+// The road ribbon extends well past both camera endpoints. Sample its
+// centreline on a route-wide grid so the fixtures remain attached to the
+// roof even as the car changes lane, and are lit on the approach.
+export function tunnelFixtures(points, start, end, city) {
+  const transit = isTransitCenter(city)
+  const fixtures = []
+  for (const p of points || []) {
+    const canopy = city?.coveredWays?.has(p.row?.id) && !p.freeway && !p.row.tunnel
+    if ((!p.row?.tunnel && !canopy) || p.bay || p.row.lit === 'no' || p.d % 10 !== 0) continue
+    if (p.d < start - 180 || p.d > end + 180) continue
+    if (p.d < p.row.at + 1.5 || p.d > p.row.until - 1.5) continue
+    fixtures.push({
+      at: p.d,
+      center: [p.x, p.y, p.z],
+      forward: [p.dz, p.grade, -p.dx],
+      width: p.half * 2,
+      ...(canopy ? { mount: 5.67 } : transit && p.row.id === 175507524 ? { mount: 10.4 } : {}),
+    })
+  }
+  return fixtures
 }
 
 // All binary spans are [byte offset, byte count]. Three and Godot share the
@@ -285,45 +311,6 @@ function textureWriter(post) {
     }
   }
 }
-// Limit lateral acceleration and leave braking room *before* a tight bend.
-// Solve over a wider interval so two exports meeting on a turn agree on
-// arrival speed. Each sample still follows the original mapped stations.
-function travelTimes(profile, track, start, end, cruise) {
-  const lo = Math.max(0, start - 160),
-    hi = Math.min(track.distance, end + 160)
-  const path = []
-  function add(d) {
-    const a = profile.pose(d - 4),
-      b = profile.pose(d + 4)
-    const curvature = Math.abs(Math.atan2(Math.sin(b.dir - a.dir), Math.cos(b.dir - a.dir))) / 8
-    const v2 = Math.min(cruise ** 2, Math.max(3.2 ** 2, 2.3 / Math.max(0.00001, curvature)))
-    const crooked = a.row?.id === crookedWay || b.row?.id === crookedWay
-    path.push({ d, v2: crooked ? Math.min(v2, 2.2 ** 2) : v2 })
-  }
-  for (let d = lo; d < start; d++) add(d)
-  const first = path.length
-  for (let d = start; d < end; d++) add(d)
-  const last = path.length
-  for (let d = end; d <= hi; d++) add(d)
-  for (let i = path.length - 2; i >= 0; i--) {
-    const a = path[i],
-      b = path[i + 1]
-    a.v2 = Math.min(a.v2, b.v2 + 2 * 3.2 * (b.d - a.d))
-  }
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1],
-      b = path[i]
-    b.v2 = Math.min(b.v2, a.v2 + 2 * 2.15 * (b.d - a.d))
-  }
-  path[first].t = 0
-  for (let i = first + 1; i <= last; i++) {
-    const a = path[i - 1],
-      b = path[i]
-    b.t = a.t + (2 * (b.d - a.d)) / (Math.sqrt(a.v2) + Math.sqrt(b.v2))
-  }
-  return path.slice(first, last + 1)
-}
-
 // A neighboring vehicle can fail a clearance check for several frames at a
 // corner. Omit unsafe encounters before they enter the shot, instead of
 // letting a car blink out beside the camera and reappear after the corner.
@@ -348,35 +335,32 @@ function continuousTraffic(frames) {
   for (const f of frames) f.cars = f.cars.filter((c) => !omit.has(c.id))
 }
 
-export function sampleFrames(profile, track, start, end, speed, fps) {
+export function sampleFrames(profile, track, start, end, speed, fps, events = profile.motionEvents) {
+  return framesForMotion(profile, track, fps, driveMotion(profile, track, start, end, speed, events))
+}
+
+function framesForMotion(profile, track, fps, motion) {
   const frames = []
   const q = new T.Quaternion()
-  const path = travelTimes(profile, track, start, end, speed)
-  const duration = path.at(-1).t
+  const duration = motion.duration
   const steps = Math.max(1, Math.ceil(duration * fps - 1e-8))
-  let leg = 1
   for (let i = 0; i <= steps; i++) {
     const time = duration * (i / steps)
-    while (leg < path.length - 1 && path[leg].t < time) leg++
-    const a = path[leg - 1],
-      b = path[leg]
-    const dt = time - a.t
-    const acceleration = (b.v2 - a.v2) / (2 * (b.d - a.d))
-    const distanceM = i === steps ? end : a.d + Math.sqrt(a.v2) * dt + 0.5 * acceleration * dt * dt
+    const { distanceM, brake, velocity, flow } = motion.sample(time)
     const p = profile.pose(distanceM)
     const position = [p.x, p.y + 1.64, p.z]
     const quaternion = q.setFromEuler(new T.Euler(p.pitch - 0.024, -p.dir, 0, 'YXZ')).toArray()
-    const cars = trafficPlan(distanceM, track, profile)
+    const cars = trafficPlan(distanceM, track, profile, flow)
     const ego = cars.find((c) => c.id === 0)
-    if (ego) {
-      // Orient the chassis along its smoothed tire path. Raw road vertex
-      // tangents can change by a right angle inside one wheelbase.
-      const rear = profile.pose(distanceM - 3.8),
-        front = profile.pose(distanceM + 3.8)
-      ego.yaw = Math.atan2(front.x - rear.x, rear.z - front.z)
-      ego.brake = Math.max(ego.brake, Math.min(1, -acceleration / 3.2))
-    }
-    frames.push({ distanceM, timeS: i / fps, position, quaternion, cars })
+    if (ego) ego.brake = Math.max(ego.brake, brake)
+    frames.push({
+      distanceM,
+      timeS: i / fps,
+      position,
+      quaternion,
+      cars,
+      stopped: velocity === 0 || undefined,
+    })
   }
   continuousTraffic(frames)
   return frames
@@ -465,7 +449,15 @@ export async function capture({
     })
     if (pending.size) await waitForSurvey(Promise.allSettled(pending), 8000)
     scene.updateMatrixWorld(true)
-    const frames = sampleFrames(profile, track, start, end, speed, fps)
+    const motion = driveMotion(profile, track, start, end, speed, signs, session)
+    const frames = framesForMotion(profile, track, fps, motion)
+    const timeScale = frames.at(-1).timeS / motion.duration
+    const signalPhases = motion.signals.map(({ id, amber, red, green }) => ({
+      id,
+      amber: amber * timeScale,
+      red: red * timeScale,
+      green: green * timeScale,
+    }))
     const box = new T.Box3()
       .setFromPoints(frames.map((f) => new T.Vector3(...f.position)))
       .expandByScalar(radius)
@@ -579,6 +571,7 @@ export async function capture({
       opposingWays: world.opposingWays,
       sightTargets: view.sightTargets ?? [],
       walkers: sidewalkPaths(view, world.signs, start, end),
+      tunnelFixtures: tunnelFixtures(view.points, start, end, city),
       mapRoads: (city?.roads || [])
         .filter((r) =>
           r.line.some(
@@ -586,6 +579,7 @@ export async function capture({
           ),
         )
         .map(({ line, width }) => ({ line, width })),
+      signalPhases,
       timeOffsetS: start / speed,
       route,
       city: city?.id,
@@ -606,6 +600,8 @@ export async function capture({
       materials,
       meshes,
       byteLength,
+      mappedContext: city?.contextStats,
+      buildingObservations: city?.observations || [],
       surveyCredits: world.surveyCredits,
       sources: [
         ...(route.attribution || []),
@@ -630,6 +626,10 @@ export async function capture({
         },
         { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'Public domain' },
         ...(city?.sources || []),
+        ...(city?.aerial?.attribution ? [city.aerial.attribution] : []),
+        ...(city?.observations || []).flatMap((o) =>
+          o.photos.map((p) => ({ ...p, name: o.name + ' · ' + p.title })),
+        ),
         ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
       ],
       signs: signs.filter((s) => (s.until ?? s.at) >= start - 120 && s.at <= end + 350),

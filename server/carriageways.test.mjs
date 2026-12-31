@@ -118,3 +118,53 @@ test('real highway windows preserve opposing alignment and the route after a dis
     assert.ok(p.half + profile.sample(d).half < p.separation)
   }
 })
+
+test('divided urban roads need explicit one-way evidence and a matching street on the correct side', () => {
+  for (const direction of [-1, 1]) {
+    const x = -direction * 8,
+      base = {
+        highway: 'tertiary',
+        name: 'Lydiard Street North',
+        lanes: '1',
+        ref: undefined,
+        oneway: 'yes',
+      }
+    const points = Array.from({ length: 100 }, (_, i) => ({
+      d: i * 2,
+      x: 0,
+      y: 0,
+      z: -i * 2,
+      dx: 1,
+      dz: 0,
+      half: 1.905,
+      lanes: 1,
+      oneway: true,
+      freeway: false,
+      direction,
+      row: { ...base, lanes: 1, oneway: true, id: 148380809 },
+    }))
+    function match(ways) {
+      const track = {}
+      setCorridor(track, corridorRoads({ elements: ways }))
+      const samples = structuredClone(points)
+      oppositeSections(track, samples, frame.project, null)
+      return samples
+    }
+    const invalid = [
+      lane(1, x, { ...base, name: 'Other Street' }),
+      lane(2, x, { ...base, oneway: '-1' }),
+      lane(3, x, { ...base, oneway: undefined }),
+      lane(4, -x, base),
+      lane(5, x * 5, base),
+      lane(6, x, { ...base, layer: '1' }),
+      lane(7, x, { ...base, name: undefined }),
+      lane(8, x, { ...base, highway: 'secondary' }),
+    ]
+    assert.deepEqual(match(invalid).opposite, [])
+    const result = match([...invalid, lane(506658036, x, base)])
+    assert.equal(result.opposite.length, 1)
+    assert.equal(result[20].paired.id, 506658036)
+    assert.ok(Math.abs(result[20].paired.half - 1.905) < 1e-5)
+    assert.ok(oncoming(result.opposite, 80).length)
+  }
+})

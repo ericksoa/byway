@@ -53,7 +53,7 @@ export function projectTracks(ways, project) {
             dx: x / length,
             dz: z / length,
           }
-          visit(a, b, 4.5, (key) => {
+          visit(a, b, cable ? 7.5 : 4.5, (key) => {
             if (!grid.has(key)) grid.set(key, [])
             grid.get(key).push(segment)
           })
@@ -92,7 +92,7 @@ function clip(polygon, axis, threshold, sign) {
   return cut
 }
 
-export function embedTracks(batch, surface, grid) {
+export function embedTracks(batch, surface, grid, finish) {
   const matched = new Set()
   if (!grid?.size) return matched
   for (let i = 0; i < surface.length; i += 9) {
@@ -109,7 +109,8 @@ export function embedTracks(batch, surface, grid) {
         (x - a[0]) * dz - (z - a[1]) * dx,
         y,
       ])
-      const radius = spacing + 0.16
+      const colored = finish?.ways.includes(way)
+      const radius = colored ? 1.36 : spacing + 0.16
       if (local.every((v) => v[1] > radius) || local.every((v) => v[1] < -radius)) continue
       local = clip(clip(local, 0, 0, 1), 0, length, -1)
       if (local.length < 3) continue
@@ -124,6 +125,7 @@ export function embedTracks(batch, surface, grid) {
           matched.add(way)
         }
       }
+      if (colored) band(0, 2.72, 0.002, finish.color)
       for (const side of [-1, 1]) {
         const edge = spacing * side
         band(edge, 0.246, 0.004, [0.092, 0.078, 0.064])

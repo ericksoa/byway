@@ -1,5 +1,9 @@
+import { arrivalDeck } from './terminal.js'
+import { isTransitCenter } from './transit-center.js'
+import { trackFinish } from './track-reservations.js'
 import { regionAt } from './regions.js'
 import { oppositeSections, drawOpposite } from './carriageways.js'
+import { feederSections, drawFeeders } from './deck-approaches.js'
 import { embedTracks, cableDivider } from './railways.js'
 import { parkingWidth } from './parking.js'
 import { crookedStreet } from './lombard.js'
@@ -16,6 +20,7 @@ export function roadPoints(track, sample, d, options) {
   // Both the active ribbon and the next district's worker use the same ramp sections.
   if (options) points.ramps = planRamps({ ...options, sample, d })
   if (options?.project) oppositeSections(track, points, options.project, options.city)
+  if (options?.city) points.feeders = feederSections(points, options.city)
   return points
 }
 
@@ -179,12 +184,14 @@ export function roadRibbon({
     walk = new Batch(),
     structure = new Batch()
   const tracks = new Batch()
+  const transit = isTransitCenter(city)
   const lights = [],
     asphaltInfo = [],
     paintInfo = []
   function attributes(batch, a, b, sideCond) {
     const array = batch === ink ? paintInfo : asphaltInfo
-    const v = (p, x) => array.push(p.half, p.offset, p.lane, batch === ink ? x : sideCond)
+    const v = (p, x) =>
+      array.push(p.half, p.paintOffset ?? p.offset, p.lane, batch === ink ? x : sideCond)
     v(a, -1)
     v(a, 1)
     v(b, 1)
@@ -451,6 +458,50 @@ export function roadRibbon({
     stops,
   })
   if (slots?.length) points.parking = slots
+  const opening = (at) =>
+    junctionWindows.some((w) => Math.abs(at - w.at) < w.extent) ||
+    crossings.some((w) => Math.abs(at - w.at) < w.half + 1.5)
+  // Keep the median connected to the two independently sampled surfaces.
+  // Lower it through crossing streets and close the exposed curb returns.
+  function medianStrip(a, b) {
+    const edge = (p, far, lift) => {
+      if (far) return pos(p.paired, p.direction * p.paired.half, lift)
+      return pos(p, -p.direction * p.half, lift)
+    }
+    const height = (p) => (opening(p.d) ? 0 : 0.125)
+    const u = height(a),
+      v = height(b)
+    const near = (p, h) => edge(p, false, h),
+      far = (p, h) => edge(p, true, h)
+    const width = Math.max(0.1, b.paired.separation - b.half - b.paired.half)
+    const span = (b.d - a.d) / 6
+    if (!u && !v) {
+      pavement.quad(near(a, 0), far(a, 0), far(b, 0), near(b, 0), width / 6, span, grey(0.4))
+      for (let i = 0; i < 6; i++) asphaltInfo.push(0, 0, 0, 0)
+      return
+    }
+    for (const rail of [near, far])
+      curb.quad(rail(a, -0.34), rail(b, -0.34), rail(b, v), rail(a, u), span, 0.1, grey(0.46))
+    const rim = (p, t, h) => {
+      const target = far(p, h)
+      return near(p, h).map((x, i) => x + (target[i] - x) * t)
+    }
+    const lip = Math.min(0.32, 0.21 / width)
+    for (const [lo, hi, tone] of [
+      [0, lip, 0.86],
+      [lip, 1 - lip, 0.49],
+      [1 - lip, 1, 0.86],
+    ])
+      walk.quad(
+        rim(a, lo, u),
+        rim(a, hi, u),
+        rim(b, hi, v),
+        rim(b, lo, v),
+        (width * (hi - lo)) / 6,
+        span,
+        grey(tone),
+      )
+  }
   // Road intervals can be interrupted by junctions, parking tapers and
   // nearby road arms. Build each connected sidewalk as one run so that
   // its end faces can close against both the road and the lower DEM.
@@ -458,8 +509,9 @@ export function roadRibbon({
   function streetLamp(b, edge, side, crossing) {
     if (
       !crossing &&
+      !city?.coveredWays?.has(b.row?.id) &&
       b.d % 38 === 0 &&
-      (b.half >= 4 || side === 1) &&
+      (b.half >= 4 || side === (b.paired ? b.direction : 1)) &&
       clear(b, edge(b) + 0.62 * side, 0.26, 8)
     ) {
       const [x, y, z] = pos(b, edge(b) + 0.62 * side)
@@ -470,7 +522,7 @@ export function roadRibbon({
     const inner = edge(p),
       lip = inner + 0.218 * side,
       outer = inner + 2.65 * side
-    const h = curbHeight(p.d)
+    const h = p.paired?.arterial ? 0.025 : curbHeight(p.d)
     const face = (x, u, top, far) =>
       curb.quad(
         pos(p, x, top),
@@ -483,7 +535,7 @@ export function roadRibbon({
       )
     face(inner, inner + 0.024 * side, h - 0.024, h)
     face(inner + 0.024 * side, lip, h, h)
-    face(lip, outer, h, 0.143)
+    face(lip, outer, h, p.paired?.arterial ? h : 0.143)
   }
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
@@ -501,22 +553,36 @@ export function roadRibbon({
     const stop = stops.some((at) => mid > at - 0.52 && mid < at + 2.5)
     const hasRail = (b.freeway && !crossing) || bridge || row?.highway?.endsWith('_link')
     const street = city && !b.freeway && !hasRail && (!city.tiled || city.buildings.length > 15)
-    const tunnel = row?.tunnel && !bay
-    const deck = bay || row?.surface === 'concrete' || row?.surface === 'concrete:plates'
+    // The matching landmark owns the full opening, including the soffit.
+    const tunnel = row?.tunnel && !bay && !(transit && row.id === 175507524)
+    const deck = bay || a.row?.surface === 'concrete' || a.row?.surface === 'concrete:plates'
+    const joined = b.rampSeam
+    const paired = a.paired && b.paired && a.paired.direction === b.paired.direction
+    if (paired) medianStrip(a, b)
+    const boundary = (p, side) =>
+      joined && p.rampSeam?.side === side ? side * p.rampSeam.seam : side * p.half
     const roadStart = pavement.p.length
     quad(
       a,
       b,
       pavement,
-      left,
-      right,
+      (p) => boundary(p, -1),
+      (p) => boundary(p, 1),
       0,
       grey(deck ? 0.61 : 0.4),
       0,
-      deck ? 2 : street && !junction ? 1 : 0,
+      a.row?.surface === 'paving_stones'
+        ? 3
+        : a.row?.surface === 'sett'
+          ? 4
+          : deck
+            ? 2
+            : street && !junction
+              ? 1
+              : 0,
     )
     if (materials.railSteel && !bridge && !tunnel && !b.freeway && city?.tramways?.size)
-      embedTracks(tracks, pavement.p.slice(roadStart), city.tramways)
+      embedTracks(tracks, pavement.p.slice(roadStart), city.tramways, trackFinish.get(row?.id))
     if (bridge && !bay && !b.gate) {
       strip(structure, left, right, -0.72, grey(0.18))
       if (b.d % 36 === 0) {
@@ -536,8 +602,11 @@ export function roadRibbon({
       // Exposed shoulders at intersections otherwise have no thickness
       // between the driving surface and the lower cross-street triangles.
       for (const sign of [-1, 1]) {
+        if (paired && sign === -b.direction) continue
         const border = (p) => sign * (p.half + parkingWidth(slots, p.d, sign) - 0.004)
         strip(curb, border, border, -0.002, grey(0.19), -0.85)
+        if (paired && junction)
+          strip(pavement, border, (p) => border(p) + sign * 2.65, -0.01, grey(0.39), -0.035)
       }
     }
     if (junction && (!street || junction.sides.length !== 1)) continue
@@ -575,12 +644,19 @@ export function roadRibbon({
     // Use short dotted lead-ins on a narrowing or opening outer lane.
     // The paint reaches a fine tip before the continuous shoulder line.
     const dotted = Math.floor(a.d / 2) % 3 === 0
-    if (!junction && (dashed || dotted || raised) && !crossing && !stop) {
-      const reach = (p) => (p.half + Math.abs(p.offset)) / p.lane
+    if (
+      !joined &&
+      !junction &&
+      Math.abs(b.bedShift || 0) < 0.05 &&
+      (dashed || dotted || raised) &&
+      !crossing &&
+      !stop
+    ) {
+      const reach = (p) => (p.half + Math.abs(p.paintOffset ?? p.offset)) / p.lane
       const count = Math.ceil(Math.max(reach(a), reach(b)))
       for (let lane = -count; lane < count; lane++) {
         if (median && lane === (b.left ? 0 : -1)) continue
-        const offset = (p) => p.offset + (lane + 0.5) * p.lane
+        const offset = (p) => (p.paintOffset ?? p.offset) + (lane + 0.5) * p.lane
         const space = (p) => (p.half - 0.36 - Math.abs(offset(p))) / p.lane
         const roomA = space(a),
           roomB = space(b)
@@ -603,9 +679,11 @@ export function roadRibbon({
       }
     }
     for (const side of [-1, 1]) {
+      if (paired && side === -b.direction) continue
       if (junction && junction.sides[0].side === side) continue
-      const inside = (p) => side * p.half
-      const edge = (p) => side * (p.half + parkingWidth(slots, p.d, side))
+      if (joined?.side === side && joined.gap < 0.1) continue
+      const inside = (p) => boundary(p, side)
+      const edge = (p) => inside(p) + side * parkingWidth(slots, p.d, side)
       if (edge(a) !== inside(a) || edge(b) !== inside(b)) strip(pavement, inside, edge, 0, grey(0.325))
       const line = (n) => (p) => edge(p) + n * side
       const exit = openRamp(mid, side)
@@ -622,17 +700,38 @@ export function roadRibbon({
         strip(structure, edge, edge, -0.2, grey(0.26), 6.25)
         continue
       }
-      if (!clear(a, edge(a)) || !clear(b, edge(b))) continue
+      // The lane edge can swing outward through the merge. Check the
+      // actual post position against the road, including adjacent bends.
+      const trailing = joined?.side === side
+      const scale = (p) => (trailing ? (p.rampSeam?.guard ?? 1) : 1)
+      const guard = (p) =>
+        edge(p) + side * (trailing ? 0.25 * (1 - scale(p)) : (p.rampSeam?.setback ?? 0))
+      if (!clear(a, guard(a)) || !clear(b, guard(b))) continue
       if (hasRail) {
-        strip(rails, edge, edge, 0.38, grey(0.4), 0.68)
-        strip(rails, edge, line(0.14), 0.68, grey(0.65))
+        if (!scale(a)) continue
+        const base = (p) => scale(p) * 0.41 - 0.03,
+          top = (p) => scale(p) * 0.71 - 0.03
+        quad(a, b, rails, guard, guard, base(a), grey(0.4), top(a), 0, base(b), top(b))
+        quad(
+          a,
+          b,
+          rails,
+          guard,
+          (p) => guard(p) + 0.14 * side,
+          top(a),
+          grey(0.65),
+          top(a),
+          0,
+          top(b),
+          top(b),
+        )
         if (bridge) strip(structure, edge, edge, -0.73, grey(0.29), 0.38)
-        if (b.d % 4 === 0)
+        if (b.d % 4 === 0 && top(b) > 0.06)
           curb.quad(
-            pos(b, edge(b), 0),
-            pos(b, edge(b) + 0.13 * side, 0),
-            pos(b, edge(b) + 0.13 * side, 0.68),
-            pos(b, edge(b), 0.68),
+            pos(b, guard(b), 0),
+            pos(b, guard(b) + 0.13 * side, 0),
+            pos(b, guard(b) + 0.13 * side, top(b)),
+            pos(b, guard(b), top(b)),
             1,
             1,
             grey(0.2),
@@ -657,16 +756,25 @@ export function roadRibbon({
       if (end.d - start.d < 7 && start.d > first && end.d < last) continue
       endFace(start, run[0].edge, side)
       for (const { a, b, edge, line, crossing } of run) {
-        const h = curbHeight(a.d),
-          h2 = curbHeight(b.d)
+        const height = (p) =>
+          p.paired?.arterial
+            ? Math.min(
+                curbHeight(p.d),
+                0.025 + 0.118 * Math.min(1, (p.d - start.d) / 2, (end.d - p.d) / 2),
+              )
+            : curbHeight(p.d)
+        const h = height(a),
+          h2 = height(b)
         quad(a, b, curb, edge, edge, -0.17, grey(0.17), h - 0.024, 0, -0.17, h2 - 0.024)
         quad(a, b, curb, edge, line(0.024), h - 0.024, grey(0.35), h, 0, h2 - 0.024, h2)
         quad(a, b, walk, line(0.024), line(0.218), h, grey(0.94), h, 0, h2, h2)
-        quad(a, b, walk, line(0.218), line(2.65), h, grey(0.74), 0.143, 0, h2, 0.143)
-        quad(a, b, curb, line(2.65), line(2.65), 0.143, grey(0.31), -0.85)
+        const outerA = a.paired?.arterial ? h : 0.143,
+          outerB = b.paired?.arterial ? h2 : 0.143
+        quad(a, b, walk, line(0.218), line(2.65), h, grey(0.74), outerA, 0, h2, outerB)
+        quad(a, b, curb, line(2.65), line(2.65), outerA, grey(0.31), -0.85, 0, outerB, -0.85)
         if (b.d % 4 === 0) {
           const joint = sample(Math.max(b.d - 0.024, a.d))
-          quad(joint, b, curb, edge, line(2.65), h2 + 0.002, grey(0.055), 0.145)
+          quad(joint, b, curb, edge, line(2.65), h2 + 0.002, grey(0.055), outerB + 0.002)
         }
         if (!crossing && (b.d + (side > 0 ? 14 : 38)) % 54 === 0 && b.d - a.d > 0.78) {
           // Drain slots sit flush in the gutter, below the longitudinal
@@ -713,7 +821,9 @@ export function roadRibbon({
     }
   }
   if (tracks.p.length) tracks.draw(group, materials.railSteel).name = 'Mapped street rails'
-  drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us })
+  drawFeeders({ points, quad, pavement, ink, structure, rails, white, yellow, us })
+  arrivalDeck({ points, city, quad, pos, clear, structure, rails, curb })
+  drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us, walk, curb, opening })
   rails.draw(group, trim, true)
   walk.draw(group, concrete)
   curb.draw(group, solid, true)

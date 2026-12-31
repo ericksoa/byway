@@ -1,0 +1,22 @@
+# Regional drive review
+
+Run `npm run review:drives` from the repository root on an Apple Silicon Mac with Chrome, the project dependencies and Godot installed (`npm run native:install`). The script exports eight scenes with `scripts/native-scene.mjs`, then renders eight driver-view stills per scene through Godot Forward+ on Metal. It uses the five public routes and inventories in this folder plus the SF–Oakland and Seattle–Rainier presets. It reads no saved trips or recordings. The exporter may still request public map tiles, terrain and scenery.
+
+The default output is a new folder under ignored `previews/field-drives/`. To compare a later build, choose a fresh directory with `OUTPUT=/tmp/byway-review-02 npm run review:drives`. Existing scene directories cause the command to stop so old images cannot enter the new review. Run `npm run review:drives -- ballarat` to check just one route, or use `npm run review:drives -- sf-oakland-1300` to select a single window.
+
+| Scene           | Start from departure | What to compare                                |
+| --------------- | -------------------: | ---------------------------------------------- |
+| Ballarat        |                290 m | Lydiard Street facades and left-hand traffic   |
+| Chartres        |                630 m | Theatre approach, curb ends and side streets   |
+| Puebla          |                270 m | Calle 4 Oriente paving and museum walls        |
+| Leadville       |                170 m | Historic Harrison Avenue storefronts           |
+| Queen Anne      |                  0 m | Northbound Seattle warning signs               |
+| SF–Oakland      |              1,300 m | First Street transit center portal and glazing |
+| SF–Oakland      |              1,975 m | Elevated highway, divider and merge            |
+| Seattle–Rainier |             21,520 m | SR-167 freeway approach and lane continuity    |
+
+Compare the same numbered JPEGs in each `<area>-<start>-shot/` folder. Captures use 1600 × 900, 30 poses per second, 12 m/s cruise, solar hour 12.8, no day cycle and 0.13 dampness. Each shot uses a fixed distance along the route. The script interpolates its time between exported poses and uses the first arrival during a stop. Section length is 300 m or the remaining route length, whichever is shorter.
+
+Each `-sheet.jpg` labels the samples with route metres and scene seconds. `summary.json` records renderer, coordinates, shot times, mapped context and building assets matched to exported mesh materials. A material can be behind the camera or occluded. Inspect the images for visibility. Each scene folder retains `scene.json`, geometry and textures, with export and capture logs alongside it. These stills do not measure frame rate or loading pauses.
+
+Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [OSRM](https://project-osrm.org/) supplied the routes. See the [building photo credits](../../public/geography/credits.html), [landmark credits](../../public/landmarks/credits.html) and [sign inventories](../../public/signs/cities/sources.html) before reusing images.

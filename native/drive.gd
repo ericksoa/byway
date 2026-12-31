@@ -200,7 +200,7 @@ func _enter_section(section: Dictionary):
 		probe = preload("res://sights.gd").new()
 		probe.install(camera, scene.sightTargets)
 	add_child(section.root)
-	walkers.setup(scene, assets)
+	walkers.setup(scene)
 	fps = scene.fps
 	focus_time = -10.0
 	if section_index == 0 and options.has("landmark"):
@@ -217,19 +217,19 @@ func _enter_section(section: Dictionary):
 	position_s = 0
 	if not capture_dir and not options.has("no-hud"):
 		if hud:
-			remove_child(hud)
-			hud.queue_free()
-		hud = Hud.new()
-		add_child(hud)
-		hud.setup(scene, assets)
+			hud.set_section(scene, assets, section_elapsed)
+		else:
+			hud = Hud.new()
+			add_child(hud)
+			hud.setup(scene, assets, not stream.is_empty())
+			hud.ask.connect(_ask)
+			hud.toggle_pause.connect(_pause)
+			hud.toggle_camera.connect(_camera)
+			hud.cycle_rate.connect(_cycle_rate)
+			hud.exit_drive.connect(_exit_drive)
+			hud.seek_seconds.connect(_seek)
+			pending_label.move_to_front()
 		_update_badge()
-		hud.ask.connect(_ask)
-		hud.toggle_pause.connect(_pause)
-		hud.toggle_camera.connect(_camera)
-		hud.cycle_rate.connect(_cycle_rate)
-		hud.exit_drive.connect(_exit_drive)
-		hud.seek_seconds.connect(_seek)
-		pending_label.move_to_front()
 	print(
 		"BYWAY_SECTION ",
 		section_index,
@@ -296,6 +296,7 @@ func _sight(origin: Vector3, t: float, requested: String = "") -> bool:
 
 
 func _pose(t: float):
+	active.city.update_signals(t)
 	var elapsed = section_elapsed + t
 	var hour = fposmod(solar_hour + elapsed * clock_rate / 3600., 24.)
 	if atmosphere.set_hour(scene.center[0], hour) or t == 0.:
@@ -309,7 +310,7 @@ func _pose(t: float):
 	var center = _vec(s.position).lerp(_vec(b.position), alpha)
 	var orient = _rot(s.quaternion).slerp(_rot(b.quaternion), alpha)
 	var forward = orient * Vector3.FORWARD
-	walkers.update(t)
+	walkers.update(elapsed, center)
 	fleet.update(_traffic(s.cars, b.cars, alpha), atmosphere.night, mode != "driver")
 	if mode == "chase":
 		var behind = 6.82 * cos(orbit.x)
@@ -572,7 +573,7 @@ func _seek(t: float):
 
 
 func _pause():
-	if stopped and position_s >= scene.frames[-1].timeS:
+	if stopped and stream.is_empty() and position_s >= scene.frames[-1].timeS:
 		position_s = 0
 	stopped = not stopped
 	_pose(position_s)

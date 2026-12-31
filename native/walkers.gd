@@ -6,6 +6,10 @@ var counts := {}
 var residents := []
 var time_offset := 0.0
 var root_pose := Transform3D.IDENTITY
+var _center: Array = []
+var _until := -1.
+const OVERLAP := 164.
+const PARTS := {"oval": 36, "tube": 16, "shade": 3}
 const COATS := [
 	"47646b",
 	"97392e",
@@ -37,16 +41,47 @@ func _batch(key: String, mesh: Mesh, count: int, mat: Material):
 	batches[key] = mm
 
 
-func setup(scene_data: Dictionary, _public_root: String):
-	for old in get_children():
-		remove_child(old)
-		old.queue_free()
-	batches.clear()
-	counts.clear()
-	residents.clear()
-	time_offset = scene_data.get("timeOffsetS", 0.0)
+# Keep the already-visible walk, including both turn points. Adjacent tile
+# origins can differ even on a straight street.
+func _reproject(person: Dictionary, next: Array):
+	if next == _center or next.size() != 2 or _center.size() != 2:
+		return
+	var old_scale := 111320. * cos(deg_to_rad(_center[0]))
+	var new_scale := 111320. * cos(deg_to_rad(next[0]))
+	var east := wrapf(_center[1] - next[1], -180., 180.) * new_scale
+	var south: float = (next[0] - _center[0]) * 111320.
+	var path: PackedVector3Array = person.path
+	for i in path.size():
+		var p := path[i]
+		path[i] = Vector3(p.x / old_scale * new_scale + east, p.y, p.z + south)
+	person.path = path
+
+
+func setup(scene_data: Dictionary):
+	var start: float = scene_data.get("startM", 0.)
+	var next: Array = scene_data.get("center", [])
+	var continuous := _until >= 0. and absf(_until - start) < .01
+	var prior := residents
+	residents = []
+	if continuous:
+		for person in prior:
+			if (
+				person.has("end_m")
+				and person.end_m >= start - OVERLAP
+				and person.start_m <= start + OVERLAP
+			):
+				_reproject(person, next)
+				residents.append(person)
+	else:
+		# Only the first clip may supply a playback origin. Later clips use
+		# the actual elapsed simulation time, including slow turns and stops.
+		time_offset = scene_data.get("timeOffsetS", 0.)
+	_until = scene_data.get("endM", -1.)
+	_center = next
 	var rng := RandomNumberGenerator.new()
 	for row in scene_data.get("walkers", []):
+		if continuous and row.has("startM") and row.startM <= start + OVERLAP:
+			continue
 		rng.seed = int(row.id) + 191919
 		var path := PackedVector3Array()
 		for p in row.path:
@@ -58,6 +93,7 @@ func setup(scene_data: Dictionary, _public_root: String):
 			wardrobe.append(Color(palette[rng.randi() % palette.size()]).srgb_to_linear())
 		residents.append(
 			{
+				"id": row.id,
 				"path": path,
 				"colors": wardrobe,
 				"size": row.scale * rng.randf_range(.96, 1.04),
@@ -69,24 +105,39 @@ func setup(scene_data: Dictionary, _public_root: String):
 				"long_hair": rng.randf() < .34
 			}
 		)
+		if row.has("startM") and row.has("endM"):
+			residents[-1].start_m = row.startM
+			residents[-1].end_m = row.endM
 	var n := residents.size()
+	if not batches.is_empty():
+		for key in batches:
+			var mm: MultiMesh = batches[key]
+			mm.visible_instance_count = 0
+			var capacity: int = n * PARTS[key]
+			if mm.instance_count < capacity:
+				mm.instance_count = capacity
+		return
 	if n == 0:
 		return
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = .83
+	# Dither distant silhouettes before the outer edge of the overlap.
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	mat.distance_fade_min_distance = 145.
+	mat.distance_fade_max_distance = 112.
 	var ball := SphereMesh.new()
 	ball.radius = 1.
 	ball.height = 2.
 	ball.radial_segments = 12
 	ball.rings = 7
-	_batch("oval", ball, n * 36, mat)
+	_batch("oval", ball, n * PARTS.oval, mat)
 	var tube := CylinderMesh.new()
 	tube.top_radius = .96
 	tube.bottom_radius = .77
 	tube.height = 1.
 	tube.radial_segments = 12
-	_batch("tube", tube, n * 16, mat)
+	_batch("tube", tube, n * PARTS.tube, mat)
 	var shadow := ShaderMaterial.new()
 	shadow.shader = Shader.new()
 	shadow.shader.code = """shader_type spatial;
@@ -94,13 +145,12 @@ render_mode unshaded,depth_draw_never;
 void fragment(){
  vec2 p=UV*2.-1.;
  ALBEDO=vec3(.012,.009,.008);
- ALPHA=.46*pow(max(0.,1.-dot(p,p)),2.);
+ ALPHA=.46*pow(max(0.,1.-dot(p,p)),2.)*(1.-smoothstep(100.,135.,length(VERTEX)));
 }"""
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
-	_batch("shade", plane, n * 3, shadow)
+	_batch("shade", plane, n * PARTS.shade, shadow)
 	get_child(-1).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	update(0.)
 
 
 func _part(key: String, p: Vector3, s: Vector3, color: Color, basis_local := Basis.IDENTITY):
@@ -228,10 +278,14 @@ func _walk(person: Dictionary, t: float):
 		_oval(hand + Vector3(0, -.045, -.016), Vector3(.035, .067, .043), skin)
 
 
-func update(time_s: float):
+func update(time_s: float, center: Vector3):
 	for key in batches:
 		counts[key] = 0
 	for person in residents:
+		# Include the longest possible walk beyond the fade radius. The
+		# driver can still see a person approaching around a bend.
+		if center.distance_squared_to(person.path[0]) > 180. * 180.:
+			continue
 		_walk(person, time_s + time_offset)
 	for key in batches:
 		batches[key].visible_instance_count = counts[key]

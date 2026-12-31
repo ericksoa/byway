@@ -1,3 +1,4 @@
+import { regionalSides } from '../src/traffic-regions.js'
 import { parkAtEnd } from '../src/film-parking.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { on } from 'node:events'
@@ -74,6 +75,7 @@ if (
 // Reuse an exact route file from the planner. Avoid geocoding again, and
 // resolve only the matching direction of the bundled way/sign inventories.
 if (!route.cities) Object.assign(route, withCitySigns(route))
+if (!route.preset && !route.episode) route.drivingSides = regionalSides(route)
 const id =
   routeFile || v.from
     ? route.preset

@@ -120,11 +120,12 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
   // actual roadbed. A broad flyover must not drag the street below it up.
   const grid = new Map(),
     key = (u, v) => Math.floor(u / 20) * 65536 + Math.floor(v / 20)
-  for (const p of roadPoints) {
-    const k = key(p.x, p.z)
-    if (!grid.has(k)) grid.set(k, [])
-    grid.get(k).push(p)
-  }
+  for (const ribbon of [roadPoints, ...(roadPoints.feeders || [])])
+    for (const p of ribbon) {
+      const k = key(p.x, p.z)
+      if (!grid.has(k)) grid.set(k, [])
+      grid.get(k).push(p)
+    }
   function closest(a, b) {
     const k = key(a, b)
     let best = 1e5,
@@ -224,13 +225,13 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
           const along = (u - p.x) * p.dz - (v - p.z) * p.dx
           if (!p.freeway && !p.row?.bridge && !p.row?.tunnel && Math.abs(along) < 8)
             paved = 1 - T.MathUtils.smoothstep(off - p.half, 7, 23)
+          const cutting = (p.rampSeam || p.feeder) && ground - p.y > 0.45
           verge =
-            city.tiled &&
-            p.freeway &&
+            ((city.tiled && p.freeway) || cutting) &&
             off > p.half - 1 &&
             off < p.half + 18 &&
             Math.abs(along) < 9 &&
-            !blocked(u, v, 0, true)
+            !blocked(u, v, 0, !cutting)
           if (off < p.half + 13 && Math.abs(along) < 8) {
             const target = p.y + along * p.grade - 0.24
             if (y > target)

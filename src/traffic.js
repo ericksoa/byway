@@ -1,3 +1,4 @@
+import { vanSlot } from './traffic-regions.js'
 import * as T from 'three'
 import { createPlates } from './plates.js'
 import { axles, contactShadow, profiles, radius, vehicleBody, wheel } from './car.js'
@@ -37,6 +38,41 @@ function laneOffset(p, index) {
   return p.offset + index * p.direction * p.lane
 }
 
+// A van 80 m ahead needs to brake for its own bend, rather than waiting
+// until the driver arrives at it. Integrate the turn severity over matching
+// windows ahead and behind each vehicle. Its derivative lies in [0.26,1.74],
+// keeping motion monotone and restoring normal spacing after a corner.
+const turnCaches = new WeakMap()
+function approachBend(track, station) {
+  if (station < 0 || station > track.distance) return station
+  let bends = turnCaches.get(track)
+  if (!bends) {
+    bends = new Map()
+    turnCaches.set(track, bends)
+  }
+  const center = Math.floor(station)
+  function severity(i) {
+    let value = bends.get(i)
+    if (value !== undefined) return value
+    const delta = ((track.bearing(i + 9, 5) - track.bearing(i - 9, 5)) * PI) / 180
+    value = smooth(1 - cos(delta), 0.018, 0.67)
+    if (bends.size >= 2048) bends.delete(bends.keys().next().value)
+    bends.set(i, value)
+    return value
+  }
+  const reach = 22
+  let diff = 0
+  for (let j = 1; j <= reach; j++) diff += severity(center + j) - severity(center - j)
+  const t = station - center
+  const prev = severity(center - reach) + severity(center + reach) - 2 * severity(center)
+  const next = severity(center + 1 - reach) + severity(center + 1 + reach) - 2 * severity(center + 1)
+  const offset =
+    diff -
+    0.5 * (severity(center + reach) - severity(center - reach)) +
+    t * (prev + 0.5 * t * (next - prev))
+  return station + 0.37 * offset * smooth(station, 0, 15) * smooth(track.distance - station, 0, 15)
+}
+
 // Signed separation between two oriented vehicle envelopes on the road.
 // Four separating axes cover merges, switchbacks and self-crossing routes.
 export function separation(a, b) {
@@ -55,13 +91,23 @@ export function separation(a, b) {
 
 // Only populate the actual routed carriageway. Outer lanes disappear
 // gradually before a merge. Sample both ends to keep tires off sidewalks.
-export function trafficPlan(d, track, profile) {
+export function trafficPlan(d, track, profile, flow) {
   const arrival = track.distance
   const cars = []
   const [lon, lat] = track.point(0)
   const seed = hash(Math.round(lat * 10000) + Math.imul(Math.round(lon * 10000), 71))
   function add(id, station, index, against, kind, tint, originStation = 0) {
     const own = id === 0
+    if (flow && !own) {
+      // Only advance vehicles already beyond the crossing in their own
+      // direction. Cars waiting on either approach keep their queue slots.
+      const direction = against ? -1 : 1
+      const clear = direction * (station - flow.at)
+      station += direction * flow.shift * smooth(clear, 4, 24)
+    }
+    // Bend progress is monotonic but contracts near an apex. Apply it
+    // last so slowing the ambient clock cannot pull a turning van back.
+    if (!own) station = approachBend(track, station)
     const dist = station - d
     const shape = profiles[kind]
     const length = shape.length * 2.22,
@@ -103,17 +149,30 @@ export function trafficPlan(d, track, profile) {
     }
     const front = profile.sample(station + length),
       back = profile.sample(station - length)
-    const lateral = laneOffset(center, index)
     const a = laneOffset(back, index),
       b = laneOffset(front, index)
     const startX = back.x + back.dx * a,
       startZ = back.z + back.dz * a
     const endX = front.x + front.dx * b,
       endZ = front.z + front.dz * b
-    const pose = index === 0 ? profile.pose(station) : null
-    const x = pose?.x ?? ((center.x + center.dx * lateral) * 2 + startX + endX) * 0.25
-    const z = pose?.z ?? ((center.z + center.dz * lateral) * 2 + startZ + endZ) * 0.25
-    const yaw = Math.atan2(endX - startX, startZ - endZ)
+    const pose = profile.pose(station)
+    const curve = sin(front.dir - back.dir)
+    // The inner lane contracts around a sharp corner. Leave a small amount
+    // of room for the overhang of a long vehicle before testing all axles.
+    const offset = laneOffset(center, index)
+    const room =
+      !own && curve * offset > 0
+        ? Math.sign(curve) * Math.min(0.79, abs(offset) * 0.48) * smooth(abs(curve), 0.1, 0.57)
+        : 0
+    const lateral = index * center.direction * center.lane - room
+    const x = pose.x + lateral * center.dx
+    const z = pose.z + lateral * center.dz
+    // Aim the body along the same continuous wheel path used for position.
+    // The short chord between raw map points can turn almost instantaneously.
+    const baseline = own ? 5.8 : 7.25
+    const rear = profile.pose(station - baseline)
+    const nose = profile.pose(station + baseline)
+    const yaw = Math.atan2(nose.x - rear.x, rear.z - nose.z)
     const dx = cos(yaw),
       dz = sin(yaw)
     if (!own) {
@@ -129,7 +188,6 @@ export function trafficPlan(d, track, profile) {
       }
     }
     const sign = against ? -1 : 1
-    const curve = sin(front.dir - back.dir)
     const slope = Math.atan2(front.y - back.y, Math.max(1, Math.hypot(endX - startX, endZ - startZ)))
     const y = center.y * 0.55 + (front.y + back.y) * 0.225 + 0.021
     const upcoming = profile.sample(station + sign * 15)
@@ -142,6 +200,7 @@ export function trafficPlan(d, track, profile) {
       id,
       kind,
       originStation,
+      ...(kind === 'van' ? { livery: vanSlot(track, id, originStation) } : {}),
       tint,
       x,
       y,
@@ -171,9 +230,7 @@ export function trafficPlan(d, track, profile) {
     cars.push(car)
   }
   add(0, d, 0, false, 'wagon', 0x2a4e62)
-  const lead = profile.sample(d + 39)
-  const bend = 1 - cos(lead.dir - profile.sample(d + 22).dir)
-  const gap = 28 + 3.7 * sin(d * 0.013) - 2.1 * smooth(bend, 0.07, 0.9)
+  const gap = 28 + 3.7 * sin(d * 0.013)
   add(
     1,
     d + gap,
@@ -229,6 +286,12 @@ export function trafficPlan(d, track, profile) {
       const entry = Math.max(0, ((speed < 1 ? 158 : -48) - intercept) / (speed - 1))
       add(id, pos, index, speed < 0, kind, tint, intercept + speed * entry)
     }
+  }
+  // Incoming lanes can meet our routed lane at a merge. Never admit a
+  // feeder vehicle whose physical bounds already overlap an active one.
+  for (const c of profile.feed?.(d, cars) || []) {
+    if (cars.length >= limit) break
+    if (cars.every((other) => separation(other, c) > 0.04)) cars.push(c)
   }
   // Additional mapped carriageways supply already solved vehicle poses.
   for (const c of profile.opposing?.(d) || []) {
@@ -417,10 +480,11 @@ export function createTraffic(scene, track, profile) {
     mesh.geometry.attributes.motion.setXY(mesh.count, car.opacity, car.brake)
     mesh.count++
   }
-  function update(d, mode, darkness, detailed = false) {
+  function update(d, mode, darkness, detailed = false, brake = 0, flow) {
     night.value = darkness
     for (const mesh of group.children) if (mesh.isInstancedMesh) mesh.count = 0
-    const cars = trafficPlan(d, track, profile)
+    const cars = trafficPlan(d, track, profile, flow)
+    cars[0].brake = Math.max(cars[0].brake, brake)
     for (const car of cars) {
       if (car.id === 0 && mode === 0) continue
       const shape = profiles[car.kind],

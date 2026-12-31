@@ -1016,6 +1016,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
   <p>The native Mac drive uses <a href="https://godotengine.org/license/">Godot 4.8</a> with Metal. The browser runs the audio guide. Distance, route geometry and signs follow the same map sources.</p>
+  <p><a href="/geography/credits.html">Building photographs and credits</a>. Some walls use dated images. Shapes and depth are approximations. In Chartres, height records include adapted IGN BD TOPO® data (Licence Ouverte 2.0).</p>
   <p>Road regions from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">US Census Bureau</a>. City names and locations adapted from <a href="https://www.geonames.org/">GeoNames</a> under CC BY 4.0. Climate zones adapted from <a href="https://www.gloh2o.org/koppen/">Beck et al. (2023)</a>, CC BY 4.0. Flags by <a href="/flags/LICENSE.txt">Panayiotis Lipiridis, MIT</a>. <a href="/vehicle/plates.html">Simulated license plates and reference designs</a>.</p>
   <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). RoadLore cast audio uses synthesized ElevenLabs voices. Other stories can use local Kokoro voices. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
@@ -1603,6 +1604,19 @@ $('#elevation').onclick = () => {
     source?.sources?.[0] ||
       'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=18/' + lat + '/' + lon,
   )
+  const atlas = trip.world.nearbyBuildings?.() || []
+  if (atlas.length) {
+    content.append(el('h3', 'Buildings from photographs'))
+    for (const b of atlas) {
+      content.append(el('p', b.name + ' · ' + localDistance(b.distance)))
+      sourceLink('Building footprint', b.osm)
+      for (const photo of b.photos) {
+        sourceLink(photo.author + ' · ' + photo.date, photo.url)
+        sourceLink(photo.license, photo.licenseUrl)
+      }
+    }
+    sourceLink('Building sources and methods', '/geography/credits.html')
+  }
   const other = trip.world.opposingWays || []
   if (other.length) {
     content.append(
@@ -1846,7 +1860,10 @@ function seek(frac) {
   if (trip.playback) {
     trip.playback.seek(trip.at)
     trip.velocity = trip.playback.sample().velocity
-  } else trip.velocity = speed()
+  } else {
+    trip.world.signs.motion.reset()
+    trip.velocity = speed()
+  }
   trip.world.render(trip.at, camera)
   hud()
 }
@@ -1913,13 +1930,10 @@ function frame(t) {
   } else if (!paused) {
     const elapsed = Math.max(0, dt) * trip.rate
     trip.elapsed = (trip.elapsed || 0) + elapsed
+    const pose = trip.world.signs.motion.advance(trip.at, elapsed)
+    trip.velocity = pose.velocity
+    trip.at = pose.distanceM
     trip.world.setElapsed(trip.elapsed, trip.velocity)
-    // Respect a change of speed over time, even at an abrupt way boundary.
-    // Never try to catch up half a second of loading in a single frame.
-    const target = speed()
-    const v = trip.velocity ?? target
-    trip.velocity = v + Math.max(-5.6 * elapsed, Math.min(2.4 * elapsed, target - v))
-    trip.at = Math.min(route.distance, trip.at + elapsed * (v + trip.velocity) * 0.5)
     trip.hour = (trip.hour + (elapsed * (prefs.cycle ?? 48)) / 3600) % 24
     trip.world.setTime(trip.hour)
   }

@@ -5,6 +5,9 @@ const datasets = new WeakMap()
 export function setCorridor(track, data) {
   datasets.set(track, { data, projections: new WeakMap() })
 }
+export function corridorWays(track) {
+  return datasets.get(track)?.data.ways || []
+}
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const cell = (x) => Math.floor(x / 90)
 const key = (x, z) => cell(x) * 65536 + cell(z)
@@ -54,8 +57,17 @@ function projected(track, project) {
   return result
 }
 function match(p, grid) {
-  if (!p.oneway || !p.freeway || p.bay || p.gate || p.row?.tunnel || p.row?.highway?.endsWith('_link'))
+  const arterial = !p.freeway && ['primary', 'secondary', 'tertiary'].includes(p.row?.highway)
+  if (
+    !p.oneway ||
+    (!p.freeway && !arterial) ||
+    p.bay ||
+    p.gate ||
+    p.row?.tunnel ||
+    p.row?.highway?.endsWith('_link')
+  )
     return
+  if (arterial && (!p.row.oneway || !p.row.lanes || p.row.bridge || !p.row.id)) return
   const expected = refs(p.row?.ref)
   const center = key(p.x, p.z)
   let best,
@@ -72,6 +84,28 @@ function match(p, grid) {
           z = e.z + e.v * t
         const separation = -p.direction * ((x - p.x) * p.dx + (z - p.z) * p.dz)
         const road = e.way
+        if (arterial) {
+          if (
+            road.highway !== p.row.highway ||
+            !road.oneway ||
+            !road.lanes ||
+            road.bridge ||
+            (road.layer ?? 0) !== (p.row.layer ?? 0) ||
+            dot > -0.965 * e.length
+          )
+            continue
+          const sameName = !!p.row.name && p.row.name === road.name
+          const sameRoute =
+            expected.length > 0 &&
+            expected.length === e.codes.length &&
+            expected.every((r) => e.codes.includes(r))
+          if (!sameName && !sameRoute) continue
+          if (
+            (road.name && p.row.name && !sameName) ||
+            (expected.length && e.codes.length && !sameRoute)
+          )
+            continue
+        } else if (['primary', 'secondary', 'tertiary'].includes(road.highway)) continue
         if (
           separation > 83 ||
           separation < p.half + 2 ||
@@ -85,7 +119,15 @@ function match(p, grid) {
         if (!shared && p.row?.highway && road.highway !== p.row.highway) continue
         if (!shared && p.row?.name && road.name && road.name !== p.row.name) continue
         const lanes = road.lanes || clamp(p.lanes, 1, 6)
-        const half = Math.min((road.width || lanes * 3.61 + 0.7) / 2, separation - p.half - 0.38)
+        const width = road.width || (arterial ? lanes * 3.17 + 0.64 : lanes * 3.61 + 0.7)
+        if (
+          arterial &&
+          (separation > 22 ||
+            Math.abs(separation - p.half - width / 2) > 10 ||
+            separation < p.half + width / 2 + 0.38)
+        )
+          continue
+        const half = Math.min(width / 2, separation - p.half - 0.38)
         if (half * 2 - 0.48 < lanes * 2.62 || half > 22) continue
         const cost = separation + 18 * (1 + dot / e.length) + (shared ? 0 : 13)
         if (cost >= score) continue
@@ -97,6 +139,7 @@ function match(p, grid) {
           lanes,
           separation,
           id: road.id,
+          arterial,
           bridge: !!road.bridge,
           concrete: road.surface?.startsWith('concrete'),
           lit: road.lit,
@@ -127,7 +170,12 @@ export function oppositeSections(track, points, project, city) {
     if (prev) {
       const dx = m.x - prev.x,
         dz = m.z - prev.z
-      if (dx * p.dz - dz * p.dx <= 0 || Math.hypot(dx, dz) > (p.d - prev.d) * 1.7 + 0.85) finish()
+      if (
+        prev.arterial !== m.arterial ||
+        dx * p.dz - dz * p.dx <= 0 ||
+        Math.hypot(dx, dz) > (p.d - prev.d) * 1.7 + 0.85
+      )
+        finish()
     }
     const delta = city && !p.row?.bridge && !m.bridge ? city.ground(m.x, m.z) - city.ground(p.x, p.z) : 0
     run.push({
@@ -181,10 +229,13 @@ export function oppositeSections(track, points, project, city) {
       const forward = b && (b.x - a.x) * a.dz - (b.z - a.z) * a.dx
       const rotation = b && Math.abs((b.dx * a.dz - b.dz * a.dx) * b.half)
       if (b && forward > rotation) continue
-      if (a.d - seq[start].d >= 14) points.opposite.push(seq.slice(start, i))
+      if (a.d - seq[start].d >= (a.arterial ? 30 : 14)) points.opposite.push(seq.slice(start, i))
       start = i
     }
   }
+  const urban = new Map()
+  for (const run of points.opposite) if (run[0].arterial) for (const p of run) urban.set(p.d, p)
+  if (urban.size) for (const p of points) if (urban.has(p.d)) p.paired = urban.get(p.d)
 }
 
 // The opposing road uses a smoothed grade, while the lower-resolution
@@ -238,17 +289,80 @@ export function embankOpposite(runs, axis, pos, x, z, land) {
 
 // Reuse the same pavement and markings as the driven side. Both edges and
 // each lane stripe are generated in that road's coordinate frame.
-export function drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us }) {
+export function drawOpposite({
+  points,
+  quad,
+  pavement,
+  ink,
+  structure,
+  rails,
+  white,
+  yellow,
+  us,
+  walk,
+  curb,
+  opening,
+}) {
   for (const run of points.opposite || [])
     for (let i = 1; i < run.length; i++) {
       const a = run[i - 1],
         b = run[i]
       const sides = [(p) => -p.half, (p) => p.half]
       const deck = a.concrete || b.concrete
-      quad(a, b, pavement, ...sides, 0, deck ? [0.6, 0.6, 0.6] : [0.4, 0.4, 0.4], 0, deck ? 2 : 0)
+      quad(
+        a,
+        b,
+        pavement,
+        ...sides,
+        0,
+        deck ? [0.6, 0.6, 0.6] : [0.4, 0.4, 0.4],
+        0,
+        deck ? 2 : b.arterial ? 1 : 0,
+      )
+      const open = b.arterial && opening?.((a.d + b.d) / 2)
       for (const side of [-1, 1]) {
         const edge = (n) => (p) => side * (p.half - n)
         const inner = side === b.direction
+        if (b.arterial) {
+          // The centre strip spans both road edges in the primary ribbon.
+          // Keep the opposite footway on the outside, clear of intersections.
+          if (!inner && open) {
+            quad(a, b, pavement, edge(0), edge(-2.65), -0.01, [0.39, 0.39, 0.39], -0.035)
+          } else if (!inner) {
+            const lip = (d) => (opening?.(d - 2) || opening?.(d + 2) ? 0.025 : 0.14)
+            const start = lip(a.d),
+              end = lip(b.d)
+            quad(
+              a,
+              b,
+              curb,
+              edge(0),
+              edge(0),
+              -0.45,
+              [0.44, 0.43, 0.4],
+              start - 0.024,
+              0,
+              -0.45,
+              end - 0.024,
+            )
+            quad(
+              a,
+              b,
+              walk,
+              edge(0),
+              edge(-0.2),
+              start - 0.024,
+              [0.88, 0.87, 0.82],
+              start,
+              0,
+              end - 0.024,
+              end,
+            )
+            quad(a, b, walk, edge(-0.2), edge(-2.65), start, [0.72, 0.7, 0.68], start, 0, end, end)
+            quad(a, b, curb, edge(-2.65), edge(-2.65), start, [0.42, 0.4, 0.38], -0.45, 0, end, -0.45)
+          }
+          continue
+        }
         quad(a, b, ink, edge(0.26), edge(0.125), 0.019, inner && us ? yellow : white)
         if (!inner || b.bridge) {
           quad(a, b, rails, edge(0), edge(0), 0.34, [0.39, 0.41, 0.42], 0.69)
@@ -271,7 +385,7 @@ export function drawOpposite({ points, quad, pavement, ink, structure, rails, wh
         quad(a, b, structure, edge(0), edge(0), b.bridge ? -0.85 : -0.57, [0.26, 0.26, 0.26], 0)
       }
       if (b.bridge) quad(a, b, structure, ...sides, -0.8, [0.22, 0.22, 0.22])
-      if (Math.floor((a.d + b.d) / 2) % 12 >= 4) continue
+      if (open || Math.floor((a.d + b.d) / 2) % 12 >= 4) continue
       for (let j = 1; j <= Math.min(a.lanes, b.lanes) - 1; j++) {
         const line = (p, n) => p.direction * (p.half - 0.24 - p.lane * j + n)
         if (Math.abs(line(a, 0)) >= a.half - 0.42 || Math.abs(line(b, 0)) >= b.half - 0.42) continue
