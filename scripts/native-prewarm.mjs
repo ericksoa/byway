@@ -13,12 +13,12 @@ try {
     },
   })
   if (values.help)
-    console.log('node scripts/native-prewarm.mjs [--preset sf-oakland] [--hour 16.45] [--sections 3]')
+    console.log('node scripts/native-prewarm.mjs [--preset sf-oakland] [--hour 16.45] [--sections 6]')
   else
     await prewarmNative({
       preset: values.preset,
       hour: Number(values.hour ?? 16.45),
-      sections: Number(values.sections ?? 3),
+      sections: Number(values.sections ?? 6),
       signal: controller.signal,
     })
 } catch (error) {

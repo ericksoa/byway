@@ -106,10 +106,10 @@ test('custom addresses, noncanonical presets, seeks and later sections leave no 
   ]) {
     assert.equal((await go({}, trip)).status, 'uncached')
   }
-  for (const offset of [45, 900, 1200]) assert.equal((await go({ offset })).status, 'uncached')
+  for (const offset of [45, 3600, 3900]) assert.equal((await go({ offset })).status, 'uncached')
   await assert.rejects(lstat(base), { code: 'ENOENT' })
   await assert.rejects(prewarmNative({ preset: '../user-home' }), /Choose a preset/)
-  await assert.rejects(prewarmNative({ sections: 4 }), /one to three/)
+  await assert.rejects(prewarmNative({ sections: 13 }), /one to twelve/)
 })
 
 test('settings, geometry, route direction and texture bytes participate in cache identity', async (t) => {
@@ -171,4 +171,19 @@ test('only reproducible preset city and mileage data may enter the persistent ca
   assert.equal((await go({}, enriched)).status, 'stored')
   assert.equal((await go({}, enriched)).status, 'hit')
   assert.equal((await go({}, { ...enriched, cities: [{ name: 'private' }] })).status, 'uncached')
+})
+
+test('3x has twelve sections of lead and caches the last eligible preset section', async (t) => {
+  const { sectionLead } = await import('./native.mjs')
+  const { sectionCount, sectionLength } = await import('./native-cache.mjs')
+  assert.deepEqual([0.5, 1, 2, 3].map(sectionLead), [4, 4, 8, 12])
+  assert.equal(sectionCount, 12)
+  const { go, root } = await fixture(t)
+  const long = { ...route, distance: 12000 }
+  await writeFile(join(root, 'data/routes/sf-oakland.json'), JSON.stringify(long))
+  const offset = (sectionCount - 1) * sectionLength
+  assert.equal((await go({ offset }, long)).status, 'stored')
+  assert.equal((await go({ offset }, long)).status, 'hit')
+  assert.equal((await go({ offset: offset + sectionLength }, long)).status, 'uncached')
+  assert.equal((await go({ offset }, { ...long, from: 'private address' })).status, 'uncached')
 })

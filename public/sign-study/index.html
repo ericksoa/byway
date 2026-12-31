@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#143c32" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <link rel="icon" href="data:," />
+    <title>Road sign atlas · Byway</title>
+    <style>
+      :root {
+        --ink: #143c32;
+        --paper: #f9f5e9;
+        --rust: #ab441a;
+        --gold: #ffb45f;
+        --slate: #1b2b35;
+        --muted: #4e655d;
+        --rule: #c7cbbc;
+        --serif: Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body,
+      p,
+      h1,
+      h2,
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        text-wrap: balance;
+        font-family: var(--serif);
+        line-height: 1.1;
+        font-weight: 500;
+      }
+      h1 {
+        font-size: clamp(42px, 5vw, 72px);
+        letter-spacing: -0.055em;
+      }
+      h1 em {
+        color: var(--rust);
+      }
+      h2 {
+        font-size: clamp(27px, 2.5vw, 39px);
+        letter-spacing: -0.035em;
+      }
+      a {
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      button {
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        font: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid #ea722c;
+        outline-offset: 4px;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        flex: none;
+      }
+      .wrap {
+        width: min(91%, 1340px);
+        margin-inline: auto;
+      }
+      .eyebrow {
+        font: 700 12px/1.35 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .bar {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .bar .wrap {
+        height: 74px;
+        justify-content: space-between;
+      }
+      .brand {
+        font: bold italic 36px/1 var(--serif);
+        letter-spacing: -0.06em;
+      }
+      .brand svg {
+        width: 47px;
+        height: auto;
+        stroke: none;
+      }
+      .brand small {
+        font-size: 11px;
+        border-left: 1px solid #ffffff55;
+        padding: 3px 0 3px 18px;
+        margin-left: 12px;
+      }
+      .drive {
+        color: var(--ink);
+        background: var(--gold);
+        border-radius: 30px;
+        padding: 11px 19px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .drive:hover {
+        background: #ffca88;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr minmax(370px, 42%);
+        align-items: center;
+        gap: 38px;
+        padding-block: clamp(22px, 3vh, 42px);
+      }
+      .intro p {
+        color: var(--muted);
+        margin: 10px 0 17px;
+      }
+      .browse {
+        display: inline-flex;
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--rust);
+      }
+      .browse svg {
+        transform: rotate(90deg);
+        width: 17px;
+      }
+      .road figcaption {
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .road figcaption .line {
+        color: var(--rust);
+      }
+      .road figcaption .line::before {
+        content: '';
+        display: block;
+        width: 18px;
+        border-top: 2px solid currentColor;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .image {
+        position: relative;
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        cursor: zoom-in;
+        border-radius: 5px;
+        background: var(--slate);
+        color: var(--paper);
+        isolation: isolate;
+      }
+      .image::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid #ffffff1f;
+        pointer-events: none;
+      }
+      .image:hover::after {
+        border: 2px solid var(--gold);
+      }
+      .road .image {
+        aspect-ratio: 16/9;
+      }
+      .road .eyebrow {
+        font-size: 11px;
+      }
+      .road .image span {
+        position: absolute;
+        left: 7px;
+        bottom: 7px;
+        background: #0d1b22db;
+        border-radius: 3px;
+        padding: 3px 7px;
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .image svg {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        right: 15px;
+        top: 15px;
+        opacity: 0.8;
+      }
+      .image:hover svg {
+        opacity: 1;
+        color: var(--gold);
+      }
+      .road .image svg {
+        right: 7px;
+        top: 7px;
+        width: 16px;
+        height: 16px;
+        filter: drop-shadow(0 1px 2px #000);
+      }
+      #plate {
+        border-top: 2px solid var(--ink);
+        scroll-margin-top: 15px;
+      }
+      .plate-head {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 19px 0;
+      }
+      .counter {
+        font: 13px var(--mono);
+        white-space: nowrap;
+        color: var(--muted);
+        border-right: 1px solid var(--rule);
+        padding-right: 20px;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      #number {
+        font: italic 40px/1 var(--serif);
+        color: var(--rust);
+        letter-spacing: -0.06em;
+      }
+      .subject {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .subject .line {
+        flex-wrap: wrap;
+        margin-top: 6px;
+        gap: 5px 9px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .subject svg {
+        width: 15px;
+        height: 15px;
+      }
+      #tag {
+        padding: 3px 7px;
+        background: #dce8d9;
+        border-radius: 3px;
+        color: var(--ink);
+        letter-spacing: 0.06em;
+        font-size: 10px;
+      }
+      #tag.study {
+        color: #83370e;
+        background: #f6e0bf;
+      }
+      .controls {
+        margin-left: auto;
+        flex: none;
+      }
+      .controls button,
+      #close {
+        display: grid;
+        place-content: center;
+        width: 45px;
+        height: 45px;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+      }
+      .controls button:hover,
+      #next {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      #next:hover {
+        background: var(--rust);
+        border-color: var(--rust);
+      }
+      .reverse {
+        transform: rotate(180deg);
+      }
+      .faces {
+        gap: 12px;
+        touch-action: pan-y pinch-zoom;
+      }
+      .faces .image {
+        height: clamp(290px, 38vh, 490px);
+        padding: 48px 5% 31px;
+        background-image: radial-gradient(ellipse at 50% 48%, #34485277, transparent 78%);
+      }
+      .faces img {
+        filter: drop-shadow(0 6px 6px #070b0f55);
+      }
+      .faces .eyebrow {
+        position: absolute;
+        top: 17px;
+        left: 20px;
+        color: #d9dedb;
+      }
+      .faces .eyebrow::before {
+        content: '';
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 9px;
+        background: currentColor;
+        border-radius: 50%;
+      }
+      .faces .image:last-child .eyebrow {
+        color: var(--gold);
+      }
+      .caption {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 28%);
+        gap: 40px;
+        margin: 20px 0 36px;
+        align-items: start;
+        overflow-wrap: anywhere;
+      }
+      .caption p {
+        font-size: 17px;
+        line-height: 1.55;
+        max-width: 72ch;
+      }
+      .source {
+        border-left: 1px solid var(--rule);
+        padding-left: 22px;
+        font-size: 14px;
+      }
+      .source .eyebrow {
+        margin: 0 0 3px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .source a {
+        font-weight: 600;
+      }
+      .source a:hover,
+      footer a:hover {
+        color: var(--rust);
+      }
+      .source a[href]::after {
+        content: ' ↗';
+        color: var(--rust);
+        font-weight: 700;
+        display: inline-block;
+        margin-left: 0.3em;
+      }
+      #index {
+        padding: 26px 0 45px;
+        border-top: 2px solid var(--ink);
+        scroll-margin-top: 15px;
+      }
+      .index-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 19px;
+      }
+      .index-head p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 22px 14px;
+      }
+      .tile {
+        display: block;
+        text-align: left;
+        align-self: start;
+        overflow-wrap: anywhere;
+      }
+      .tile img {
+        padding: 14px;
+        height: clamp(110px, 10vw, 145px);
+        background: var(--slate);
+        border-radius: 4px;
+        margin-bottom: 9px;
+      }
+      .tile .line {
+        align-items: baseline;
+        font-size: 14px;
+        font-weight: 650;
+        gap: 8px;
+      }
+      .tile .eyebrow {
+        color: var(--rust);
+        letter-spacing: 0;
+      }
+      .tile:hover img,
+      .tile[aria-current] img {
+        outline: 2px solid var(--rust);
+        outline-offset: 2px;
+      }
+      footer {
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--rule);
+        padding-block: 20px 30px;
+      }
+      footer a {
+        white-space: nowrap;
+      }
+      dialog {
+        width: min(96vw, 1840px);
+        max-width: none;
+        margin: auto;
+        background: var(--slate);
+        color: var(--paper);
+        border: 1px solid #ffffff30;
+        border-radius: 9px;
+        padding: 16px;
+      }
+      dialog::backdrop {
+        background: #081912e8;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .lightbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 0 12px;
+      }
+      #fullTitle {
+        margin-right: auto;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .switch {
+        border-radius: 30px;
+        background: #0a1821;
+        padding: 3px;
+        flex: none;
+        gap: 2px;
+      }
+      .switch button {
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 17px;
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      #close {
+        flex: none;
+        border-color: #ffffff66;
+      }
+      #close:hover {
+        background: #ffffff1f;
+      }
+      #full {
+        height: min(75dvh, 1000px);
+      }
+      @media (max-width: 970px) {
+        .intro {
+          gap: 24px;
+          grid-template-columns: 1fr minmax(290px, 43%);
+        }
+        .tiles {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .index-head {
+          flex-direction: column;
+          gap: 6px;
+        }
+        .faces .image {
+          height: 33vw;
+          min-height: 235px;
+        }
+        .road figcaption .line::before {
+          display: none;
+        }
+      }
+      @media (max-width: 730px) {
+        .bar .wrap {
+          height: 63px;
+        }
+        .brand {
+          font-size: 30px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 38px;
+        }
+        .brand small {
+          display: none;
+        }
+        .drive {
+          padding: 10px 13px;
+          font-size: 13px;
+          gap: 5px;
+        }
+        .intro {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          padding-block: 20px;
+        }
+        .intro p {
+          font-size: 14px;
+          margin: 6px 0;
+        }
+        .plate-head {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 10px;
+          padding-block: 12px;
+        }
+        .counter {
+          border: 0;
+        }
+        #number {
+          font-size: 32px;
+        }
+        .subject {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .subject .line {
+          font-size: 13px;
+        }
+        .caption {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          margin: 15px 0 24px;
+        }
+        .caption p {
+          font-size: 15px;
+        }
+        .source {
+          padding-left: 12px;
+          border-left: 2px solid var(--rule);
+        }
+        .tiles {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px 12px;
+        }
+        .faces {
+          gap: 7px;
+        }
+        .faces .image {
+          padding: 34px 9px 16px;
+          height: 45vw;
+          min-height: 180px;
+        }
+        .faces .eyebrow {
+          left: 12px;
+          top: 11px;
+          font-size: 10px;
+        }
+        .image svg {
+          width: 15px;
+          height: 15px;
+          right: 9px;
+          top: 10px;
+        }
+        .lightbar {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        #fullTitle {
+          flex-basis: calc(100% - 60px);
+        }
+        .switch {
+          order: 1;
+          margin-inline: auto;
+        }
+        #full {
+          height: 61dvh;
+        }
+        footer {
+          align-items: flex-start !important;
+        }
+      }
+      @media (max-width: 520px) {
+        .tiles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .tile .line {
+          font-size: 13px;
+        }
+        .tile img {
+          height: 102px;
+          padding: 9px;
+        }
+        .road .eyebrow {
+          font-size: 10px;
+        }
+        .road figcaption {
+          gap: 4px;
+        }
+      }
+      @media (max-height: 540px) {
+        dialog {
+          padding: 9px;
+        }
+        #full {
+          height: calc(88dvh - 70px);
+        }
+        #fullTitle {
+          display: none;
+        }
+        .switch {
+          order: 0;
+          margin-inline: 0 auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+      <symbol id="zoom" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" /></symbol>
+    </svg>
+    <header class="bar" id="top">
+      <div class="wrap line">
+        <div class="brand line">
+          <svg viewBox="0 0 66 49" fill="#ffaf54" aria-hidden="true">
+            <path fill="#ffaf54" d="M7 26a26 26 0 0 1 52 0L43 17l-8 5-11-9z" />
+            <path
+              fill="#ffaf54"
+              d="M1 34 24 17l11 8 8-5 22 14H43l-7-4H25L5 39H1zm24 1h8c14 0 15 5 27 10H32c-3-4-3-6-15-6z"
+            />
+            <path
+              fill="#fff8e8"
+              d="M34 30c-15 3-14 5-6 7 6 2 17 4 17 10H16c5-5 9-5 3-7-12-4-3-9 15-10"
+            />
+          </svg>
+          Byway <small class="eyebrow">Field guide</small>
+        </div>
+        <a id="drive" href="/?drive=sf-oakland&amp;view=3d" class="drive line">
+          Drive to Oakland <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>Road sign <em>atlas</em></h1>
+          <p>Compare the signs in Byway. Select either image for a closer look.</p>
+          <a href="#index" class="browse line"
+            >Browse all <span id="count">20</span> signs
+            <svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <figure class="road">
+          <figcaption class="line eyebrow">
+            <span class="line">On the road</span> Oakland gantry
+          </figcaption>
+          <div class="pair">
+            <button class="image" aria-label="Enlarge Oakland gantry before">
+              <img src="oakland-before.jpg" alt="Original Oakland gantry on the drive" />
+              <span>Before</span><svg aria-hidden="true"><use href="#zoom" /></svg>
+            </button>
+            <button class="image" aria-label="Enlarge Oakland gantry after">
+              <img src="oakland-after.jpg" alt="Updated Oakland gantry from the same camera" />
+              <span>After</span><svg aria-hidden="true"><use href="#zoom" /></svg>
+            </button>
+          </div>
+        </figure>
+      </div>
+
+      <section id="plate" aria-labelledby="title" tabindex="-1">
+        <div class="plate-head">
+          <div class="counter"><span id="number">01</span> / <span id="total">20</span></div>
+          <div class="subject" aria-live="polite" aria-atomic="true">
+            <h2 id="title"></h2>
+            <div class="line">
+              <span id="tag" class="eyebrow"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.6" />
+              </svg>
+              <span id="place"></span>
+            </div>
+          </div>
+          <nav class="controls line" aria-label="Sign navigation">
+            <button
+              id="previous"
+              title="Previous sign (←)"
+              aria-label="Previous sign"
+              aria-keyshortcuts="ArrowLeft"
+            >
+              <svg class="reverse" aria-hidden="true"><use href="#arrow" /></svg>
+            </button>
+            <button
+              id="next"
+              title="Next sign (→)"
+              aria-label="Next sign"
+              aria-keyshortcuts="ArrowRight"
+            >
+              <svg aria-hidden="true"><use href="#arrow" /></svg>
+            </button>
+          </nav>
+        </div>
+        <div class="faces pair">
+          <button class="image" aria-label="Enlarge before sign">
+            <img id="before" alt="" /><span class="eyebrow">Before</span
+            ><svg aria-hidden="true"><use href="#zoom" /></svg>
+          </button>
+          <button class="image" aria-label="Enlarge after sign">
+            <img id="after" alt="" /><span class="eyebrow">After</span
+            ><svg aria-hidden="true"><use href="#zoom" /></svg>
+          </button>
+        </div>
+        <div class="caption">
+          <p id="note"></p>
+          <div class="source">
+            <div class="eyebrow">Source</div>
+            <a id="source" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="index" aria-labelledby="index-title">
+        <div class="index-head">
+          <h2 id="index-title">Sign index</h2>
+          <p>
+            <strong>Mapped</strong> signs use location records. <strong>Study</strong> signs illustrate a
+            design standard. An exclamation mark shows the old fallback artwork.
+          </p>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+    </main>
+    <footer class="wrap line">
+      <span>Map data © OpenStreetMap contributors · Use ← and → to compare signs.</span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+    <dialog id="viewer" aria-labelledby="fullTitle">
+      <div class="lightbar">
+        <div id="fullTitle"></div>
+        <div class="switch line" role="group" aria-label="Version">
+          <button>Before</button><button>After</button>
+        </div>
+        <button id="close" autofocus aria-label="Close detail view" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+      </div>
+      <img id="full" alt="" />
+    </dialog>
+    <script src="signs.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id)
+      const viewer = byId('viewer')
+      const versions = [...document.querySelectorAll('.switch button')]
+      const records = window.signs || []
+      const num = (i) => String(i + 1).padStart(2, '0')
+      const face = (i, side) => num(i) + '-' + side + '.webp'
+      let current = 0,
+        road = false,
+        swiped = false
+
+      if (location.protocol === 'file:')
+        byId('drive').href = 'http://127.0.0.1:5173' + byId('drive').getAttribute('href')
+      byId('count').textContent = byId('total').textContent = records.length
+      const tiles = records.map((record, i) => {
+        const button = document.createElement('button')
+        button.className = 'tile'
+        const img = new Image()
+        img.loading = 'lazy'
+        img.alt = ''
+        img.src = face(i, 'after')
+        const label = document.createElement('span')
+        label.className = 'line'
+        const number = document.createElement('span')
+        number.className = 'eyebrow'
+        number.textContent = num(i)
+        label.append(number, record.title)
+        button.append(img, label)
+        button.addEventListener('click', () => {
+          select(i)
+          byId('plate').focus({ preventScroll: true })
+          byId('plate').scrollIntoView({ block: 'start' })
+        })
+        byId('tiles').append(button)
+        return button
+      })
+      function select(index) {
+        tiles[current].removeAttribute('aria-current')
+        current = (index + records.length) % records.length
+        const item = records[current]
+        tiles[current].setAttribute('aria-current', 'true')
+        byId('number').textContent = num(current)
+        for (const key of ['title', 'place', 'note', 'tag', 'source']) byId(key).textContent = item[key]
+        byId('tag').classList.toggle('study', item.tag === 'Study')
+        const source = byId('source')
+        source.removeAttribute('href')
+        if (/^https?:\/\//i.test(item.url)) source.href = item.url
+        for (const side of ['before', 'after']) {
+          byId(side).src = face(current, side)
+          byId(side).alt = item.title + ' · ' + side
+        }
+      }
+      function enlarge(side) {
+        const image = byId('full')
+        const name = side ? 'after' : 'before'
+        byId('fullTitle').textContent = road
+          ? 'Oakland gantry'
+          : num(current) + ' · ' + records[current].title
+        image.src = road ? 'oakland-' + name + '.jpg' : face(current, name)
+        image.alt = byId('fullTitle').textContent + ' · ' + name
+        versions.forEach((button, i) => button.setAttribute('aria-pressed', String(i === side)))
+        if (!viewer.open) viewer.showModal()
+      }
+      document.querySelectorAll('.pair').forEach((pair) => {
+        pair.querySelectorAll('button').forEach((button, i) => {
+          button.addEventListener('click', (event) => {
+            road = !pair.classList.contains('faces')
+            if (!road && swiped && event.detail) return
+            enlarge(i)
+          })
+        })
+      })
+      versions.forEach((button, i) => button.addEventListener('click', () => enlarge(i)))
+      byId('close').addEventListener('click', () => viewer.close())
+      viewer.addEventListener('click', (event) => {
+        if (event.target === viewer) viewer.close()
+      })
+      if (records.length) {
+        select(0)
+        byId('previous').addEventListener('click', () => select(current - 1))
+        byId('next').addEventListener('click', () => select(current + 1))
+        document.addEventListener('keydown', (event) => {
+          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+          const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+          if (!step) return
+          event.preventDefault()
+          if (viewer.open) enlarge(step > 0 ? 1 : 0)
+          else {
+            select(current + step)
+            if (byId('plate').getBoundingClientRect().bottom < innerHeight / 2)
+              byId('plate').scrollIntoView({ block: 'start' })
+          }
+        })
+        let down
+        const pair = document.querySelector('.faces')
+        pair.addEventListener('pointerdown', (e) => {
+          swiped = false
+          if (e.isPrimary) down = [e.clientX, e.clientY]
+        })
+        pair.addEventListener('pointercancel', () => {
+          down = null
+        })
+        pair.addEventListener('pointerup', (e) => {
+          if (!down || !e.isPrimary) return
+          const dx = e.clientX - down[0],
+            dy = e.clientY - down[1]
+          down = null
+          if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) {
+            swiped = true
+            select(current + (dx < 0 ? 1 : -1))
+          }
+        })
+      } else {
+        document
+          .querySelectorAll('.faces,.controls,.counter,.subject .line,.source,.browse,#index')
+          .forEach((el) => (el.hidden = true))
+        byId('title').textContent = 'Sign index unavailable'
+        byId('note').textContent =
+          'Keep signs.js and the gallery images in the same folder as this page.'
+      }
+    </script>
+  </body>
+</html>

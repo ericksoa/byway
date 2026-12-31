@@ -1,4 +1,5 @@
 import { normalizeRefs as ref } from '../src/route-shields.js'
+import { warningFromTags } from '../src/road-warnings.js'
 import { parkingFlags } from './parking.mjs'
 // All points are [longitude, latitude]. Distances are meters along the chosen drive.
 import { readFile } from 'node:fs/promises'
@@ -440,16 +441,33 @@ const limits = new Set([
   'FR:B14',
   'ES:R-301',
 ])
-const warnings = new Map([
-  ['MX:SP-35', 'level_crossing'],
-  ['MX:SP-37', 'signal'],
-  ['US:W3-3', 'signal'],
-  ['traffic_signals', 'signal'],
-  ['curve_left', 'curve_left'],
-  ['curve_right', 'curve_right'],
-  ['US:W1-2L', 'curve_left'],
-  ['US:W1-2R', 'curve_right'],
-])
+export function postedSpeed(tags, code, dir) {
+  if (limits.has(code)) return speed(tags, dir)
+}
+
+function warningOnApproach(tags, approach, ways) {
+  // The direction of a way-relative sign on a shared intersection node
+  // cannot be attributed to a single road.
+  if (ways.length !== 1) return
+  const directed = tags['traffic_sign:' + approach.dir]
+  const warning = warningFromTags(tags, directed || tags.traffic_sign)
+  if (!warning) return
+  const direction = tags['traffic_sign:direction'] || tags.direction
+  if (!direction) return directed || approach.one ? warning : undefined
+  if (direction === approach.dir || direction === 'both') return warning
+  // Compass bearings describe the face of the sign, looking back along
+  // the incoming OSM edge. Reject cross traffic and ambiguous angles.
+  const compass = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+  const bearing = /^\d{1,3}(?:\.\d+)?$/.test(direction) ? +direction : compass.indexOf(direction) * 45
+  if (bearing < 0 || bearing > 360) return
+  const a = approach.w.geometry[approach.i]
+  const b = approach.w.geometry[approach.j]
+  const east = (a.lon - b.lon) * Math.cos((b.lat * Math.PI) / 180)
+  const north = a.lat - b.lat
+  if (Math.hypot(east, north) < 1e-7) return
+  if (Math.cos(Math.atan2(east, north) - (bearing * Math.PI) / 180) >= Math.cos(Math.PI / 6))
+    return warning
+}
 export function extractSigns(route, osm) {
   if (
     osm.remark ||
@@ -495,6 +513,21 @@ export function extractSigns(route, osm) {
         const anchor = node ?? { type: 'node', id: key, ...approach.w.geometry[approach.j] }
         for (const record of exitsAt(anchor, ways, linked ? edge.w : null, approach)) add(record)
       }
+      if (
+        t &&
+        same(node, place) &&
+        linked &&
+        !['traffic_signals', 'stop', 'give_way'].includes(t.highway)
+      ) {
+        const warning = warningOnApproach(t, approach, ways)
+        if (warning)
+          add({
+            type: 'warning',
+            ...warning,
+            evidence: 'traffic_sign',
+            sources: [url(node), url(approach.w)],
+          })
+      }
       if (t && same(node, place) && applies) {
         const directed = t['traffic_sign:' + approach.dir]
         const sign = directed || t.traffic_sign
@@ -507,11 +540,8 @@ export function extractSigns(route, osm) {
         else if (stop && (known || t.stop === 'all')) control = 'stop'
         else if (giveWay && known) control = 'yield'
         if (control) add({ type: control, evidence: t.highway || 'traffic_sign', sources: [url(node)] })
-        const warning = warnings.get(sign)
-        if (warning && known && !control)
-          add({ type: 'warning', kind: warning, evidence: 'traffic_sign', sources: [url(node)] })
-        const limit = speed(t, approach.dir)
-        if (limit && limits.has(sign) && known) {
+        const limit = postedSpeed(t, sign, approach.dir)
+        if (limit && known) {
           lastLimit = add({ type: 'speed', ...limit, evidence: 'traffic_sign', sources: [url(node)] })
         }
       }

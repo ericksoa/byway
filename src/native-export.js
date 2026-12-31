@@ -1,3 +1,6 @@
+import { sceneWindows } from './scene-detail.js'
+import { findCity } from './cities.js'
+import { warmNeighborhood } from './geography.js'
 import { trackFor } from './trip.js'
 import { regionAt } from './regions.js'
 import { signStandard } from './sign-standards.js'
@@ -378,6 +381,28 @@ export function sampleFrames(profile, track, start, end, speed, fps) {
   continuousTraffic(frames)
   return frames
 }
+// A session has its own short-lived page and exactly one route. Warm the
+// next two windows while the renderer builds this one. Never share a
+// window between drives or issue lookup requests beyond the destination.
+let prepared, renderer
+export function primeRoad(route, station, length) {
+  if (!prepared) {
+    const track = trackFor(route)
+    prepared = { track, windows: sceneWindows(track, 6) }
+  }
+  const { track, windows } = prepared
+  for (let n = 0; n < 3; n++) {
+    const d = station + n * length
+    if (d >= track.distance) break
+    const [lon, lat] = track.point(d)
+    findCity(lat, lon)
+      .then((info) => {
+        windows.load(d, !info?.trees, n > 0)
+        if (!info) warmNeighborhood(lat, lon).catch(() => {})
+      })
+      .catch(() => {})
+  }
+}
 export async function capture({
   route,
   start,
@@ -391,6 +416,7 @@ export async function capture({
   token,
   priorTextures,
   scenery = false,
+  session = false,
 }) {
   const { makeWorld } = await import('./world.js')
   // The road/sign window extends at least 165m behind the current station.
@@ -399,6 +425,10 @@ export async function capture({
   const track = trackFor(route)
   const world = makeWorld(document.querySelector('main'), route, track, console.log, 5, {
     nativeExport: true,
+    renderer: session
+      ? (renderer ??= new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }))
+      : null,
+    windows: session && scenery ? prepared?.windows : null,
     onDemand: scenery,
   })
   try {

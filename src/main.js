@@ -1924,7 +1924,7 @@ function frame(t) {
     trip.world.setTime(trip.hour)
   }
   if (!paused || trip.world.dirty) {
-    trip.world.render(trip.at, camera)
+    trip.world.render(trip.at, camera, trip.rate)
     if (paused) hud()
   }
   if (paused) trip.questions?.update()
@@ -2126,7 +2126,10 @@ async function launchMetal(drive) {
           ' · ' +
           localDistance(at, metric) +
           ' of ' +
-          localDistance(drive.distance, metric)
+          localDistance(drive.distance, metric) +
+          (status.preparedM > at
+            ? ' · ' + localDistance(status.preparedM - at, metric) + ' ready ahead'
+            : '')
         bar.value = at
         help.textContent =
           'Click the speed button or use ↑ and ↓ in the drive window. Space pauses, C changes cameras, L looks at a landmark in driver view, and Q asks the crew.'

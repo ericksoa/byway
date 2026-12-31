@@ -19,9 +19,11 @@ var _root: String
 var _textures := {}
 var _materials := {}
 var _time := 0.0
+var _share: Callable
 
 
-func setup(public_path: String) -> void:
+func setup(public_path: String, share := Callable()) -> void:
+	_share = share
 	if _root == public_path:
 		return
 	_root = public_path
@@ -32,7 +34,16 @@ func setup(public_path: String) -> void:
 func _texture(path: String) -> ImageTexture:
 	if _textures.has(path):
 		return _textures[path]
-	var image := Image.load_from_file(_root.path_join(path))
+	var file := _root.path_join(path)
+	var decode := _decode.bind(file)
+	var profile := "foliage-normal:" if path.ends_with("-normal.webp") else "foliage:"
+	var texture: ImageTexture = _share.call(file, decode, profile) if _share.is_valid() else decode.call()
+	_textures[path] = texture
+	return texture
+
+
+static func _decode(path: String) -> ImageTexture:
+	var image := Image.load_from_file(path)
 	if image == null or image.is_empty():
 		push_warning("Missing vegetation texture: " + path)
 		return null
@@ -40,9 +51,7 @@ func _texture(path: String) -> ImageTexture:
 		# Bleed nearby leaf colour into the invisible texels before filtering.
 		image.fix_alpha_edges()
 	image.generate_mipmaps(path.ends_with("-normal.webp"))
-	var texture := ImageTexture.create_from_image(image)
-	_textures[path] = texture
-	return texture
+	return ImageTexture.create_from_image(image)
 
 
 func _shade() -> StandardMaterial3D:

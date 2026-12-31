@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · San Francisco drive review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #102824;
+      --bone: #f7f4e8;
+      --muted: #526661;
+      --line: #c6cfc4;
+      --accent: #ffb456;
+    }
+    body {
+      margin: 0;
+      background: var(--bone);
+      color: var(--ink);
+      font:
+        16px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        'Helvetica Neue',
+        sans-serif;
+    }
+    body,
+    button,
+    select {
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    select {
+      font: inherit;
+      font-size: 14px;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+    button {
+      border: none;
+      padding: 0;
+      text-align: left;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    header {
+      background: var(--ink);
+      color: var(--bone);
+    }
+    .wrap {
+      width: min(1510px, 94%);
+      margin: auto;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header .wrap {
+      padding: 16px 0;
+    }
+    .logo {
+      font: bold 33px Georgia;
+      letter-spacing: -2px;
+    }
+    section,
+    .main {
+      min-width: 0;
+    }
+    small,
+    .meta {
+      font:
+        650 11px/1.5 -apple-system,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    header small {
+      color: var(--accent);
+      margin-left: 15px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font: normal clamp(30px, 3vw, 54px)/1.12 Georgia;
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font-size: clamp(28px, 2.6vw, 42px);
+    }
+    p {
+      margin: 0.35em 0 0.6em;
+    }
+    .intro {
+      padding: 26px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .meta {
+      margin: 0.5em 0;
+      color: var(--muted);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(235px, 23%) 1fr;
+      gap: 30px;
+      padding: 23px 0;
+    }
+    nav {
+      align-self: start;
+      display: grid;
+    }
+    nav button {
+      padding: 13px 10px 13px 4px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      font-weight: 590;
+      line-height: 1.25;
+      gap: 10px;
+    }
+    nav b {
+      font: italic 21px Georgia;
+      min-width: 29px;
+      color: var(--muted);
+    }
+    nav span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.4em;
+    }
+    nav button[aria-current='true'] {
+      background: #173931;
+      color: white;
+      border-radius: 9px;
+      padding-left: 10px;
+    }
+    nav button[aria-current='true'] b,
+    nav button[aria-current='true'] span {
+      color: var(--accent);
+    }
+    nav button:hover:not([aria-current='true']) {
+      background: #e5eadd;
+    }
+    .pair,
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin: 18px 0 10px;
+    }
+    .pair button {
+      background: #142924;
+      color: var(--bone);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pair button img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+    }
+    .pair .flex {
+      padding: 10px 14px;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .pair b {
+      color: var(--accent);
+      font-weight: 620;
+    }
+    .note {
+      padding: 13px 20px 14px 0;
+      border-top: 1px solid var(--line);
+    }
+    .note:last-child {
+      padding-left: 18px;
+      border-left: 1px solid var(--line);
+    }
+    .main .lede {
+      font-size: 17px;
+      max-width: 80ch;
+    }
+    .tag,
+    .tool,
+    select {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 9px 16px;
+      font-weight: 580;
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    select {
+      color-scheme: light;
+      background: transparent;
+      color: inherit;
+    }
+    .primary {
+      color: #112520;
+      background: var(--accent);
+      border-color: transparent;
+    }
+    .actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .tools {
+      flex-wrap: wrap;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    dialog {
+      max-width: 96vw;
+      width: 1350px;
+      padding: 16px;
+      background: var(--ink);
+      border: 1px solid #ffffff55;
+      border-radius: 14px;
+      color: white;
+    }
+    dialog::backdrop {
+      background: #081915e8;
+    }
+    dialog video,
+    dialog img {
+      width: 100%;
+      max-height: 77vh;
+      object-fit: contain;
+      margin-top: 12px;
+    }
+    footer {
+      margin: 24px auto;
+      padding: 18px 0 32px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer summary {
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 0.5em;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #d96a22;
+      outline-offset: 2px;
+    }
+    @media (max-width: 990px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 19px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      nav button {
+        min-width: 200px;
+        font-size: 13px;
+      }
+      .intro {
+        flex-wrap: wrap;
+      }
+      .pair .flex {
+        flex-wrap: wrap;
+      }
+      header small {
+        display: none;
+      }
+    }
+    @media (max-width: 620px) {
+      .wrap {
+        width: 92%;
+      }
+      .pair,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+      .note:last-child {
+        border-left: 0;
+        padding-left: 0;
+      }
+      .tool {
+        font-size: 13px;
+        padding: 8px 11px;
+      }
+      .pair .flex {
+        padding: 9px;
+      }
+      header .wrap {
+        padding: 9px 0;
+      }
+      .intro {
+        padding: 18px 0 12px;
+      }
+      .logo {
+        font-size: 28px;
+      }
+      main {
+        padding: 14px 0;
+      }
+      .main .lede {
+        font-size: 15px;
+      }
+      .title {
+        flex-wrap: wrap;
+      }
+      .tools {
+        gap: 6px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap flex">
+      <div><span class="logo">Byway</span><small>Drive review &nbsp; / &nbsp; 01</small></div>
+      <a class="tool" href="../../public/sign-study/index.html">Road sign atlas ↗</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="intro flex">
+      <div>
+        <h1>San Francisco</h1>
+        <p>Union Square to the Bay Bridge &nbsp;·&nbsp; 2.90 km &nbsp;·&nbsp; Driver view</p>
+        <div class="meta">
+          Metal &nbsp;/&nbsp; 3× playback &nbsp;/&nbsp; 83 seconds &nbsp;/&nbsp; 1,992 frames
+        </div>
+      </div>
+      <div class="tools flex">
+        <button id="download" class="tool">Export review</button
+        ><button id="watch" class="primary tool">▶ Watch drive</button>
+      </div>
+    </div>
+    <main>
+      <nav aria-label="Ten observations" id="queue"></nav>
+      <section class="main">
+        <div id="counter" class="meta"></div>
+        <div class="title flex">
+          <h2 id="subject"></h2>
+          <label
+            ><select aria-label="Review status" id="status">
+              <option>Open</option>
+              <option>Selected</option>
+              <option>Retest</option>
+              <option>Verified</option>
+              <option>Deferred</option>
+            </select></label
+          >
+        </div>
+        <div class="pair" id="pair"></div>
+        <p class="lede" id="finding"></p>
+        <div class="flex actions">
+          <button class="tool" id="clip">▶ Replay at ¼ speed</button
+          ><a id="map" target="_blank" rel="noopener" class="tool">Map location ↗</a
+          ><button class="tool" id="next">Next finding →</button>
+        </div>
+        <div class="notes">
+          <div class="note">
+            <small>Proposed fix</small>
+            <p id="fix"></p>
+          </div>
+          <div class="note">
+            <small>How to verify</small>
+            <p id="check"></p>
+          </div>
+        </div>
+        <div class="status" id="progress"></div>
+      </section>
+    </main>
+    <footer>
+      <details open>
+        <summary>Proposed review loop</summary>
+        <p>
+          Select one recurring problem. Save the route, camera, time, weather and build. Reproduce it at
+          1× and 3×. Fix the common cause, record matching frames and review them alongside the original.
+          Check a second route before marking it verified. Retain the decision and the evidence in the
+          next review.
+        </p>
+      </details>
+      <p>
+        These are observations from the same continuous run. Click a frame to enlarge it. Numbers start
+        at frame 0. The 24 fps recording uses fixed simulation steps and no audio. It shows visible
+        transitions. Separate real-time playback tests measure loading stalls.
+      </p>
+      <p>
+        Drive settings &nbsp; · &nbsp; SF–Oakland eastbound, first 2,900 m, 1600 × 900, start 16.45 solar
+        hours, cycle 48, dampness 0.8. Map data ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and
+        <a href="https://opencities.dev/">OpenCities</a>. The map and simulated road conditions may
+        differ from the street today.
+      </p>
+    </footer>
+  </div>
+  <dialog id="player">
+    <div class="flex"><b id="detail"></b><button id="close" class="tool">Close ×</button></div>
+    <img hidden alt="" id="photo" /><video hidden preload="none" controls playsinline id="movie"></video>
+    <div id="missing" hidden>
+      <p>
+        The original drive is local to the recording computer. Choose the matching sf-drive.mp4 file to
+        play it here. The stills work without the recording.
+      </p>
+      <input type="file" id="open" accept="video/mp4" />
+    </div>
+  </dialog>
+  <script src="observations.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      rows = window.observations,
+      dialog = $('player'),
+      v = $('movie')
+    const key = 'byway:sf-audit:01'
+    let saved = {},
+      at = 0,
+      clipEnd,
+      src = '../../previews/review/sf-drive.mp4',
+      start,
+      rate,
+      stored = true
+    try {
+      saved = JSON.parse(localStorage.getItem(key) || '{}')
+    } catch {
+      stored = false
+    }
+    const num = (n) => String(n).padStart(2, '0')
+    const stamp = (t) =>
+      num(Math.floor(t / 60)) + ':' + num(Math.floor(t % 60)) + '.' + num(Math.round((t % 1) * 100))
+    const tabs = rows.map((row, i) => {
+      const button = document.createElement('button')
+      button.onclick = () => pick(i)
+      $('queue').append(button)
+      return button
+    })
+    function pick(index) {
+      at = (index + rows.length) % rows.length
+      const r = rows[at]
+      tabs.forEach((tab, i) => {
+        const item = rows[i]
+        tab.innerHTML =
+          '<b>' +
+          num(i + 1) +
+          '</b><div><span>' +
+          stamp(item.pair[0].t) +
+          ' &nbsp;·&nbsp; ' +
+          (saved[i] || 'Open') +
+          '</span>' +
+          item.title +
+          '</div>'
+        tab.setAttribute('aria-current', String(i === at))
+      })
+      if (innerWidth < 990) tabs[at].scrollIntoView({ inline: 'nearest', block: 'nearest' })
+      $('counter').textContent = num(at + 1) + ' / 10   ·   ' + r.kind + '   ·   ' + r.place
+      $('subject').textContent = r.title
+      $('finding').textContent = r.issue
+      $('fix').textContent = r.fix
+      $('check').textContent = r.check
+      $('status').value = saved[at] || 'Open'
+      $('progress').textContent =
+        Object.values(saved).filter((t) => t === 'Verified').length +
+        ' of 10 verified. ' +
+        (stored ? 'Review status is saved in this browser.' : 'Export your decisions to keep them.')
+      const pt = r.pair[0]
+      $('map').href =
+        'https://www.openstreetmap.org/?mlat=' +
+        pt.lat +
+        '&mlon=' +
+        pt.lon +
+        '#map=19/' +
+        pt.lat +
+        '/' +
+        pt.lon
+      $('pair').replaceChildren(
+        ...r.pair.map((frame) => {
+          const b = document.createElement('button')
+          b.innerHTML =
+            '<img alt="' +
+            r.title +
+            ', frame ' +
+            frame.id +
+            '" src="' +
+            frame.file +
+            '"><div class="flex"><b>' +
+            stamp(frame.t) +
+            '</b>Frame ' +
+            frame.id +
+            ' &nbsp;·&nbsp; ' +
+            frame.m.toFixed(1) +
+            ' m &nbsp; ↗</div>'
+          b.onclick = () => {
+            show(false, r.title + ' · ' + stamp(frame.t))
+            $('photo').src = frame.file
+            $('photo').alt = r.title
+          }
+          return b
+        }),
+      )
+      if (location.hash !== '#' + (at + 1))
+        try {
+          history.replaceState(null, '', '#' + (at + 1))
+        } catch {}
+    }
+    function show(movie, title) {
+      $('detail').textContent = title
+      v.hidden = !movie
+      $('photo').hidden = movie
+      $('missing').hidden = true
+      dialog.showModal()
+    }
+    function play(clip) {
+      const [a, b] = rows[at].pair
+      start = clip ? Math.max(0, a.t - 0.65) : 0
+      clipEnd = clip ? Math.min(a.t + 3, b.t + 1.1) : null
+      rate = clip ? 0.25 : 1
+      show(true, clip ? rows[at].title : 'Union Square to the Bay Bridge')
+      run()
+    }
+    function run() {
+      if (!v.getAttribute('src') || v.error) v.src = src
+      v.playbackRate = rate
+      v.currentTime = start
+      v.play().catch(() => {
+        if (v.error) $('missing').hidden = false
+      })
+    }
+    v.onloadedmetadata = () => {
+      v.currentTime = start
+      v.playbackRate = rate
+    }
+    v.ontimeupdate = () => {
+      if (clipEnd && v.currentTime >= clipEnd) {
+        v.pause()
+        clipEnd = null
+      }
+    }
+    v.onerror = () => {
+      $('missing').hidden = false
+    }
+    $('open').onchange = () => {
+      if ($('open').files.length) {
+        src = URL.createObjectURL($('open').files[0])
+        $('missing').hidden = true
+        v.src = src
+        run()
+      }
+    }
+    $('status').onchange = () => {
+      saved[at] = $('status').value
+      try {
+        localStorage.setItem(key, JSON.stringify(saved))
+      } catch {
+        stored = false
+      }
+      pick(at)
+    }
+    $('watch').onclick = () => play(false)
+    $('clip').onclick = () => play(true)
+    $('close').onclick = () => dialog.close()
+    dialog.onclose = () => v.pause()
+    $('next').onclick = () => pick(at + 1)
+    $('download').onclick = () => {
+      const a = document.createElement('a')
+      const sheet = rows.map((r, i) => ({ ...r, number: i + 1, status: saved[i] || 'Open' }))
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(sheet, null, 2)], { type: 'application/json' }),
+      )
+      a.download = 'Byway-SF-review.json'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    }
+    window.addEventListener('keydown', (e) => {
+      if (dialog.open || e.target.matches('select,input')) return
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        pick(at + (e.key === 'ArrowLeft' ? -1 : 1))
+      }
+    })
+    pick(Math.max(0, Math.min(rows.length - 1, Math.trunc(Number(location.hash.slice(1)) || 1) - 1)))
+  </script>
+</html>

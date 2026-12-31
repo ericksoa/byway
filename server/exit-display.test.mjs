@@ -128,3 +128,32 @@ test('only a freeway hint widens the fallback and more detailed records take pre
   assert.equal(section(route, 950).freeway, false)
   assert.equal(section(route, 100, { highway: 'primary', lanes: 2, oneway: false }).oneway, false)
 })
+
+test('UK countdown bars follow an uninterrupted motorway and a known diverging side', () => {
+  const gb = (s) => ({ ...s, region: 'GB' })
+  const m = { at: 0, until: 2000, type: 'road', highway: 'motorway', sources: ['m'] }
+  const marks = (road, side) =>
+    highwayPlan([road, { ...exit, side }], [], gb).boards.filter((s) => s.type === 'countdown')
+  assert.deepEqual(
+    marks(m, 'left').map((s) => [s.bars, Math.round(s.at)]),
+    [
+      [3, 226],
+      [2, 317],
+      [1, 409],
+    ],
+  )
+  assert.equal(marks(m).length, 0)
+  assert.equal(marks({ ...m, tunnel: true }, 'left').length, 0)
+})
+test('California panel records do not inherit an exit-only arrow across a different split', async () => {
+  const { boards } = highwayPlan(await signsFor('sf-oakland'), await roadsideFor('sf-oakland'), us)
+  const one = boards.find((b) => b.id === 'node/11079740536')
+  assert.equal(one.advance, '3/4 MILE')
+  assert.equal(one.drop, undefined)
+  const two = boards.find((b) => b.id === 'node/11079740535')
+  assert.equal(two.side, 'right')
+  assert.ok(!two.exclusive)
+  const { goreSize } = await import('../src/freeway-guides.js')
+  assert.equal(goreSize({ exit: '8A' })[0], 90 * 0.0254)
+  assert.equal(goreSize({ exit: '423A' })[0], 126 * 0.0254)
+})

@@ -88,34 +88,40 @@ export function citySigns(city) {
 export function cityControls(city) {
   return cached(controls, city, async () => {
     if (city.id !== 'us/seattle') return []
-    const { inventory, rows, date } = await loadSignData(root + 'seattle-sdot.json.gz')
-    return rows.flatMap(([id, lat, lon, code, size, color, faces]) => {
-      const [x, z] = city.project(lat, lon)
-      const dimensions = /^(\d+|Varies)x(\d+)$/i.exec(size)
-      const width = Number(dimensions?.[1]) * 0.0254 || null
-      const height = Number(dimensions?.[2]) * 0.0254 || null
-      const sourceUrl =
-        inventory +
-        '/query?where=UNITID%3D%27' +
-        id +
-        '%27&outFields=UNITID,SIGNTYPE,FACING,TEXT,SIGNSZ,COLOR1,CURRENT_STATUS&outSR=4326&f=pjson'
-      return faces.map(([kind, text, bearing]) => ({
-        id,
-        code,
-        x,
-        z,
-        lat,
-        lon,
-        kind,
-        text,
-        bearing,
-        width,
-        height,
-        color,
-        sourceUrl,
-        sourceDate: date,
-        speed: kind === 'speed' ? Number(code.slice(3)) : null,
-      }))
+    const inventories = await Promise.all([
+      loadSignData(root + 'seattle-sdot.json.gz'),
+      loadSignData(root + 'seattle-warnings.json.gz').catch(() => null),
+    ])
+    return inventories.filter(Boolean).flatMap(({ inventory, rows, date }) => {
+      return rows.flatMap(([id, lat, lon, code, size, color, faces]) => {
+        const [x, z] = city.project(lat, lon)
+        const dimensions = /^(\d+|Varies)"?\s*x\s*(\d+)"?$/i.exec(size)
+        const width = Number(dimensions?.[1]) * 0.0254 || null
+        const height = Number(dimensions?.[2]) * 0.0254 || null
+        const sourceUrl =
+          inventory +
+          '/query?where=UNITID%3D%27' +
+          id +
+          '%27&outFields=UNITID,SIGNTYPE,FACING,TEXT,SIGNSZ,COLOR1,CURRENT_STATUS&outSR=4326&f=pjson'
+        return faces.map(([kind, text, bearing, grade]) => ({
+          id,
+          code,
+          x,
+          z,
+          lat,
+          lon,
+          kind,
+          text,
+          bearing,
+          grade,
+          width,
+          height,
+          color,
+          sourceUrl,
+          sourceDate: date,
+          speed: kind === 'speed' ? Number(code.slice(3)) : null,
+        }))
+      })
     })
   })
 }

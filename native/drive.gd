@@ -17,6 +17,7 @@ var stream := ""
 var section_index := 0
 var loader := Thread.new()
 var following: Dictionary = {}
+var reserve: Dictionary = {}
 var position_s := 0.0
 var stopped := false
 var mode := "chase"
@@ -124,7 +125,7 @@ func _ready():
 	_pose(position_s)
 	print(
 		"BYWAY ready: ",
-		scene.city,
+		scene.get("city", "Road connection"),
 		"; ",
 		scene.meshes.size(),
 		" batches, ",
@@ -140,6 +141,7 @@ func _ready():
 		_capture()
 	else:
 		for i in 12:
+			_next_ready()
 			await RenderingServer.frame_post_draw
 		ready_to_play = true
 		render_start = Time.get_ticks_usec()
@@ -395,21 +397,30 @@ func _ask():
 
 
 func _next_ready():
-	if (
-		stream.is_empty()
-		or not following.is_empty()
-		or scene.frames[-1].distanceM >= scene.route.distance - .05
-	):
+	if stream.is_empty() or scene.frames[-1].distanceM >= scene.route.distance - .05:
 		return
 	if loader.is_started():
 		if not loader.is_alive():
-			following = loader.wait_to_finish()
-			if following.is_empty():
+			var loaded = loader.wait_to_finish()
+			if loaded.is_empty():
 				_fail("Failed to prepare the next road section")
+			elif following.is_empty():
+				following = loaded
+			else:
+				reserve = loaded
 		return
-	var folder := stream.path_join(str(section_index + 1))
+	if not reserve.is_empty():
+		return
+	# Hold one more ready-to-render scene at fast playback. The larger
+	# on-disk reserve is deliberately never decoded all at once.
+	var ahead := 1
+	if not following.is_empty():
+		if speed < 1.5 or following.data.frames[-1].distanceM >= scene.route.distance - .05:
+			return
+		ahead = 2
+	var folder := stream.path_join(str(section_index + ahead))
 	if FileAccess.file_exists(folder.path_join("READY")):
-		if loader.start(_prepare_section.bind(folder), Thread.PRIORITY_LOW) != OK:
+		if loader.start(_prepare_section.bind(folder), Thread.PRIORITY_NORMAL) != OK:
 			_fail("Cannot start scene loading")
 
 
@@ -431,11 +442,14 @@ func _process(delta):
 			# Never jump forward to catch up on time spent buffering.
 			var remainder := maxf(0., previous + advance - position_s)
 			_enter_section(following)
-			following = {}
+			following = reserve
+			reserve = {}
 			position_s = minf(remainder, scene.frames[-1].timeS)
 			next_report = 0
 		elif stream and scene.frames[-1].distanceM < scene.route.distance - .05:
-			if FileAccess.file_exists(stream.path_join("error.txt")):
+			if FileAccess.file_exists(stream.path_join("error.txt")) and not FileAccess.file_exists(
+				stream.path_join(str(section_index + 1)).path_join("READY")
+			):
 				_fail("The next section was unavailable")
 				return
 			buffering = true
@@ -531,6 +545,8 @@ func _exit_tree():
 			pending.root.free()
 	if not following.is_empty():
 		following.root.free()
+	if not reserve.is_empty():
+		reserve.root.free()
 
 
 func _set_rate(value: float):

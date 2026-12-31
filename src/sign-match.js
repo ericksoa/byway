@@ -1,4 +1,5 @@
 import { roadAt } from './trip.js'
+import { warningKind } from './road-warnings.js'
 
 const rad = Math.PI / 180
 const angle = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180)
@@ -195,7 +196,8 @@ function scan({ city, controls, crossings, route, track }, start, end) {
   }
   const result = []
   for (const [face, hit] of found) {
-    if (!['street', 'speed', 'stop', 'yield'].includes(face.kind) || hit.distance < 4.6) continue
+    if (!['street', 'speed', 'stop', 'yield', 'warning'].includes(face.kind) || hit.distance < 4.6)
+      continue
     const { id, code, color, width, height, bearing, sourceDate, x, z } = face
     if (!Number.isFinite(bearing)) continue
     const heading = track.bearing(hit.at, 4)
@@ -243,7 +245,9 @@ function scan({ city, controls, crossings, route, track }, start, end) {
         return (
           j.road === road &&
           angle(j.heading, heading) < 25 &&
-          (face.kind === 'speed' ? Math.abs(ahead) < 140 : ahead > 1 && ahead < 25)
+          (face.kind === 'speed' || face.kind === 'warning'
+            ? Math.abs(ahead) < 140
+            : ahead > 1 && ahead < 25)
         )
       })
       if (side < 0 || !supported) continue
@@ -251,6 +255,11 @@ function scan({ city, controls, crossings, route, track }, start, end) {
       if (face.kind === 'speed') {
         if (!(face.speed > 0)) continue
         sign.limit = face.speed
+      }
+      if (face.kind === 'warning') {
+        sign.kind = warningKind('US:' + code)
+        if (!sign.kind) continue
+        if (face.grade) sign.grade = face.grade
       }
       result.push(sign)
     }
@@ -279,7 +288,25 @@ function scan({ city, controls, crossings, route, track }, start, end) {
       id: row.nodeId,
     })
   }
-  return result.sort((a, b) => a.at - b.at)
+  // Many SDOT records share a pole. In the absence of mounting heights,
+  // retain an existing control and omit any overlapping warning. A pair
+  // of conflicting warnings on the same face cannot identify either one.
+  const inventory = result.filter((s) => s.evidence === 'inventory')
+  return result
+    .filter((s) => {
+      if (s.type !== 'warning') return true
+      return !inventory.some(
+        (other) =>
+          other !== s &&
+          angle(other.bearing, s.bearing) < 27 &&
+          Math.hypot(other.x - s.x, other.z - s.z) < 0.85 &&
+          (other.type !== 'warning' ||
+            other.kind !== s.kind ||
+            other.grade !== s.grade ||
+            other.id < s.id),
+      )
+    })
+    .sort((a, b) => a.at - b.at)
 }
 
 export function matchSigns(args) {

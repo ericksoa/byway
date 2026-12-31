@@ -243,33 +243,23 @@ async function sectionProducer(dir, route, start, hour, signal) {
     '--hour',
     String(hour),
   ]
-  // Bundled presets retain the known offline export path and section cache.
-  const worker =
-    !route.preset && !route.episode
-      ? routeWorker({
-          signal,
-          launch: (lifetime, connect) =>
-            run(
-              process.execPath,
-              [...command(dir, start, lengthM), '--session'],
-              lifetime,
-              null,
-              connect,
-            ),
-        })
-      : null
+  // One exporter per drive, including cache misses on a preset. Keep its
+  // map, horizon, texture and browser caches warm between road sections.
+  const worker = routeWorker({
+    signal,
+    launch: (lifetime, connect) =>
+      run(process.execPath, [...command(dir, start, lengthM), '--session'], lifetime, null, connect),
+  })
   async function prepare(n) {
     const out = join(dir, String(n))
     const offset = start + n * lengthM
     const length = Math.min(lengthM, route.distance - offset)
     const settings = { offset, length, speed: 12, fps: 30, hour }
     const result = await cache(settings, out, signal, async () => {
-      if (worker) {
-        if (await worker.prepare(n)) return
-        // The old exporter is stopped. Remove any partial writes before
-        // retrying so READY can never refer to mixed section contents.
-        await rm(out, { recursive: true, force: true })
-      }
+      if (await worker.prepare(n)) return
+      // The old exporter is stopped. Remove any partial writes before
+      // retrying so READY can never refer to mixed section contents.
+      await rm(out, { recursive: true, force: true })
       await run(process.execPath, command(out, offset, length), signal)
     })
     signal.throwIfAborted()
@@ -278,23 +268,26 @@ async function sectionProducer(dir, route, start, hour, signal) {
       if (!data.isFile() || !data.size) throw new Error(failed)
     }
     signal.throwIfAborted()
-    if (worker) {
+    if (!route.preset && !route.episode) {
       const scene = JSON.parse(await readFile(join(out, 'scene.json'), { signal, encoding: 'utf8' }))
-      // A single previous section is available for rewinding. The exporter
-      // may have two more prepared ahead of the active section.
-      coverage.delete(n - 4)
+      // Retain the current report even when the exporter is far ahead.
+      coverage.delete(n - sectionCount - 2)
       coverage.set(n, nativeScenery(scene.scenery))
     }
     await writeFile(join(out, 'READY'), '', { signal })
     return result
   }
-  return { prepare, scenery: (index) => coverage.get(index), close: () => worker?.close() }
+  return { prepare, scenery: (index) => coverage.get(index), close: () => worker.close() }
+}
+
+export function sectionLead(rate) {
+  return Math.min(sectionCount, Math.max(4, Math.ceil(rate * 4)))
 }
 
 export async function prewarmNative({
   preset = 'sf-oakland',
   hour = 16.45,
-  sections = sectionCount,
+  sections = 6,
   signal = new AbortController().signal,
 } = {}) {
   if (
@@ -303,7 +296,7 @@ export async function prewarmNative({
     !Number.isInteger(sections) ||
     !valid(sections, 1, sectionCount)
   )
-    throw Error('Choose a preset, an hour from 0 to 24, and one to three sections.')
+    throw Error('Choose a preset, an hour from 0 to 24, and one to twelve sections.')
   signal.throwIfAborted()
   const { from, to } = JSON.parse(
     await readFile(join(root, 'data/routes/' + preset + '.json'), { encoding: 'utf8', signal }),
@@ -311,15 +304,17 @@ export async function prewarmNative({
   const route = await routeBetween(from, to)
   if (!route.preset) throw Error('Only bundled drives can be prepared in advance.')
   const dir = await mkdtemp(join(tmpdir(), 'byway-prewarm-'))
+  let producer
   try {
-    const { prepare } = await sectionProducer(dir, route, 0, hour, signal)
-    for (let n = 0; n < sections; n++) {
+    producer = await sectionProducer(dir, route, 0, hour, signal)
+    for (let n = 0; n < sections && n * lengthM < route.distance; n++) {
       console.log('Preparing', preset, n * lengthM + '–' + (n + 1) * lengthM + ' m')
-      const result = await prepare(n)
+      const result = await producer.prepare(n)
       if (result === 'uncached') throw Error('Could not cache this section. Check available disk space.')
       console.log(result === 'hit' ? 'Already cached' : 'Cached')
     }
   } finally {
+    await producer?.close()
     await rm(dir, { recursive: true, force: true, maxRetries: 3 })
   }
 }
@@ -356,6 +351,7 @@ async function drive(job, config, executable) {
     async function exportScene(n) {
       await producer.prepare(n)
       published = n
+      status.preparedM = Math.min(route.distance, start + (published + 1) * lengthM)
       if (start + (n + 1) * lengthM >= route.distance) await producer.close()
     }
     await exportScene(0)
@@ -426,21 +422,31 @@ async function drive(job, config, executable) {
       .finally(() => controller.abort())
     failure = failed
     while (!signal.aborted) {
-      // Keep one previous segment available for a rewind. Do not advance
-      // the producer while the application is paused with two chunks ready.
+      // A 3× driver can consume a straight 300 m stretch in 8.3 seconds.
+      // Keep disk ahead of the renderer. Only two future scenes enter RAM.
+      const lookahead = sectionLead(
+        job.rateCommand?.rateSerial > status.rateSerial ? job.rateCommand.rate : status.rate,
+      )
       while (removed + 1 < index - 1) {
         await rm(join(dir, String(removed + 1)), { recursive: true, force: true })
         removed++
       }
-      if (published < index + 2 && start + (published + 1) * lengthM < route.distance)
+      if (published < index + lookahead && start + (published + 1) * lengthM < route.distance)
         await exportScene(published + 1)
       else await wait(150, null, { signal })
     }
   } catch {
     if (!signal.aborted) {
-      Object.assign(status, { state: 'error', message: failure })
-      if (dir) await writeFile(join(dir, 'error.txt'), failure).catch(() => {})
-      if (player) await wait(1500, null, { signal }).catch(() => {})
+      // A distant failure must not erase the kilometers already ready.
+      // Godot reports it once it actually reaches the unavailable section.
+      const marked =
+        player &&
+        (await writeFile(join(dir, 'error.txt'), failure).then(
+          () => true,
+          () => false,
+        ))
+      if (marked) await player
+      else Object.assign(status, { state: 'error', message: failure })
     }
   } finally {
     controller.abort()

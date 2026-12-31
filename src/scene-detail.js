@@ -229,8 +229,8 @@ export function mergeDetail(city, base, window, route, track) {
 }
 
 // Each window follows distance along the road rather than a straight line
-// between endpoints. Keep only the current, previous and approaching windows.
-export function sceneWindows(track) {
+// between endpoints. A drive owns these requests. A shared export session can retain a longer lead.
+export function sceneWindows(track, capacity = 3) {
   const controller = new AbortController(),
     pending = new Map()
   const request = async (at, trees, local) => {
@@ -252,23 +252,30 @@ export function sceneWindows(track) {
       return { point, at, places: [], buildings: [], trees: [], sources: [], partial: true }
     }
   }
-  function load(d, trees) {
+  function load(d, trees, speculative = false) {
     const at = Math.max(0, Math.floor(Math.min(track.distance - 0.01, d) / 300) * 300)
     const key = at + '/' + trees
     const previous = pending.get(key)
-    if (previous) {
+    if (previous && !(previous.partial && !speculative)) {
       pending.delete(key)
       pending.set(key, previous)
       return previous.task
     }
-    if (pending.size >= 3) {
+    if (previous) pending.delete(key)
+    if (pending.size >= capacity) {
       const oldest = pending.keys().next().value
       pending.get(oldest).local.abort()
       pending.delete(oldest)
     }
     const local = new AbortController()
     const task = request(at, trees, local)
-    pending.set(key, { task, local })
+    const slot = { task, local }
+    if (speculative)
+      task.then((data) => {
+        slot.partial =
+          !!data.partial && !data.buildings?.length && !data.places?.length && !data.trees?.length
+      })
+    pending.set(key, slot)
     return task
   }
   return {

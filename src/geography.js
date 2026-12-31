@@ -180,6 +180,11 @@ function junctionText(value) {
   if (fields.length) return [...new Set(fields)].join(';')
 }
 
+// Warm the raw tiles without duplicating building meshes or changing the
+// projection of the active section. The normal loader shares these requests.
+export function warmNeighborhood(lat, lon) {
+  return Promise.all([grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 870, vector), loadHeights(lat, lon)])
+}
 export async function loadNeighborhood(lat, lon) {
   const frame = projection(lat, lon)
   const [tiles, dem] = await Promise.all([

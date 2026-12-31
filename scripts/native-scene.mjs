@@ -103,8 +103,8 @@ const stock = v.inventory
   : episode
     ? await json('data/episodes/future/inventory.json')
     : null
-if (v.session && (!process.send || !routeFile || !v.out || id || stock))
-  throw Error('A session requires a custom planner route and a connected worker.')
+if (v.session && (!process.send || !routeFile || !v.out || v.inventory))
+  throw Error('A session requires a planner route and a connected worker.')
 const scenery = !id && !stock
 const inventory = scenery ? routeInventory(route) : null
 const presetData =
@@ -216,7 +216,17 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(server.resolvedUrls.local[0] + 'export.html')
   async function capture(out, start, end) {
-    const { signs, supplemental } = presetData ?? (await inventory(start, end))
+    // Overlap the first map/sign queries with scenery and tile prefetch.
+    const roadside = presetData ?? inventory(start, end)
+    if (v.session && scenery)
+      await page.evaluate(
+        async ({ route, start, end, length }) => {
+          const { primeRoad } = await import('/src/native-export.js')
+          primeRoad(route, (start + end) / 2, length)
+        },
+        { route, start, end, length },
+      )
+    const { signs, supplemental } = await roadside
     await mkdir(resolve(out, 'textures'), { recursive: true })
     const token = '/native-' + randomUUID() + '/'
     const textures = new Map()
@@ -235,6 +245,7 @@ try {
         radius,
         token,
         scenery,
+        session: !!v.session,
         priorTextures: [...prior.keys()],
       },
     )
@@ -245,6 +256,10 @@ try {
     scene.horizon = await exportHorizon(scene.center[0], scene.center[1], out, scene.frames[0].position)
     if (scene.horizon && !scene.sources.some((s) => s.url === scene.horizon.url))
       scene.sources.push({ name: scene.horizon.source, url: scene.horizon.url })
+    if (v.session)
+      scene.textureIds = Object.fromEntries(
+        [...textures].map(([id, path]) => [path.slice(out.length + 1), id]),
+      )
     await writeFile(resolve(out, 'scene.json'), JSON.stringify(scene))
     prior = textures
     if (!v.session)

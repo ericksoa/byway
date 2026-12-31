@@ -4,6 +4,12 @@ const Pavement = preload("res://pavement.gd")
 const SURFACE = preload("res://material.gdshader")
 const GLASS = preload("res://glass.gdshader")
 
+# Only immutable texture data is shared across districts. Materials, transforms
+# and shader parameters still belong to the individual section.
+const POOL_LIMIT := 512
+static var _pool := {}
+static var _pool_lock := Mutex.new()
+var _texture_ids: Dictionary = {}
 var pavement := Pavement.new()
 var leaves
 var landscape = preload("res://landscape.gd").new()
@@ -37,17 +43,53 @@ func set_night(amount: float) -> void:
 	_lamp_layer.set_night(_root, night)
 
 
-func _texture(path: String) -> Texture2D:
-	if cached.has(path):
-		return cached[path]
+# Never hold the lock during file access, decoding or GPU resource creation.
+# A concurrent publisher can win the race, in which case use its texture.
+static func _pooled(key: String, candidate: ImageTexture = null) -> ImageTexture:
+	if key.is_empty():
+		return candidate
+	_pool_lock.lock()
+	var entry: WeakRef = _pool.get(key)
+	var texture: ImageTexture = entry.get_ref() if entry else null
+	if entry:
+		_pool.erase(key)
+	if not texture:
+		texture = candidate
+	if texture:
+		if _pool.size() >= POOL_LIMIT:
+			_pool.erase(_pool.keys()[0])
+		_pool[key] = weakref(texture)
+	_pool_lock.unlock()
+	return texture
+
+
+static func _shared_image(
+	path: String, decode: Callable, profile: String = "", digest = null
+) -> ImageTexture:
+	# Exported files reuse ordinal names for different images. Older exports
+	# and the public scan library lack a manifest, so hash the bytes locally.
+	if not (digest is String and digest.length() == 64 and digest.is_valid_hex_number()):
+		digest = FileAccess.get_sha256(path)
+	# Some scans use renormalized mipmaps or alpha bleeding. Never substitute
+	# a texture decoded with a different treatment of the same source bytes.
+	var key: String = profile + digest if digest else ""
+	var shared := _pooled(key)
+	return shared if shared else _pooled(key, decode.call())
+
+
+static func _decode_surface(path: String) -> ImageTexture:
 	var image := Image.load_from_file(path)
 	if image == null or image.is_empty():
 		push_error("Cannot load surface " + path)
 		return null
 	image.generate_mipmaps()
-	var tex = ImageTexture.create_from_image(image)
-	cached[path] = tex
-	return tex
+	return ImageTexture.create_from_image(image)
+
+
+func _texture(path: String, digest = null) -> Texture2D:
+	if not cached.has(path):
+		cached[path] = _shared_image(path, _decode_surface.bind(path), "", digest)
+	return cached[path]
 
 
 func _image(record) -> Texture2D:
@@ -55,7 +97,7 @@ func _image(record) -> Texture2D:
 	if path.get_file() != path.trim_prefix("textures/") or not path.begins_with("textures/"):
 		push_error("Unexpected texture path")
 		return null
-	return _texture(folder.path_join(path))
+	return _texture(folder.path_join(path), _texture_ids.get(path))
 
 
 func _rgb(a: Array) -> Vector3:
@@ -114,10 +156,12 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 	if role.begins_with("store:/landmarks/"):
 		# Photographed stone and windows receive the light of the street.
 		emission = _rgb(spec.emissive) * 0.027
-	elif role == "placards" or role == "signs" or role.begins_with("store:"):
+	elif role in ["placards", "signs", "traffic-sign"] or role.begins_with("store:"):
 		_signs[m] = _rgb(spec.emissive)
 		emission = _signs[m] * (.12 + night * .88)
 		m.set_shader_parameter("painted", true)
+		if role == "traffic-sign":
+			m.set_shader_parameter("sheeting", true)
 	m.set_shader_parameter("emit", emission)
 	m.set_shader_parameter("gloss", spec.roughness)
 	m.set_shader_parameter("metal", spec.metalness)
@@ -149,22 +193,11 @@ func _bytes(range_pair) -> PackedByteArray:
 
 
 func _v3(block) -> PackedVector3Array:
-	var xyz := _bytes(block).to_float32_array()
-	var v = PackedVector3Array()
-	v.resize(xyz.size() / 3)
-	for i in v.size():
-		var j = i * 3
-		v[i] = Vector3(xyz[j], xyz[j + 1], xyz[j + 2])
-	return v
+	return _bytes(block).to_vector3_array()
 
 
 func _v2(block) -> PackedVector2Array:
-	var uv := _bytes(block).to_float32_array()
-	var v = PackedVector2Array()
-	v.resize(uv.size() / 2)
-	for i in v.size():
-		v[i] = Vector2(uv[2 * i], uv[2 * i + 1])
-	return v
+	return _bytes(block).to_vector2_array()
 
 
 func _colors(block, gain: float = 1.) -> PackedColorArray:
@@ -233,13 +266,14 @@ func install(
 	_root = root
 	folder = dir
 	public_root = assets
+	_texture_ids = scene.textureIds if scene.get("textureIds") is Dictionary else {}
 	night = darkness
-	landscape.setup(public_root)
-	pavement.setup(public_root)
+	landscape.setup(public_root, _shared_image)
+	pavement.setup(public_root, _shared_image)
 	pavement.set_dampness(wetness)
 	if FileAccess.file_exists("res://leaves.gd"):
 		leaves = load("res://leaves.gd").new()
-		leaves.setup(public_root)
+		leaves.setup(public_root, _shared_image)
 	data = FileAccess.get_file_as_bytes(dir.path_join("scene.bin"))
 	if data.size() != int(scene.byteLength):
 		push_error("Missing or incomplete scene.bin")

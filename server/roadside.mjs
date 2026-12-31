@@ -1,4 +1,6 @@
 import { corridorRoads } from './corridor-roads.mjs'
+import { postedSpeed } from './signs.mjs'
+import { warningFromTags, warningKind } from '../src/road-warnings.js'
 // Optional roadside records retain mapped OSM coordinates. Only a verified
 // road alignment can assign traffic controls or gantries to a directed drive.
 import { normalizeRefs as ref } from '../src/route-shields.js'
@@ -8,7 +10,6 @@ const routes = ['sf-oakland', 'sf-monterey', 'seattle-snoqualmie', 'seattle-rain
 const filters = [
   '["advertising"]',
   '["amenity"="advertising"]',
-  '["traffic_sign"]',
   '["highway"~"^(milestone|rest_area|services|service_area|destination_sign|gantry)$"]',
   '["man_made"~"^(gantry|advertising|billboard)$"]',
   '["information"="guidepost"]',
@@ -87,7 +88,7 @@ export async function queryRoadside(route) {
   const data =
     '[out:json][timeout:80];node(around:88,' +
     points +
-    ')->.near;node.near["traffic_sign"]->.signs;(way(bn.signs)["highway"];' +
+    ')->.near;node.near[~"^traffic_sign(:forward|:backward)?$"~"."]->.signs;(.signs;way(bn.signs)["highway"];way(bn.near)["traffic_sign"];' +
     filters.map((t) => 'node.near' + t + ';way(bn.near)' + t + ';').join('') +
     'way(bn.near)["highway"~"^(motorway|trunk)$"];node.near["highway"="street_lamp"];' +
     'node.near["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|pub|bar)$"]["name"];' +
@@ -173,24 +174,58 @@ function classify(t) {
     )
       return ['advertising', kind]
   }
-  if (t.highway === 'milestone' && (t.distance || t.ref)) return ['milestone', 'milestone']
+  if (t.highway === 'milestone' && t.distance) return ['milestone', 'milestone']
   if (['rest_area', 'services', 'service_area'].includes(t.highway)) return ['service', t.highway]
   if (t.railway === 'level_crossing') return ['warning', 'level_crossing']
   if (t.information === 'guidepost' && t.hiking !== 'yes') return ['guide', 'guidepost']
   if (t.type === 'destination_sign' || t.highway === 'destination_sign')
     return ['guide', 'destination_sign']
   const code = t.traffic_sign
+  for (const dir of ['forward', 'backward']) {
+    const sign = t['traffic_sign:' + dir] || code
+    if (sign && (warningKind(sign) || postedSpeed(t, sign, dir))) return ['posted', sign]
+  }
   if (!code) return
-  if (code === 'maxspeed' || code === 'US:R2-1') return ['speed', code]
-  if (/^US:W\d|^(curve|danger|traffic_signals|children)$/.test(code)) return ['warning', code]
+  if (code === 'rest_area' || /^US:D5-(1a?|2a?|5)$/.test(code)) return ['service', 'rest_area']
+  if (/^US:D9-18b?$/.test(code) && t['destination:symbol']) return ['service', 'services']
   if (
     t.destination ||
     t['destination:distance'] ||
     t['destination:ref'] ||
     t['destination:ref:to'] ||
-    ['destination', 'guide', 'variable_message', 'food', 'rest_area'].includes(code)
+    ['destination', 'guide', 'variable_message', 'food'].includes(code)
   )
     return ['guide', code]
+}
+
+// A comma groups icons for one destination. Semicolons separate destinations
+// and cannot establish that any one site offers all of those services.
+const facilities = [
+  ['fuel', 'fuel'],
+  ['food', 'food'],
+  ['lodging', 'lodging'],
+  ['charging', 'charging_station', 'ev_charge', 'fuel_ev'],
+  ['parking', 'parking'],
+  ['toilets', 'toilets'],
+  ['water', 'drinking_water'],
+  ['picnic', 'picnic_table', 'picnic_site'],
+  ['info', 'information', 'info'],
+]
+function serviceAmenities(t) {
+  const symbol = t['destination:symbol'] || ''
+  const icons =
+    symbol.includes(';') || t.destination?.includes(';') ? [] : symbol.split(',').map((v) => v.trim())
+  return facilities
+    .filter(
+      ([, key, ...alternates]) =>
+        t[key] !== 'no' &&
+        (t[key] === 'yes' ||
+          t.amenity === key ||
+          t.tourism === key ||
+          icons.includes(key) ||
+          alternates.some((name) => icons.includes(name) || t.tourism === name)),
+    )
+    .map(([name]) => name)
 }
 
 // A node's "forward" means the OSM way's order. It is not necessarily the
@@ -203,6 +238,7 @@ function signedWay(node, ways, heading) {
     if (i < 0) continue
     const a = way.geometry[Math.max(0, i - 1)],
       b = way.geometry[Math.min(way.nodes.length - 1, i + 1)]
+    if (!a || !b || (a.lon === b.lon && a.lat === b.lat)) continue
     const dir = Math.atan2((b.lon - a.lon) * Math.cos(node.lat * rad), b.lat - a.lat)
     const dot = Math.cos(heading * rad - dir)
     if (Math.abs(dot) < 0.95) continue
@@ -213,6 +249,46 @@ function signedWay(node, ways, heading) {
   }
   if (candidates.some((c) => c.forward !== candidates[0].forward)) return
   return candidates[0]
+}
+// A detached sign must face the driven approach. Relative direction
+// requires a unique, aligned OSM way, including for a one-way carriageway.
+function postedControl(node, ways, hit, direction, faces, row) {
+  if (node.type !== 'node' || ways?.length > 1 || hit.dist > 14) return
+  if (
+    direction &&
+    String(direction)
+      .split(';')
+      .some((v) => /^[-+]?\d/.test(v) && (parseFloat(v) > 360 || parseFloat(v) < 0))
+  )
+    return
+  const edge = hit.dist <= 0.4 && signedWay(node, ways, hit.heading)
+  if (ways?.length && !edge) return
+  const dir = edge ? (edge.forward ? 'forward' : 'backward') : undefined
+  const t = node.tags
+  const directed = dir && t['traffic_sign:' + dir]
+  const code = directed || t.traffic_sign
+  if (faces.length) {
+    const front = faces.find((v) => Math.cos((v - hit.heading) * rad) <= -Math.cos(Math.PI / 6))
+    if (front == null) return
+    row.bearing = front
+  } else {
+    if (!edge) return
+    if (
+      direction
+        ? direction !== dir && direction !== 'both'
+        : !directed && !['yes', '-1'].includes(edge.one)
+    )
+      return
+  }
+  const warning = warningFromTags(t, code)
+  const speed = postedSpeed(t, code, dir)
+  if (!warning && !speed) return
+  if (edge) row.sources.push(link(edge.way))
+  return Object.assign(
+    row,
+    { evidence: 'traffic_sign', code },
+    warning ? { type: 'warning', ...warning } : { type: 'speed', kind: code, ...speed },
+  )
 }
 function record(e, type, kind, point, hit) {
   return {
@@ -272,9 +348,10 @@ export function extractRoadside(route, osm) {
     const row = record(e, type, label, point, hit)
     const gantry = gantries.get(e.id)
     const ad = type === 'advertising'
-    const infrastructure = type === 'service' || type === 'milestone'
+    const facility = type === 'service' && t.highway === label
+    const infrastructure = facility || type === 'milestone'
     const range =
-      ad || type === 'service'
+      ad || facility
         ? 88
         : type === 'milestone'
           ? 16
@@ -290,6 +367,11 @@ export function extractRoadside(route, osm) {
       .map(bearing)
       .filter(Number.isFinite)
     const front = faces.find((v) => Math.cos((v - hit.heading) * rad) < -0.55)
+    if (type === 'posted') {
+      const control = postedControl(e, signWays.get(e.id), hit, direction, faces, row)
+      if (control) rows.push(control)
+      continue
+    }
     if (ad) {
       if (faces.length) row.bearing = front ?? faces[0]
       for (const k of ['support', 'location', 'operator', 'sides']) if (t[k]) row[k] = t[k]
@@ -301,12 +383,11 @@ export function extractRoadside(route, osm) {
     } else {
       if (faces.length && front == null) continue
       if (front != null) row.bearing = front
-      if (['forward', 'backward'].includes(direction) || (type === 'speed' && !faces.length)) {
+      if (['forward', 'backward'].includes(direction)) {
         if (hit.dist > 0.4) continue
         const edge = signedWay(e, signWays.get(e.id), hit.heading)
         if (!edge) continue
-        if (direction ? edge.forward !== (direction === 'forward') : !['yes', '-1'].includes(edge.one))
-          continue
+        if (edge.forward !== (direction === 'forward')) continue
         row.sources.push(link(edge.way))
       }
       if (
@@ -323,7 +404,17 @@ export function extractRoadside(route, osm) {
         row.sources.push(link(gantry.e))
         row.at = gantry.hit.at
       }
-      if (t.distance || t['destination:distance']) {
+      if (type === 'milestone') {
+        // OSM distance defaults to km even where driving distances are in miles.
+        // ref names the road. It is never the number printed as a distance.
+        const m = /^(\d{1,4}(?:\.\d{1,3})?)\s*(mi|km)?$/i.exec(t.distance.trim())
+        if (!m) continue
+        row.distance = t.distance.trim()
+        row.value = +m[1]
+        row.unit = m[2]?.toLowerCase() || 'km'
+        if (t.ref) row.routeRef = ref(t.ref)
+        if (t.carriageway_ref) row.carriageway = t.carriageway_ref
+      } else if (t.distance || t['destination:distance']) {
         row.distance = t.distance || t['destination:distance']
         const m = /^(\d+(?:\.\d+)?)\s*(mi|km)$/.exec(t.distance)
         if (m) {
@@ -331,11 +422,24 @@ export function extractRoadside(route, osm) {
           row.unit = m[2]
         }
       }
-      if (type === 'speed') {
-        const m = /^(\d{1,3})\s*(mph|km\/h)?$/.exec(t.maxspeed)
-        if (!m || +m[1] === 0 || t['maxspeed:conditional']) continue
-        row.limit = +m[1]
-        row.unit = m[2] || 'km/h'
+      if (type === 'service') {
+        if (
+          t.disused === 'yes' ||
+          t.abandoned === 'yes' ||
+          ['no', 'private'].includes(t.access) ||
+          ['no', 'private'].includes(t.motor_vehicle)
+        )
+          continue
+        row.amenities = serviceAmenities(t)
+        row.evidence = facility ? 'mapped-facility' : 'mapped-sign'
+        if (facility && t.toilets === 'no' && label === 'rest_area' && !t.name) {
+          if (row.amenities.includes('picnic')) row.kind = 'picnic_area'
+          else if (row.amenities.includes('parking')) row.kind = 'parking_area'
+          else continue
+        }
+        if (!facility && row.distance && /^\d+(?:\.\d+)?\s*(mi|km|m)$/i.test(row.distance))
+          row.advance = row.distance
+        if (!facility && label === 'services' && !row.amenities.length) continue
       }
       if (t.destination) row.dest = t.destination
       if (t['destination:ref:to']) row.refTo = ref(t['destination:ref:to'])

@@ -7,7 +7,9 @@ Byway uses the same route marker artwork for highway guides, roadside route mark
 - Interstate markers have a red band above a blue field. A U.S. highway such as US 101 has a white shield with black numerals. Three-digit federal signs use a wider format.
 - California uses the green rounded spade. The independent marker carries the curved state name. The guide sign uses the number alone inside the shape.
 - Washington uses the white state profile. New York uses a white outline with a rounded upper crest and a point below. Suffixes such as **9A** stay attached to the number.
-- Where the state design is unavailable, Byway keeps the reference in text. A bare number on an atlas tile needs a route network to select a shield. A state route with a generic **SR** prefix uses the location of its sign. The location can be uncertain near a border or on a long water crossing.
+- Oregon’s white shield has a broad crown and rounded point. OR 99W keeps its letter. OR 217 uses the wide marker, while OR 211 fits the standard width under the state’s exception for two 1s. Only independent markers have the surrounding black panel.
+- On U.S. marker assemblies, a connecting **TO** plate sits above the route’s direction. The first letter of the cardinal is larger. An Interstate uses blue plaques, California uses green, and routes with black numerals on white use white plaques.
+- Where the state design is unavailable, Byway keeps the reference in text. A bare number on an atlas tile needs a route network to select a shield. California, Washington and New York can resolve generic **SR** references by the sign’s location. Oregon requires an **OR** reference or the state-route network. The location can be uncertain near a border or on a long water crossing.
 - The atlas abbreviates the smallest artwork to keep the numbers legible. Sign textures are vector reconstructions using Overpass lettering. Their exact size, mounting, advance distance and presence at a given spot can be inferred. Use the app for sightseeing only.
 
 ## Records and estimates
@@ -20,9 +22,10 @@ Route references on overlapping highways can share an assembly. Direction-specif
 
 | Authority | Drawing or rule |
 | --- | --- |
-| Federal Highway Administration | [MUTCD 11th edition, Chapter 2D](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2d.pdf), Table 2D-1 and Sections 2D.10–2D.15. [Chapter 2E](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2e.pdf) covers freeway guide signs. |
+| Federal Highway Administration | [MUTCD 11th edition, Chapter 2D](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2d.pdf), Table 2D-1 and Sections 2D.10–2D.15 and 2D.21 cover route signs, directions and connecting plates. [Chapter 2E](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2e.pdf) covers freeway guide signs. |
 | Caltrans | [G28-1 on guide signs](https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/signs/g/f0018811-g28-1-a11y.pdf) and [G28-2 for independent use](https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/signs/g/f0018812-g28-2-a11y.pdf). |
 | Washington State Department of Transportation | [Sign Fabrication Manual, Series M](https://wsdot.wa.gov/publications/manuals/fulltext/M55-05/SeriesM.pdf), sheets M1-1, M1-4, M1-4A, M1-5 and M1-5A. |
+| Oregon Department of Transportation | [Standard drawing TM212](https://www.oregon.gov/odot/Engineering/202607/tm212.pdf) shows route signs and overlays, including the narrow three-digit exception. The [Oregon Driver Manual](https://www.oregon.gov/odot/DMV/Pages/Online_Manual/Study-Section_1.aspx) illustrates OR 22. |
 | New York State Department of Transportation | [State supplement](https://dot.ny.gov/document/nys-supplement-2010-edition-effective-march-16-2011), Sections 2D.11, 2E.14 and sign drawing SD-G11, page 256. |
 | Map data | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Destination references](https://wiki.openstreetmap.org/wiki/Key:destination:ref) and [connecting routes](https://wiki.openstreetmap.org/wiki/Key:destination:ref:to) describe signed destinations. The [OpenMapTiles schema](https://openmaptiles.org/docs/schema/#transportation_name) identifies highway networks in the atlas. State lookup uses [US Census Bureau and Natural Earth boundaries](road-regions.md). |
 
@@ -33,6 +36,20 @@ A San Francisco example is [the split toward US 101 South and San Jose](https://
 Every one of the 249 ISO 3166-1 country and territory assignments and Kosovo (XK) has an explicit profile in [sign-standards.js](../src/sign-standards.js). Byway checks the sign’s location against the [Census and Natural Earth indexes](road-regions.md#region-lookup). The United States, Canada and Mexico have subdivision codes. Elsewhere, country and territory codes determine the profile. Crossing a border can change units, wording, warning shapes, colors and symbols during a single drive. Actual destinations come from map data, including non-Latin text. Lettering outside the bundled Latin font uses the local system’s font coverage.
 
 Profiles group related national conventions. The data include regional exceptions such as Québec’s ARRÊT, Japan’s inverted triangular stop sign, Israel’s raised hand, Turkey’s DUR and Puerto Rico’s kilometer distances with speed limits in mph. Some entries represent a broader regional convention, including remote territories with little public-road coverage. A blue or green direction board, a generic exit symbol and a text route reference remain approximations where more specific data are unavailable. The presence of a profile does not guarantee routable roads, exact bilingual wording or surveyed signage. Use the simulation for sightseeing only.
+
+### Québec
+
+The [Ministère des Transports et de la Mobilité durable](https://www.quebec.ca/transports/circulation-securite-routiere/signalisation-routiere/panneaux/panneaux-indication) illustrates the green **I-120** numbered-road marker with three fleurs-de-lis and the **I-130** autoroute marker with a white overpass, red header and blue field. The guide-board variants are wider than the standalone signs. The [destination examples](https://www.quebec.ca/transports/circulation-securite-routiere/signalisation-routiere/panneaux/panneaux-destination) show A-30 beside Route 132 with **EST**. Direction plates use **NORD**, **SUD**, **EST** or **OUEST** when the record supplies a direction.
+
+Byway recognizes explicit route and autoroute references, including [Québec network references](https://wiki.openstreetmap.org/wiki/FR:Qu%C3%A9bec/Highway_relations), and distinguishes the atlas’s provincial and arterial networks within Québec. A numbered carriageway can also have a matching Route name or an Autoroute name on a mapped motorway. A connecting reference needs its own evidence. A bare number alone leaves the reference in text.
+
+### Great Britain
+
+The Department for Transport’s [direction signs](https://www.gov.uk/government/publications/know-your-traffic-signs/direction-signs-on-all-purpose-roads) and [Traffic Signs Manual, Chapter 7](https://assets.publishing.service.gov.uk/media/5c78f8c7e5274a0ebfec719c/traffic-signs-manual-chapter-07.pdf), especially sections 3.2 and 4.3.6, show the colors and brackets. Motorway references such as **M25** and **A1(M)** appear in white on blue. A route reached indirectly can appear as **(M4)**. Primary route numbers are yellow on green. Non-primary numbers are black on white. An A number alone does not establish primary status. Byway uses the [OpenMapTiles classification](https://github.com/openmaptiles/openmaptiles/blob/master/layers/transportation/update_route_member.sql) or the current road’s mapped class. The route patch is a simplified depiction. The surrounding board layout and lettering may differ from local practice.
+
+### Japan
+
+The Ministry of Land, Infrastructure, Transport and Tourism’s [official sign chart](https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf) shows the rounded blue triangle **118-A** with 国道, a national route number and ROUTE. A national network identifier or the explicit route name can establish that class. The [expressway numbering guide](https://www.mlit.go.jp/road/sign/numbering/en/about/index.html) illustrates **118-3** green panels, including expressway families such as **E1A** and circular routes such as **C4** and **CA**. Urban expressways have separate numbering systems. Byway leaves unrecognized references in text.
 
 ### Mexico
 

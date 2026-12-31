@@ -243,3 +243,39 @@ test('map failure preserves canopy and street photos require a same-origin opt-i
   assert.equal(calls, 1)
   assert.equal(createScenery({ native: true }).options.cyclomedia, false)
 })
+
+test('prefetched detail survives a handoff, with one foreground retry on an empty provider failure', async (t) => {
+  const route = {
+    distance: 4000,
+    coordinates: [
+      [0, 0],
+      [0, 0.036],
+    ],
+  }
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++
+    return calls === 1
+      ? new Response('', { status: 503 })
+      : Response.json({
+          places: [{ name: 'shop' }],
+          buildings: [],
+          trees: [],
+          sources: [],
+          partial: true,
+        })
+  })
+  const loads = sceneWindows(trackFor(route), 6)
+  try {
+    await loads.load(450, true, true)
+    const detail = await loads.load(480, true)
+    assert.equal(detail.places.length, 1)
+    assert.equal(calls, 2)
+    const future = loads.load(750, true, true)
+    await future
+    assert.equal(loads.load(790, true), future)
+    assert.equal(calls, 3)
+  } finally {
+    loads.dispose()
+  }
+})

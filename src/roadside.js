@@ -1,3 +1,6 @@
+import { marker, markerSize } from './service-signs.js'
+import { goreSize } from './freeway-guides.js'
+import { reflectiveSheet } from './sign-material.js'
 import { distanceSize, distanceFace } from './distance-boards.js'
 import { signStandard } from './sign-standards.js'
 import { assembly } from './route-shields.js'
@@ -76,62 +79,34 @@ function pool(group) {
     },
   }
 }
-function marker(s, us) {
-  const c = document.createElement('canvas')
-  const large = s.type === 'service'
-  c.width = large ? 800 : 224
-  c.height = large ? 275 : 385
-  const g = c.getContext('2d')
-  g.beginPath()
-  g.roundRect(6, 6, c.width - 12, c.height - 12, 16)
-  const mx = signStandard(s).country === 'mx'
-  g.fillStyle = large ? '#154578' : mx ? '#fffef7' : signStandard(s).board
-  g.fill()
-  g.strokeStyle = mx && !large ? '#141719' : '#f3f7ec'
-  g.lineWidth = 8
-  g.stroke()
-  g.textAlign = 'center'
-  g.fillStyle = g.strokeStyle
-  if (large) {
-    g.font = 'bold 80px Overpass, Arial'
-    g.fillText(
-      s.name ||
-        (mx
-          ? s.kind === 'rest_area'
-            ? 'DESCANSO'
-            : 'SERVICIOS'
-          : us
-            ? s.kind === 'rest_area'
-              ? 'REST AREA'
-              : 'SERVICES'
-            : 'P'),
-      400,
-      124,
-      739,
-    )
-    g.font = 'bold 69px Overpass, Arial'
-    g.fillText(s.side === 'left' ? '↖' : '↗', 400, 229)
-  } else {
-    g.font = 'bold 64px Overpass, Arial'
-    g.fillText(s.unit === 'mi' || (!s.unit && signStandard(s).miles) ? 'MILE' : 'km', 112, 91, 185)
-    g.font = 'bold 137px Overpass, Arial'
-    g.fillText(String(s.value ?? s.ref), 112, 286, 180)
-  }
-  return c
-}
-
 export function roadsideLayer(scene, sample, track, face, changed) {
   const group = new T.Group()
   scene.add(group)
   const hardware = pool(group)
   const plateGeo = new T.PlaneGeometry()
   const panels = new Map()
+  const artwork = new WeakMap()
+  function guide(s) {
+    if (!artwork.has(s)) artwork.set(s, face(s))
+    return artwork.get(s)
+  }
   let visible = [],
     serial = 0
   function panel(p, s, x, y, w, h, art = false) {
     const key = [
       s.lines?.map((r) => r.name + ' ' + r.value + r.unit).join(';'),
+      s.kind,
       s.direction,
+      s.bars,
+      s.grade,
+      s.code,
+      s.value,
+      s.unit,
+      s.routeRef,
+      s.carriageway,
+      s.amenities?.join(','),
+      s.distance,
+      s.drop,
       s.type,
       s.id,
       s.at,
@@ -158,8 +133,8 @@ export function roadsideLayer(scene, sample, track, face, changed) {
           s.type === 'distanceBoard'
             ? distanceFace(s)
             : ['service', 'milestone'].includes(s.type)
-              ? marker(s, !s.international)
-              : face(s)
+              ? marker(s)
+              : guide(s)
         texture = new T.CanvasTexture(image)
         texture.colorSpace = T.SRGBColorSpace
       }
@@ -173,6 +148,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
         alphaTest: 0.4,
         metalness: 0.045,
       })
+      if (!art) reflectiveSheet(mat)
       m = new T.Mesh(plateGeo, mat)
       m.userData = { art, sign: s }
       group.add(m)
@@ -189,13 +165,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       return
     }
     // Back frame, ribbed aluminum sheeting, join bars and short light arms.
-    const tab =
-      signStandard(s).country !== 'mx' &&
-      s.type === 'exit' &&
-      s.exit &&
-      !s.gore &&
-      (s.ref || s.refTo || s.dest || s.advance)
-    const body = tab ? h * 0.78 : h
+    const body = h * (1 - (m.material.map.image?.bywayTop || 0))
     const cy = y - (h - body) / 2
     const half = w / 2
     hardware.box(p, x, cy, 0.005, w * 0.99, body * 0.99, 0.104, back)
@@ -281,6 +251,12 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     }
     const standard = signStandard(s)
     const side = s.side ? (s.side === 'left' ? -1 : 1) : s.left || standard.left ? -1 : 1
+    if (s.type === 'countdown') {
+      const x = side * (p.half + 1.58)
+      pole(p, x, 2.48, 0.068)
+      panel(p, s, x, 1.92, 0.73, 1.27)
+      return
+    }
     if (s.type === 'distanceBoard') {
       const [w, h] = distanceSize(s.lines)
       const x = side * Math.max(p.half + 1.12 + w / 2, Math.abs(s.offset || 0)),
@@ -291,9 +267,14 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     }
     if (s.type === 'reassurance' || s.gore) {
       const size = s.gore ? null : assembly(s)
-      const w = s.gore ? (standard.country === 'mx' ? 1.6 : 2.44) : size.w * 0.9144,
-        h = s.gore ? (standard.country === 'mx' ? 1.6 : 1.28) : size.h * 0.9144,
-        x = side * (p.half + Math.max(1.62, w / 2 + 0.62))
+      const [w, h] = s.gore
+        ? standard.country === 'mx'
+          ? [1.6, 1.6]
+          : standard.country === 'us'
+            ? goreSize(s)
+            : [2.44, 1.28]
+        : [size.w * 0.9144, size.h * 0.9144]
+      const x = side * (p.half + Math.max(1.62, w / 2 + 0.62))
       if (s.gore && !s.side) return
       const y = Math.max(2.36, 1.65 + h / 2)
       if (w > 1.65 && !s.gore) for (const end of [-1, 1]) pole(p, x + w * 0.26 * end, y + 0.12, 0.091)
@@ -301,29 +282,23 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       panel(p, s, x, y, w, h)
       return
     }
-    const targetHeights = rows.map((s) =>
-      clamp(
-        1.62 +
-          Math.max(s.dest?.split(';').length || 0, Math.ceil((s.dest || '').length / 18)) * 0.5 +
-          (s.advance ? 0.37 : 0) +
-          (s.ref || s.refTo ? 0.49 : 0),
-        1.8,
-        4.35,
-      ),
-    )
-    const ceiling = p.bay ? 7.72 : 10.5
     const base = p.bay ? 5.32 : 5.81
-    const height = Math.min(ceiling - base, Math.max(...targetHeights))
-    const widths = rows.map((b, i) => {
-      const text = [b.dest, b.name, b.ref, b.refTo].filter(Boolean).join(';').split(';')
-      const size = Math.max(0, ...text.map((x) => x.length))
-      return clamp(3.12 + size * 0.195 + Number(!!(b.ref || b.refTo)) * 0.55, 4.85, 8.9)
-    })
+    const heightLimit = (p.bay ? 7.72 : 10.5) - base
+    const widths = [],
+      targetHeights = []
+    for (const row of rows) {
+      const [w, h] = guide(row).bywaySize
+      const scale = Math.min(9.2 / w, heightLimit / h, Math.max(1, 4.65 / w))
+      widths.push(w * scale)
+      targetHeights.push(h * scale)
+    }
+    const height = Math.max(...targetHeights)
     const total = widths.reduce((x, y) => x + y, 0) + 0.34 * (rows.length - 1)
     const armY = base + height * 0.39
     if (rows.length === 1) {
       const edge = side * (p.half + 0.93)
-      const x = side * Math.max(0, p.half - 0.55 - total * 0.5)
+      const x =
+        side * Math.max(0, p.half - (s.exclusive || s.drop ? (p.lane || 3.6) / 2 : 0.55 + total * 0.5))
       if (p.bay || p.half > 6.7) portal(p, 0, 2 * p.half + 1.94, armY)
       else {
         pole(p, edge, armY + 0.6, 0.34)
@@ -331,7 +306,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       }
       panel(p, s, x, base + height * 0.5, total, height)
     } else {
-      const mid = (rows[0].offset + rows.at(-1).offset) / 2
+      const mid = ((rows[0].offset || 0) + (rows.at(-1).offset || 0)) / 2
       const span = Math.max(2 * p.half + 2.55, total + 2, 2 * Math.abs(mid) + 2 * p.half + 2)
       portal(p, mid, span, armY)
       let x = mid - total / 2
@@ -351,18 +326,18 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       portal(p, 0, Math.max(s.width, 2 * p.half + 2), 6.85)
       return
     }
-    if (s.type === 'milestone' && (s.value != null || s.ref)) {
-      const x = right * Math.max(Math.abs(s.offset), p.half + 0.6)
-      pole(p, x, 1.53, 0.057)
-      panel(p, s, x, 1.34, 0.39, 0.72)
+    if (s.type === 'milestone' || s.type === 'service') {
+      if (s.type === 'milestone' && s.value == null && !s.ref) return
+      const [w, h] = markerSize(s)
+      const post = s.type === 'milestone'
+      const x = right * Math.max(p.half + w / 2 + (post ? 0.53 : 1.22), Math.abs(s.offset || 0))
+      const y = (post ? 1.22 : 1.72) + h / 2
+      if (post) pole(p, x, y + h * 0.35, 0.056)
+      else for (const end of [-1, 1]) pole(p, x + w * 0.29 * end, y + h * 0.36, 0.12)
+      panel(p, s, x, y, w, h)
       return
     }
-    if (s.type === 'service') {
-      const x = right * Math.max(p.half + 2.6, Math.abs(s.offset))
-      pole(p, x, 3)
-      panel(p, s, x, 2.64, 3.8, 1.32)
-      return
-    }
+    if (s.evidence === 'traffic_sign') return
     if (s.type === 'warning' && s.kind === 'level_crossing' && !p.freeway) {
       if (atTramTrack(city, s.point)) return
       const x = right * (p.half + 1.15)
@@ -457,6 +432,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
         m.removeFromParent()
         m.material.map.dispose()
         m.material.dispose()
+        artwork.delete(m.userData.sign)
         panels.delete(key)
       }
     },

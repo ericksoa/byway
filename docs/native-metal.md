@@ -16,7 +16,7 @@ npm run build
 npm start
 ```
 
-The installer downloads [Godot 4.8 stable](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable), verifies the pinned SHA-256 digest and extracts it to the local project cache. An absolute `BYWAY_GODOT` executable path can select a separate installation. The optional prewarm command prepares the first 900 m of the San Francisco to Oakland drive. Preparing a new route can take tens of seconds. Keep the browser tab open for the guide and road ambience.
+The installer downloads [Godot 4.8 stable](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable), verifies the pinned SHA-256 digest and extracts it to the local project cache. An absolute `BYWAY_GODOT` executable path can select a separate installation. The optional prewarm command prepares the first 1.8 km of the San Francisco to Oakland drive. Run `npm run native:prewarm -- --sections 12` to prepare the full 3.6 km opening cache. Preparing a new route can take tens of seconds. Keep the browser tab open for the guide and road ambience.
 
 Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=metal), choose **Godot · Metal** under **Road view** and press **Start drive**. A native window opens. The car follows the route automatically. Any connected route from the planner can use this mode. A recorded clip or a Gaussian reconstruction keeps its own trajectory and viewer. Choose [Interactive 3D](http://127.0.0.1:5173/?drive=sf-oakland&view=3d) to stay in the browser.
 
@@ -52,7 +52,7 @@ npm run native -- --from "35.681236, 139.767125" --to "35.65858, 139.74543" --ca
 
 ## Custom trips
 
-[Drive two pins on University Avenue](http://127.0.0.1:5173/?from=37.444921,-122.162595&to=37.449063,-122.158512&view=metal) or choose any connected endpoints. The desktop player keeps one export session alive for the drive. It prepares up to two 300 m sections ahead, sharing city maps, terrain, signs and roadside lookups. If the worker stops, the server can retry with the standalone exporter. The session ends at the destination or on cancellation.
+[Drive two pins on University Avenue](http://127.0.0.1:5173/?from=37.444921,-122.162595&to=37.449063,-122.158512&view=metal) or choose any connected endpoints. The desktop player keeps one export session alive for the drive. One exporter serves the entire trip, including presets. It reuses the browser, maps, terrain, textures, signs and roadside lookups. If the worker stops, the server can retry with the standalone exporter. The session ends at the destination or on cancellation.
 
 The planner reports [scenery coverage](../README.md#scenery-on-custom-routes). The player tab shows the active section’s nearby map counts. These are inventory counts. The renderer also checks road clearance, distance and visibility. Private routes stay out of the persistent section cache. The optional Cyclomedia viewer is browser-only.
 
@@ -60,7 +60,13 @@ The planner reports [scenery coverage](../README.md#scenery-on-custom-routes). T
 
 Chrome prepares mapped geometry, texture files, traffic and camera positions in a local coordinate system. Godot renders the meshes directly with Forward+ on Metal. The native renderer uses scanned asphalt and stone, material normals, reflective glass, interior parallax, moving vegetation, shadows, screen-space reflections and indirect lighting, volumetric fog and temporal antialiasing. A changing equinox sun follows latitude. Street lamps use the positions of the modeled light fixtures. Headlights illuminate the road in both camera views.
 
-The planner and native scene builder resolve the endpoints with the same OSRM provider. Native sections share one route. The car follows a smoothed lane path, slows before bends and picks up speed after them. The native session builds up to two sections ahead. Preparing the next area can cause a pause, especially at high playback speeds or on a slow connection. Geometry, traffic and lighting can still change visibly where sections meet. The optional 480 MiB scenery cache only retains the first three sections of bundled routes. It excludes custom addresses and expires after seven days.
+The planner and native scene builder resolve the endpoints with the same OSRM provider. Native sections share one route. The car follows a smoothed lane path, slows before bends and picks up speed after them. The planner reports how much road is ready ahead. At 1× the native player targets four 300 m sections ahead, at 2× eight and at 3× twelve. These are disk targets. The renderer decodes at most two future scenes at fast playback. Content-matched textures can be shared while either scene needs them. A separate 2 GiB replay cache retains up to the first 12 sections of each canonical bundled route for seven days. Least recently used entries can expire sooner. Custom addresses remain outside the replay cache.
+
+The browser and native exporter retain up to six recent or approaching detail windows. Fast drives fetch the next two windows of scenery and terrain ahead of time. A failed speculative lookup can retry when it reaches the foreground. Slow connections or costly sections can still exhaust the reserve. Geometry, traffic and lighting can change visibly where sections meet.
+
+### Playback checks
+
+On an Apple M2 Pro, a 3× test on a [custom US 101 airport approach](http://127.0.0.1:5173/?from=37.6397648,-122.4056668&to=37.62746,-122.40131&view=metal) logged three buffering episodes totaling about 20.9 seconds by 1.60 km on the preceding build. Repeated tests after these changes reached 1.91 km and 2.23 km without a reported buffering state. A separate run starting 7.60 km into SF–Oakland covered another 4.82 km and reached 12 exported sections ahead. It reported no buffering. The tests polled local player status approximately every 100 ms, with native reports every 200 ms. They exclude initial loading. Network and system conditions differed between runs. These observations cannot rule out frame hitches or predict other routes.
 
 The models reconstruct whatever the source data describes. Real-world accuracy varies by place. Distant skylines, industrial lots, inferred facades and pedestrians can look simplified. The app uses tagged businesses and available storefront photos. Most lettering and mounting geometry are reconstructed. Advertising artwork is illustrative. The buildings and traffic in this demo are a simulation. See the [map, signage and asset sources](../README.md#data-coverage-and-limits).
 

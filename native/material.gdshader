@@ -16,6 +16,7 @@ uniform float night=0.;
 uniform sampler2D stone_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D glass_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool painted=false;
+uniform bool sheeting=false;
 uniform bool scatter=false;
 uniform vec2 tiling=vec2(1.);
 uniform vec2 shift=vec2(0.);
@@ -70,6 +71,16 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,.14,window);
   METALLIC=mix(METALLIC,.58,window);
   ALBEDO*=1.-.42*window;
+ }
+ if(sheeting) {
+  // Headlight return peaks when viewed near the illumination axis.
+  float cone = pow(max(0.,dot(normalize(NORMAL), normalize(VIEW))), 7.);
+  float falloff = 1. - smoothstep(62., 192., length(VERTEX));
+  EMISSION *= .38 + 1.36 * cone * falloff;
+  if (!FRONT_FACING) {
+   ALBEDO=vec3(.24,.26,.25);
+   EMISSION=vec3(0.);
+  }
  }
  if(painted){
   SPECULAR=.27;

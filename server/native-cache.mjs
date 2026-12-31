@@ -17,8 +17,8 @@ import {
 import { dirname, join, relative } from 'node:path'
 
 export const sectionLength = 300
-export const sectionCount = 3
-const maxBytes = 480 * 1024 * 1024
+export const sectionCount = 12
+const maxBytes = 2 * 1024 ** 3
 const keyPattern = /^[a-f0-9]{64}$/
 const assetPattern = /^(?:scene\.(bin|json)|horizon\.png|textures\/\d+\.(png|jpg|webp))$/
 const expiry = 7 * 24 * 3600000 // Remote elevation and map tiles can change independently.
@@ -202,7 +202,7 @@ async function publish(base, entry, out, limit, signal) {
   return true
 }
 
-// One instance per resolved route, shared across the first three sections.
+// One instance per resolved route, shared across the opening sections.
 // Never persist a user address, even if somebody attaches a preset name to it.
 export function sectionCache(
   root,

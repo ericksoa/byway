@@ -14,9 +14,11 @@ var _directory: String
 var _textures := {}
 var _materials := {}
 var _dampness := 0.22
+var _share: Callable
 
 
-func setup(public_root: String) -> void:
+func setup(public_root: String, share := Callable()) -> void:
+	_share = share
 	var folder := public_root.path_join("surface").simplify_path()
 	if folder == _directory:
 		return
@@ -29,6 +31,13 @@ func _texture(stem: String, fallback: Color) -> ImageTexture:
 	if _textures.has(stem):
 		return _textures[stem]
 	var path := _directory.path_join(stem + ".webp")
+	var decode := _decode.bind(path, fallback)
+	var texture: ImageTexture = _share.call(path, decode) if _share.is_valid() else decode.call()
+	_textures[stem] = texture
+	return texture
+
+
+static func _decode(path: String, fallback: Color) -> ImageTexture:
 	var image := Image.load_from_file(path)
 	if image == null or image.is_empty():
 		push_warning("Missing pavement scan: " + path)
@@ -37,9 +46,7 @@ func _texture(stem: String, fallback: Color) -> ImageTexture:
 	# The length of an averaged tangent normal records the unresolved
 	# microstructure, used to soften grazing-angle specular glints.
 	image.generate_mipmaps(false)
-	var texture := ImageTexture.create_from_image(image)
-	_textures[stem] = texture
-	return texture
+	return ImageTexture.create_from_image(image)
 
 
 func material(kind: String, has_road_section: bool = false) -> ShaderMaterial:

@@ -21,7 +21,7 @@ import { loadBusinesses } from './businesses.js'
 import { loadTracks } from './railways.js'
 import { roadProfile } from './profile.js'
 import { roadRibbon, roadPoints, pos } from './roadway.js'
-import { projection, loadNeighborhood, loadHeights, aerialPatch } from './geography.js'
+import { projection, loadNeighborhood, loadHeights, aerialPatch, warmNeighborhood } from './geography.js'
 import { onBayBridge, addBayBridge } from './bay-bridge.js'
 import { daylight } from './daylight.js'
 import { makeRidges } from './ridges'
@@ -112,7 +112,8 @@ function chaseView(camera, profile, p, d, orbit) {
 }
 
 export function makeWorld(host, route, track, status, stage = 5, scenery = null) {
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  const renderer =
+    scenery?.renderer ?? new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -351,7 +352,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
 
   // Work in route-distance windows even inside a multi-kilometre city.
   // Keep the base map immutable so seeks and revisits always get clean data.
-  const windows = scenery && scenery.onDemand !== false ? sceneWindows(track) : null
+  const windows =
+    scenery?.windows ?? (scenery && scenery.onDemand !== false ? sceneWindows(track, 6) : null)
   const photograph = scenery?.photos && facadeSession(windows.signal)
   let layer, report, refreshRequest
   async function detailFor(base, windowTask, current = () => true) {
@@ -809,11 +811,31 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     renderer.render(overlay, ortho)
     renderer.autoClear = true
   }
-  function render(d, mode = 0) {
+  let lastWarm
+  function prefetch(d, rate) {
+    if (!scenery?.prefetch || !windows || !alive) return
+    const block = Math.floor(d / 300),
+      steps = rate >= 2 ? 2 : 1
+    const tag = block + ':' + steps
+    if (lastWarm === tag) return
+    lastWarm = tag
+    for (let n = 1; n <= steps; n++) {
+      const at = (block + n) * 300
+      if (at >= track.distance) break
+      const [lon, lat] = track.point(Math.min(at + 150, track.distance))
+      findCity(lat, lon)
+        .then((info) => {
+          if (!alive || lastWarm !== tag) return
+          windows.load(at, !info?.trees, true)
+          if (!info) warmNeighborhood(lat, lon).catch(() => {})
+        })
+        .catch(() => {})
+    }
+  }
+  function render(d, mode = 0, rate = 1) {
     if (!alive) return
     frameSights = null
-    if (windows && scenery.prefetch && layer && d + 155 < track.distance)
-      windows.load(d + 155, !layer.map.trees.length)
+    prefetch(d, rate)
     const [lon, lat] = track.point(d)
     if (Math.abs(lastCity - d) > 155 || (d === 0 && lastCity !== 0)) {
       checkCity(d)
@@ -1125,7 +1147,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         overlay.children[0].material.dispose()
       }
       alive = false
-      windows?.dispose()
+      if (!scenery?.windows) windows?.dispose()
       removeFurniture()
       staging?.dispose()
       districts.dispose()
@@ -1173,7 +1195,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       backdrop.dispose()
       sun.shadow.dispose()
       clear(scene, true)
-      renderer.dispose()
+      if (!scenery?.renderer) renderer.dispose()
       renderer.domElement.remove()
     },
   }

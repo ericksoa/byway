@@ -163,7 +163,16 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
         evidence: 'mapped-panel',
         advance: advanceLabel(e.distance),
         side: e.distance ? undefined : exit?.side,
-        exclusive: !e.distance && exit?.exclusive,
+        exclusive: !e.distance && e.kind !== 'US:CA:G85-11' && exit?.exclusive,
+        // Never infer a lane restriction from the location of a sign.
+        // An E11 advance needs its own matching outer-lane evidence.
+        drop:
+          e.distance &&
+          !e.kind?.startsWith('US:CA:G83') &&
+          exit?.exclusive &&
+          !exits.some((other) => other.at > e.at && other.at < exit.at)
+            ? exit.side
+            : undefined,
         sideSource: e.distance ? undefined : exit?.sideSource,
         taken: exit?.taken,
         junctionAt: exit?.at,
@@ -223,7 +232,7 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
   for (const fraction of [1, 0.5, 2, 0.25]) {
     for (const e of exits) {
       if (!e.exit && !e.ref && !e.refTo && !e.dest) continue
-      if (fraction === 0.25 && signStandard(e).country === 'mx') continue
+      if (fraction === 0.25 && ['mx', 'gb'].includes(signStandard(e).country)) continue
       const us = isUS(e)
       const dist = fraction * (us ? mile : 1000)
       const at = e.at - dist,
@@ -248,11 +257,43 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
         ...site,
         at,
         exclusive: undefined,
+        drop:
+          e.exclusive && !exits.some((other) => other.at > at && other.at < e.at) ? e.side : undefined,
         advance: distanceLabel(dist, us),
         junctionAt: e.at,
         evidence: 'advance',
         sources: [...new Set([...e.sources, ...(road.sources || [])])],
       })
+      placed.push(at)
+    }
+  }
+  // The UK uses three, two and one bar countdowns at 300, 200 and
+  // 100 yards. Leave them out where the exit side or approach is uncertain.
+  for (const e of exits) {
+    if (!e.side || signStandard(e).country !== 'gb') continue
+    const series = [3, 2, 1].map((bars) => ({ at: e.at - bars * 91.44, bars }))
+    if (
+      !connected(roads, series[0].at, e.at) ||
+      series.some(
+        ({ at }) =>
+          at < 0 ||
+          rowAt(roads, at)?.highway !== 'motorway' ||
+          rowAt(roads, at).tunnel ||
+          !clear(at, 15),
+      )
+    )
+      continue
+    for (const { at, bars } of series) {
+      const post = localize({
+        type: 'countdown',
+        side: e.side,
+        at,
+        bars,
+        evidence: 'route-estimate',
+        sources: e.sources,
+      })
+      if (signStandard(post).country !== 'gb') continue
+      boards.push(post)
       placed.push(at)
     }
   }

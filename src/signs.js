@@ -1,5 +1,8 @@
+import { reflectiveSheet } from './sign-material.js'
+import { guideFace, countdownFace } from './freeway-guides.js'
+import { warningFace } from './road-warnings.js'
 import { signStandard } from './sign-standards.js'
-import { assembly, drawAssembly, drawMarker, routeMarkers } from './route-shields.js'
+import { assembly, drawAssembly } from './route-shields.js'
 import { highwayPlan, tileExits } from './guides.js'
 import { roadsideLayer } from './roadside.js'
 import '@fontsource/overpass/latin-700.css'
@@ -159,155 +162,6 @@ function streetFace(s) {
   return finish()
 }
 
-function guideMarker(p, marker, x, y, width, stack, standard) {
-  const { direction, ratio } = marker
-  const to = marker.to && standard.to
-  if (marker.kind === 'text') {
-    p.write((to ? to + ' ' : '') + marker.text, x, y, 97, white, width - 15)
-    return
-  }
-  const above = stack && direction
-  const span = ratio + (to ? 0.75 : 0) + (direction && !above ? 1.45 : 0)
-  const size = Math.min(above ? 124 : 152, (width - 16) / span)
-  let left = x - (span * size) / 2
-  if (to) {
-    p.write(to, left + size * 0.295, y, size * 0.4, white, size * 0.58)
-    left += size * 0.75
-  }
-  const center = left + (size * ratio) / 2
-  drawMarker(p.g, marker, center, y + (above ? 22 : 0), size)
-  if (direction) {
-    if (above) p.write(direction, center, y - 66, size * 0.39, white, Math.min(size * 1.4, width - 12))
-    else p.write(direction, left + size * (ratio + 0.79), y + 3, size * 0.46, white, size * 1.3)
-  }
-}
-function exitSymbol(g, x, y, h, color, left = false) {
-  g.save()
-  g.translate(x, y)
-  g.scale(((left ? -1 : 1) * h) / 100, h / 100)
-  g.fillStyle = color
-  g.fill(new Path2D('M-39 -50h13v100h-13z M-18 -50h13v36L22 -40H10v-10h33v33H33v-13L-5 8v42h-13z'))
-  g.restore()
-}
-
-function guideFace(s) {
-  const standard = signStandard(s)
-  const mexico = standard.country === 'mx'
-  if (mexico && s.gore) {
-    const p = panel(400, 400)
-    p.round(4, 4, 392, 392, white, '#151515', 16, 13)
-    exitSymbol(p.g, 200, 107, 140, '#131313', s.side === 'left')
-    p.write(s.exit, 200, 280, 157, '#131313', 343)
-    return p.finish()
-  }
-  const refs = routeMarkers(s)
-  const destinations = []
-  for (const title of new Set(
-    (s.dest || s.name || '')
-      .split(';')
-      .filter(Boolean)
-      .map((text) => (standard.country === 'us' ? abbreviate(text) : text)),
-  )) {
-    let line = ''
-    for (const word of title.split(' ')) {
-      if (line.length + word.length > 17 && line.length) {
-        destinations.push(line)
-        line = ''
-      }
-      line += (line ? ' ' : '') + word
-    }
-    if (line) destinations.push(line)
-  }
-  const number = s.exit
-    ? [standard.exit, String(s.exit).replaceAll(';', ' / ')].filter(Boolean).join(' ')
-    : ''
-  const board = standard.board
-  const onlyNumber = !refs.length && !destinations.length && !s.advance
-  const left = s.side === 'left',
-    arrow = s.side != null && !s.advance
-  const top = number && !onlyNumber && !mexico ? 94 : 4
-  const only = s.exclusive && standard.speed === 'us' && !s.advance && !s.gore
-  const lowerExit = mexico && s.exit && !onlyNumber
-  const extra = s.advance || only || lowerExit ? 112 : 0
-  const w = onlyNumber ? 615 : 1024
-  const h = Math.min(
-    2560,
-    extra + top + 72 + (refs.length ? 174 : 0) + Math.max(1, destinations.length) * 112,
-  )
-  const p = panel(w, h)
-  const { round, g, write, bolt } = p
-  if (top > 4) {
-    const x = left ? 6 : w - 392
-    round(x, 6, 386, 127, board, white, 20, 8)
-    if (!standard.exit) exitSymbol(g, x + 68, 54, 57, white, left)
-    write(number, x + (standard.exit ? 193 : 225), 55, 66, white, standard.exit ? 342 : 238)
-  }
-  round(5, top, w - 10, h - top - 5, board, white, 21, 9)
-  const center = w / 2 + (arrow && !only ? (left ? 60 : -60) : 0)
-  const safeWidth = w - (arrow && !only ? 202 : 76)
-  if (refs.length) {
-    const offset = s.symbol === 'airport' ? 138 : 0
-    const spacing = (safeWidth - offset) / refs.length
-    refs.forEach((marker, i) =>
-      guideMarker(
-        p,
-        marker,
-        center + offset / 2 + (i - (refs.length - 1) / 2) * spacing,
-        top + 112,
-        spacing,
-        refs.length > 1,
-        standard,
-      ),
-    )
-  }
-  if (onlyNumber) {
-    if (number || standard.exit) destinations.push(number || standard.exit)
-    else exitSymbol(g, center, top + 91, 96, white, left)
-  }
-  // SII-19b pairs a white distance strip below the green destination board.
-  if (lowerExit) {
-    const suffix = s.advance ? ' a ' + s.advance : ''
-    round(5, h - 114, w - 10, 109, white, '#111', 12, 6)
-    exitSymbol(g, 97, h - 60, 70, '#151515', left)
-    write(s.exit + suffix, center + 45, h - 61, 84, '#151515', safeWidth - 100)
-  } else if (s.advance) write((mexico ? 'a ' : '') + s.advance, center, h - 65, 83, white, safeWidth)
-
-  destinations.forEach((txt, i) =>
-    write(txt, center, top + (refs.length ? 174 : 0) + 92 + 112 * i, 102, white, safeWidth),
-  )
-  if (s.symbol === 'airport') {
-    g.save()
-    g.translate(104, top + 98)
-    g.fillStyle = white
-    g.fill(
-      new Path2D(
-        'M0,-61 Q8,-60 8,-42 L8,-13 L53,13 L53,26 L8,11 L6,42 L20,53 L20,60 L0,55 L-20,60 L-20,53 L-6,42 L-8,11 L-53,26 L-53,13 L-8,-13 L-8,-42 Q-8,-60 0,-61Z',
-      ),
-    )
-    g.restore()
-  }
-  if (only) {
-    round(10, h - 121, w - 20, 108, '#ffc831', '#142023', 9, 5)
-    write('EXIT', w * 0.305, h - 67, 83, '#121b1b', w * 0.37)
-    write('ONLY', w * 0.696, h - 67, 83, '#121b1b', w * 0.37)
-    g.save()
-    g.translate(w / 2, h - 69)
-    g.fillStyle = '#121b1b'
-    g.fill(new Path2D('M-10 -37 L10 -37 L10 4 L33 -6 L0 40 L-33 -6 L-10 4Z'))
-    g.restore()
-  }
-  if (arrow && !only) {
-    g.save()
-    g.translate(left ? 91 : w - 91, h - 96 - (lowerExit ? 112 : 0))
-    g.rotate(((left ? -1 : 1) * Math.PI) / 4)
-    g.fillStyle = white
-    g.fill(new Path2D('M 0 -82 L 52 -15 L 18 -28 L 18 61 L -18 61 L -18 -28 L -52 -15 Z'))
-    g.restore()
-  }
-  for (const x of [22, w - 22]) for (const y of [top + 30, h - 35]) bolt(x, y, 3)
-  return p.finish()
-}
-
 function stopFace(p, standard) {
   const { g, write } = p
   const { stopShape, stop, stopInk = white } = standard
@@ -373,68 +227,12 @@ function stopFace(p, standard) {
     write(second, 200, 253, 88, stopInk, 247)
   } else if (first) write(first, 200, 197, first.length <= 2 ? 174 : 142, stopInk, 328)
 }
-function warningFace(p, sign, standard) {
-  const { g } = p,
-    diamond = standard.warning === 'diamond'
-  const color = standard.warningColor
-  const shape = new Path2D(diamond ? 'M200 13 L387 200 L200 387 L13 200Z' : 'M200 24L381 350H19Z')
-  g.lineJoin = 'round'
-  g.fillStyle = color
-  g.strokeStyle = diamond ? color : red
-  g.lineWidth = diamond ? 18 : 32
-  g.fill(shape)
-  g.stroke(shape)
-  if (diamond) {
-    g.lineWidth = 9
-    g.strokeStyle = '#111'
-    g.stroke(shape)
-  }
-  g.save()
-  g.translate(200, diamond ? 200 : 235)
-  if (!diamond) g.scale(0.79, 0.79)
-  g.fillStyle = '#111'
-  g.strokeStyle = '#111'
-  const kind = sign.kind
-  if (kind === 'level_crossing') {
-    g.fill(
-      new Path2D(
-        'M-102 -75L-74 -75L-74 -88L-35 -88L-35 -71L-43 -71V-28H11V-51H7V-63H48V-51H43V-28H62V-80H54V-98H106V-80H96V22H112V36H-113V21H-93V-27H-102Z',
-      ),
-    )
-    g.lineWidth = 9
-    for (const x of [-71, 3, 74]) {
-      g.beginPath()
-      g.arc(x, 55, 21, 0, Math.PI * 2)
-      g.stroke()
-    }
-    g.fillRect(-112, 84, 224, 7)
-  } else if (kind === 'curve_left' || kind === 'curve_right') {
-    if (kind === 'curve_left') g.scale(-1, 1)
-    g.fill(new Path2D('M-70 98V15Q-69 -61 28 -61V-108L109 -37L28 33V-11Q-24 -10 -24 23V98Z'))
-  } else if (kind === 'signal' || kind === 'traffic_signals') {
-    g.beginPath()
-    g.roundRect(-46, -96, 92, 194, 15)
-    g.fill()
-    for (const [i, c] of [red, '#ffc818', '#139643'].entries()) {
-      g.fillStyle = c
-      g.beginPath()
-      g.arc(0, -62 + 62 * i, 23, 0, Math.PI * 2)
-      g.fill()
-    }
-  } else {
-    g.fill(new Path2D('M-21 -89H21L13 32H-13Z'))
-    g.beginPath()
-    g.arc(0, 66, 17, 0, Math.PI * 2)
-    g.fill()
-  }
-  g.restore()
-}
-
 export function face(sign) {
   const { type } = sign
   const standard = signStandard(sign)
+  if (type === 'countdown') return countdownFace(sign.bars)
   if (type === 'street') return streetFace(sign)
-  if (type === 'exit') return guideFace(sign)
+  if (type === 'exit') return guideFace(sign, abbreviate)
   if (type === 'reassurance') {
     const { w, h } = assembly(sign)
     const scale = Math.min(384, 2048 / w, 2048 / h)
@@ -548,6 +346,7 @@ function fixtures(group) {
       const texture = traffic ? null : (previous ?? face(s))
       const mass = traffic || exit
       const number = exit && !s.dest && !s.ref && !s.refTo && !s.name
+      const posted = s.type === 'warning' || s.type === 'speed'
       const h = traffic
         ? 1.28
         : s.height ||
@@ -559,9 +358,13 @@ function fixtures(group) {
               ? number
                 ? 1.15
                 : 2.45
-              : s.type === 'speed'
-                ? 0.96
-                : 0.8)
+              : p.freeway && posted
+                ? s.type === 'warning'
+                  ? 1.68
+                  : 1.52
+                : s.type === 'speed'
+                  ? 0.96
+                  : 0.8)
       const w = traffic
         ? 0.55
         : s.width ||
@@ -581,7 +384,8 @@ function fixtures(group) {
                 ? 4.55
                 : 2.77
             : 2.16 + h / 2
-      const side = exit && s.side ? (s.side === 'left' ? -1 : 1) : (p.left ?? s.left) ? -1 : 1
+      const side =
+        (exit || posted) && s.side ? (s.side === 'left' ? -1 : 1) : (p.left ?? s.left) ? -1 : 1
       const width = p.half ?? wide
       const offset = side * (width + (exit ? 0.52 : traffic || attached ? 0.95 : 1.15))
       // Surveyed posts keep their recorded point. Reconstructed street
@@ -775,6 +579,7 @@ export function signLayer(scene, route, track, sample, changed) {
         emissive: 0xffffff,
         emissiveIntensity: 0.17 + night * 0.47,
       })
+      reflectiveSheet(mat)
       plate = new T.Mesh(new T.PlaneGeometry(mount.w, mount.h), mat)
       plates.set(key, plate)
     }
@@ -859,6 +664,28 @@ export function signLayer(scene, route, track, sample, changed) {
         const located = localize(evt)
         if (!['street', 'signal', 'speed', 'stop', 'yield', 'warning'].includes(evt.type)) continue
         active.push(located)
+      }
+      // A signed face mapped beside the lane can be absent from the
+      // centerline inventory. Match by direction upstream and deduplicate
+      // the on-way copy, without dropping different signs on a shared post.
+      for (const s of supplements) {
+        if (
+          s.evidence !== 'traffic_sign' ||
+          !['speed', 'warning'].includes(s.type) ||
+          s.at < d - 210 ||
+          s.at > d + 800
+        )
+          continue
+        if (
+          active.some(
+            (a) =>
+              a.type === s.type &&
+              Math.abs(a.at - s.at) < 5 &&
+              (a.kind === s.kind || (a.type === 'speed' && a.limit === s.limit)),
+          )
+        )
+          continue
+        active.push(localize(s))
       }
       plan ??= highwayPlan(
         events,

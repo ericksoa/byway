@@ -138,6 +138,12 @@ The [exit records](data/signs/README.md) cover 197 decisions in eight drive dire
 
 ![Bay Bridge after nightfall](docs/night.jpg)
 
+## Drive reviews
+
+- Open the [road sign atlas](http://127.0.0.1:5173/sign-study/index.html) to compare 20 examples, or use the [local gallery](public/sign-study/index.html). Each entry links to a source. Read about [freeway sign artwork and limits](docs/freeway-signs.md).
+- Open the [San Francisco review](docs/sf-drive/index.html) from a checkout to inspect ten findings from Union Square to the Bay Bridge. Evidence frames are bundled. The full 83-second recording is local to the capture machine at `previews/review/sf-drive.mp4`. Playback is optional. Decisions stay in browser storage until exported. No changes or jobs are triggered by this review.
+- The [Metal playback guide](docs/native-metal.md#playback-checks) describes the larger 3× buffer and the measured runs.
+
 ## Border welcomes
 
 Try [San Ysidro into Tijuana](http://127.0.0.1:5173/?from=32.5421417,-117.0352174&to=32.5405721,-117.0333643&view=metal), [California into Oregon](http://127.0.0.1:5173/?from=42.0050676,-122.6150723&to=42.0241130,-122.6054998&view=3d) or [the Bay Bridge to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=3d). Keep **RoadLore cast** selected. Deez, Amanda and Harold each have a bundled welcome on one of these drives. The cast pauses a story for a quick joke, sometimes with strong language, and resumes where it left off. Questions take priority. Mute the sound or switch the audio guide off for a silent banner. New lines can use the same live voice settings and credits as stories.
