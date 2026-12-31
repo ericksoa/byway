@@ -299,10 +299,10 @@ export function drawOpposite({
   white,
   yellow,
   us,
-  walk,
-  curb,
+  drawWalk,
   opening,
 }) {
+  const sidewalks = []
   for (const run of points.opposite || [])
     for (let i = 1; i < run.length; i++) {
       const a = run[i - 1],
@@ -329,37 +329,9 @@ export function drawOpposite({
           if (!inner && open) {
             quad(a, b, pavement, edge(0), edge(-2.65), -0.01, [0.39, 0.39, 0.39], -0.035)
           } else if (!inner) {
-            const lip = (d) => (opening?.(d - 2) || opening?.(d + 2) ? 0.025 : 0.14)
-            const start = lip(a.d),
-              end = lip(b.d)
-            quad(
-              a,
-              b,
-              curb,
-              edge(0),
-              edge(0),
-              -0.45,
-              [0.44, 0.43, 0.4],
-              start - 0.024,
-              0,
-              -0.45,
-              end - 0.024,
-            )
-            quad(
-              a,
-              b,
-              walk,
-              edge(0),
-              edge(-0.2),
-              start - 0.024,
-              [0.88, 0.87, 0.82],
-              start,
-              0,
-              end - 0.024,
-              end,
-            )
-            quad(a, b, walk, edge(-0.2), edge(-2.65), start, [0.72, 0.7, 0.68], start, 0, end, end)
-            quad(a, b, curb, edge(-2.65), edge(-2.65), start, [0.42, 0.4, 0.38], -0.45, 0, end, -0.45)
+            const previous = sidewalks.at(-1)
+            if (!previous || previous.at(-1).b !== a) sidewalks.push([])
+            sidewalks.at(-1).push({ a, b, edge: edge(0), side })
           }
           continue
         }
@@ -400,6 +372,7 @@ export function drawOpposite({
         )
       }
     }
+  for (const path of sidewalks) drawWalk(path, path[0].side)
 }
 
 function at(run, d) {

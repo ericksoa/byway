@@ -4,7 +4,7 @@ import shapes from './region-boundaries.json' with { type: 'json' }
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const rings = new WeakMap()
 const tile = (x) => Math.floor(x / 20000)
-export function regionIndex(rows) {
+export function regionIndex(rows, { strict = false } = {}) {
   const grid = new Map()
   for (const region of rows) {
     const [, w, s, e, n] = region
@@ -55,7 +55,7 @@ export function regionIndex(rows) {
       }
       if (inside) return region
     }
-    return nearest
+    return strict ? '' : nearest
   }
 }
 export const regionAt = regionIndex(shapes)

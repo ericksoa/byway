@@ -227,13 +227,19 @@ export function walkingPaths({ city, records, points, clearance, p, signs, furni
 
 // Elliptical sections with shared, smooth normals. Mesh coordinates are in
 // meters for a 1.74 m adult. Accessories are separate colored instances.
-function shape(rings, n = 10) {
+function shape(rings, n = 10, exponent = 1) {
   const pos = [],
     index = []
   for (const [i, [y, w, r, f = 0]] of rings.entries()) {
     for (let k = 0; k < n; k++) {
       const t = (k * tau) / n
-      pos.push(sin(t) * w, y, cos(t) * r - f)
+      const sx = sin(t),
+        sz = cos(t)
+      pos.push(
+        Math.sign(sx) * Math.abs(sx) ** exponent * w,
+        y,
+        Math.sign(sz) * Math.abs(sz) ** exponent * r - f,
+      )
       if (i > 0) {
         const a = (i - 1) * n + k,
           b = (i - 1) * n + ((k + 1) % n)
@@ -252,7 +258,9 @@ function pieces() {
     coat: shape([
       [-0.075, 0, 0],
       [-0.06, 0.183, 0.116],
-      [0.085, 0.169, 0.105],
+      [0.065, 0.174, 0.117],
+      [0.075, 0.164, 0.108],
+      [0.088, 0.168, 0.11],
       [0.19, 0.154, 0.099],
       [0.354, 0.185, 0.121, 0.022],
       [0.452, 0.203, 0.107, 0.018],
@@ -260,11 +268,36 @@ function pieces() {
       [0.551, 0.081, 0.078, 0.024],
       [0.535, 0, 0],
     ]),
+    trim: shape(
+      [
+        [0, 1, 1],
+        [1, 1, 1],
+      ],
+      6,
+    ),
+    pack: shape(
+      [
+        [-0.206, 0.066, 0.036, -0.006],
+        [-0.19, 0.132, 0.082, -0.002],
+        [-0.157, 0.15, 0.087],
+        [0.075, 0.148, 0.083],
+        [0.091, 0.145, 0.081],
+        [0.105, 0.148, 0.09],
+        [0.157, 0.136, 0.078, 0.006],
+        [0.195, 0.108, 0.059, 0.02],
+        [0.205, 0.03, 0.017, 0.02],
+      ],
+      12,
+      0.54,
+    ),
     sleeve: shape(
       [
         [-0.08, 0, 0],
         [0, 0.89, 1],
+        [0.13, 0.99, 0.99],
         [0.31, 0.94, 0.92],
+        [0.76, 0.84, 0.84],
+        [0.83, 0.72, 0.72],
         [0.86, 0.85, 0.84],
         [1, 0.77, 0.78],
         [1.08, 0, 0],
@@ -285,28 +318,34 @@ function pieces() {
     ),
     head: shape(
       [
-        [0.47, 0, 0],
-        [0.49, 0.056, 0.047, 0.022],
-        [0.59, 0.049, 0.052, 0.033],
-        [0.608, 0.046, 0.063, 0.068],
-        [0.64, 0.078, 0.091, 0.059],
-        [0.698, 0.089, 0.115, 0.045],
-        [0.77, 0.087, 0.102, 0.039],
-        [0.805, 0.07, 0.071, 0.035],
-        [0.832, 0, 0, 0.03],
+        [-0.186, 0.061, 0.061, -0.036],
+        [-0.106, 0.05, 0.054, -0.028],
+        [-0.092, 0.047, 0.064, 0.011],
+        [-0.084, 0.049, 0.082, 0.018],
+        [-0.061, 0.066, 0.092, 0.005],
+        [-0.016, 0.079, 0.103, -0.004],
+        [0.013, 0.078, 0.098, -0.005],
+        [0.033, 0.078, 0.104, -0.005],
+        [0.067, 0.078, 0.1, -0.006],
+        [0.106, 0.064, 0.071, -0.011],
+        [0.126, 0.008, 0.016, -0.01],
       ],
-      12,
+      16,
+      0.91,
     ),
     hair: shape(
       [
-        [0.704, 0, 0, -0.021],
-        [0.692, 0.085, 0.059, -0.008],
-        [0.753, 0.096, 0.111, 0.031],
-        [0.793, 0.089, 0.109, 0.036],
-        [0.839, 0.064, 0.078, 0.032],
-        [0.852, 0, 0, 0.028],
+        [-0.066, 0.032, 0.029, -0.071],
+        [-0.048, 0.065, 0.052, -0.056],
+        [0.007, 0.083, 0.072, -0.039],
+        [0.049, 0.087, 0.101, -0.015],
+        [0.062, 0.084, 0.111, -0.002],
+        [0.092, 0.081, 0.099, -0.009],
+        [0.121, 0.059, 0.071, -0.015],
+        [0.134, 0.023, 0.038, -0.016],
+        [0.136, 0.004, 0.009, -0.017],
       ],
-      12,
+      13,
     ),
     sole: shape([
       [0.005, 0, 0],
@@ -380,59 +419,189 @@ function human(batches, entry, time) {
   const heading =
     Math.atan2(lerp('dz'), lerp('dx')) + turn * turn * (3 - 2 * turn) * PI + (move < 0 ? PI : 0)
   const amplitude = clamp(Math.min(age, walk - age) / 0.42, 0, 1)
-  const gait = (age * speed) / (1.33 * scale)
-  const lean = 0.018 * sin(gait * tau) * amplitude
-  const hip = 0.91 - 0.016 * cos(gait * 2 * tau) * amplitude
-  const grade = lerp('grade') * move
+  const beat = (tau * age * speed) / (entry.stride * scale)
+  const sway =
+    0.022 * sin(beat + 0.14) * amplitude + 0.012 * sin(time * 2 + entry.glance) * (1 - amplitude)
+  const hip = 0.95 - (0.021 + 0.021 * cos(2 * beat)) * amplitude
+  // During the turn each foot also moves uphill or downhill laterally.
+  const tiltPhase = turn * turn * (3 - 2 * turn) * PI
+  const grade = lerp('grade') * move * cos(tiltPhase)
+  const crossGrade = -lerp('grade') * move * sin(tiltPhase)
   const wide = 0.89 + 0.25 * random(id, 9)
   const pick = (list, k) => list[Math.floor(random(id, k) * list.length)]
   const fabric = pick(wardrobes, 4),
     pants = pick(trousers, 5),
     tone = pick(skin, 6),
     cut = pick(hair, 7)
+  const bag = random(id, 2) > 0.6,
+    style = Math.floor(random(id, 35) * 4),
+    trim = pick(wardrobes, 71)
+  const swing = cos(beat - 0.29) * amplitude + 0.16 * sin(turn * tau)
+  const twist = 0.116 * swing
+  const tilt = 0.043 * amplitude + (bag ? 0.064 : 0.009)
+  const glance = 0.206 * sin(0.87 * time + entry.glance) + 0.054 * sin(beat + 0.36) * amplitude
   axis.makeRotationY(-heading).scale(size.set(scale, scale, scale))
   axis.setPosition(lerp('x'), lerp('y'), lerp('z'))
-  const chest = lean * 0.08
-  draw(
-    batches,
-    'coat',
-    lean,
-    hip,
-    chest,
-    wide,
-    1,
-    1,
-    fabric,
-    -0.044 * amplitude,
-    0.084 * sin(gait * tau) * amplitude,
-  )
-  draw(batches, 'head', lean, hip, chest + 0.02, 1, 1, 1, tone)
-  draw(batches, 'hair', lean, hip, chest + 0.02, 1, 1, 1, cut)
+  const look = 0.635 * tilt + 0.037
+  draw(batches, 'coat', sway, hip, 0, wide, 1, 1, fabric, -tilt, twist, 0.034 * sin(beat) * amplitude)
+  draw(batches, 'oval', sway, hip + 0.51, 0.51 * tilt, 0.092, 0.047, 0.087, style === 1 ? trim : fabric)
+  draw(batches, 'head', sway, hip + 0.635, look, 1, 1, 1, tone, 0.03 * sin(beat * 2), glance)
+  draw(batches, 'hair', sway, hip + 0.635, look, 1, 1, 1, cut, 0, glance)
   if (random(id, 1) > 0.68)
-    draw(batches, 'oval', lean, hip + 0.68, chest - 0.048, 0.094, 0.164, 0.077, cut)
-  if (random(id, 2) > 0.6)
-    draw(batches, 'oval', lean, hip + 0.281, chest - 0.14, 0.166, 0.233, 0.092, 0x303338, -0.1)
+    draw(batches, 'hair', sway, hip + 0.546, look - 0.042, 1.09, 1.46, 0.71, cut, 0, glance)
+  if (random(id, 41) < 0.28) {
+    draw(batches, 'oval', sway, hip + 0.732, look, 0.099, 0.061, 0.116, trim)
+    draw(
+      batches,
+      'oval',
+      sway - 0.09 * sin(glance),
+      hip + 0.699,
+      look + 0.1,
+      0.085,
+      0.009,
+      0.075,
+      trim,
+      0,
+      glance,
+    )
+  }
+  if (style === 1)
+    segment(
+      batches,
+      'trim',
+      sway + 0.062,
+      hip + 0.49,
+      0.1 + 0.49 * tilt,
+      hip + 0.28,
+      0.138 + 0.28 * tilt,
+      0.021,
+      trim,
+    )
+  if (style === 2)
+    draw(batches, 'oval', sway, hip + 0.446, 0.446 * tilt - 0.091, 0.141, 0.119, 0.076, fabric)
+  if (bag) {
+    const x = sway + 0.18 * sin(twist),
+      front = 0.267 * tilt - 0.18
+    draw(
+      batches,
+      'pack',
+      x,
+      hip + 0.267,
+      front,
+      wide,
+      0.97,
+      1,
+      style === 2 ? 0x755641 : 0x41494a,
+      -tilt,
+      twist,
+    )
+    draw(
+      batches,
+      'pack',
+      x + 0.084 * sin(twist),
+      hip + 0.184,
+      front - 0.088,
+      0.794 * wide,
+      0.39,
+      0.29,
+      0x303838,
+      -tilt,
+      twist,
+    )
+    draw(batches, 'oval', x - 0.07, hip + 0.24, front - 0.112, 0.006, 0.019, 0.005, 0xb69b72)
+  }
+  segment(
+    batches,
+    'trim',
+    sway,
+    hip + 0.068,
+    0.113 + 0.068 * tilt,
+    hip + 0.361,
+    0.138 + 0.361 * tilt,
+    0.005,
+    0x45413e,
+  )
+  draw(batches, 'oval', sway, hip + 0.624, look + 0.105, 0.012, 0.025, 0.014, tone, 0.1, glance)
+  draw(batches, 'oval', sway, hip + 0.583, look + 0.101, 0.022, 0.003, 0.004, 0x73443b)
   for (const sign of [-1, 1]) {
-    const leg = footfall(gait + (sign > 0 ? 0.5 : 0), 1.33)
-    const f = leg.f * amplitude,
-      y = 0.088 + leg.lift * amplitude + f * grade
-    const dx = hypot(f, y - hip),
-      bend = Math.sqrt(Math.max(0, 0.442 ** 2 - 0.25 * dx ** 2))
-    const kneeF = f * 0.5 + (bend * (hip - y)) / dx,
-      kneeY = (y + hip) * 0.5 + (bend * f) / dx
-    const x = sign * 0.089 * wide
-    segment(batches, 'pant', x, hip, 0, kneeY, kneeF, 0.089 * wide, pants)
-    segment(batches, 'pant', x, kneeY, kneeF, y, f, 0.071 * wide, pants)
-    draw(batches, 'sole', x, y - 0.088, f, 1, 1, 1, id % 2 ? 0x222326 : 0x857870, -grade)
-    const upper = lean + sign * 0.199 * wide
-    const swing = 0.52 * sign * cos(gait * tau - 0.28) * amplitude
-    const elbowY = hip + 0.432 - 0.302 * cos(swing),
-      elbowF = chest - 0.031 + 0.302 * sin(swing)
-    const wristF = elbowF + 0.245 * sin(swing + 0.35),
-      wristY = elbowY - 0.245 * cos(swing + 0.35)
-    segment(batches, 'sleeve', upper, hip + 0.432, chest, elbowY, elbowF, 0.065, fabric)
-    segment(batches, 'sleeve', upper, elbowY, elbowF, wristY, wristF, 0.054, fabric)
-    draw(batches, 'oval', upper, wristY - 0.045, wristF + 0.012, 0.031, 0.068, 0.042, tone)
+    const side = sway + sign * 0.032
+    draw(
+      batches,
+      'oval',
+      side - 0.092 * sin(glance),
+      hip + 0.642,
+      look + 0.092,
+      0.011,
+      0.005,
+      0.005,
+      0x2d2723,
+      0,
+      glance,
+    )
+    draw(
+      batches,
+      'oval',
+      side - 0.093 * sin(glance),
+      hip + 0.657,
+      look + 0.093,
+      0.019,
+      0.003,
+      0.005,
+      cut,
+      0,
+      glance,
+    )
+    draw(batches, 'oval', sway + sign * 0.078, hip + 0.624, look, 0.013, 0.026, 0.018, tone)
+    if (bag) {
+      const x = sway + sign * 0.119 * wide
+      segment(batches, 'trim', x, hip + 0.459, -0.127, hip + 0.49, 0.068, 0.021, 0x33332f)
+      segment(batches, 'trim', x, hip + 0.49, 0.068, hip + 0.29, 0.147, 0.02, 0x33332f)
+    }
+    const cyc = beat / tau + (sign > 0 ? 0.5 : 0)
+    const leg = footfall(cyc, entry.stride)
+    const f = leg.f * amplitude + sign * 0.046 * (1 - amplitude)
+    const lift = leg.lift * amplitude
+    const u = clamp((cyc - Math.floor(cyc) - 0.56) / 0.44, 0, 1)
+    const slope = Math.atan(grade) - 0.22 * sin(PI * u) * sin(tau * u) * amplitude
+    const x = sign * 0.085 * wide
+    const soleY = lift + f * grade + x * crossGrade
+    const y = soleY + 0.088 * cos(slope)
+    const ankleF = f - 0.088 * sin(slope)
+    const pelvic = -sign * 0.028 * swing
+    const dx = hypot(ankleF - pelvic, y - hip)
+    const bend = Math.sqrt(Math.max(0, 0.434 ** 2 - 0.25 * dx ** 2))
+    const kneeF = (pelvic + ankleF) * 0.5 + (bend * (hip - y)) / dx
+    const kneeY = (y + hip) * 0.5 + (bend * (ankleF - pelvic)) / dx
+    segment(batches, 'pant', x, hip, pelvic, kneeY, kneeF, 0.09 * wide, pants)
+    segment(batches, 'pant', x, kneeY, kneeF, y, ankleF, 0.071 * wide, pants)
+    draw(batches, 'oval', x, kneeY, kneeF, 0.061 * wide, 0.062, 0.064, pants)
+    draw(batches, 'sole', x, soleY, f, 1, 1, 1, style % 2 ? 0x513b2a : 0x222326, slope)
+    draw(batches, 'sole', x, soleY, f, 1.04, 0.22, 1.01, style === 0 ? 0x9b9b95 : 0x1e1c1b, slope)
+    const upper = sway + sign * 0.193 * wide
+    const arm =
+      entry.swing * sign * swing - 0.075 + 0.035 * sin(time * 1.6 + entry.glance) * (1 - amplitude)
+    const elbowY = hip + 0.427 - 0.294 * cos(arm)
+    const shoulderF = 0.427 * tilt + sign * 0.191 * wide * sin(twist)
+    const elbowF = shoulderF + 0.294 * sin(arm)
+    const crook = 0.365 + 0.085 * sin(beat + 0.46) * amplitude * sign
+    const wristF = elbowF + 0.256 * sin(arm + crook)
+    const wristY = elbowY - 0.256 * cos(arm + crook)
+    draw(batches, 'oval', upper, hip + 0.427, shoulderF, 0.073, 0.063, 0.072, fabric)
+    segment(batches, 'sleeve', upper, hip + 0.427, shoulderF, elbowY, elbowF, 0.071, fabric)
+    segment(batches, 'sleeve', upper, elbowY, elbowF, wristY, wristF, 0.058, fabric)
+    draw(batches, 'oval', upper, elbowY, elbowF, 0.054, 0.054, 0.056, fabric)
+    draw(
+      batches,
+      'oval',
+      upper,
+      wristY - 0.047,
+      wristF + 0.014,
+      0.028,
+      0.069,
+      0.04,
+      tone,
+      0.23 + arm * 0.46,
+    )
   }
 }
 export function createPedestrians(scene) {
@@ -442,7 +611,7 @@ export function createPedestrians(scene) {
   const material = new T.MeshStandardMaterial({ roughness: 0.85 })
   const meshes = {}
   for (const [name, geometry] of Object.entries(pieces())) {
-    const count = ['sleeve', 'pant', 'oval'].includes(name) ? 4 : name === 'sole' ? 2 : 1
+    const count = { sleeve: 4, pant: 4, oval: 24, pack: 2, trim: 6, sole: 4, hair: 2 }[name] || 1
     const mesh = new T.InstancedMesh(geometry, material, 24 * count)
     mesh.name = 'Walking · ' + name
     mesh.frustumCulled = false
@@ -454,7 +623,12 @@ export function createPedestrians(scene) {
   let paths = []
   return {
     build(options) {
-      paths = walkingPaths(options || {})
+      paths = walkingPaths(options || {}).map((entry) => ({
+        ...entry,
+        stride: 1.13 + 0.26 * random(entry.id, 51),
+        swing: 0.22 + 0.2 * random(entry.id, 52),
+        glance: (2 * random(entry.id, 53) - 1) * PI,
+      }))
     },
     update(d, mode, night, elapsedSeconds) {
       for (const mesh of Object.values(meshes)) mesh.count = 0

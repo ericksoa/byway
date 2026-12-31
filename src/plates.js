@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { profiles } from './car.js'
-import { regionAt } from './regions.js'
+import { regionAt, regionIndex } from './regions.js'
+import victoria from './victoria-boundaries.json' with { type: 'json' }
 import boundaries from './region-boundaries.json' with { type: 'json' }
 import { mexicanPlate, drawMexicanPlate } from './mexican-plates.js'
 
@@ -8,6 +9,11 @@ import { mexicanPlate, drawMexicanPlate } from './mexican-plates.js'
 // The ID, illustration, and simulated state of issue are local to Byway.
 const known = new Set(boundaries.map((row) => row[0]))
 const blue = '#102a58'
+const inVictoria = regionIndex(victoria, { strict: true })
+export function plateRegion(lon, lat) {
+  const area = regionAt(lon, lat)
+  return area === 'AU' ? inVictoria(lon, lat) || area : area
+}
 const styles = {
   'US-CA': ['California', '#c32a35', blue, 'dmv.ca.gov', '1AAA111'],
   'US-WA': ['WASHINGTON', '#ba2132', '#133466', 'EVERGREEN STATE', 'AAA1111'],
@@ -81,6 +87,27 @@ function mix(n) {
 }
 export function plateDesign(region = '', seed = 0, hero = false) {
   if (typeof region !== 'string') region = ''
+  if (region === 'AU-VIC') {
+    const letter = 'ABCDEFGHJKLMNPRSTUVWXYZ'
+    const pick = (n, alphabet) => alphabet[mix(seed + n) % alphabet.length]
+    const serial =
+      '2' +
+      pick(1, letter) +
+      pick(2, letter) +
+      '-' +
+      pick(3, '123456789') +
+      pick(4, letter) +
+      pick(5, letter)
+    return {
+      id: region,
+      serial,
+      width: 0.372,
+      height: 0.134,
+      front: true,
+      letters: '#122d63',
+      footer: 'VICTORIA - THE EDUCATION STATE',
+    }
+  }
   if (known.has(region) && (region === 'MX' || region.startsWith('MX-')))
     return mexicanPlate(region, mix(seed + 1))
   const id = Object.hasOwn(styles, region)
@@ -148,6 +175,33 @@ function draw(g, x, y, design, front) {
     g.fillStyle = color
     g.textAlign = 'center'
     g.fillText(str, px, py, width)
+  }
+  if (region === 'AU-VIC') {
+    g.strokeStyle = letters
+    g.lineWidth = 7
+    g.stroke()
+    // Tall dies, separated by the triangular state device.
+    g.beginPath()
+    g.moveTo(215, 10)
+    g.lineTo(297, 10)
+    g.lineTo(256, 131)
+    g.closePath()
+    g.fillStyle = letters
+    g.fill()
+    text('VIC', 256, 77, 39, 54, '#fff')
+    for (let i = 0; i < 6; i++)
+      text(serial[i + (i >= 3 ? 1 : 0)], 53 + 64 * i + (i >= 3 ? 86 : 0), 189, 194, 47, letters)
+    text(footer, 256, 234, 36, 446, letters)
+    for (const u of [112, 400]) {
+      g.fillStyle = '#afb1ac'
+      g.beginPath()
+      g.ellipse(u, 28, 11, 15, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = blue
+      g.fillRect(u - 5, 26, 10, 4)
+    }
+    g.restore()
+    return
   }
   if (design.mexico) drawMexicanPlate(g, text, design, front)
   else if (design.plain) {
@@ -300,8 +354,10 @@ export function createPlates(track) {
   const salt = mix(Math.round(lon * 10000) + Math.imul(Math.round(lat * 10000), 101))
   const regions = new Map()
   function area(station) {
-    const d = Math.max(0, Math.min(track.distance, Math.round(station / 100) * 100))
-    if (!regions.has(d)) regions.set(d, regionAt(...track.point(d)))
+    // Never round a curb or vehicle origin onto the far side of a border.
+    const d = Math.max(0, Math.min(track.distance, station))
+    if (regions.size >= 1024 && !regions.has(d)) regions.delete(regions.keys().next().value)
+    if (!regions.has(d)) regions.set(d, plateRegion(...track.point(d)))
     return regions.get(d)
   }
   function vehicle(car, parked, hero) {

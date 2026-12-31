@@ -63,3 +63,53 @@ test('people stay on commercial sidewalks and clear crossings, trees and benches
   assert.equal(scene.children.length, 0)
   assert.deepEqual(walkingPaths({ ...input, points: points.map((p) => ({ ...p, freeway: true })) }), [])
 })
+
+test('articulated walkers keep planted soles on their incline and replay each outfit within fixed batches', () => {
+  const points = Array.from({ length: 640 }, (_, d) => ({
+    d,
+    x: 0,
+    y: d * 0.065,
+    z: -d,
+    half: 3,
+    dx: 1,
+    dz: 0,
+    grade: 0.065,
+  }))
+  const city = { buildings: [], trees: [], ground: (_, z) => -z * 0.065 }
+  const records = new Map([
+    [{}, points.filter((p) => p.d % 20 === 0).map((p) => ({ name: 'Shop', frontX: 8, frontZ: p.z }))],
+  ])
+  const scene = new T.Scene()
+  const actors = createPedestrians(scene)
+  const group = scene.children[0]
+  actors.build({ city, records, points, p: points[180], clearance: createClearance(points, city) })
+  const shoes = group.children.find((m) => m.name === 'Walking · sole')
+  const matrix = new T.Matrix4(),
+    point = new T.Vector3()
+  let grounded = 0,
+    lifted = 0
+  const pose = (time) => {
+    actors.update(180, 0, 0, time)
+    for (const m of group.children) {
+      assert.ok(m.count <= m.instanceMatrix.count)
+      assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+    }
+    for (let i = 0; i < shoes.count; i += 2) {
+      shoes.getMatrixAt(i, matrix)
+      point.setFromMatrixPosition(matrix)
+      const height = point.y - city.ground(point.x, point.z) - 0.143
+      assert.ok(height >= -0.0001 && height <= 0.122)
+      if (height < 0.0001) grounded++
+      if (height > 0.05) lifted++
+    }
+  }
+  const snapshot = () => group.children.map((m) => m.instanceMatrix.array.slice(0, m.count * 16))
+  pose(1)
+  const initial = snapshot()
+  for (let i = 0; i < 24; i++) pose(i * 0.137)
+  assert.ok(grounded > 100 && lifted > 30)
+  assert.notDeepEqual(snapshot(), initial)
+  pose(1)
+  assert.deepEqual(snapshot(), initial)
+  actors.dispose()
+})

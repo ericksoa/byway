@@ -17,7 +17,7 @@ import { finishes } from './finishes.js'
 import { Batch, polygon } from './batch.js'
 import { createClearance } from './clearance.js'
 import { districtStream } from './district-stream.js'
-import { loadFurniture, addFurniture } from './furniture.js'
+import { combineFurniture, loadFurniture, addFurniture } from './furniture.js'
 import { loadBusinesses } from './businesses.js'
 import { loadTracks } from './railways.js'
 import { roadProfile } from './profile.js'
@@ -331,6 +331,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     lookAt
   const sample = profile.sample
   let furniture = [],
+    mapFurniture = [],
+    corridorFurniture = [],
     removeFurniture = () => {},
     records,
     localRecords,
@@ -554,7 +556,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
           restaurants === corridor
             ? enriched
             : restaurantRecords(next, detailRecords, restaurants, ...assets)
-        furniture = items
+        mapFurniture = items
+        furniture = combineFurniture(next, items, corridorFurniture)
         requested = next.id
         await signReady
         if (!alive || city !== next) return
@@ -637,7 +640,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     }
     layer = report = refreshRequest = null
     localRecords = records = null
-    furniture = []
+    mapFurniture = furniture = []
     anchor = null
     dirty = true
     const signReady = signs.city(city)
@@ -1108,6 +1111,15 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
             .map((p) => p.id),
         ),
       ]
+    },
+    streetObjects(nodes) {
+      if (!Array.isArray(nodes)) return
+      corridorFurniture = nodes
+      if (!city) return
+      furniture = combineFurniture(city, mapFurniture, nodes)
+      dataVersion++
+      districts.invalidate()
+      dirty = true
     },
     restaurants(nodes) {
       restaurants = nodes

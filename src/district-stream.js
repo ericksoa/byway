@@ -305,9 +305,10 @@ export function districtStream({
     },
     night(level) {
       for (const [name, m] of retailers)
-        m.emissiveIntensity = name.startsWith('store:/landmarks/')
-          ? 0.025 + level * 0.036
-          : 0.15 + level * 0.64
+        m.emissiveIntensity =
+          name.startsWith('store:/landmarks/') || name.startsWith('store:/geography/')
+            ? 0.025 + level * 0.036
+            : 0.15 + level * 0.64
       const labels = active?.getObjectByName('placards')
       if (labels) labels.material.emissiveIntensity = 0.22 + 1.1 * level
     },

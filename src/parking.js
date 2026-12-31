@@ -20,11 +20,29 @@ for (const [lon, lat, name, id, face] of evidence.meters) {
   if (!meters.has(k)) meters.set(k, [])
   meters.get(k).push({ lon, lat, id, face })
 }
+// The photo establishes only a short frontage, never both sides of the
+// road. Intersect the lateral ray with the photographed wall in metres.
+// Keep the body inside that interval even when the route runs backwards.
+export function observedParking(city, p, side, margin = 2.8) {
+  for (const site of city.observedCurbs || []) {
+    if (site.way !== p.row.id) continue
+    const [[ax, az], [bx, bz]] = site.wall
+    const span = Math.hypot(bx - ax, bz - az)
+    const run = (bx - ax) * p.dz - (bz - az) * p.dx
+    if (span < 6 || Math.abs(run) < span * 0.965) continue
+    const t = ((p.x - ax) * p.dz - (p.z - az) * p.dx) / run
+    if (Math.min(t, 1 - t) * Math.abs(run) < margin) continue
+    const distance = side * ((ax + (bx - ax) * t - p.x) * p.dx + (az + (bz - az) * t - p.z) * p.dz)
+    if (distance > p.half + 6.2 && distance < p.half + 16) return site
+  }
+}
+
 function supported(city, p, side) {
   const row = p.row
   const flags = row.parking || evidence.ways[row.id]
   const mapped = flags?.[side * (row.dir === 'backward' ? -1 : 1) > 0 ? 1 : 0]
   if (mapped) return mapped > 0
+  if (observedParking(city, p, side)) return true
   // A meter identifies a local curb only. Never extend that evidence to the
   // opposite side of a way or to another block with the same name.
   if (!city.project) return false
@@ -110,9 +128,21 @@ export function parkingWidth(slots, at, side) {
   let w = 0
   for (const s of slots || []) {
     if (side !== s.side) continue
-    w = Math.max(w, clamp((6.8 - Math.abs(at - s.d)) / 2.4, 0, 1))
+    const distance = Math.abs(at - s.d)
+    if (s.continueTo != null && at >= s.d && at <= s.continueTo) return width
+    const fill = clamp((9.3 - distance) / 5, 0, 1)
+    w = Math.max(w, fill * fill * (3 - 2 * fill))
   }
   return w * width
+}
+
+// Ease the back edge over a longer run than the parking lane itself.
+// A binary width cutoff left a triangle of exposed curb behind each row.
+export function parkingApron(slots, at, side) {
+  let distance = Infinity
+  for (const s of slots || []) if (s.side === side) distance = Math.min(distance, Math.abs(at - s.d))
+  const f = clamp((30 - distance) / 20, 0, 1)
+  return Math.max(0, width * f * f * (3 - 2 * f) - parkingWidth(slots, at, side))
 }
 
 export function parkingPlan({
@@ -129,8 +159,9 @@ export function parkingPlan({
 }) {
   if (!city || !points?.length || (city.tiled && city.buildings.length <= 15)) return []
   const slots = []
+  const previous = new Map()
   let blocked
-  const lo = Math.max(points[0].d + 10, d - 65),
+  const lo = Math.max(points[0].d + 10, d - (city.observedCurbs?.length ? 210 : 65)),
     hi = Math.min(points.at(-1).d - 10, d + 340)
   for (let at = Math.ceil(lo / 7) * 7; at <= hi; at += 7) {
     const q = sample(at),
@@ -154,6 +185,8 @@ export function parkingPlan({
       continue
     for (const side of [-1, 1]) {
       if (!supported(city, q, side)) continue
+      // Never use a parallel-parking observation to occupy the median.
+      if (side !== q.direction && points.some((p) => p.paired && Math.abs(p.d - at) < 8)) continue
       const x = q.x + side * q.dx * (q.half + 1.49),
         z = q.z + side * q.dz * (q.half + 1.49)
       const usable = [-7, -4, -2, 0, 2, 4, 7].every((offset) => {
@@ -186,6 +219,23 @@ export function parkingPlan({
       if (!usable) continue
       blocked ??= blockers(city, records, furniture, q)
       if (blocked(q, x, z) || slots.some((s) => Math.hypot(s.x - x, s.z - z) < 6.3)) continue
+      const frontage = observedParking(city, q, side)
+      const before = previous.get(side)
+      // Two separately photographed adjoining walls can leave one vacant
+      // space at their seam. Carry the curb through it only when both
+      // vehicle-clearance probes cover the interval on the same road.
+      if (
+        frontage &&
+        before?.site.way === row.id &&
+        at - before.slot.d === 14 &&
+        before.site.wall.some((a) =>
+          frontage.wall.some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.25),
+        ) &&
+        !blocked(sample(at - 7), (before.slot.x + x) / 2, (before.slot.z + z) / 2) &&
+        observedParking(city, sample(at - 7), side, 0.0)
+      ) {
+        before.slot.continueTo = at
+      }
       const seed = Math.abs(Math.imul((row.id | 0) ^ Math.round(at * 13 + side), 2654435761))
       const direction = q.oneway || side === q.direction ? 1 : -1
       slots.push({
@@ -194,11 +244,14 @@ export function parkingPlan({
         x,
         z,
         y: q.y + 0.014,
+        observation: frontage?.building,
         yaw: q.dir + (direction < 0 ? Math.PI : 0),
         pitch: Math.atan(q.grade) * direction,
-        kind: kinds[(seed >>> 11) % kinds.length],
+        kind: kinds[((seed >>> 6) ^ (seed >>> 19)) % kinds.length],
         tint: paint[(seed >>> 18) % paint.length],
       })
+      if (frontage) previous.set(side, { site: frontage, slot: slots.at(-1) })
+      else previous.delete(side)
       if (slots.length === capacity) return slots
     }
   }

@@ -1708,6 +1708,7 @@ async function roadsideData(t) {
     t.roadside = Array.isArray(response)
       ? { start: 0, end: route.distance, rows: response }
       : { start: 0, end: route.distance, ...response }
+    if (t.roadside.objects) t.world.streetObjects(t.roadside.objects)
     if (t.roadside.highways) t.world.highways(t.roadside.highways)
     t.world.signs.roadside(t.roadside.rows)
     if (t.roadside.restaurants) t.world.restaurants(t.roadside.restaurants)

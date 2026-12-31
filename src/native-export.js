@@ -419,6 +419,7 @@ export async function capture({
     await world.prepare(station)
     world.events(signs)
     world.signs.roadside(supplemental.rows)
+    if (supplemental.objects) world.streetObjects(supplemental.objects)
     if (supplemental.highways) world.highways(supplemental.highways)
     if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
     world.setTime(hour)
@@ -601,6 +602,14 @@ export async function capture({
       meshes,
       byteLength,
       mappedContext: city?.contextStats,
+      curbParking: (view.points.parking || []).map((s) => ({
+        at: s.d,
+        side: s.side,
+        observation: s.observation,
+      })),
+      streetObjects: urban.children.flatMap((o) =>
+        (o.userData.osmIds || []).map((id) => ({ id, kind: o.name.slice(6) })),
+      ),
       buildingObservations: city?.observations || [],
       surveyCredits: world.surveyCredits,
       sources: [

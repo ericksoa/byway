@@ -68,7 +68,7 @@ function style(b, meta, seed) {
 }
 function facadeTone(meta, seed) {
   const val = meta?.color
-  if (typeof val === 'string' && /^#[a-f\d]{6}$/i.test(val))
+  if (typeof val === 'string' && (/^#[a-f\d]{6}$/i.test(val) || Object.hasOwn(T.Color.NAMES, val)))
     return new T.Color(val).lerp(new T.Color(0xffffff), 0.35).toArray()
   return new T.Color(neutral[seed % neutral.length])
     .multiplyScalar(1.45 + ((seed >> 4) & 31) * 0.026)
@@ -161,7 +161,8 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       const [u, v] = b.outline[0]
       const distance = Math.hypot(u - x, v - z)
       if (distance > (b.height > 60 ? 2600 : b.height > 18 ? 840 : 470)) continue
-      const detail = records?.materials?.get(original)
+      const record = records?.materials?.get(original)
+      const detail = original.facadeTags ? { ...original.facadeTags, ...record } : record
       const meta = b.survey
         ? { ...detail, height: b.height, levels: b.survey.levels, use: 'historic' }
         : b.context

@@ -1,3 +1,4 @@
+import { footway } from './curb-returns.js'
 import { arrivalDeck } from './terminal.js'
 import { isTransitCenter } from './transit-center.js'
 import { trackFinish } from './track-reservations.js'
@@ -5,7 +6,7 @@ import { regionAt } from './regions.js'
 import { oppositeSections, drawOpposite } from './carriageways.js'
 import { feederSections, drawFeeders } from './deck-approaches.js'
 import { embedTracks, cableDivider } from './railways.js'
-import { parkingWidth } from './parking.js'
+import { parkingWidth, parkingApron } from './parking.js'
 import { crookedStreet } from './lombard.js'
 import { wallShade } from './terrain.js'
 import { rampGeometry, planRamps } from './ramps.js'
@@ -518,25 +519,6 @@ export function roadRibbon({
       lights.push({ x, y, z, dx: b.dx, dz: b.dz, side, grade: b.grade, p: b })
     }
   }
-  function endFace(p, edge, side) {
-    const inner = edge(p),
-      lip = inner + 0.218 * side,
-      outer = inner + 2.65 * side
-    const h = p.paired?.arterial ? 0.025 : curbHeight(p.d)
-    const face = (x, u, top, far) =>
-      curb.quad(
-        pos(p, x, top),
-        pos(p, u, far),
-        pos(p, u, -0.85),
-        pos(p, x, -0.85),
-        Math.abs(u - x) / 6,
-        1 / 6,
-        grey(0.49),
-      )
-    face(inner, inner + 0.024 * side, h - 0.024, h)
-    face(inner + 0.024 * side, lip, h, h)
-    face(lip, outer, h, p.paired?.arterial ? h : 0.143)
-  }
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
@@ -694,7 +676,14 @@ export function roadRibbon({
         !stop &&
         (!exit || Math.floor(mid / 2) % 3 === 0)
       )
-        strip(ink, line(-0.26), line(-0.125), 0.019, b.oneway && side < 0 && us ? yellow : white)
+        // Keep the edge stripe on the through lane, not on a parking taper.
+        strip(
+          ink,
+          (p) => inside(p) - side * 0.26,
+          (p) => inside(p) - side * 0.125,
+          0.019,
+          b.oneway && side < 0 && us ? yellow : white,
+        )
       if (bay || b.gate || exit) continue
       if (tunnel) {
         strip(structure, edge, edge, -0.2, grey(0.26), 6.25)
@@ -742,39 +731,36 @@ export function roadRibbon({
         const runs = sidewalks[Number(side > 0)]
         const run = runs.at(-1)
         if (!run || Math.abs(run.at(-1).b.d - a.d) > 0.0001) runs.push([])
-        runs.at(-1).push({ a, b, edge, line, crossing })
+        // Hold the rear edge of the sidewalk steady across parking tapers.
+        // Stay inside the same road-clearance envelope at both endpoints.
+        const back = (p) => {
+          const room = parkingApron(slots, p.d, side)
+          if (room <= 0 || !clear(p, line(2.65 + room)(p))) return 0
+          return room
+        }
+        runs.at(-1).push({ a, b, edge, line, crossing, backA: back(a), backB: back(b) })
       } else strip(walk, edge, line(0.58), 0, grey(0.41), -0.25)
       if (b.freeway) streetLamp(b, edge, side, crossing)
     }
   }
+  const apronGrade = (at, side, [x, y, z]) => {
+    const junction = junctionWindows.find((w) => Math.abs(Math.abs(w.at - at) - w.extent) < 2.1)
+    if (!junction?.sides.some((arm) => arm.side === side)) return 0
+    return Math.min(0, Math.max(-0.17, city.ground(x, z) - 0.105 - y))
+  }
+  const drawWalk = (run, side) =>
+    footway(run, side, { first, last, walk, curb, pavement, asphaltInfo, curbHeight, apronGrade })
   for (const side of [-1, 1]) {
     for (const run of sidewalks[Number(side > 0)]) {
-      const start = run[0].a,
-        end = run.at(-1).b
-      // Two curb returns need room for the 2.65m pavement plus a turn
-      // allowance at each end. Omit isolated fragments between openings.
-      if (end.d - start.d < 7 && start.d > first && end.d < last) continue
-      endFace(start, run[0].edge, side)
-      for (const { a, b, edge, line, crossing } of run) {
-        const height = (p) =>
-          p.paired?.arterial
-            ? Math.min(
-                curbHeight(p.d),
-                0.025 + 0.118 * Math.min(1, (p.d - start.d) / 2, (end.d - p.d) / 2),
-              )
-            : curbHeight(p.d)
-        const h = height(a),
-          h2 = height(b)
-        quad(a, b, curb, edge, edge, -0.17, grey(0.17), h - 0.024, 0, -0.17, h2 - 0.024)
-        quad(a, b, curb, edge, line(0.024), h - 0.024, grey(0.35), h, 0, h2 - 0.024, h2)
-        quad(a, b, walk, line(0.024), line(0.218), h, grey(0.94), h, 0, h2, h2)
-        const outerA = a.paired?.arterial ? h : 0.143,
-          outerB = b.paired?.arterial ? h2 : 0.143
-        quad(a, b, walk, line(0.218), line(2.65), h, grey(0.74), outerA, 0, h2, outerB)
-        quad(a, b, curb, line(2.65), line(2.65), outerA, grey(0.31), -0.85, 0, outerB, -0.85)
+      const bounds = drawWalk(run, side)
+      if (!bounds) continue
+      for (const { a, b, edge, line, crossing, backB } of run) {
+        if (b.d < bounds.lo + 0.024 || b.d > bounds.hi) continue
+        const h2 = curbHeight(b.d),
+          outerB = 0.143
         if (b.d % 4 === 0) {
           const joint = sample(Math.max(b.d - 0.024, a.d))
-          quad(joint, b, curb, edge, line(2.65), h2 + 0.002, grey(0.055), outerB + 0.002)
+          quad(joint, b, curb, edge, line(2.65 + backB), h2 + 0.002, grey(0.055), outerB + 0.002)
         }
         if (!crossing && (b.d + (side > 0 ? 14 : 38)) % 54 === 0 && b.d - a.d > 0.78) {
           // Drain slots sit flush in the gutter, below the longitudinal
@@ -789,7 +775,6 @@ export function roadRibbon({
         }
         streetLamp(b, edge, side, crossing)
       }
-      endFace(end, run.at(-1).edge, side)
     }
   }
   // Shade the existing vertices without adding a second, coplanar surface.
@@ -823,7 +808,7 @@ export function roadRibbon({
   if (tracks.p.length) tracks.draw(group, materials.railSteel).name = 'Mapped street rails'
   drawFeeders({ points, quad, pavement, ink, structure, rails, white, yellow, us })
   arrivalDeck({ points, city, quad, pos, clear, structure, rails, curb })
-  drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us, walk, curb, opening })
+  drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us, drawWalk, opening })
   rails.draw(group, trim, true)
   walk.draw(group, concrete)
   curb.draw(group, solid, true)

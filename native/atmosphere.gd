@@ -33,7 +33,11 @@ func set_hour(latitude: float, hour: float) -> bool:
 	mat.set_shader_parameter("day_sky", sky_blend)
 	mat.set_shader_parameter("light_level", lerpf(.83, 1.32, sky_blend))
 	mat.set_shader_parameter("dark", night)
-	env.ambient_light_energy = lerpf(.78, .37, night)
+	# Daylight bounces into shaded facades and underpasses. Lift the diffuse
+	# contribution only, retaining the sky map for specular reflections.
+	env.ambient_light_energy = lerpf(1.04, .37, night)
+	env.ambient_light_sky_contribution = lerpf(.69,.80,night)
+	env.adjustment_contrast = lerpf(1.065,1.16,night)
 	env.tonemap_exposure = lerpf(.81, 1.45, night)
 	env.fog_light_energy = lerpf(1.0, .15, night)
 	sun.light_color = Color("#ffb36b").lerp(Color("#fff4dd"), noon).lerp(Color("#b7ceff"), night)
@@ -62,12 +66,10 @@ func install(root: Node3D, latitude: float, hour: float, global_illumination: bo
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.ambient_light_sky_contribution = .80
 	env.ambient_light_color = Color(.73, .81, .98)
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_white = 4.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.16
 	env.adjustment_saturation = 1.20
 	env.ssr_enabled = true
 	env.ssr_max_steps = 96

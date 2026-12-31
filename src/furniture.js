@@ -45,7 +45,34 @@ async function get(path) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
 
+// Keep the catalog coordinates when a live OSM node also exists in the local
+// snapshot. Re-project each live item whenever the road projection changes.
+const accepted = new Set(['bench', 'hydrant', 'planter', 'bin', 'bollard', 'rack', 'post_hoop'])
+export function combineFurniture(city, local, live) {
+  if (!live?.length) return local
+  const rows = [...local],
+    seen = new Set(local.map((r) => r.id))
+  for (const row of live) {
+    if (!/^n[1-9]\d*$/.test(row.id) || !accepted.has(row.kind) || seen.has(row.id)) continue
+    const { lat, lon } = row
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85.05 || Math.abs(lon) > 180)
+      continue
+    const [x, z] = city.project(lat, lon)
+    if (!(Math.max(Math.abs(x), Math.abs(z)) <= (city.reach || 1450) + 1)) continue
+    rows.push({ ...row, x, z, url: 'https://www.openstreetmap.org/node/' + row.id.slice(1) })
+    seen.add(row.id)
+  }
+  return rows
+}
 async function load(city) {
+  if (city.tiled) {
+    const items = combineFurniture(city, [], city.streetObjects)
+    if (items.length && typeof document !== 'undefined')
+      await (loadingArt ??= loadArt().catch(() => {
+        loadingArt = undefined
+      }))
+    return items
+  }
   const { revision, places } = await (catalog ??= get(root + 'catalog.json'))
   if (!places[city.id]) return []
   const base =
@@ -107,7 +134,7 @@ async function load(city) {
   return rows
 }
 export function loadFurniture(city) {
-  if (!city || city.tiled) return Promise.resolve([])
+  if (!city) return Promise.resolve([])
   if (!cache.has(city))
     cache.set(
       city,
@@ -208,6 +235,37 @@ function geometry(kind, color) {
     if (kind === 'bench')
       for (let i = 0; i < 3; i++)
         box(1.72, 0.103, 0.046, wood, 0, 0.618 + i * 0.115, -0.18 - i * 0.014, -0.13)
+  } else if (kind === 'rack' || kind === 'post_hoop') {
+    // A map point can denote a rack for several bikes. Model one stand
+    // at that exact point. Capacity alone does not establish its footprint.
+    const steel = 0x565f62
+    if (kind === 'post_hoop') {
+      tube(0.044, 0.95, steel, 0, 0.438, 0)
+      tube(0.108, 0.04, iron, 0, 0.025, 0)
+      dome(0.049, steel, 0, 0.912, 0)
+      part(new T.TorusGeometry(0.284, 0.021, 7, 24), steel, 0, 0.54, 0)
+    } else {
+      for (const side of [-1, 1]) {
+        const x = side * 0.36
+        tube(0.026, 0.732, steel, x, 0.351, 0)
+        tube(0.068, 0.03, iron, x, 0.022, 0)
+        part(
+          new T.TorusGeometry(0.12, 0.026, 7, 7, Math.PI / 2),
+          steel,
+          side * 0.24,
+          0.712,
+          0,
+          0,
+          side < 0 ? Math.PI : 0,
+        )
+      }
+      part(new T.CylinderGeometry(0.026, 0.026, 0.48, 10).rotateZ(Math.PI / 2), steel, 0, 0.832, 0)
+    }
+  } else if (kind === 'bollard') {
+    tube(0.075, 0.89, iron, 0, 0.435, 0)
+    tube(0.099, 0.08, black, 0, 0.043, 0)
+    tube(0.076, 0.051, 0xd4d3be, 0, 0.751, 0)
+    dome(0.075, iron, 0, 0.875, 0)
   } else if (kind === 'planter') {
     box(1.08, 0.61, 0.82, 0x817363, 0, 0.23, 0)
     box(1.12, 0.083, 0.86, 0xaea498, 0, 0.544, 0)
@@ -332,9 +390,13 @@ function supports(group, { road, concrete, asphalt }) {
         ? [0.83, 0.29]
         : kind === 'planter'
           ? [0.54, 0.41]
-          : kind === 'hydrant'
-            ? [0.16, 0.17]
-            : [0.3, 0.3]
+          : kind === 'rack' || kind === 'post_hoop'
+            ? [0.44, 0.11]
+            : kind === 'bollard'
+              ? [0.105, 0.105]
+              : kind === 'hydrant'
+                ? [0.16, 0.17]
+                : [0.3, 0.3]
     const cos = Math.cos(yaw),
       sin = Math.sin(yaw)
     const isWalk = walk(x, z) != null
@@ -422,7 +484,16 @@ export function addFurniture(group, city, rows, p, roadPoints, context = {}) {
   for (const row of rows) {
     if ((row.x - p.x) ** 2 + (row.z - p.z) ** 2 > 265 ** 2) continue
     const nearest = closestSegment(row, roadPoints)
-    const radius = row.kind === 'bench' ? 0.92 : row.kind === 'planter' ? 0.73 : 0.43
+    const radius =
+      row.kind === 'bench'
+        ? 0.92
+        : row.kind === 'planter'
+          ? 0.73
+          : row.kind === 'bollard'
+            ? 0.17
+            : row.kind === 'rack'
+              ? 0.47
+              : 0.43
     if (!nearest || nearest.gap < radius || nearest.gap > 48) continue
     const ground = city.ground(row.x, row.z)
     if (!Number.isFinite(ground)) continue
@@ -450,7 +521,7 @@ export function addFurniture(group, city, rows, p, roadPoints, context = {}) {
           : (postColors[country] ?? 0x5a5962))
     const key = kind + '/' + tint
     if (!batches.has(key)) batches.set(key, { kind, tint, items: [] })
-    batches.get(key).items.push(transform)
+    batches.get(key).items.push({ transform, id: row.id })
   }
   const material =
     furnitureMaterials.get(group) ??
@@ -464,7 +535,8 @@ export function addFurniture(group, city, rows, p, roadPoints, context = {}) {
       model ? art.material : material,
       items.length,
     )
-    items.forEach((matrix, i) => {
+    mesh.userData.osmIds = items.map((item) => item.id)
+    items.forEach(({ transform: matrix }, i) => {
       mesh.setMatrixAt(i, matrix)
       if (model && kind === 'hydrant') mesh.setColorAt(i, new T.Color(tint))
     })

@@ -1,3 +1,4 @@
+import { objectFilters, streetObjects } from './street-objects.mjs'
 import { corridorRoads } from './corridor-roads.mjs'
 import { postedSpeed } from './signs.mjs'
 import { warningFromTags, warningKind } from '../src/road-warnings.js'
@@ -89,6 +90,7 @@ export async function queryRoadside(route) {
     '[out:json][timeout:80];node(around:88,' +
     points +
     ')->.near;node.near[~"^traffic_sign(:forward|:backward)?$"~"."]->.signs;(.signs;way(bn.signs)["highway"];way(bn.near)["traffic_sign"];' +
+    objectFilters.map((t) => 'node.near' + t + ';').join('') +
     filters.map((t) => 'node.near' + t + ';way(bn.near)' + t + ';').join('') +
     'way(bn.near)["highway"~"^(motorway|trunk)$"];node.near["highway"="street_lamp"];' +
     'way(bn.near)["highway"~"^(primary|secondary|tertiary)$"]["oneway"~"^(yes|true|1|-1)$"];' +
@@ -539,11 +541,12 @@ export async function roadsideWindow(route, at = 0) {
     end = marks[j]
   const local = { distance: end - start, coordinates: route.coordinates.slice(i, j + 1) }
   const key = JSON.stringify(local.coordinates)
-  function windowData({ rows, restaurants, highways }) {
+  function windowData({ rows, restaurants, highways, objects }) {
     return {
       start,
       end,
       restaurants,
+      objects,
       highways,
       rows: rows.map((r) => ({ ...r, at: tenth(start + r.at) })),
     }
@@ -554,6 +557,7 @@ export async function roadsideWindow(route, at = 0) {
   const job = queryRoadside(local).then((osm) => ({
     rows: extractRoadside(local, osm),
     restaurants: extractRestaurants(osm),
+    objects: streetObjects(osm),
     highways: corridorRoads(osm),
   }))
   if (cache.size >= 12) cache.delete(cache.keys().next().value)

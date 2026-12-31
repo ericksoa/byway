@@ -150,6 +150,7 @@ export function wallSpans(outline, wall) {
 }
 export function installBuildings(city, packets) {
   const buildings = [...city.buildings],
+    observedCurbs = [],
     observations = []
   const geo = (p) => city.project(p[1], p[0])
   for (const { key, media, features } of packets)
@@ -237,9 +238,18 @@ export function installBuildings(city, packets) {
         buildings[replace[0]] = candidate
         for (const index of replace.slice(1).reverse()) buildings.splice(index, 1)
       } else buildings.push(candidate)
+      for (const { curb, source, wall } of Object.values(walls)) {
+        if (
+          curb?.orientation !== 'parallel' ||
+          curb.evidence !== 'photo' ||
+          observedCurbs.some((c) => c.wall === wall)
+        )
+          continue
+        observedCurbs.push({ way: curb.way, wall, building: id, source })
+      }
       observations.push({ ...record, walls: Object.keys(walls).length })
     }
-  return { ...city, buildings, observations, baseBuildingCount: city.buildings.length }
+  return { ...city, buildings, observations, observedCurbs, baseBuildingCount: city.buildings.length }
 }
 
 // For an equirectangular photograph, a straight line on a wall projects to
@@ -408,6 +418,7 @@ export async function localContext(city) {
 export function applyContext(city, layers) {
   const grid = new Map(),
     trees = [...city.trees],
+    objects = [],
     sources = new Map()
   const xy = ([x, y]) => city.project(y, x)
   function cells(ring, fn) {
@@ -426,6 +437,11 @@ export function applyContext(city, layers) {
       const [x, z] = xy(point ? geometry.coordinates : geometry.coordinates[0][0])
       if (Math.abs(x) > 1450 || Math.abs(z) > 1450) continue
       sources.set(p.source, layer.sources[p.source])
+      if (point && p.kind) {
+        const [lon, lat] = geometry.coordinates
+        objects.push({ id, lat, lon, ...p })
+        continue
+      }
       if (point) {
         if (!trees.some((t) => Math.hypot(x - t.x, z - t.z) < 1.2))
           trees.push({ x, z, shape: 1, height: p.height || 7 + (Number(id.slice(1)) % 6), source: id })
@@ -456,6 +472,18 @@ export function applyContext(city, layers) {
       chosen = c
     }
     if (!chosen) return b
+    if (chosen.use || chosen.material || chosen.color) {
+      b = {
+        ...b,
+        facadeTags: {
+          use: chosen.use,
+          material: chosen.material,
+          color: chosen.color,
+          sourceId: chosen.id,
+        },
+      }
+    }
+    if (!chosen.height && !chosen.levels) return b
     matches++
     const rise = chosen.rise && b.outline.length <= 10 ? Math.min(chosen.rise, chosen.height * 0.45) : 0
     const height = chosen.height || chosen.levels * 3.35
@@ -474,6 +502,7 @@ export function applyContext(city, layers) {
     trees,
     buildings,
     sources: [...(city.sources || []), ...sources.values()],
-    contextStats: { matches, trees: trees.length - city.trees.length },
+    streetObjects: objects,
+    contextStats: { matches, trees: trees.length - city.trees.length, objects: objects.length },
   }
 }
