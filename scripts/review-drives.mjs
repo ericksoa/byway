@@ -29,6 +29,7 @@ const settings = {
 }
 // Absolute route metres. The first shot in each row is also its export start.
 const cases = [
+  ['ballarat', [0, 49, 110, 147, 164, 178, 191, 217]],
   ['ballarat', [290, 316, 347, 367, 388, 422, 449, 465]],
   ['chartres', [0, 18, 64, 91, 104, 113, 125, 134]],
   ['chartres', [310, 337, 354, 370, 382, 419, 481, 548]],
@@ -37,6 +38,7 @@ const cases = [
   ['leadville', [170, 207, 235, 249, 287, 307, 358, 384]],
   ['leadville', [505, 540, 568, 588, 598, 606, 616, 632]],
   ['queen-anne', [0, 34, 62, 79, 110, 146, 166, 221]],
+  ['sf-oakland', [905, 990, 1035, 1090, 1120, 1134, 1144, 1150]],
   ['sf-oakland', [1300, 1395, 1452, 1498.6, 1500.1, 1521, 1540, 1562]],
   ['sf-oakland', [1975, 2035, 2079.1, 2108.97, 2124.77, 2140.58, 2156.48, 2190]],
   ['seattle-rainier', [21520, 21560, 21602, 21645, 21680, 21704, 21749, 21803]],
@@ -110,6 +112,7 @@ async function evidence(scene) {
   return {
     assets,
     wallImages: textured.length,
+    photoWalls: scene.photoWalls || [],
     roadsideObjects: scene.streetObjects || [],
     parking: scene.curbParking || [],
     meshCount: scene.meshes.length,
