@@ -125,7 +125,13 @@
               "https://www.openstreetmap.org/way/204018126",
               "https://www.openstreetmap.org/node/560607102",
               "https://commons.wikimedia.org/wiki/Category:Regent_Cinemas,_Ballarat"
-            ]
+            ],
+            "curb": {
+              "way": 148380809,
+              "orientation": "parallel",
+              "evidence": "photo",
+              "note": "Street-facing vehicles photographed along this frontage. Historical visual evidence only. Current restrictions and occupancy are unknown."
+            }
           }
         ]
       }
