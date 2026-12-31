@@ -542,7 +542,13 @@
               "https://leadville.com/historic-leadville-walking-tour/",
               "https://taboroperahouse.org/",
               "https://www.loc.gov/pictures/item/2017885495/"
-            ]
+            ],
+            "curb": {
+              "way": 27637918,
+              "orientation": "parallel",
+              "evidence": "photo",
+              "note": "Street-facing vehicles photographed along this frontage. Historical visual evidence only. Current restrictions and occupancy are unknown."
+            }
           }
         ]
       }
@@ -818,7 +824,13 @@
             "evidence": [
               "https://www.openstreetmap.org/way/906466863",
               "https://leadville.com/historic-leadville-walking-tour/"
-            ]
+            ],
+            "curb": {
+              "way": 27637918,
+              "orientation": "parallel",
+              "evidence": "photo",
+              "note": "Street-facing vehicles photographed along this frontage. Historical visual evidence only. Current restrictions and occupancy are unknown."
+            }
           }
         ]
       }
