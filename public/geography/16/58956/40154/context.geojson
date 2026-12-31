@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","area":"ballarat","sources":{"osm":{"name":"© OpenStreetMap contributors","license":"ODbL 1.0","url":"https://www.openstreetmap.org/copyright","retrieved":"2026-12-31T21:17:20Z"}},"features":[{"type":"Feature","id":"n14014653406","geometry":{"type":"Point","coordinates":[143.8569165,-37.5576368]},"properties":{"source":"osm","kind":"rack"}}]}
