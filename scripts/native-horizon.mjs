@@ -5,6 +5,35 @@ import { join } from 'node:path'
 
 const degrees = Math.PI / 180
 const wrap = (i, n) => ((i % n) + n) % n
+// A 300 m section almost always shares its nine source tiles with the
+// following one. Cache validated RGB only. Each section still recomputes
+// its camera-relative coordinates and water mask.
+const terrain = new Map()
+async function tile(path, sharp) {
+  const cached = terrain.get(path)
+  if (cached) {
+    terrain.delete(path)
+    terrain.set(path, cached)
+    return Buffer.from(cached)
+  }
+  const response = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + path, {
+    signal: AbortSignal.timeout(12000),
+    redirect: 'error',
+  })
+  if (!response.ok) throw Error('Terrain tile ' + path + ' returned ' + response.status)
+  const bytes = Buffer.from(await response.arrayBuffer())
+  if (bytes.length > 1024 * 1024) throw Error('Unexpected terrain tile size')
+  const { data, info } = await sharp(bytes, { limitInputPixels: 256 * 256 })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  if (info.width !== 256 || info.height !== 256 || info.channels !== 3)
+    throw Error('Unexpected Terrarium image')
+  if (terrain.size >= 18) terrain.delete(terrain.keys().next().value)
+  terrain.set(path, data)
+  return Buffer.from(data)
+}
+
 export async function exportHorizon(centerLat, centerLon, folder, position = [0, 0, 0]) {
   if (![centerLat, centerLon, ...position].every(Number.isFinite) || Math.abs(centerLat) > 84)
     return null
@@ -29,17 +58,7 @@ export async function exportHorizon(centerLat, centerLon, folder, position = [0,
           dx = i % 3,
           dy = Math.floor(i / 3)
         const path = zoom + '/' + wrap(west + dx, n) + '/' + (north + dy) + '.png'
-        const response = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + path, {
-          signal: AbortSignal.timeout(12000),
-        })
-        if (!response.ok) throw Error('Terrain tile ' + path + ' returned ' + response.status)
-        const bytes = Buffer.from(await response.arrayBuffer())
-        const { data, info } = await sharp(bytes)
-          .removeAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true })
-        if (info.width !== 256 || info.height !== 256 || info.channels !== 3)
-          throw Error('Unexpected Terrarium image')
+        const data = await tile(path, sharp)
         for (let j = 0; j < data.length; j += 3) {
           const h = data[j] * 256 + data[j + 1] + data[j + 2] / 256 - 32768
           if (

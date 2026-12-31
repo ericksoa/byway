@@ -1,3 +1,4 @@
+import { recordChanges } from './district-changes.js'
 import * as T from 'three'
 import { bakeDistrict } from './district-mesh.js'
 import { applyPhoto } from './terrain.js'
@@ -23,7 +24,10 @@ export function districtStream({
   function store(name) {
     if (!retailers.has(name)) {
       const path = name.slice('store:'.length)
-      if (!/^\/(?:storefronts|brands|landmarks)\/[a-zA-Z0-9._-]+$/.test(path))
+      if (
+        !path.startsWith('blob:' + location.origin + '/') &&
+        !/^\/(?:storefronts|brands|landmarks)\/[a-zA-Z0-9._-]+$/.test(path)
+      )
         throw Error('Unexpected storefront image')
       const map = new T.Texture()
       const image = new Image()
@@ -31,7 +35,7 @@ export function districtStream({
         const c = document.createElement('canvas')
         const ratio = Math.min(
           1,
-          (path.startsWith('/landmarks/') ? 4096 : 1536) /
+          (path.startsWith('/landmarks/') || path.startsWith('blob:') ? 4096 : 1536) /
             Math.max(image.naturalWidth, image.naturalHeight),
         )
         c.width = Math.max(1, Math.round(image.naturalWidth * ratio))
@@ -186,7 +190,8 @@ export function districtStream({
       currentSource.dem === source.city.dem
     )
       return
-    currentSource = { ...source, dem: source.city.dem }
+    const prior = currentSource
+    currentSource = { ...source, dem: source.city.dem, trees: source.city.trees }
     invalidate()
     if (disabled) return
     try {
@@ -205,8 +210,16 @@ export function districtStream({
           staged = null
         }
       }
-      const { project, unproject, contains, ground, aerial, models, sources, ...city } = source.city
       const { records, skip } = source
+      if (prior?.city === source.city && prior.dem === source.city.dem && prior.records && records) {
+        // The map itself may hold a hundred thousand trees. Reuse the worker's
+        // copy and send just changed tenant/material rows by footprint index.
+        const patch = recordChanges(source.city.buildings, prior.records, records)
+        if (prior.trees !== source.city.trees) patch.trees = source.city.trees
+        worker.postMessage({ patch, skip })
+        return
+      }
+      const { project, unproject, contains, ground, aerial, models, sources, ...city } = source.city
       worker.postMessage({
         source: {
           city,

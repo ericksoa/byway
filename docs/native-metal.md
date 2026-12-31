@@ -47,6 +47,12 @@ npm run native -- --from "San Francisco, CA" --to "Oakland, CA" --hour 16.45 --c
 npm run native -- --from "35.681236, 139.767125" --to "35.65858, 139.74543" --camera driver
 ```
 
+## Custom trips
+
+[Drive two pins on University Avenue](http://127.0.0.1:5173/?from=37.444921,-122.162595&to=37.449063,-122.158512&view=metal) or choose any connected endpoints. The desktop player keeps one export session alive for the drive. It prepares up to two 300 m sections ahead, sharing city maps, terrain, signs and roadside lookups. If the worker stops, the server can retry with the standalone exporter. The session ends at the destination or on cancellation.
+
+The planner reports [scenery coverage](../README.md#scenery-on-custom-routes). The player tab shows the active section’s nearby map counts. These are inventory counts. The renderer also checks road clearance, distance and visibility. Private routes stay out of the persistent section cache. The optional Cyclomedia viewer is browser-only.
+
 ## Rendering and coverage
 
 Chrome prepares mapped geometry, texture files, traffic and camera positions in a local coordinate system. Godot renders the meshes directly with Forward+ on Metal. The native renderer uses scanned asphalt and stone, material normals, reflective glass, interior parallax, moving vegetation, shadows, screen-space reflections and indirect lighting, volumetric fog and temporal antialiasing. A changing equinox sun follows latitude. Street lamps use the positions of the modeled light fixtures. Headlights illuminate the road in both camera views.

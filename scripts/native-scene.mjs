@@ -1,5 +1,6 @@
 import { parkAtEnd } from '../src/film-parking.js'
 import { randomUUID } from 'node:crypto'
+import { on } from 'node:events'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -9,26 +10,29 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { exportHorizon } from './native-horizon.mjs'
 import { routeBetween } from '../server/routes.mjs'
-import { signsWindow } from '../server/signs.mjs'
-import { roadsideWindow, roadsideFor } from '../server/roadside.mjs'
+import { routeInventory } from '../server/native-route.mjs'
+import { roadsideFor } from '../server/roadside.mjs'
 
 const { values: v } = parseArgs({
-  options: Object.fromEntries(
-    [
-      'from',
-      'to',
-      'route-file',
-      'inventory',
-      'preset',
-      'out',
-      'fps',
-      'speed',
-      'length',
-      'start',
-      'hour',
-      'radius',
-    ].map((k) => [k, { type: 'string' }]),
-  ),
+  options: {
+    session: { type: 'boolean' },
+    ...Object.fromEntries(
+      [
+        'from',
+        'to',
+        'route-file',
+        'inventory',
+        'preset',
+        'out',
+        'fps',
+        'speed',
+        'length',
+        'start',
+        'hour',
+        'radius',
+      ].map((k) => [k, { type: 'string' }]),
+    ),
+  },
 })
 const { preset = 'sf-oakland', out = '/tmp/byway-native/scene' } = v
 const start = Number(v.start ?? 0),
@@ -97,31 +101,28 @@ const stock = v.inventory
   : episode
     ? await json('data/episodes/future/inventory.json')
     : null
-const [signs, supplemental] = stock
-  ? [stock.signs, stock.supplemental]
-  : !id
-    ? await Promise.all([
-        signsWindow(route, start)
-          .then((s) => s.rows)
-          .catch((error) => {
-            console.warn('Signs unavailable', error.message)
-            return []
-          }),
-        roadsideWindow(route, start).catch((error) => {
-          console.warn('Roadside data unavailable', error.message)
-          return { rows: [] }
-        }),
-      ])
-    : [
-        (await json('data/signs/' + id + '.json')).signs,
-        { rows: await roadsideFor(id.replace(/-reverse$/, ''), id.endsWith('-reverse')) },
-      ]
-await mkdir(resolve(out, 'textures'), { recursive: true })
-// Send typed arrays as binary streams instead of routing large geometry
-// through JSON or exposing an arbitrary file-write endpoint to the browser.
-const token = '/native-' + randomUUID() + '/'
+if (v.session && (!process.send || !routeFile || !v.out || id || stock))
+  throw Error('A session requires a custom planner route and a connected worker.')
+const scenery = !id && !stock
+const inventory = scenery ? routeInventory(route) : null
+const presetData =
+  stock ||
+  (id
+    ? {
+        signs: (await json('data/signs/' + id + '.json')).signs,
+        supplemental: { rows: await roadsideFor(id.replace(/-reverse$/, ''), id.endsWith('-reverse')) },
+      }
+    : null)
+
+// One browser and server per route. Rotate the write capability for every
+// section so a late upload can never reach another section's files.
+let upload
+const plugins = scenery ? [(await import('../server/scenery.mjs')).sceneryPlugin()] : []
 const server = await createServer({
+  configFile: false,
+  envFile: false,
   plugins: [
+    ...plugins,
     {
       name: 'native',
       configureServer(s) {
@@ -148,7 +149,9 @@ const server = await createServer({
             )
             return
           }
-          if (!req.url.startsWith(token) || req.method !== 'POST') return next()
+          if (!upload || !req.url.startsWith(upload.token) || req.method !== 'POST') return next()
+          if (req.headers.origin !== 'http://' + req.headers.host) return res.writeHead(403).end()
+          const { token, out } = upload
           const file = req.url.slice(token.length)
           if (!/^(scene\.bin|textures\/\d+\.(png|jpg|webp))$/.test(file)) {
             res.writeHead(400).end()
@@ -162,13 +165,24 @@ const server = await createServer({
       },
     },
   ],
-  server: { port: 5695, host: '127.0.0.1', watch: null, hmr: false },
+  server: {
+    port: 5695,
+    host: '127.0.0.1',
+    watch: null,
+    hmr: false,
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.cache/**', '**/previews/**'] },
+  },
   logLevel: 'error',
 })
 await server.listen()
 let browser
 try {
-  browser = await chromium.launch({ channel: process.env.CHROME || 'chrome' })
+  const env = Object.fromEntries(
+    ['HOME', 'PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'USER']
+      .filter((k) => process.env[k])
+      .map((k) => [k, process.env[k]]),
+  )
+  browser = await chromium.launch({ channel: process.env.CHROME || 'chrome', env })
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } })
   page.on('console', (m) => {
     if (['error', 'log'].includes(m.type())) console.log(m.text().slice(0, 200))
@@ -176,28 +190,52 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(server.resolvedUrls.local[0] + 'export.html')
-  const scene = await page.evaluate(
-    async (params) => (await import('/src/native-export.js')).capture(params),
-    { route, start, end, fps, speed, hour, signs, supplemental, radius, token },
-  )
-  if (errors.length) throw Error(errors.join('\n'))
-  if (!scene.meshes.some((m) => m.roadSection)) throw Error('No road geometry was exported')
-  if (episode && end === route.distance && end - start >= 30) parkAtEnd(scene)
-  scene.horizon = await exportHorizon(scene.center[0], scene.center[1], out, scene.frames[0].position)
-  if (scene.horizon && !scene.sources.some((s) => s.url === scene.horizon.url))
-    scene.sources.push({ name: scene.horizon.source, url: scene.horizon.url })
-  await writeFile(resolve(out, 'scene.json'), JSON.stringify(scene))
-  console.log(
-    out,
-    scene.city,
-    scene.meshes.length,
-    'meshes',
-    scene.materials.length,
-    'materials',
-    scene.frames.length,
-    'frames',
-    scene.surveyCredits,
-  )
+  async function capture(out, start, end) {
+    const { signs, supplemental } = presetData ?? (await inventory(start, end))
+    await mkdir(resolve(out, 'textures'), { recursive: true })
+    const token = '/native-' + randomUUID() + '/'
+    upload = { token, out }
+    const scene = await page.evaluate(
+      async (params) => (await import('/src/native-export.js')).capture(params),
+      { route, start, end, fps, speed, hour, signs, supplemental, radius, token, scenery },
+    )
+    upload = null
+    if (errors.length) throw Error(errors.join('\n'))
+    if (!scene.meshes.some((m) => m.roadSection)) throw Error('No road geometry was exported')
+    if (episode && end === route.distance && end - start >= 30) parkAtEnd(scene)
+    scene.horizon = await exportHorizon(scene.center[0], scene.center[1], out, scene.frames[0].position)
+    if (scene.horizon && !scene.sources.some((s) => s.url === scene.horizon.url))
+      scene.sources.push({ name: scene.horizon.source, url: scene.horizon.url })
+    await writeFile(resolve(out, 'scene.json'), JSON.stringify(scene))
+    if (!v.session)
+      console.log(
+        out,
+        scene.city,
+        scene.meshes.length,
+        'meshes',
+        scene.materials.length,
+        'materials',
+        scene.frames.length,
+        'frames',
+        scene.surveyCredits,
+      )
+  }
+  if (!v.session) await capture(out, start, end)
+  else if (process.connected) {
+    // Never deserialize an output path or code from the IPC channel.
+    // The launcher owns the private route directory and section length.
+    const work = on(process, 'message', { close: ['disconnect'] })
+    process.send({ ready: true })
+    for await (const [job] of work) {
+      const index = job?.index
+      if (!Number.isSafeInteger(index) || index < 0) throw Error('Invalid section index.')
+      const offset = start + length * index
+      if (offset >= route.distance) throw Error('Section beyond end of route.')
+      await capture(resolve(out, String(index)), offset, Math.min(route.distance, offset + length))
+      if (!process.connected) break
+      process.send({ index, ok: true })
+    }
+  }
 } finally {
   await browser?.close()
   await server.close()

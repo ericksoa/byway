@@ -93,11 +93,17 @@ function deciduous(set, tree, form, radius, close) {
   const { vertices, faces, depth } = broadleaf[form]
   const dx = Math.cos(2 * PI * seed),
     dz = Math.sin(2 * PI * seed)
-  const point = (x, h, z) => [
-    u + radius * (x * dx - z * dz),
-    y - 0.055 + h * height,
-    v + radius * (x * dz + z * dx),
-  ]
+  const point = (x, h, z) => {
+    let r = radius
+    if (tree.inferred) {
+      // Keep a clear trunk and low branches at street level. The high
+      // canopy can extend beyond the curb into the air over the road.
+      const high = clamp((h * height - 4.65) / 1.6, 0, 1)
+      const limit = Math.max(0.33, tree.gap - 0.42) / Math.max(0.01, Math.hypot(x, z))
+      r = Math.min(radius, limit + high * radius)
+    }
+    return [u + r * (x * dx - z * dz), y - 0.055 + h * height, v + r * (x * dz + z * dx)]
+  }
   const shade = fract(seed * 43.127)
   const tint = hue(mix([0.52, 0.78, 0.59], [0.93, 0.88, 0.63], shade), 0.84 + 0.34 * fract(seed * 13.8))
   if (close) {
@@ -284,8 +290,8 @@ export function vegetation(group, city, x, z, clearance, surface) {
   }
   const { ground, type, blocked, closest } = surface
   const candidates = []
-  function tree(u, v, h, shape, seed, mapped) {
-    if (!type(u, v) || blocked(u, v, 0, mapped)) return
+  function tree(u, v, h, shape, seed, mapped, inferred = false) {
+    if (!type(u, v) || blocked(u, v, 0, mapped && !inferred)) return
     const height = clamp(h, 2.6, 30)
     const terrain = ground(u, v)
     if (clearance.point(u, v, terrain, 0.78, height)) return
@@ -317,12 +323,45 @@ export function vegetation(group, city, x, z, clearance, surface) {
               : 0.365) *
       (0.91 + 0.22 * seed)
     const distance = Math.hypot(u - x, v - z)
-    candidates.push({ u, v, y, height, shape, seed, mapped, radius, distance, gap, curb, conifer })
+    candidates.push({
+      u,
+      v,
+      y,
+      height,
+      shape,
+      seed,
+      mapped,
+      radius,
+      distance,
+      gap,
+      curb,
+      conifer,
+      inferred,
+    })
   }
   for (const t of city.trees) {
     if ((t.x - x) ** 2 + (t.z - z) ** 2 > 405 ** 2) continue
-    const s = hash(Math.round(t.x * 2), Math.round(t.z * 2))
-    tree(t.x, t.z, t.height, t.shape || 1, s, true)
+    let s = hash(Math.round(t.x * 2), Math.round(t.z * 2))
+    let u = t.x,
+      v = t.z
+    if (t.inferred) {
+      if (city.unproject) {
+        const [lat, lon] = city.unproject(u, v)
+        s = hash(Math.round(lon * 1e6), Math.round(lat * 1e6))
+      }
+      const p = closest(u, v)
+      if (p && !(p.bay || p.freeway || p.row?.bridge || p.row?.tunnel)) {
+        // A peak is a canopy observation, not a surveyed trunk. A trunk
+        // near the curb can only move a short distance under that crown.
+        const distance = Math.hypot(u - p.x, v - p.z)
+        const margin = p.half + 1.68 - distance
+        if (margin > 0 && distance > 1.2 && margin < Math.min(3.3, t.height * 0.26)) {
+          u += ((u - p.x) * margin) / distance
+          v += ((v - p.z) * margin) / distance
+        }
+      }
+    }
+    tree(u, v, t.height, t.shape || 1, s, true, t.inferred)
   }
   if (city.woods?.length)
     cells(city, x, z, 430, 6.3, (u, v, s) => {
@@ -346,12 +385,10 @@ export function vegetation(group, city, x, z, clearance, surface) {
     // Use the same form across both detail levels. Keep the distinct palm,
     // conifer and flowering profiles. Woodland gets more low, spreading trees.
     const pick = fract(seed * 19.11)
-    if (!conifer && shape !== 3 && shape !== 10 && pick < 0.83) {
+    if (!conifer && shape !== 3 && shape !== 10 && (pick < 0.83 || (tree.inferred && close))) {
       const form = pick < 0.29 ? 0 : pick < 0.55 ? 1 : pick < 0.65 && (!mapped || height < 6) ? 2 : 3
-      const r = Math.min(
-        radius * (form === 1 || form === 3 ? 1.23 : 1),
-        Math.max(0.32, (gap - 0.08) * 0.69),
-      )
+      const spread = radius * (form === 1 || form === 3 ? 1.23 : 1)
+      const r = tree.inferred ? spread : Math.min(spread, Math.max(0.32, (gap - 0.08) * 0.69))
       deciduous(set, tree, form, r, close)
       if (close) {
         count++

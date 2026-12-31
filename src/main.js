@@ -1,3 +1,4 @@
+import { routeCoverage, sceneSummary } from './route-scenery.js'
 import { openScan, scanRoute } from './scan-playback.js'
 import { videoClock, openCamera } from './camera-playback.js'
 import {
@@ -243,7 +244,19 @@ function draw() {
   const progress = trip?.track.point(trip.at),
     heading = trip?.track.bearing(trip.at)
   if (trip) drawAtlas($('#mini canvas'), { ...route, progress, heading })
-  else drawAtlas($('#atlas'), route)
+  else {
+    drawAtlas($('#atlas'), route)
+    if (!$('#routePaper').hidden) {
+      const mobile = innerWidth < 810
+      const label = (place) => (mobile || /^-?\d+\.\d+,/.test(place.name) ? null : place)
+      drawAtlas($('#routePaper'), {
+        coordinates: route.coordinates,
+        from: label(route.from),
+        to: label(route.to),
+        zoom: mobile ? 0.54 : 0.62,
+      })
+    }
+  }
   if ($('.bigMap')) drawAtlas($('.bigMap'), { ...route, zoom, center, progress, heading, ...pinState })
 }
 new ResizeObserver(draw).observe(document.body)
@@ -272,13 +285,16 @@ function edit() {
   routeId++
   dirty = true
   $('#sceneChoice').hidden = true
+  $('#coverage').hidden = true
+  coverage = null
+  usePhotos = false
   $('#overview').disabled = true
   $('#stats').style.opacity = '.4'
   $('#snapNote').hidden = true
   action('Find route')
   problem()
 }
-async function plan(from = getField(fields[0]), to = getField(fields[1]), clip = null) {
+async function plan(from = getField(fields[0]), to = getField(fields[1]), clip = null, preferredView) {
   closeSearch()
   setField(fields[0], from)
   setField(fields[1], to)
@@ -313,8 +329,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     setField(fields[1], route.to)
     active = presets.findIndex((p) => p.id === (route.preset ?? route.episode))
     const scene = presets[active]
-    const background =
-      scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
+    const background = scene?.picture
     const { nativeMetal } = await config
     if (id !== routeId) return
     const select = $('#scenery')
@@ -331,7 +346,9 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
       const option = select.querySelector('[value="' + mode + '"]')
       option.hidden = option.disabled = !available
     }
-    const view = linkedDrive === (clip?.id ?? route.preset ?? route.episode) ? query.get('view') : null
+    const view =
+      preferredView ??
+      (linkedDrive === (clip?.id ?? route.preset ?? route.episode) ? query.get('view') : null)
     select.value =
       view === '3d'
         ? 'simulation'
@@ -346,17 +363,32 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
                 : 'capture'
     select.options[0].textContent =
       route.camera?.kind === 'rendered' ? 'Rendered film' : 'Recorded drive'
-    $('#landscape').style.backgroundImage =
-      'url("' +
-      (clip?.scan
-        ? clip.neural.root + '/' + clip.scan.slug + '/poster.jpg'
-        : route.camera?.poster || '/' + background + '.webp') +
-      '")'
+    const paper = !background && !route.camera?.poster
+    $('#routePaper').hidden = !paper
+    $('#landscape').classList.toggle('mapped', paper)
+    $('#landscape').style.backgroundImage = paper
+      ? 'none'
+      : 'url("' +
+        (clip?.scan
+          ? clip.neural.root + '/' + clip.scan.slug + '/poster.jpg'
+          : route.camera?.poster || '/' + background + '.webp') +
+        '")'
     $('#landscape').classList.toggle(
       'nativeSF',
       canLaunch && route.preset === 'sf-oakland' && !route.reverse,
     )
-    $('#sceneName').textContent = route.camera?.title || scene?.location || 'Custom drive'
+    const title = route.camera?.title || scene?.location || mainRoad(route)
+    $('#sceneName').textContent = title
+    $('#sceneName').title = title
+    if (!clip && !route.preset && !route.episode) {
+      catalog
+        .then(() => {
+          if (id !== routeId) return
+          coverage = routeCoverage(route, cities)
+          showCoverage()
+        })
+        .catch(() => {})
+    }
     updateSceneLabel()
     $('#coords').textContent = coords(
       scene?.id === 'seattle-rainier'
@@ -378,7 +410,94 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     action('Find route')
   }
 }
+let coverage,
+  usePhotos = false
+function showCoverage() {
+  const mode = $('#scenery').value
+  $('#coverage').hidden = !coverage || !['simulation', 'metal'].includes(mode)
+  if ($('#coverage').hidden) return
+  const bar = $('#coverageBar')
+  bar.replaceChildren()
+  for (const row of coverage.segments) {
+    const rail = el('i', '')
+    rail.style.flex = row.length
+    rail.className = row.city ? 'cityMap' : ''
+    bar.append(rail)
+  }
+  $('#coverageLabel').textContent =
+    (coverage.city === 0
+      ? 'Scenery · regional map'
+      : coverage.city === 100
+        ? 'Scenery · city map'
+        : coverage.city + '% city mapping · ' + (100 - coverage.city) + '% regional') +
+    (usePhotos && mode === 'simulation' ? ' · Photos on' : '')
+}
+$('#coverage').onclick = async () => {
+  const { scenery = {} } = await config
+  if (!coverage) return
+  popup('Scenery along the route')
+  const chart = $('#coverageBar').cloneNode(true)
+  chart.id = 'coverageChart'
+  content.append(chart)
+  const legend = el('div', '')
+  legend.className = 'coverageLegend'
+  legend.append(
+    el('span', coverage.city + '% city map'),
+    el('span', 100 - coverage.city + '% regional map'),
+  )
+  content.append(legend)
+  if (coverage.names.length)
+    content.append(
+      el(
+        'p',
+        'OpenCities covers ' +
+          coverage.names.slice(0, 6).join(', ') +
+          (coverage.names.length > 6 ? ' and other towns.' : '.'),
+      ),
+    )
+  content.append(
+    el(
+      'p',
+      'The strip follows your route from left to right. It estimates city map coverage. Street-level detail varies with local records and network availability.',
+    ),
+  )
+  if (scenery.overture)
+    content.append(
+      el(
+        'p',
+        'Byway checks Overture for building details and businesses near the road. Shop names come from map listings. Most storefronts are reconstructed.',
+      ),
+    )
+  if (scenery.canopy)
+    content.append(
+      el(
+        'p',
+        'Where tree inventories are missing, Byway estimates tree locations and heights from WRI and Meta canopy maps.',
+      ),
+    )
+  if (scenery.cyclomedia && $('#scenery').value === 'simulation') {
+    const photo = el('label', '')
+    photo.className = 'row'
+    const toggle = el('input', '')
+    toggle.type = 'checkbox'
+    toggle.checked = usePhotos
+    toggle.onchange = () => {
+      usePhotos = toggle.checked
+      showCoverage()
+    }
+    photo.append(document.createTextNode('Cyclomedia street photography'), toggle)
+    content.append(
+      photo,
+      el(
+        'p',
+        'Uses licensed requests for this drive. Coverage varies. Recording is disabled while this option is on.',
+      ),
+    )
+  }
+  content.append(btn('Back to drive', () => modal.close(), 'go'))
+}
 function updateSceneLabel() {
+  showCoverage()
   const label = {
     metal: 'Godot · Metal',
     scan: '3D Gaussians',
@@ -873,6 +992,8 @@ $('#credit').onclick = () => {
   <p><a href="/signs/cities/sources.html">Sign records</a> from Seattle DOT, SFMTA, SF Public Works and OpenStreetMap. Street and highway panels are reconstructions. Signal timing and pole geometry are simulated. <a href="https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm">US sign design reference</a>.</p>
   <p><a href="/landmarks/credits.html">San Francisco landmarks</a> include the St. Francis Hotel on Powell Street and the Dewey Monument at Union Square. <a href="/tracks/sources.html">Street railways</a> follow mapped track geometry.</p>
   <p><a href="/storefronts/credits.html">Restaurant photography</a> and <a href="/brands/index.json">brand records</a> are matched by exact map IDs. The views can show historic signs. Other shopfronts are interpretations.</p>
+  <p>© OpenStreetMap contributors, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>. Buildings under ODbL 1.0. Places include CDLA Permissive 2.0, CC0 and Apache 2.0 data. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Available under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. Foursquare data was transformed to the Overture schema.</p>
+  <p><a href="https://registry.opendata.aws/dataforgood-fb-forests/">High Resolution Canopy Height Maps</a> by Meta and WRI, 2024, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source imagery for CHM © 2016 Maxar. Byway estimates tree placement and height. Licensed street imagery, when enabled, © Cyclomedia.</p>
   <p><a href="/businesses/sources.html">Business and address records</a> are matched to footprints. Graphics, exact entrances, traffic and signal phases are simulated. The planner uses scenic illustrations.</p>
   <p><a href="/furniture/sources.html">Street furniture and postboxes</a> use OpenStreetMap coordinates. The models approximate their appearance.</p>
   <p>Terrain from OpenCities, USGS 3DEP and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>. Roads follow OSRM paths. Deck elevations, lanes and road widths without measured data are approximate. <a href="/bridge/sources.json">Bay Bridge sources</a>.</p>
@@ -1044,6 +1165,9 @@ const query = new URLSearchParams(location.search)
 const linkedDrive = query.get('drive')
 Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   if (routeId || dirty || trip) return
+  const pins = [query.get('from'), query.get('to')]
+  if (!linkedDrive && pins.every((p) => p && /^-?\d{1,2}(?:\.\d+)?,\s*-?\d{1,3}(?:\.\d+)?$/.test(p)))
+    return plan(...pins, null, query.get('view'))
   const index = presets.findIndex((p) => p.id === linkedDrive)
   if (index !== -1) return choose(index)
   const selected = linkedDrive
@@ -1325,7 +1449,16 @@ $('#nearby').onclick = () => {
       content.append(figure)
       sourceLink(place.photo ? 'Photo source' : 'Mark source', item.url)
       sourceLink('License', item.licenseUrl)
-    } else if (place.name) content.append(el('small', 'Reconstructed storefront · '))
+    } else if (place.facade)
+      content.append(
+        el(
+          'small',
+          'Street photograph © Cyclomedia · ' +
+            place.facade.date.slice(0, 10) +
+            ' · Tenant shown by map listing. ',
+        ),
+      )
+    else if (place.name) content.append(el('small', 'Reconstructed storefront · '))
     if ((place.photo || place.logo) && place.viewable) {
       const look = btn(
         'View storefront in 3D',
@@ -1342,7 +1475,15 @@ $('#nearby').onclick = () => {
       content.append(look)
     }
     if (place.hours) content.append(el('p', 'Listed hours · ' + place.hours))
-    if (place.sourceDate) content.append(el('small', 'Map record · ' + place.sourceDate + ' '))
+    if (place.sourceDate)
+      content.append(
+        el(
+          'small',
+          (place.id?.startsWith('overture:') ? 'Map release · ' : 'Map record · ') +
+            place.sourceDate +
+            ' ',
+        ),
+      )
     sourceLink(place.source || 'OpenStreetMap', place.url)
     if (place.photoUrl) sourceLink('Photo linked by OpenStreetMap', place.photoUrl)
     if (place.location)
@@ -1406,6 +1547,8 @@ $('#elevation').onclick = () => {
         : 'Elevation measurements unavailable for this stretch.',
     ),
   )
+  const detail = sceneSummary(trip.world.scenery)
+  if (detail) content.append(el('h3', 'Nearby map data'), el('p', detail))
   const source = p.row
   content.append(
     el(
@@ -1524,6 +1667,20 @@ function hud() {
   }
   const p = trip.world.driver
   $('#clock span').textContent = formatClock(trip.hour)
+  if (trip.world.licensed)
+    $('#source').textContent =
+      (trip.world.scenery?.city ? '· OpenCities ' : '') +
+      (trip.world.scenery?.facades ? '· © Cyclomedia' : '· No licensed photos here')
+  else if (trip.world.scenery) {
+    const data = trip.world.scenery
+    const names = [
+      data.city ? 'OpenCities' : 'OpenStreetMap',
+      data.release ? 'Overture Maps' : '',
+      data.trees ? 'WRI & Meta' : '',
+      data.partial ? 'Partial scenery' : '',
+    ].filter(Boolean)
+    $('#source').textContent = '· ' + names.join(' · ')
+  }
   const dark = trip.hour < 6 || trip.hour >= 18
   if ($('#clock').dataset.dark !== String(dark)) {
     $('#clock').dataset.dark = dark
@@ -1717,6 +1874,8 @@ async function launchMetal(drive) {
   bar.setAttribute('aria-label', 'Route progress')
   bar.max = drive.distance
   const road = el('p', drive.from.name + ' → ' + drive.to.name)
+  const sceneryNote = el('small', '')
+  sceneryNote.hidden = true
   const help = el('p', 'A separate window will open on your Mac. Keep this tab open for audio.')
   const story = el('p', '')
   const transcript = el('p', '')
@@ -1736,7 +1895,7 @@ async function launchMetal(drive) {
     btn('Tell me more', () => radio.skip(true)),
     btn('Next story', () => radio.skip()),
   )
-  content.append(state, bar, road, help, story, transcript, sources, controls, exit)
+  content.append(state, bar, road, sceneryNote, help, story, transcript, sources, controls, exit)
   if (crewMode() && topic !== 'off') {
     radio = new CrewPlayer({
       audio,
@@ -1847,6 +2006,8 @@ async function launchMetal(drive) {
               views: status.askedSight ? [status.askedSight] : [],
             })
         }
+        sceneryNote.textContent = sceneSummary(status.scenery)
+        sceneryNote.hidden = !sceneryNote.textContent
         const waiting = status.state === 'buffering'
         state.textContent = waiting
           ? 'Loading the next stretch…'
@@ -1959,6 +2120,7 @@ async function start() {
         track,
         (text) => ($('#source').textContent = '· ' + text),
         prefs.stage ?? 6,
+        route.preset || route.episode ? null : { prefetch: true, photos: usePhotos },
       )
       // Fetch the way data concurrently with the map so lane counts and the
       // driving side are available before placing the driver in the first lane.
@@ -1994,6 +2156,9 @@ async function start() {
     $('#clock').hidden = !!useFilm
     $('#streetLens').hidden = false
     $('#nearby').hidden = true
+    $('#record').disabled = !!world.licensed
+    $('#record').title = world.licensed ? 'Recording unavailable with licensed imagery' : 'Record drive'
+    $('#record').setAttribute('aria-label', $('#record').title)
     if (!$('#source').textContent) $('#source').textContent = '· Scenic simulation'
     $('#rate').textContent = '1×'
     document.body.classList.add('moving')
@@ -2042,6 +2207,8 @@ function end() {
   trip.questions?.dispose()
   trip.world.dispose()
   trip = null
+  usePhotos = false
+  showCoverage()
   guideId++
   crew?.stop()
   crew = undefined
@@ -2190,6 +2357,7 @@ async function saveRecording() {
   }
 }
 $('#record').onclick = async () => {
+  if (!trip || trip.world.licensed) return
   if (recording) return saveRecording()
   const b = $('#record')
   try {

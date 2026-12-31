@@ -275,6 +275,7 @@ export async function loadNeighborhood(lat, lon) {
               id: 'tile-' + key,
               outline,
               base,
+              estimatedHeight: !Number.isFinite(p.render_height),
               height: Math.max(1, (+p.render_height || 6) - base),
             })
           } else if (name === 'water') {

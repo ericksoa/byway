@@ -1,3 +1,4 @@
+import { applyChanges } from './district-changes.js'
 import { bakeDistrict } from './district-mesh.js'
 import { projection, heightSampler } from './geography.js'
 import { terrain } from './cities.js'
@@ -12,6 +13,10 @@ self.onmessage = ({ data: job }) => {
     city.ground = dem ? (x, z) => dem(...city.unproject(x, z)) : terrain(city.hills)
     if (records) Object.assign(records, { materials, additionalBuildings })
     data = job.source
+  }
+  if (job.patch) {
+    applyChanges(data.city, data.records, job.patch)
+    data.skip = job.skip
   }
   if (!job.view) return
   const result = bakeDistrict(data, job.view)

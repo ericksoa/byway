@@ -170,7 +170,12 @@ export function sightTargets({ scene, landmarksGroup, urban, road, brick, fronta
     )
   }
   for (const r of frontages) {
-    if (r.sign && r.name && /^[nwr]\d+$/.test(r.id) && !(hotel && r.id === 'w332378158'))
+    if (
+      r.sign &&
+      r.name &&
+      /^(?:[nwr]\d+|overture:[a-f0-9-]{36})$/.test(r.id) &&
+      !(hotel && r.id === 'w332378158')
+    )
       targets.push(shopTarget(r))
   }
   return targets

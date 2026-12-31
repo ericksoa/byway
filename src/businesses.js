@@ -15,6 +15,33 @@ const norm = (value) =>
   (value || '').normalize('NFKC').toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim()
 const street = (address) => norm(address).replace(/^(?:\d+[a-z]?(?:\s*[-/]\s*\d+[a-z]?)?\s+)+/, '')
 const cell = (v) => Math.floor(v / 40)
+export function streetAddress(text) {
+  return norm(text)
+    .replace(
+      /\b(street|avenue|road|boulevard|drive|lane|place)\b/g,
+      (s) =>
+        ({
+          street: 'st',
+          avenue: 'ave',
+          road: 'rd',
+          boulevard: 'blvd',
+          drive: 'dr',
+          lane: 'ln',
+          place: 'pl',
+        })[s],
+    )
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+export function sameTenant(a, b) {
+  if (!a.name || !b.name || Math.hypot(a.x - b.x, a.z - b.z) > 50) return false
+  if (a.address && b.address) return streetAddress(a.address) === streetAddress(b.address)
+  const key = (name) =>
+    norm(name)
+      .replace(/^the /, '')
+      .replace(/['’]s$/, '')
+      .replace(/[^\p{L}\p{N}]/gu, '')
+  return !!key(a.name) && key(a.name) === key(b.name)
+}
 function index() {
   const grid = new Map()
   function add(x, z, item) {
@@ -74,7 +101,7 @@ function buildingLocator(buildings) {
       ids.get(b.id).push(b)
     }
   }
-  return ({ buildingId, x, z }) => {
+  return ({ buildingId, x, z, id }) => {
     const exact = ids.get(buildingId)
     const pool = exact || blocks.near(x, z)
     if (exact?.length === 1) return { building: exact[0], match: 'osm-id' }
@@ -83,6 +110,8 @@ function buildingLocator(buildings) {
       const hit = distanceTo(b, x, z)
       if (hit.inside || hit.distance <= 1.7) candidates.push(hit)
     }
+    // A quantized global point on a party wall does not identify either tenant.
+    if (id?.startsWith('overture:') && candidates.some((c) => c.distance < 0.55)) return null
     const inside = candidates.filter((c) => c.inside)
     if (inside.length === 1) return { building: inside[0].building, match: exact ? 'osm-id' : 'inside' }
     if (!inside.length && candidates.length === 1)
@@ -94,14 +123,14 @@ function buildingLocator(buildings) {
 }
 function roadLocator(roads) {
   const grid = index()
-  for (const { line, width } of roads) {
+  for (const { line, width, name } of roads) {
     if (!line || width < 2) continue
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
         [u, v] = line[i]
       const length = Math.hypot(x - u, z - v)
       if (length < 1 || !Number.isFinite(length) || length > 25000) continue
-      const segment = { a: line[i - 1], b: line[i], ux: (u - x) / length, uz: (v - z) / length }
+      const segment = { name, a: line[i - 1], b: line[i], ux: (u - x) / length, uz: (v - z) / length }
       const n = Math.ceil(length / 30)
       for (let k = 0; k <= n; k++)
         grid.add(cell(x + ((u - x) * k) / n), cell(z + ((v - z) * k) / n), segment)
@@ -118,7 +147,9 @@ function frontage(building, poi, roads, axes) {
     }, 0),
   )
   let best
-  const named = axes.get(street(poi.address)) || []
+  const addressStreet = street(poi.address)
+  const lookFor = poi.id?.startsWith('overture:') ? streetAddress(addressStreet) : ''
+  const named = axes.get(addressStreet) || []
   for (let i = 0; i < outline.length; i++) {
     const [x, z] = outline[i],
       [u, v] = outline[(i + 1) % outline.length]
@@ -139,7 +170,9 @@ function frontage(building, poi, roads, axes) {
       sameStreet = false
     for (const r of roads(fx, fz)) {
       const [a, b] = project(fx, fz, r.a, r.b)
-      distance = Math.min(distance, roadDistance(a, b, r.ux, r.uz))
+      const delta = roadDistance(a, b, r.ux, r.uz)
+      if (delta <= 34 && lookFor && r.name && streetAddress(r.name) === lookFor) sameStreet = true
+      distance = Math.min(distance, delta)
     }
     for (const { x: a, z: b, ux, uz } of named) {
       const along = (fx - a) * ux + (fz - b) * uz

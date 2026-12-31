@@ -1735,3 +1735,89 @@ dialog.lighting::backdrop {
     background: #22302e;
   }
 }
+#coverage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 10px 0 16px;
+  align-items: center;
+}
+#coverage:hover {
+  color: var(--cream);
+}
+#coverage svg {
+  width: 15px;
+  height: 15px;
+}
+#coverageBar,
+#coverageChart {
+  display: flex;
+  grid-column: 1/-1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+#coverageChart {
+  height: 10px;
+  margin: 18px 0 9px;
+}
+#coverageBar i,
+#coverageChart i {
+  background: var(--amber);
+}
+#coverageBar .cityMap,
+#coverageChart .cityMap {
+  background: #86ccaf;
+}
+.coverageLegend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--amber);
+}
+.coverageLegend span:first-child {
+  color: #86ccaf;
+}
+/* Use the selected road as the cover when a custom trip has no camera poster. */
+#landscape.mapped {
+  background-color: #18342f;
+  overflow: hidden;
+}
+#routePaper {
+  width: 121%;
+  height: 100%;
+  filter: invert(1) hue-rotate(204deg) saturate(0.65) brightness(1.75);
+  opacity: 0.86;
+}
+#landscape.mapped::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, #142320c9, transparent 56%),
+    linear-gradient(0deg, #091616f2, transparent 40%, transparent 84%, #071815bb);
+}
+#sceneName {
+  max-width: 38vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 810px) {
+  #routePaper {
+    width: 100%;
+    height: 64%;
+  }
+  #sceneName {
+    max-width: 62vw;
+  }
+}
+@media (max-width: 810px) {
+  #landscape.mapped::after {
+    background: linear-gradient(0deg, #0a1717 33%, #0c191ae0 49%, transparent 74%, #091817b0);
+  }
+}

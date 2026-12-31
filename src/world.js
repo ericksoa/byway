@@ -4,6 +4,8 @@ import { horizon } from './horizon.js'
 import { wheelSpray } from './wheel-spray.js'
 import { vanLivery } from './livery.js'
 import { touringCar } from './touring-car.js'
+import { mergeDetail, sceneWindows } from './scene-detail.js'
+import { facadeSession } from './photographed-walls.js'
 import { restaurantRecords } from './restaurant-records.js'
 import { reflectionProbe } from './reflection-probe.js'
 import { applyIdentities } from './storefronts.js'
@@ -108,7 +110,7 @@ function chaseView(camera, profile, p, d, orbit) {
   camera.rotation.set(tilt + 0.128, -heading - 0.084 * steer, 0.018 * steer, 'YXZ')
 }
 
-export function makeWorld(host, route, track, status, stage = 5) {
+export function makeWorld(host, route, track, status, stage = 5, scenery = null) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
@@ -341,6 +343,73 @@ export function makeWorld(host, route, track, status, stage = 5) {
     .catch(() => ({}))
   const originFor = (lon, lat) => lat >= 37.75 && lat <= 37.86 && lon >= -122.43 && lon <= -122.285
 
+  // Work in route-distance windows even inside a multi-kilometre city.
+  // Keep the base map immutable so seeks and revisits always get clean data.
+  const windows = scenery && sceneWindows(track)
+  const photograph = scenery?.photos && facadeSession(windows.signal)
+  let layer, report, refreshRequest
+  async function detailFor(base, windowTask, current = () => true) {
+    if (!windows) return
+    const window = await windowTask
+    if (!alive || !current()) return
+    try {
+      const data = mergeDetail(base.map, base.shops, window, route, track)
+      if (photograph) {
+        if (data.records === base.shops) {
+          data.records = new Map(base.shops)
+          data.records.materials = new Map(base.shops?.materials)
+          data.records.additionalBuildings = base.shops?.additionalBuildings
+        }
+        data.report.facades = await photograph(base.map, data.records, track, window.at, current)
+      }
+      return { ...data, window }
+    } catch {
+      return {
+        window,
+        records: base.shops,
+        report: { partial: true, buildings: 0, details: 0, shops: 0, trees: 0, facades: 0 },
+      }
+    }
+  }
+  function applyLayer(next, base, data) {
+    if (!data) return
+    const { window } = data
+    data.report.city = !next.tiled
+    next.sources = [...(base.map.sources || []), ...window.sources]
+    if (!base.map.trees.length)
+      next.trees = window.trees.map(([lon, lat, height]) => {
+        const [x, z] = next.project(lat, lon)
+        return { x, z, height, shape: 1, inferred: true }
+      })
+    else data.report.trees = 0
+  }
+  function refreshDetail(d) {
+    if (!windows || !layer || !city) return
+    const active = layer,
+      map = city
+    const trees = !active.map.trees.length
+    const task = windows.load(d, trees)
+    if (task === active.task) {
+      refreshRequest = null
+      return
+    }
+    if (task === refreshRequest) return
+    refreshRequest = task
+    const seek = Math.abs(d - lastBuild) > 245
+    detailFor(active, task, () => layer === active && refreshRequest === task).then((data) => {
+      if (!alive || !data || layer !== active || city !== map || task !== refreshRequest) return
+      active.task = task
+      applyLayer(map, active, data)
+      localRecords = data.records
+      report = data.report
+      records = restaurantRecords(map, localRecords, restaurants, ...assets)
+      districts.invalidate()
+      creditFor = null
+      // The following district uses the new records. Force a rebuild after
+      // a long seek even if the car is now paused.
+      if (seek) dirty = true
+    })
+  }
   const unavailable = new Set()
   function checkCity(d) {
     const [lon, lat] = track.point(d),
@@ -360,6 +429,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       }
       if (info && unavailable.has(info.id)) info = null
       if (info && city?.id === info.id) {
+        refreshDetail(d)
         requested = info.id
         if (city?.id === info.id && city.aerial?.dynamic) {
           const [x, z] = city.project(lat, lon)
@@ -368,19 +438,23 @@ export function makeWorld(host, route, track, status, stage = 5) {
         return
       }
       if (!info && city?.tiled && Math.hypot(...city.project(lat, lon)) < 420) {
+        refreshDetail(d)
         requested = city.id
         status('OpenStreetMap · ' + (city.elevated ? 'Terrain Tiles' : 'Elevation unavailable'))
         return
       }
+      refreshRequest = null
       const key = info?.id || 'tile-' + Math.floor(lon * 230) + '-' + Math.floor(lat * 265)
       if (requested === key) return
       requested = key
       if (city && Math.hypot(...city.project(lat, lon)) > (city.reach || 1200) + 250) install(null)
       status(info ? info.name + ' · Loading map' : 'Loading mapped surroundings')
       try {
+        let task = windows?.load(d, !info?.trees)
         let next = info ? await loadCity(lat, lon).catch(() => null) : null
         if (!next) {
           if (info) unavailable.add(info.id)
+          if (info?.trees) task = windows?.load(d, true)
           next = await loadNeighborhood(lat, lon)
         }
         if (!alive || requested !== key) return
@@ -403,8 +477,16 @@ export function makeWorld(host, route, track, status, stage = 5) {
         assets = await retailerPhotos
         if (!alive || requested !== key) return
         applyIdentities(shops, ...assets)
+        const base = windows ? { map: next, shops, task } : null
+        const extra = windows && (await detailFor(base, task, () => requested === key))
+        if (!alive || requested !== key) return
+        if (extra) {
+          next = { ...next }
+          applyLayer(next, base, extra)
+        }
         const corridor = restaurants
-        const enriched = restaurantRecords(next, shops, corridor, ...assets)
+        const detailRecords = extra?.records ?? shops
+        const enriched = restaurantRecords(next, detailRecords, corridor, ...assets)
         const img = images[next.id]
         // Keep the previous scenery live while preparing the next patch and
         // its cutouts in the new projection. Never accept stale preloads.
@@ -448,9 +530,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
           } else following.dispose()
         }
         const signReady = install(next, prepared, lat, lon)
-        localRecords = shops
+        layer = base
+        report = extra?.report
+        localRecords = detailRecords
         records =
-          restaurants === corridor ? enriched : restaurantRecords(next, shops, restaurants, ...assets)
+          restaurants === corridor
+            ? enriched
+            : restaurantRecords(next, detailRecords, restaurants, ...assets)
         furniture = items
         requested = next.id
         await signReady
@@ -531,6 +617,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       districts.reset()
       stagedAt = undefined
     }
+    layer = report = refreshRequest = null
     localRecords = records = null
     furniture = []
     anchor = null
@@ -666,6 +753,10 @@ export function makeWorld(host, route, track, status, stage = 5) {
 
       const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
       if (names.length) lines.push(names.join(' · '))
+      if (report?.release)
+        lines.push('Overture Maps ' + report.release + ' · ODbL 1.0 · Places credits in Map data')
+      if (report?.trees)
+        lines.push('High Resolution Canopy Height Maps · WRI and Meta 2024 · adapted · CC BY 4.0')
       if (city?.id === 'us/san-francisco')
         lines.push(
           'Westin St. Francis · Dietmar Rabich, Evan0512 · adapted · CC BY-SA 4.0 · /landmarks/credits.html',
@@ -709,6 +800,8 @@ export function makeWorld(host, route, track, status, stage = 5) {
   function render(d, mode = 0) {
     if (!alive) return
     frameSights = null
+    if (windows && scenery.prefetch && layer && d + 155 < track.distance)
+      windows.load(d + 155, !layer.map.trees.length)
     const [lon, lat] = track.point(d)
     if (Math.abs(lastCity - d) > 155 || (d === 0 && lastCity !== 0)) {
       checkCity(d)
@@ -896,6 +989,12 @@ export function makeWorld(host, route, track, status, stage = 5) {
         },
       }
     },
+    get scenery() {
+      return report
+    },
+    get licensed() {
+      return !!photograph
+    },
     async prepare(at = 0, requireMap = false) {
       lastCity = at
       const loading = checkCity(at)
@@ -903,7 +1002,11 @@ export function makeWorld(host, route, track, status, stage = 5) {
         await loading
         if (!city?.elevated || !city.aerial)
           throw Error('Map or aerial imagery unavailable at benchmark position')
-      } else await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, 14500))])
+      } else
+        await Promise.race([
+          loading,
+          new Promise((resolve) => setTimeout(resolve, windows ? 23500 : 14500)),
+        ])
       if (alive) await Promise.all([vegetation.prepare(scene, camera), touring?.load])
     },
     signs,
@@ -971,6 +1074,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
         overlay.children[0].material.dispose()
       }
       alive = false
+      windows?.dispose()
       removeFurniture()
       staging?.dispose()
       districts.dispose()

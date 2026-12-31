@@ -1,4 +1,5 @@
 import goldenInventory from '../data/episodes/future/inventory.json' with { type: 'json' }
+import { createScenery } from './scenery.mjs'
 import { createConversation } from './ask.mjs'
 import { listeningAvailable, transcribeRequest } from './listen.mjs'
 import { createDirector } from './director.mjs'
@@ -16,6 +17,7 @@ import { getStories } from './stories.mjs'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
 const native = nativeSession()
+const scenery = createScenery()
 const port = Number(process.env.PORT || 5173)
 const dev = !process.argv.includes('--production')
 const { ELEVENLABS_API_KEY: apiKey, ELEVENLABS_VOICE_ID: voice } = process.env
@@ -72,12 +74,14 @@ const server = http.createServer(async (req, res) => {
         .pipe(res)
     }
     if (!req.url.startsWith('/api/')) return middleware(req, res)
+    if (req.url === '/api/scenery' || req.url === '/api/scenery/facade') return scenery.handle(req, res)
     if (await serveCamera(req, res)) return
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     const ok = (body) => res.end(JSON.stringify(body))
     if (req.url === '/api/config')
       return ok({
+        scenery: scenery.options,
         listening: listeningAvailable(),
         castLive: ensemble.live,
         elevenLabs: narration.enabled,

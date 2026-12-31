@@ -143,7 +143,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         const grounds = b.outline.map(([a, c]) => city.ground(a, c))
         const base = grounds.reduce((a, c) => a + c, 0) / grounds.length
         const bottom = b.base > 0 ? base + b.base : Math.min(...grounds) - 1.3
-        const fullTop = Math.max(base + b.base + b.height, Math.max(...grounds) + 1)
+        const fullTop = Math.max(base + b.base + (meta?.height ?? b.height), Math.max(...grounds) + 1)
         const { eave: top, removed } = buildingTop({
           design,
           intact: b.outline === original.outline,
@@ -189,6 +189,35 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             dz = a[1] - z
           const alongWall = clamp((-dx * (e[0] - a[0]) - dz * (e[1] - a[1])) / (width * width), 0, 1)
           const wallDistance = Math.hypot(dx + (e[0] - a[0]) * alongWall, dz + (e[1] - a[1]) * alongWall)
+          const facade = meta?.photos?.[i]
+          if (
+            facade &&
+            detailed &&
+            !hotel &&
+            b.outline === original.outline &&
+            top > Math.max(y1, y2) + 1
+          ) {
+            // RenderSurface is orthorectified and ordered as seen from the street.
+            // Never stretch the recording onto a trimmed or re-indexed wall.
+            const left = winding > 0 ? 1 : 0,
+              right = 1 - left
+            const foot = Math.min(y1, y2) - 0.15
+            realSurface(facade).quad(
+              pt(left, foot, 0.05),
+              pt(right, foot, 0.05),
+              pt(right, top, 0.05),
+              pt(left, top, 0.05),
+            )
+            for (const r of recordsOnEdge)
+              found.push({
+                ...r,
+                facade,
+                nx,
+                nz,
+                location: city.unproject(r.frontX, r.frontZ).reverse(),
+              })
+            continue
+          }
           if (hotel && detailed && i >= 5 && i <= 14) {
             hotelFacade({ i, pt, width, lobby, top, realSurface, edges, shell })
           } else if (

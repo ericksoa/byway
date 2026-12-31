@@ -1,6 +1,7 @@
 // Treat a projected label as a hint, never as a script or a URL. Resolve
 // objects against the actual catalog by key and geography before speaking.
 import { verifyBusiness } from './verify-business.mjs'
+import { overtureWindow } from './overture.mjs'
 import { readFile } from 'node:fs/promises'
 import { gunzip } from 'node:zlib'
 import { promisify } from 'node:util'
@@ -18,6 +19,8 @@ export const validPoint = (p) =>
 export function metres(a, b) {
   return Math.hypot(...projection(a[1], a[0]).project(b[1], b[0]))
 }
+const food = /^(restaurant|cafe|bakery|fast_food|deli|ice_cream|coffee|food_court|pastry)$/
+const gers = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 const areas = atlas.places.filter((c) => c.local)
 const nearbyAreas = (p) =>
   areas.filter((a) => metres(p, [a.center[1], a.center[0]]) < a.reach * 1.5 + 900)
@@ -53,10 +56,7 @@ async function index(city) {
         sources: [osm(row.id)],
       }
       map.set(row.id, record)
-      if (
-        /^(restaurant|cafe|bakery|fast_food|deli|ice_cream|coffee|food_court|pastry)$/.test(row.category)
-      )
-        eateries.push(record)
+      if (food.test(row.category)) eateries.push(record)
     }
   }
   for (const m of geometry.models || []) {
@@ -98,10 +98,52 @@ export function featured(key, point) {
           : 'landmark',
   }
 }
-export async function resolveTarget(hint, point, signal) {
+// The server's map reader filters conflicting tenants and unconfirmed
+// addresses. Reuse that cache, but always recheck the camera's geography.
+async function mappedPlaces(point, radiusM, signal, map) {
+  if (process.env.BYWAY_OVERTURE === 'false') return []
+  signal?.throwIfAborted()
+  const deadline = AbortSignal.timeout(3200)
+  const guard = signal ? AbortSignal.any([signal, deadline]) : deadline
+  try {
+    const { places } = await map({ point, radiusM, signal: guard })
+    guard.throwIfAborted()
+    return places
+      .filter(
+        (r) =>
+          gers.test(r.id) &&
+          r.operatingStatus === 'open' &&
+          Number.isFinite(r.confidence) &&
+          r.confidence >= 0.8 &&
+          r.confidence <= 1 &&
+          validPoint(r.point) &&
+          metres(point, r.point) <= radiusM,
+      )
+      .map((r) => ({
+        key: 'overture:' + r.id,
+        title: r.name,
+        point: r.point,
+        address: r.address,
+        category: r.category,
+        confidence: r.confidence,
+        kind: 'business',
+        sources: [r.url],
+      }))
+  } catch {
+    signal?.throwIfAborted()
+    return []
+  }
+}
+
+export async function resolveTarget(hint, point, signal, map = overtureWindow) {
   const { key, point: where } = hint
+  if (!validPoint(where) || !validPoint(point) || typeof key !== 'string') return
+  if (key.startsWith('overture:')) {
+    if (!gers.test(key.slice(9)) || hint.kind !== 'business' || metres(point, where) > 130) return
+    const rows = await mappedPlaces(where, 80, signal, map)
+    return rows.find((r) => r.key === key && metres(point, r.point) <= 180)
+  }
   const fixed = featured(key, point)
-  if (!validPoint(where)) return
   if (fixed) {
     // Long structures use a mesh centroid which can be far from the
     // particular span or section of track currently in view.
@@ -135,10 +177,17 @@ export async function resolveTarget(hint, point, signal) {
     )
   }
 }
-export async function foodNear(point) {
-  const options = (await catalogs(point)).flatMap((c) => c.eateries)
-  return options
-    .map((r) => ({ ...r, distance: metres(point, r.point) }))
-    .filter((r) => r.distance <= 750)
-    .sort((a, b) => a.distance - b.distance)
+export async function foodNear(point, signal, map = overtureWindow) {
+  if (!validPoint(point)) return []
+  const nearest = (options) =>
+    options
+      .map((r) => ({ ...r, distance: metres(point, r.point) }))
+      .filter((r) => r.distance <= 750)
+      .sort((a, b) => a.distance - b.distance)
+  const local = nearest((await catalogs(point)).flatMap((c) => c.eateries))
+  if (local.length) return local
+  // Recommending a stop is a stronger claim than reading the mapped sign.
+  // Require a high-confidence listing, with no claim about today's hours.
+  const mapped = await mappedPlaces(point, 750, signal, map)
+  return nearest(mapped.filter((r) => r.confidence >= 0.95 && food.test(r.category)))
 }

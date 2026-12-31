@@ -304,189 +304,204 @@ export async function capture({
   supplemental,
   radius,
   token,
+  scenery = false,
 }) {
   const { makeWorld } = await import('./world.js')
   // The road/sign window extends at least 165m behind the current station.
   // Keep the complete clip in a single, stable projection for the native app.
   const station = (start + end) / 2
   const track = trackFor(route)
-  const world = makeWorld(document.querySelector('main'), route, track, console.log, 5)
-  await world.prepare(station)
-  world.events(signs)
-  world.signs.roadside(supplemental.rows)
-  if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
-  world.setTime(hour)
-  for (let i = 0; i < 18; i++) {
-    world.render(station, 0)
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-  }
-  const [lon, lat] = track.point(station)
-  if (lon >= 120 && lon <= 158 && lat >= 15 && lat <= 49) {
-    for (let i = 0; i < 110 && !world.surveyCredits?.length; i++)
-      await new Promise((resolve) => setTimeout(resolve, 200))
-  }
-  await document.fonts.ready
-  world.render(station, 0)
-  const view = world.nativeView()
-  const {
-    scene,
-    profile,
-    city,
-    traffic,
-    touring,
-    livery,
-    road,
-    urban,
-    backdropLand,
-    landmarksGroup,
-    ground,
-  } = view
-  scene.updateMatrixWorld(true)
-  const frames = sampleFrames(profile, track, start, end, speed, fps)
-  const box = new T.Box3()
-    .setFromPoints(frames.map((f) => new T.Vector3(...f.position)))
-    .expandByScalar(radius)
-  const post = async (file, body) => {
-    const r = await fetch(token + file, { method: 'POST', body })
-    if (!r.ok) throw Error('Write failed ' + file)
-  }
-  const meshes = [],
-    materials = [],
-    parts = [],
-    materialIds = new Map(),
-    keys = new Map()
-  let byteLength = 0
-  function store(data) {
-    if (!data) return null
-    const field = [byteLength, data.byteLength]
-    parts.push(data)
-    byteLength += data.byteLength
-    return field
-  }
-  for (const [k, m] of Object.entries(view.materials)) {
-    if (Array.isArray(m)) m.forEach((el, i) => keys.set(el, k + i))
-    else keys.set(m, k)
-  }
-  const texture = textureWriter(post)
-  async function material(m, name) {
-    if (!materialIds.has(m)) {
-      const data = {
-        name: keys.get(m) || m.name || name,
-        color: m.color?.toArray() || [1, 1, 1],
-        emissive: m.emissive?.toArray() || [0, 0, 0],
-        emissiveIntensity: m.emissiveIntensity ?? 0,
-        opacity: m.opacity,
-        roughness: m.roughness ?? 0.85,
-        metalness: m.metalness ?? 0,
-        alphaTest: m.alphaTest,
-        doubleSided: m.side === T.DoubleSide,
-        vertexColors: !!m.vertexColors,
-        transparent: m.transparent,
-        normalScale: m.normalScale?.toArray(),
-        aoMapIntensity: m.aoMapIntensity,
-      }
-      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
-        data[k] = await texture(m[k])
-      if (m.userData?.tower) {
-        data.towerStone = await texture(view.materials.walls[2].map)
-        data.towerGlass = await texture(view.materials.walls[0].map)
-      }
-      materialIds.set(m, materials.length)
-      materials.push(data)
-    }
-    return materialIds.get(m)
-  }
-  const layers = new Map([
-    [urban, 'urban'],
-    [road, 'road'],
-    [landmarksGroup, 'landmarks'],
-    [backdropLand, 'backdrop'],
-  ])
-  const omit = new Set([traffic.group, touring?.group, livery.group, ground])
-  // Keep the entire structure when the drive crosses it. Other routes
-  // use the same distance culling as buildings for distant infrastructure.
-  const onBridge = [start, station, end].some((d) => profile.sample(d).bay)
-  const todo = []
-  scene.traverseVisible((obj) => {
-    if (
-      !obj.isMesh ||
-      !obj.geometry.attributes.position ||
-      !obj.material.visible ||
-      obj.material.isShaderMaterial
-    )
-      return
-    let layer = 'other'
-    for (let p = obj; p; p = p.parent) {
-      if (omit.has(p) || p.name === 'Sidewalk pedestrians' || p.name === 'Sky') return
-      if (layers.has(p)) layer = layers.get(p)
-      if (p.name === 'MLIT PLATEAU') layer = 'plateau'
-      if (p.name === 'San Francisco–Oakland Bay Bridge') layer = 'bridge'
-      if (p.name === 'Mapped curb parking') layer = 'parking'
-    }
-    if (layer === 'other' && obj.material.map?.image instanceof HTMLCanvasElement) layer = 'signs'
-    todo.push({ obj, layer })
-  })
-  for (const { obj, layer } of todo) {
-    const g = obj.geometry,
-      m = obj.material
-    const unlimited =
-      (layer === 'bridge' && onBridge) ||
-      layer === 'landmarks' ||
-      layer === 'backdrop' ||
-      ['terrain', 'earth'].includes(obj.name)
-    const { instances, instanceColors } = nativeInstances(obj, unlimited ? null : box)
-    if (!instances.length) continue
-    const arrays = geometryArrays(g)
-    const spans = {}
-    for (const key of [...Object.keys(fields), 'index']) spans[key] = store(arrays[key])
-    const name = obj.name || keys.get(m) || (layer === 'plateau' ? obj.parent.name : layer)
-    meshes.push({
-      name,
-      layer,
-      source: obj.parent.userData.source,
-      material: await material(m, name),
-      ...spans,
-      instances: store(instances),
-      instanceColors: store(instanceColors),
-      castShadow: obj.castShadow,
-    })
-  }
-  console.log('Native mesh bytes', byteLength)
-  await post('scene.bin', new Blob(parts))
-  return {
-    schema: 'byway.native.v1',
-    sightTargets: view.sightTargets ?? [],
-    walkers: sidewalkPaths(view, world.signs, start, end),
-    mapRoads: (city?.roads || [])
-      .filter((r) =>
-        r.line.some(([x, z]) => Math.hypot(x - frames[0].position[0], z - frames[0].position[2]) < 825),
-      )
-      .map(({ line, width }) => ({ line, width })),
-    timeOffsetS: start / speed,
+  const world = makeWorld(
+    document.querySelector('main'),
     route,
-    city: city?.id,
-    coastal: !!(city?.ocean || city?.land?.length || onBridge),
-    center: city?.center || [lat, lon],
-    frames,
-    // Chase camera history stays in this section's own map projection.
-    approach: Array.from({ length: Math.min(28, Math.floor(start * 4)) + 1 }, (_, i) => {
-      const p = profile.pose(start - 0.25 * (Math.min(28, Math.floor(start * 4)) - i))
-      return [p.x, p.y + 1.64, p.z]
-    }),
-    startM: start,
-    endM: end,
-    hour,
-    fps,
-    fov: view.camera.fov,
-    materials,
-    meshes,
-    byteLength,
-    surveyCredits: world.surveyCredits,
-    sources: [
-      ...(route.attribution || []),
-      ...(city?.sources || []),
-      ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
-    ],
-    signs: signs.filter((s) => (s.until ?? s.at) >= start - 120 && s.at <= end + 350),
+    track,
+    console.log,
+    5,
+    scenery ? {} : null,
+  )
+  try {
+    await world.prepare(station)
+    world.events(signs)
+    world.signs.roadside(supplemental.rows)
+    if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
+    world.setTime(hour)
+    for (let i = 0; i < 18; i++) {
+      world.render(station, 0)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    const [lon, lat] = track.point(station)
+    if (lon >= 120 && lon <= 158 && lat >= 15 && lat <= 49) {
+      for (let i = 0; i < 110 && !world.surveyCredits?.length; i++)
+        await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    await document.fonts.ready
+    world.render(station, 0)
+    const view = world.nativeView()
+    const {
+      scene,
+      profile,
+      city,
+      traffic,
+      touring,
+      livery,
+      road,
+      urban,
+      backdropLand,
+      landmarksGroup,
+      ground,
+    } = view
+    scene.updateMatrixWorld(true)
+    const frames = sampleFrames(profile, track, start, end, speed, fps)
+    const box = new T.Box3()
+      .setFromPoints(frames.map((f) => new T.Vector3(...f.position)))
+      .expandByScalar(radius)
+    const post = async (file, body) => {
+      const r = await fetch(token + file, { method: 'POST', body })
+      if (!r.ok) throw Error('Write failed ' + file)
+    }
+    const meshes = [],
+      materials = [],
+      parts = [],
+      materialIds = new Map(),
+      keys = new Map()
+    let byteLength = 0
+    function store(data) {
+      if (!data) return null
+      const field = [byteLength, data.byteLength]
+      parts.push(data)
+      byteLength += data.byteLength
+      return field
+    }
+    for (const [k, m] of Object.entries(view.materials)) {
+      if (Array.isArray(m)) m.forEach((el, i) => keys.set(el, k + i))
+      else keys.set(m, k)
+    }
+    const texture = textureWriter(post)
+    async function material(m, name) {
+      if (!materialIds.has(m)) {
+        const data = {
+          name: keys.get(m) || m.name || name,
+          color: m.color?.toArray() || [1, 1, 1],
+          emissive: m.emissive?.toArray() || [0, 0, 0],
+          emissiveIntensity: m.emissiveIntensity ?? 0,
+          opacity: m.opacity,
+          roughness: m.roughness ?? 0.85,
+          metalness: m.metalness ?? 0,
+          alphaTest: m.alphaTest,
+          doubleSided: m.side === T.DoubleSide,
+          vertexColors: !!m.vertexColors,
+          transparent: m.transparent,
+          normalScale: m.normalScale?.toArray(),
+          aoMapIntensity: m.aoMapIntensity,
+        }
+        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
+          data[k] = await texture(m[k])
+        if (m.userData?.tower) {
+          data.towerStone = await texture(view.materials.walls[2].map)
+          data.towerGlass = await texture(view.materials.walls[0].map)
+        }
+        materialIds.set(m, materials.length)
+        materials.push(data)
+      }
+      return materialIds.get(m)
+    }
+    const layers = new Map([
+      [urban, 'urban'],
+      [road, 'road'],
+      [landmarksGroup, 'landmarks'],
+      [backdropLand, 'backdrop'],
+    ])
+    const omit = new Set([traffic.group, touring?.group, livery.group, ground])
+    // Keep the entire structure when the drive crosses it. Other routes
+    // use the same distance culling as buildings for distant infrastructure.
+    const onBridge = [start, station, end].some((d) => profile.sample(d).bay)
+    const todo = []
+    scene.traverseVisible((obj) => {
+      if (
+        !obj.isMesh ||
+        !obj.geometry.attributes.position ||
+        !obj.material.visible ||
+        obj.material.isShaderMaterial
+      )
+        return
+      let layer = 'other'
+      for (let p = obj; p; p = p.parent) {
+        if (omit.has(p) || p.name === 'Sidewalk pedestrians' || p.name === 'Sky') return
+        if (layers.has(p)) layer = layers.get(p)
+        if (p.name === 'MLIT PLATEAU') layer = 'plateau'
+        if (p.name === 'San Francisco–Oakland Bay Bridge') layer = 'bridge'
+        if (p.name === 'Mapped curb parking') layer = 'parking'
+      }
+      if (layer === 'other' && obj.material.map?.image instanceof HTMLCanvasElement) layer = 'signs'
+      todo.push({ obj, layer })
+    })
+    for (const { obj, layer } of todo) {
+      const g = obj.geometry,
+        m = obj.material
+      const unlimited =
+        (layer === 'bridge' && onBridge) ||
+        layer === 'landmarks' ||
+        layer === 'backdrop' ||
+        ['terrain', 'earth'].includes(obj.name)
+      const { instances, instanceColors } = nativeInstances(obj, unlimited ? null : box)
+      if (!instances.length) continue
+      const arrays = geometryArrays(g)
+      const spans = {}
+      for (const key of [...Object.keys(fields), 'index']) spans[key] = store(arrays[key])
+      const name = obj.name || keys.get(m) || (layer === 'plateau' ? obj.parent.name : layer)
+      meshes.push({
+        name,
+        layer,
+        source: obj.parent.userData.source,
+        material: await material(m, name),
+        ...spans,
+        instances: store(instances),
+        instanceColors: store(instanceColors),
+        castShadow: obj.castShadow,
+      })
+    }
+    console.log('Native mesh bytes', byteLength)
+    await post('scene.bin', new Blob(parts))
+    return {
+      schema: 'byway.native.v1',
+      scenery: world.scenery,
+      sightTargets: view.sightTargets ?? [],
+      walkers: sidewalkPaths(view, world.signs, start, end),
+      mapRoads: (city?.roads || [])
+        .filter((r) =>
+          r.line.some(
+            ([x, z]) => Math.hypot(x - frames[0].position[0], z - frames[0].position[2]) < 825,
+          ),
+        )
+        .map(({ line, width }) => ({ line, width })),
+      timeOffsetS: start / speed,
+      route,
+      city: city?.id,
+      coastal: !!(city?.ocean || city?.land?.length || onBridge),
+      center: city?.center || [lat, lon],
+      frames,
+      // Chase camera history stays in this section's own map projection.
+      approach: Array.from({ length: Math.min(28, Math.floor(start * 4)) + 1 }, (_, i) => {
+        const p = profile.pose(start - 0.25 * (Math.min(28, Math.floor(start * 4)) - i))
+        return [p.x, p.y + 1.64, p.z]
+      }),
+      startM: start,
+      endM: end,
+      hour,
+      fps,
+      fov: view.camera.fov,
+      materials,
+      meshes,
+      byteLength,
+      surveyCredits: world.surveyCredits,
+      sources: [
+        ...(route.attribution || []),
+        ...(city?.sources || []),
+        ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
+      ],
+      signs: signs.filter((s) => (s.until ?? s.at) >= start - 120 && s.at <= end + 350),
+    }
+  } finally {
+    world.dispose()
   }
 }

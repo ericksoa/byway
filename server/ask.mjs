@@ -241,7 +241,7 @@ export function createConversation({
         : 'nearby'
     const askFood = foods.test(q) && !direction && !/\b(this|that|these|those)\b/.test(q)
     if (askFood && !target && !explicit && !follow) {
-      const shop = (await foodNear(point)).find(
+      const shop = (await foodNear(point, signal)).find(
         (r) => !/\bcoffee\b/.test(q) || /cafe|coffee/.test(r.category),
       )
       if (shop) {
@@ -324,7 +324,9 @@ export function createConversation({
               detail +
               '.' +
               distance +
-              (kind ? ' The map lists it as a ' + kind + '.' : ''),
+              (kind
+                ? ' The map lists it as ' + (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + kind + '.'
+                : ''),
           ),
           [],
           scope,

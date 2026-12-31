@@ -1,10 +1,10 @@
-import { matchBusinesses } from './businesses.js'
+import { matchBusinesses, sameTenant } from './businesses.js'
 import { applyIdentity } from './storefronts.js'
 
 // Overlay one live OSM corridor without mutating cached city records. The
 // node supplies the identity. The building match supplies wall geometry only.
 export function restaurantRecords(city, base, nodes, photos, logos) {
-  if (!nodes.length || !city?.buildings?.length) return base
+  if (!nodes.length || (!city?.buildings?.length && !base?.additionalBuildings?.length)) return base
   const candidates = new Map()
   for (const {
     point: [lon, lat],
@@ -60,9 +60,15 @@ export function restaurantRecords(city, base, nodes, photos, logos) {
     : city.buildings
   const mapped = matchBusinesses({ ...city, buildings }, [...candidates.values()])
   for (const [building, nodes] of mapped) {
-    const rows = [...(result.get(building) || [])]
+    // Only replace a listing after the new node resolves to a footprint.
+    // Different addresses of the same chain can be on the same block.
+    const rows = [...(result.get(building) || [])].filter(
+      (r) => !r.id?.startsWith('overture:') || !nodes.some((node) => sameTenant(r, node)),
+    )
     for (const node of nodes) {
-      const i = rows.findIndex((r) => r.name?.toLowerCase() === node.name.toLowerCase())
+      const i = rows.findIndex(
+        (r) => sameTenant(r, node) && r.name?.toLowerCase() === node.name.toLowerCase(),
+      )
       if (i === -1) rows.push(identity(node))
       // A vector tile point does not carry a stable OSM object ID. Replace
       // only a record without an ID at the same point on the same footprint.

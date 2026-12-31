@@ -96,3 +96,21 @@ test('no route gives an error instead of fabricating a straight line', async (t)
   t.mock.method(globalThis, 'fetch', async () => Response.json({ code: 'NoRoute' }, { status: 400 }))
   await assert.rejects(routeBetween('Seattle', '35.68,139.76'), /No connected road/)
 })
+
+test('numbered streets prefer the requested city over a same-named state', async (t) => {
+  const calls = t.mock.method(globalThis, 'fetch', async (url) => {
+    const q = url.searchParams.get('q')
+    const row = (town) => ({
+      lat: '44',
+      lon: '-93',
+      display_name: town,
+      address: { town, house_number: '18', road: 'Third Street', state: 'Example' },
+    })
+    return Response.json(
+      q.startsWith('18 3rd') ? [row('Elsewhere'), row('Example')] : [row('Elsewhere')],
+    )
+  })
+  const [selected] = await searchPlaces('18 Third Street, Example, MN')
+  assert.equal(calls.mock.callCount(), 2)
+  assert.equal(selected.detail, 'Example')
+})

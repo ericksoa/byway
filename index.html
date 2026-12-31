@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="landscape"></div>
+    <div id="landscape"><canvas id="routePaper" hidden aria-hidden="true"></canvas></div>
     <div id="world"></div>
     <div id="shade"></div>
     <div id="page">
@@ -125,6 +125,10 @@
               <option value="simulation">Interactive 3D</option>
             </select>
           </div>
+          <button id="coverage" type="button" hidden aria-label="Explore scenery along the route">
+            <span id="coverageBar"></span>
+            <span id="coverageLabel"></span><i data-icon="ChevronRight"></i>
+          </button>
           <div id="snapNote" hidden></div>
           <div id="error" role="alert" hidden></div>
           <button class="go" id="start"><i data-icon="Play"></i><span>Start drive</span></button>

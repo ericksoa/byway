@@ -378,7 +378,13 @@ function paint(s) {
   b.strokeStyle = red
   b.lineWidth = weight
   b.stroke()
-  annotate(b, s, labels)
+  annotate(
+    b,
+    s,
+    s.cover
+      ? labels.filter((l) => l.rank < 3 && l.x < w * 0.8 && l.y > h * 0.15 && l.y < h * 0.72)
+      : labels,
+  )
   if (s.picking)
     for (const [i, pin] of s.pins.entries()) {
       if (!pin) continue
@@ -552,6 +558,7 @@ export function drawAtlas(
     offset: [pad, pad],
     screen: (p) => view(world(p)),
     points: route.map(view),
+    cover: canvas.id === 'routePaper',
     pins,
     picking,
     from,

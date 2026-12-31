@@ -155,11 +155,51 @@ export async function searchPlaces(query) {
     limit: 5,
     'accept-language': 'en',
   })
-  const matches = await geocode(url)
+  let matches = await geocode(url)
   if (!Array.isArray(matches)) throw new Error('Try a more specific place name.')
   // A larger administrative area (e.g. Monterey County) can outrank its namesake town.
-  const target = key(q.split(',')[0])
-  const score = (match) => Number(key(match.name || '') === target)
+  const [line, locality, region] = q.split(',').map(key)
+  const isAddress = locality && /^\d+\w*\s+/.test(line)
+  const inTown = ({ address: a }) =>
+    isAddress &&
+    a &&
+    [a.city, a.town, a.village, a.municipality, a.borough, a.suburb, a.city_district].some(
+      (name) => name && key(name).replace(/^(city|town|village) of /, '') === locality,
+    )
+  // Some geocoders interpret the city as a state, then return a street
+  // hundreds of kilometres away. Retry a spelled-out numbered street only
+  // when the explicit town is missing from all the first results.
+  if (isAddress && region && !matches.some(inTown)) {
+    const ordinals = [
+      'first',
+      'second',
+      'third',
+      'fourth',
+      'fifth',
+      'sixth',
+      'seventh',
+      'eighth',
+      'ninth',
+      'tenth',
+      'eleventh',
+      'twelfth',
+    ]
+    const street = q.split(',')[0]
+    const alias = street.replace(
+      /\b([a-z]+)(?=\s+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln)\b)/gi,
+      (word) => {
+        const n = ordinals.indexOf(word.toLowerCase()) + 1
+        return n ? String(n) + (['', 'st', 'nd', 'rd'][n] || 'th') : word
+      },
+    )
+    if (alias !== street) {
+      const retry = new URL(url)
+      retry.searchParams.set('q', alias + q.slice(street.length))
+      const other = await geocode(retry).catch(() => [])
+      if (Array.isArray(other) && other.some(inTown)) matches = other
+    }
+  }
+  const score = (match) => (inTown(match) ? 2 : 0) + Number(key(match.name || '') === line)
   return matches
     .slice()
     .sort((a, b) => score(b) - score(a))

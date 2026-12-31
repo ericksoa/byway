@@ -7,6 +7,7 @@ import { isAbsolute, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { sectionCache, sectionLength as lengthM, sectionCount } from './native-cache.mjs'
+import { routeWorker } from './native-route.mjs'
 import { routeBetween } from './routes.mjs'
 import cast from '../data/cast.json' with { type: 'json' }
 
@@ -68,6 +69,19 @@ export function nativeSight(row) {
   }
 }
 
+// Only scalar coverage data can cross from an exported section to the HUD.
+export function nativeScenery(row) {
+  if (!row || typeof row.partial !== 'boolean') return
+  const result = { partial: row.partial }
+  for (const field of ['buildings', 'details', 'shops', 'trees', 'facades']) {
+    if (!Number.isSafeInteger(row[field]) || row[field] < 0 || row[field] > 1_000_000) return
+    result[field] = row[field]
+  }
+  if (typeof row.release === 'string' && /^20\d\d-\d\d-\d\d\.\d{1,3}$/.test(row.release))
+    result.release = row.release
+  return result
+}
+
 export function nativeExecutable() {
   if (process.platform !== 'darwin' || process.arch !== 'arm64') return
   const file = process.env.BYWAY_GODOT || join(root, '.cache/godot/Godot.app/Contents/MacOS/Godot')
@@ -119,7 +133,7 @@ function options(data) {
 
 // A process group per child also covers the exporter’s Vite subprocesses.
 // Never send user-controlled arguments through a shell, or forward API keys.
-function run(file, args, signal, onStatus) {
+function run(file, args, signal, onStatus, onConnect) {
   signal.throwIfAborted()
   const env = {}
   for (const key of [
@@ -129,21 +143,30 @@ function run(file, args, signal, onStatus) {
     'LANG',
     'LC_ALL',
     'USER',
-    'CHROME',
-    'OVERPASS_URL',
-    'ROUTING_USER_AGENT',
+    ...(onStatus
+      ? []
+      : [
+          'CHROME',
+          'OVERPASS_URL',
+          'ROUTING_USER_AGENT',
+          'BYWAY_OVERTURE_RELEASE',
+          'BYWAY_OVERTURE',
+          'BYWAY_CANOPY',
+        ]),
   ])
     if (process.env[key]) env[key] = process.env[key]
   const child = spawn(file, args, {
     cwd: root,
     env,
     detached: true,
-    stdio: ['ignore', onStatus ? 'pipe' : 'ignore', 'pipe'],
+    stdio: onConnect
+      ? ['ignore', 'ignore', 'ignore', 'ipc']
+      : ['ignore', onStatus ? 'pipe' : 'ignore', 'pipe'],
   })
   let timer,
     pending = '',
     diagnostic = ''
-  child.stderr.setEncoding('utf8').on('data', (s) => {
+  child.stderr?.setEncoding('utf8').on('data', (s) => {
     diagnostic = (diagnostic + s).slice(-1200)
   })
   child.stdout?.setEncoding('utf8').on('data', (s) => {
@@ -171,16 +194,19 @@ function run(file, args, signal, onStatus) {
   }
   signal.addEventListener('abort', terminate, { once: true })
   // A stalled network request in the exporter must not strand the player.
-  const watchdog = onStatus ? null : setTimeout(terminate, 180000)
+  const watchdog = onStatus || onConnect ? null : setTimeout(terminate, 180000)
   return new Promise((resolve, reject) => {
     child.once('error', reject)
-    child.once('close', (code) => {
+    // The IPC worker has no output pipes to drain. Node 22 may omit
+    // 'close' when its channel disconnects before the child exits.
+    child.once(onConnect ? 'exit' : 'close', (code) => {
       if (code === 0 || signal.aborted) resolve()
       else {
-        console.error('Byway native child stopped', code, diagnostic.trim())
+        console.error('Byway native child stopped', code, onStatus ? diagnostic.trim() : '')
         reject(new Error(onStatus ? driverError : failed))
       }
     })
+    onConnect?.(child)
   }).finally(() => {
     clearTimeout(timer)
     clearTimeout(watchdog)
@@ -192,45 +218,70 @@ async function sectionProducer(dir, route, start, hour, signal) {
   const routeFile = join(dir, 'route.json')
   await writeFile(routeFile, JSON.stringify(route), { signal })
   const cache = sectionCache(root, route)
-  return async function prepare(n) {
+  const coverage = new Map()
+  const command = (out, offset, length) => [
+    join(root, 'scripts/native-scene.mjs'),
+    '--route-file',
+    routeFile,
+    '--out',
+    out,
+    '--start',
+    String(offset),
+    '--length',
+    String(length),
+    '--speed',
+    '12',
+    '--fps',
+    '30',
+    '--hour',
+    String(hour),
+  ]
+  // Bundled presets retain the known offline export path and section cache.
+  const worker =
+    !route.preset && !route.episode
+      ? routeWorker({
+          signal,
+          launch: (lifetime, connect) =>
+            run(
+              process.execPath,
+              [...command(dir, start, lengthM), '--session'],
+              lifetime,
+              null,
+              connect,
+            ),
+        })
+      : null
+  async function prepare(n) {
     const out = join(dir, String(n))
     const offset = start + n * lengthM
     const length = Math.min(lengthM, route.distance - offset)
-    // Only settings consumed by native-scene affect a section. Camera, wetness
-    // and the time cycle are applied to these assets in the running player.
     const settings = { offset, length, speed: 12, fps: 30, hour }
-    const result = await cache(settings, out, signal, () =>
-      run(
-        process.execPath,
-        [
-          join(root, 'scripts/native-scene.mjs'),
-          '--route-file',
-          routeFile,
-          '--out',
-          out,
-          '--start',
-          String(offset),
-          '--length',
-          String(length),
-          '--speed',
-          String(settings.speed),
-          '--fps',
-          String(settings.fps),
-          '--hour',
-          String(hour),
-        ],
-        signal,
-      ),
-    )
+    const result = await cache(settings, out, signal, async () => {
+      if (worker) {
+        if (await worker.prepare(n)) return
+        // The old exporter is stopped. Remove any partial writes before
+        // retrying so READY can never refer to mixed section contents.
+        await rm(out, { recursive: true, force: true })
+      }
+      await run(process.execPath, command(out, offset, length), signal)
+    })
     signal.throwIfAborted()
     for (const file of ['scene.bin', 'scene.json']) {
       const data = await stat(join(out, file))
       if (!data.isFile() || !data.size) throw new Error(failed)
     }
     signal.throwIfAborted()
+    if (worker) {
+      const scene = JSON.parse(await readFile(join(out, 'scene.json'), { signal, encoding: 'utf8' }))
+      // A single previous section is available for rewinding. The exporter
+      // may have two more prepared ahead of the active section.
+      coverage.delete(n - 4)
+      coverage.set(n, nativeScenery(scene.scenery))
+    }
     await writeFile(join(out, 'READY'), '', { signal })
     return result
   }
+  return { prepare, scenery: (index) => coverage.get(index), close: () => worker?.close() }
 }
 
 export async function prewarmNative({
@@ -254,7 +305,7 @@ export async function prewarmNative({
   if (!route.preset) throw Error('Only bundled drives can be prepared in advance.')
   const dir = await mkdtemp(join(tmpdir(), 'byway-prewarm-'))
   try {
-    const prepare = await sectionProducer(dir, route, 0, hour, signal)
+    const { prepare } = await sectionProducer(dir, route, 0, hour, signal)
     for (let n = 0; n < sections; n++) {
       console.log('Preparing', preset, n * lengthM + '–' + (n + 1) * lengthM + ' m')
       const result = await prepare(n)
@@ -271,6 +322,7 @@ async function drive(job, config, executable) {
   const { signal } = controller
   const { from, to, hour, camera, damp, start } = config
   let dir,
+    producer,
     player,
     route,
     index = 0,
@@ -293,10 +345,11 @@ async function drive(job, config, executable) {
     }
     failure = 'Could not prepare this drive. Check Chrome, the map connection and available disk space.'
     dir = await mkdtemp(join(tmpdir(), 'byway-drive-'))
-    const prepare = await sectionProducer(dir, route, start, hour, signal)
+    producer = await sectionProducer(dir, route, start, hour, signal)
     async function exportScene(n) {
-      await prepare(n)
+      await producer.prepare(n)
       published = n
+      if (start + (n + 1) * lengthM >= route.distance) await producer.close()
     }
     await exportScene(0)
     job.badgeFile = join(dir, 'roadlore.json')
@@ -310,6 +363,7 @@ async function drive(job, config, executable) {
       )
         return
       if (Number.isSafeInteger(row.index) && row.index >= 0 && row.index <= published) index = row.index
+      status.scenery = producer.scenery(index)
       if (valid(row.distanceM, start, route.distance + 0.01))
         status.distanceM = Math.min(row.distanceM, route.distance)
       if (valid(row.rate, 0.1, 16)) status.rate = row.rate
@@ -382,7 +436,7 @@ async function drive(job, config, executable) {
     }
   } finally {
     controller.abort()
-    await player
+    await Promise.all([player, producer?.close()])
     if (dir)
       await rm(dir, { recursive: true, force: true, maxRetries: 3 }).catch(() =>
         console.warn('Could not remove native drive cache.'),

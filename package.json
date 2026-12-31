@@ -30,7 +30,9 @@
     "kokoro-js": "^1.2.1",
     "lucide": "^1.97.0",
     "pbf": "^5.2.1",
+    "pmtiles": "4.5.0",
     "polygon-clipping": "^0.15.7",
+    "sharp": "^0.35.6",
     "three": "^0.188.0",
     "vite": "^8.4.6"
   },
