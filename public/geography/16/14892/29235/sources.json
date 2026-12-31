@@ -7,12 +7,12 @@
     "license": "CC0",
     "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:San_Pedro_Museo_de_Arte.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/San_Pedro_Museo_de_Arte.jpg/1280px-San_Pedro_Museo_de_Arte.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/6/6a/San_Pedro_Museo_de_Arte.jpg",
     "size": [
-      1280,
-      639
+      3451,
+      1723
     ],
-    "sha256": "bee7f354fdd4665ff4bd8159c5cb4710e8f3e9210329a0be8f8f67c949563654"
+    "sha256": "67b1d9b46450d751f8c1acba338e2a28985fca44ae5fcc070f713560f5164c16"
   },
   "cuatro-oriente": {
     "file": "cuatro-oriente.jpg",
@@ -37,11 +37,11 @@
     "license": "CC BY 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG/1280px-2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG/3840px-2013-12-26_Puebla_Casa_de_Alfenique_anagoria.JPG",
     "size": [
-      1280,
-      853
+      3840,
+      2560
     ],
-    "sha256": "916b3b51254bf2859caa06f4a39c1a221e0dec6d25fba03eed4359fbe953d242"
+    "sha256": "5879143f552e66e26f53780cb5d05b24952d5e3f95b0b7f06fbfdfb44470286d"
   }
 }
