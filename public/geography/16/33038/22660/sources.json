@@ -1,0 +1,24 @@
+{
+  "theatre-chartres": {
+    "title": "Théâtre de Chartres · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=634df429-8041-4a91-b01a-8dda0750aa2c",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/63/4d/f4/29/8041-4a91-b01a-8dda0750aa2c.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/634df429-8041-4a91-b01a-8dda0750aa2c",
+    "capture": [
+      1.485753714,
+      48.442783422
+    ],
+    "heading": 117,
+    "file": "theatre-chartres.jpg",
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "03d65663a972263743bb0294d9e86fa2a792896593f1d4492055dd63dba73e0d",
+    "updated": "2026-07-27T02:19:52.404314+00:00"
+  }
+}

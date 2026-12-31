@@ -1,0 +1,212 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102800454",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.48558,
+              48.442653
+            ],
+            [
+              1.485531,
+              48.442547
+            ],
+            [
+              1.48554,
+              48.442545
+            ],
+            [
+              1.485535,
+              48.442535
+            ],
+            [
+              1.485546,
+              48.442533
+            ],
+            [
+              1.4855,
+              48.442427
+            ],
+            [
+              1.48548,
+              48.442432
+            ],
+            [
+              1.485474,
+              48.442418
+            ],
+            [
+              1.485482,
+              48.442416
+            ],
+            [
+              1.485427,
+              48.442295
+            ],
+            [
+              1.485422,
+              48.442297
+            ],
+            [
+              1.485416,
+              48.442284
+            ],
+            [
+              1.485433,
+              48.44228
+            ],
+            [
+              1.485435,
+              48.442284
+            ],
+            [
+              1.485527,
+              48.442265
+            ],
+            [
+              1.485524,
+              48.44226
+            ],
+            [
+              1.485548,
+              48.442256
+            ],
+            [
+              1.485549,
+              48.442259
+            ],
+            [
+              1.485574,
+              48.442254
+            ],
+            [
+              1.485571,
+              48.44225
+            ],
+            [
+              1.485591,
+              48.442246
+            ],
+            [
+              1.485592,
+              48.442249
+            ],
+            [
+              1.485681,
+              48.442232
+            ],
+            [
+              1.48568,
+              48.442228
+            ],
+            [
+              1.4857,
+              48.442225
+            ],
+            [
+              1.485706,
+              48.442237
+            ],
+            [
+              1.4857,
+              48.442238
+            ],
+            [
+              1.485754,
+              48.442358
+            ],
+            [
+              1.485759,
+              48.442358
+            ],
+            [
+              1.485765,
+              48.442372
+            ],
+            [
+              1.485752,
+              48.442375
+            ],
+            [
+              1.485805,
+              48.442491
+            ],
+            [
+              1.485817,
+              48.44249
+            ],
+            [
+              1.485862,
+              48.442591
+            ],
+            [
+              1.48558,
+              48.442653
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102800454,
+        "area": "Chartres, France",
+        "name": "Théâtre de Chartres",
+        "levels": 2,
+        "height": 13.3,
+        "wallColor": "#ae735d",
+        "trimColor": "#dfcaae",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "theatre-chartres",
+            "source": "theatre-chartres",
+            "use": "texture",
+            "wall": [
+              [
+                1.485862,
+                48.442591
+              ],
+              [
+                1.48558,
+                48.442653
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4352,
+                1221
+              ],
+              [
+                5711,
+                1211
+              ],
+              [
+                5701,
+                2058
+              ],
+              [
+                4362,
+                2048
+              ]
+            ],
+            "role": "front",
+            "entry": "Three doors above entrance steps.",
+            "notes": "Five arched upper windows. Projecting center pavilion, stone bands, recessed central openings. Estimated elevation.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102800454"
+            ],
+            "shape": "theatre"
+          }
+        ]
+      }
+    }
+  ]
+}
