@@ -74,6 +74,12 @@ if(landscape>.001){
  float strata=clamp(.64+3.5*base.r+.58*base.g,.62,1.4);
  vec3 weathered=mix(rock*vec3(.72,.78,.84),gravel*vec3(.83,.91,1.08),nearby*.46)*strata;
  vec3 groundCover=mix(diffuseColor.rgb,base*vec3(1.12,1.3,.93),.39+.26*nearby);
+ // Green excess selects the terrain channel. Preserve the surveyed aerial
+ // colour in the distance; vary grass and litter only at ground level.
+ float dryCover=clamp((vColor.r-.20)/.34,0.,1.);
+ float dryPatch=smoothstep(.06,.97,dryCover+.21*(base.r-base.g));
+ vec3 grassTone=mix(vec3(.73,1.06,.78),vec3(1.64,.96,.48),dryPatch);
+ groundCover*=mix(vec3(1.),grassTone,.36+.64*nearby);
  float horizon=1.-smoothstep(380.,1400.,distanceToEye);
  vec3 surface=mix(groundCover,weathered,cut);
  diffuseColor.rgb=mix(diffuseColor.rgb,surface,landscape*mix(horizon,.96,face));

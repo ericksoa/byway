@@ -62,6 +62,7 @@ export class DriveAudio {
   }
   mute(value) {
     this.muted = value
+    if (value) this.finishWelcome()
     this.volume(this.level)
     if (this.voiceGain)
       this.voiceGain.gain.value = value ? 0 : (this.interruption?.gain ?? this.current?.gain ?? 1)
@@ -121,9 +122,38 @@ export class DriveAudio {
     this.current = { abort: new AbortController(), queue: [...clips], offset: 0, gain, delay, onEnd }
     this.playNext()
   }
+  // A welcome is a temporary part of the cast, below questions in the
+  // mix. It shares ordinary pause/resume and never advances the held clip.
+  playWelcome(clips, gain, restored) {
+    this.hold()
+    this.current = {
+      saved: this.current,
+      restored,
+      abort: new AbortController(),
+      queue: [...clips],
+      offset: 0,
+      gain,
+      onEnd: () => this.finishWelcome(),
+    }
+    this.playNext()
+  }
+  finishWelcome(replay) {
+    const turn = this.current
+    if (!turn?.restored) return
+    this.hold()
+    if (replay) {
+      turn.queue = [...replay]
+      turn.offset = 0
+    } else {
+      this.current = turn.saved
+      turn.restored()
+    }
+    this.playNext()
+  }
   cancel() {
     this.hold()
     this.current?.abort.abort()
+    this.current?.saved?.abort.abort()
     this.current = null
     this.volume(this.level)
   }

@@ -6,7 +6,7 @@ let index, borders, sfInventory
 const signs = new WeakMap()
 const controls = new WeakMap()
 
-async function data(url) {
+export async function loadSignData(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
   if (!response.ok) throw new Error(`Sign data unavailable (${response.status})`)
   if (!url.endsWith('.gz')) return response.json()
@@ -30,7 +30,7 @@ function cached(cache, city, load) {
 }
 
 export function cityBorders() {
-  return (borders ??= data(root + 'boundaries.json.gz')
+  return (borders ??= loadSignData(root + 'boundaries.json.gz')
     .then(({ rows }) => municipalIndex(rows))
     .catch(() => {
       borders = null
@@ -42,17 +42,17 @@ export function cityBorders() {
 // names at a mapped crossing. Plate position, size and design are simulated.
 export function citySigns(city) {
   return cached(signs, city, async () => {
-    const catalog = await (index ??= data(root + 'catalog.json'))
+    const catalog = await (index ??= loadSignData(root + 'catalog.json'))
     if (!catalog.streets.includes(city.id)) return []
     const path = city.local
       ? root + city.id.replace('/', '-') + '.json.gz'
       : `https://raw.githubusercontent.com/william-wei-zhu/opencities/${catalog.revision}/places/${city.id}/signs.json`
-    const { names, nodes, corners, style, read } = await data(path)
+    const { names, nodes, corners, style, read } = await loadSignData(path)
     // Adjacent streaming sections share OSM node IDs. Join the inventory
     // by intersection rather than losing its block range at a tile change.
     const inventory =
       city.region === 'California' || city.id === 'us/san-francisco'
-        ? await (sfInventory ??= data(root + 'sf-blades.json.gz').catch(() => {
+        ? await (sfInventory ??= loadSignData(root + 'sf-blades.json.gz').catch(() => {
             sfInventory = null
             return null
           }))
@@ -88,7 +88,7 @@ export function citySigns(city) {
 export function cityControls(city) {
   return cached(controls, city, async () => {
     if (city.id !== 'us/seattle') return []
-    const { inventory, rows, date } = await data(root + 'seattle-sdot.json.gz')
+    const { inventory, rows, date } = await loadSignData(root + 'seattle-sdot.json.gz')
     return rows.flatMap(([id, lat, lon, code, size, color, faces]) => {
       const [x, z] = city.project(lat, lon)
       const dimensions = /^(\d+|Varies)x(\d+)$/i.exec(size)

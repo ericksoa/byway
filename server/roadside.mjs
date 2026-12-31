@@ -1,5 +1,7 @@
+import { corridorRoads } from './corridor-roads.mjs'
 // Optional roadside records retain mapped OSM coordinates. Only a verified
 // road alignment can assign traffic controls or gantries to a directed drive.
+import { normalizeRefs as ref } from '../src/route-shields.js'
 import { readFile } from 'node:fs/promises'
 
 const routes = ['sf-oakland', 'sf-monterey', 'seattle-snoqualmie', 'seattle-rainier']
@@ -44,9 +46,6 @@ function size(raw) {
   const m = /^(\d+(?:\.\d+)?)\s*(m|ft)?$/.exec(raw)
   if (m && +m[1] > 0) return +m[1] * (m[2] === 'ft' ? 0.3048 : 1)
 }
-function ref(raw) {
-  return raw?.replace(/(^|;)(I|US|CA|SR) (\d)/g, '$1$2-$3')
-}
 function measure(route) {
   if (
     !Array.isArray(route?.coordinates) ||
@@ -90,6 +89,7 @@ export async function queryRoadside(route) {
     points +
     ')->.near;node.near["traffic_sign"]->.signs;(way(bn.signs)["highway"];' +
     filters.map((t) => 'node.near' + t + ';way(bn.near)' + t + ';').join('') +
+    'way(bn.near)["highway"~"^(motorway|trunk)$"];node.near["highway"="street_lamp"];' +
     'node.near["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|pub|bar)$"]["name"];' +
     'node.near["shop"~"^(bakery|pastry|coffee|confectionery|deli|convenience)$"]["name"];' +
     'rel(bn.near)["type"="destination_sign"];);out geom;'
@@ -185,7 +185,9 @@ function classify(t) {
   if (/^US:W\d|^(curve|danger|traffic_signals|children)$/.test(code)) return ['warning', code]
   if (
     t.destination ||
+    t['destination:distance'] ||
     t['destination:ref'] ||
+    t['destination:ref:to'] ||
     ['destination', 'guide', 'variable_message', 'food', 'rest_area'].includes(code)
   )
     return ['guide', code]
@@ -321,8 +323,8 @@ export function extractRoadside(route, osm) {
         row.sources.push(link(gantry.e))
         row.at = gantry.hit.at
       }
-      if (t.distance) {
-        row.distance = t.distance
+      if (t.distance || t['destination:distance']) {
+        row.distance = t.distance || t['destination:distance']
         const m = /^(\d+(?:\.\d+)?)\s*(mi|km)$/.exec(t.distance)
         if (m) {
           row.value = +m[1]
@@ -341,7 +343,12 @@ export function extractRoadside(route, osm) {
       if (t['junction:ref']) row.exit = t['junction:ref']
     }
     if (t.name) row.name = t.name
-    if (t.ref || t['destination:ref']) row.ref = ref(t['destination:ref'] || t.ref)
+    // The object's own ref can be an inventory ID. Only destination:ref
+    // identifies the signed route on a panel tagged with a junction number.
+    const roadRef =
+      t['destination:ref'] ||
+      (type !== 'guide' || (!t['junction:ref'] && !t['destination:ref:to']) ? t.ref : undefined)
+    if (roadRef) row.ref = ref(roadRef)
     if (t.inscription || t.text || t['traffic_sign:text'])
       row.text = t.inscription || t.text || t['traffic_sign:text']
     rows.push(row)
@@ -355,6 +362,17 @@ export async function roadsideFor(routeId, reverse = false) {
   return JSON.parse(
     await readFile(new URL('../data/roadside/' + name + '.json', import.meta.url), 'utf8'),
   ).rows
+}
+
+export async function presetRoadside(id, reverse = false) {
+  if (!routes.includes(id)) return { rows: [] }
+  const [rows, highways] = await Promise.all([
+    roadsideFor(id, reverse),
+    readFile(new URL('../data/roadside/' + id + '-corridor.json', import.meta.url), 'utf8').then(
+      JSON.parse,
+    ),
+  ])
+  return { rows, highways }
 }
 
 // Keep restaurant identities separate from traffic controls. Use individual
@@ -416,8 +434,14 @@ export async function roadsideWindow(route, at = 0) {
     end = marks[j]
   const local = { distance: end - start, coordinates: route.coordinates.slice(i, j + 1) }
   const key = JSON.stringify(local.coordinates)
-  function windowData({ rows, restaurants }) {
-    return { start, end, restaurants, rows: rows.map((r) => ({ ...r, at: tenth(start + r.at) })) }
+  function windowData({ rows, restaurants, highways }) {
+    return {
+      start,
+      end,
+      restaurants,
+      highways,
+      rows: rows.map((r) => ({ ...r, at: tenth(start + r.at) })),
+    }
   }
   if (cache.has(key)) return windowData(await cache.get(key))
   if (Date.now() < nextLookup) throw Error('Please wait before requesting more roadside data.')
@@ -425,6 +449,7 @@ export async function roadsideWindow(route, at = 0) {
   const job = queryRoadside(local).then((osm) => ({
     rows: extractRoadside(local, osm),
     restaurants: extractRestaurants(osm),
+    highways: corridorRoads(osm),
   }))
   if (cache.size >= 12) cache.delete(cache.keys().next().value)
   cache.set(key, job)

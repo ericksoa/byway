@@ -1,3 +1,4 @@
+import { withCitySigns } from './route-cities.mjs'
 import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import {
@@ -166,6 +167,7 @@ async function validateScene(out, files, signal) {
       if (map?.path && !files[map.path]) throw Error('Missing texture')
     }
   if (scene.horizon && !files['horizon.png']) throw Error('Missing horizon')
+  if (scene.plates?.map?.path && !files[scene.plates.map.path]) throw Error('Missing plate texture')
 }
 
 async function publish(base, entry, out, limit, signal) {
@@ -217,7 +219,10 @@ export function sectionCache(
       reverse,
       ...JSON.parse(await readFile(file, { encoding: 'utf8', signal })),
     }
-    if (JSON.stringify(canonical) !== JSON.stringify(route)) return null
+    // The planner adds distance boards to the immutable preset. Rebuild
+    // those fields independently before admitting any route to disk.
+    const expected = route.cities ? withCitySigns(canonical) : canonical
+    if (JSON.stringify(expected) !== JSON.stringify(route)) return null
     return sceneVersion(root, signal)
   }
   return async function section(settings, out, signal, build) {

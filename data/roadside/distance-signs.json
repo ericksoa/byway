@@ -1,0 +1,1651 @@
+[
+  {
+    "point": [-122.607098, 42.021531],
+    "heading": 38,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Ashland",
+        "value": 15,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 28,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 300,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9118822&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.603323, 42.093665],
+    "heading": 333,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Ashland",
+        "value": 9,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 25,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 294,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9118876&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.786225, 42.256214],
+    "heading": 318,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Phoenix",
+        "value": 2,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 5,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 279,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9118956&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.920795, 42.391256],
+    "heading": 315,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Gold Hill",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 23,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 267,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119025&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.027046, 42.421796],
+    "heading": 109,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Central Point",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Ashland",
+        "value": 23,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119505&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.067892, 42.431463],
+    "heading": 286,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Rogue River",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 216,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 260,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119061&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.161532, 42.421463],
+    "heading": 150,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Gold Hill",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 19,
+        "unit": "mi"
+      },
+      {
+        "name": "Ashland",
+        "value": 31,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119471&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.185177, 42.432729],
+    "heading": 249,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Grants Pass",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 145,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 252,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119099&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.276607, 42.437278],
+    "heading": 93,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Rogue River",
+        "value": 6,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 26,
+        "unit": "mi"
+      },
+      {
+        "name": "Ashland",
+        "value": 38,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119448&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.340197, 42.472578],
+    "heading": 301,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Hugo",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Springfield",
+        "value": 135,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 242,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119138&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.372491, 42.566523],
+    "heading": 177,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Grants Pass",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 38,
+        "unit": "mi"
+      },
+      {
+        "name": "Ashland",
+        "value": 49,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119396&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.372057, 42.566555],
+    "heading": 357,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Sunny Valley",
+        "value": 5,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 58,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 236,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119166&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.38533, 42.645309],
+    "heading": 37,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Wolf Creek",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 123,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 229,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119201&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.385045, 42.68129],
+    "heading": 156,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Sunny Valley",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 19,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 47,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119328&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.377158, 42.702111],
+    "heading": 52,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Glendale",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 47,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 224,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119217&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.370746, 42.73527],
+    "heading": 209,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Speaker Road",
+        "value": 2,
+        "unit": "mi"
+      },
+      {
+        "name": "Wolf Creek",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 51,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9119307&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2936, 42.77477],
+    "heading": 247,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Glendale",
+        "value": 9,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 29,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 57,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035284&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2544, 42.80878],
+    "heading": 322,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Canyonville",
+        "value": 9,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 35,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 212,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035222&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2394, 42.88891],
+    "heading": 192,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Azalea",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Quines Creek",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 36,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035258&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2557, 42.90585],
+    "heading": 310,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Canyonville",
+        "value": 2,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 98,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 205,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035239&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2667, 42.91349],
+    "heading": 139,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Canyon Creek",
+        "value": 2,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 41,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 69,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035246&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3323, 42.98192],
+    "heading": 16,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Myrtle Creek",
+        "value": 5,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 20,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 198,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035326&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3201, 42.99809],
+    "heading": 226,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Riddle",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Canyonville",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 77,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035452&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3051, 43.03052],
+    "heading": 278,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Dillard",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Springfield",
+        "value": 86,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 193,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035363&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3233, 43.03229],
+    "heading": 117,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Myrtle Creek",
+        "value": 1,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 53,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 81,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035433&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3652, 43.08339],
+    "heading": 344,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Winton",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 80,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 187,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035386&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.365, 43.1417],
+    "heading": 179,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Myrtle Creek",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 63,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 90,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035400&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3553, 43.27445],
+    "heading": 180,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Grants Pass",
+        "value": 74,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 100,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035493&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.348468, 43.305785],
+    "heading": 7,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Sutherlin",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 127,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 171,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035529&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3278, 43.35693],
+    "heading": 174,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Roseburg",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 106,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034935&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3363, 43.39632],
+    "heading": 5,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Oakland",
+        "value": 3,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 58,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 164,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9035539&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3218, 43.47922],
+    "heading": 330,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Drain",
+        "value": 15,
+        "unit": "mi"
+      },
+      {
+        "name": "Cottage Grove",
+        "value": 31,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 158,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034749&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.3193, 43.50527],
+    "heading": 205,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Sutherlin",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 89,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 117,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034899&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2719, 43.57067],
+    "heading": 38,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Curtin",
+        "value": 12,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 106,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 150,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D14235289&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2287, 43.60353],
+    "heading": 231,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Sutherlin",
+        "value": 19,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 30,
+        "unit": "mi"
+      },
+      {
+        "name": "Medford",
+        "value": 126,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034870&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.2166, 43.62381],
+    "heading": 333,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Curtin",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Springfield",
+        "value": 38,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 146,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034784&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.203741, 43.700595],
+    "heading": 161,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Oakland",
+        "value": 23,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 38,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 105,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034843&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.1951, 43.73469],
+    "heading": 53,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Cottage Grove",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 30,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 137,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034817&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.1478, 43.75172],
+    "heading": 278,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Curtin",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Drain",
+        "value": 12,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 44,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D9034825&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0325, 43.82602],
+    "heading": 19,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Creswell",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Springfield",
+        "value": 19,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 126,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D22361157&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0109, 43.92648],
+    "heading": 6,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Goshen",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 118,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8925423&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0446, 44.09933],
+    "heading": 5,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Coburg",
+        "value": 3,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 61,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 105,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8925126&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0548, 44.14979],
+    "heading": 350,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Albany",
+        "value": 37,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 57,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 101,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8925010&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.061178, 44.265663],
+    "heading": 180,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Coburg",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 17,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 84,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8924882&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0615, 44.37541],
+    "heading": 180,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Coburg",
+        "value": 17,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 25,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 91,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8873676&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0616, 44.57138],
+    "heading": 0,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Albany",
+        "value": 5,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 26,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 72,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8873433&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0521, 44.69364],
+    "heading": 2,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Salem",
+        "value": 18,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 64,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8873470&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0538, 44.7225],
+    "heading": 3,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Salem",
+        "value": 15,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 61,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8873495&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0296, 44.80468],
+    "heading": 17,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Salem",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 56,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822099&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0101, 44.8325],
+    "heading": 200,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Albany",
+        "value": 15,
+        "unit": "mi"
+      },
+      {
+        "name": "Eugene",
+        "value": 56,
+        "unit": "mi"
+      },
+      {
+        "name": "Roseburg",
+        "value": 124,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822356&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0024, 44.86961],
+    "heading": 31,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Portland",
+        "value": 51,
+        "unit": "mi"
+      },
+      {
+        "name": "Seattle",
+        "value": 224,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822122&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-123.0017, 44.8712],
+    "heading": 205,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Albany",
+        "value": 19,
+        "unit": "mi"
+      },
+      {
+        "name": "Springfield",
+        "value": 62,
+        "unit": "mi"
+      },
+      {
+        "name": "Grants Pass",
+        "value": 198,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8824311&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.99, 44.92556],
+    "heading": 0,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Portland",
+        "value": 47,
+        "unit": "mi"
+      },
+      {
+        "name": "Seattle",
+        "value": 220,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822133&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.9879, 45.02087],
+    "heading": 21,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Woodburn",
+        "value": 11,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 40,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822161&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.9656, 45.06236],
+    "heading": 21,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Woodburn",
+        "value": 8,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 37,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822170&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.8923, 45.14003],
+    "heading": 216,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Brooks",
+        "value": 7,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 16,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822286&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.8703, 45.16088],
+    "heading": 36,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Aurora",
+        "value": 9,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 29,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822186&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.8136, 45.22731],
+    "heading": 210,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Woodburn",
+        "value": 6,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 23,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822261&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.7955, 45.24811],
+    "heading": 30,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Canby",
+        "value": 9,
+        "unit": "mi"
+      },
+      {
+        "name": "Portland",
+        "value": 22,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8826811&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-122.7836, 45.26343],
+    "heading": 210,
+    "ref": "I-5",
+    "lines": [
+      {
+        "name": "Aurora",
+        "value": 5,
+        "unit": "mi"
+      },
+      {
+        "name": "Salem",
+        "value": 26,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://gis.odot.state.or.us/arcgis1006/rest/services/transgis/catalog/MapServer/116/query?where=SHARED_KEY%3D8822250&outFields=SHARED_KEY%2CHWYNAME%2CHWYNUMB%2CMP%2CLEGEND%2CLAT%2CLONGTD%2CLRM_KEY&returnGeometry=false&f=pjson"
+    ]
+  },
+  {
+    "point": [-120.680977, 47.5873142],
+    "heading": 290,
+    "ref": "US-2",
+    "lines": [
+      {
+        "name": "Skykomish",
+        "value": 50,
+        "unit": "mi"
+      },
+      {
+        "name": "Everett",
+        "value": 99,
+        "unit": "mi"
+      },
+      {
+        "name": "Seattle",
+        "value": 119,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/node/11919016989",
+      "https://www.openstreetmap.org/way/60696368"
+    ]
+  },
+  {
+    "point": [-123.8165335, 39.7377467],
+    "heading": 130,
+    "ref": "CA-1",
+    "lines": [
+      {
+        "name": "Westport",
+        "value": 10,
+        "unit": "mi"
+      },
+      {
+        "name": "Fort Bragg",
+        "value": 25,
+        "unit": "mi"
+      },
+      {
+        "name": "San Francisco",
+        "value": 199,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/node/14507746889",
+      "https://www.openstreetmap.org/way/826569229"
+    ]
+  },
+  {
+    "point": [-115.588785, 35.473527],
+    "heading": 77,
+    "ref": "I-15",
+    "lines": [
+      {
+        "name": "Las Vegas",
+        "value": 60,
+        "unit": "mi"
+      },
+      {
+        "name": "Salt Lake City",
+        "value": 505,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1278651",
+      "https://www.openstreetmap.org/relation/1278652",
+      "https://www.openstreetmap.org/node/278358368",
+      "https://www.openstreetmap.org/way/33174350"
+    ]
+  },
+  {
+    "point": [-116.2860357, 35.0991485],
+    "heading": 264,
+    "ref": "I-15",
+    "lines": [
+      {
+        "name": "Barstow",
+        "value": 45,
+        "unit": "mi"
+      },
+      {
+        "name": "Victorville",
+        "value": 77,
+        "unit": "mi"
+      },
+      {
+        "name": "San Bernardino",
+        "value": 117,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1360977",
+      "https://www.openstreetmap.org/relation/1360978",
+      "https://www.openstreetmap.org/relation/1360979",
+      "https://www.openstreetmap.org/node/1088042572",
+      "https://www.openstreetmap.org/way/93698000"
+    ]
+  },
+  {
+    "point": [-117.8068165, 33.8541233],
+    "heading": 85,
+    "ref": "CA-91",
+    "lines": [
+      {
+        "name": "Corona",
+        "value": 15,
+        "unit": "mi"
+      },
+      {
+        "name": "Riverside",
+        "value": 30,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1384611",
+      "https://www.openstreetmap.org/relation/1384612",
+      "https://www.openstreetmap.org/node/1112293871",
+      "https://www.openstreetmap.org/way/987673624"
+    ]
+  },
+  {
+    "point": [-117.9951773, 34.0257221],
+    "heading": 128,
+    "ref": "CA-60",
+    "lines": [
+      {
+        "name": "Pomona",
+        "value": 18,
+        "unit": "mi"
+      },
+      {
+        "name": "Riverside",
+        "value": 38,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1428309",
+      "https://www.openstreetmap.org/relation/1428314",
+      "https://www.openstreetmap.org/node/1154073378",
+      "https://www.openstreetmap.org/way/99825628"
+    ]
+  },
+  {
+    "point": [-116.6780882, 33.9223294],
+    "heading": 85,
+    "ref": "I-10",
+    "lines": [
+      {
+        "name": "Indio",
+        "value": 32,
+        "unit": "mi"
+      },
+      {
+        "name": "Blythe",
+        "value": 129,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1463136",
+      "https://www.openstreetmap.org/relation/1463137",
+      "https://www.openstreetmap.org/node/1191098600",
+      "https://www.openstreetmap.org/way/103155640"
+    ]
+  },
+  {
+    "point": [-116.7033651, 33.9227975],
+    "heading": 251,
+    "ref": "I-10",
+    "lines": [
+      {
+        "name": "Cabazon",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Los Angeles",
+        "value": 93,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1466035",
+      "https://www.openstreetmap.org/relation/1466036",
+      "https://www.openstreetmap.org/node/1194083909",
+      "https://www.openstreetmap.org/way/103406941"
+    ]
+  },
+  {
+    "point": [-116.8065641, 33.9216128],
+    "heading": 297,
+    "ref": "I-10",
+    "lines": [
+      {
+        "name": "Banning",
+        "value": 4,
+        "unit": "mi"
+      },
+      {
+        "name": "Los Angeles",
+        "value": 87,
+        "unit": "mi"
+      }
+    ],
+    "sources": [
+      "https://www.openstreetmap.org/relation/1466037",
+      "https://www.openstreetmap.org/relation/1466038",
+      "https://www.openstreetmap.org/node/1194083057",
+      "https://www.openstreetmap.org/way/61692622"
+    ]
+  }
+]

@@ -47,13 +47,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,secondary,mixAmount*.71);
 #endif
 float sectionWidth=max(1.7,section.z);
 float lane=(m.x-section.y)/sectionWidth;
+// Suppress the phantom wheel pair where an outer lane still lacks space
+// for a vehicle. Keep full wear in the continuing lanes on either side.
+float room=(section.x-abs(section.y+floor(lane+.5)*sectionWidth))/sectionWidth;
+float driven=smoothstep(.08,.5,room);
 float pitch=fract(lane+.5)-.5;
 float distanceFromCurb=section.x-abs(m.x);
 float lateral=pitch*sectionWidth;
 float sway=(grain(vec2(floor(lane+.5),m.y*.087))-.5)*.25;
-float wheel=(1.-smoothstep(.068,.41,abs(abs(lateral+sway)-.79)));
+float wheel=driven*(1.-smoothstep(.068,.41,abs(abs(lateral+sway)-.79)));
 float rubber=wheel*(.36+.64*coarse);
-float inLane=1.-smoothstep(.57,1.5,abs(lateral));
+float inLane=driven*(1.-smoothstep(.57,1.5,abs(lateral)));
 float edge=1.-smoothstep(.02,.64,distanceFromCurb);
 float closeRange=1.-smoothstep(17.,70.,length(vViewPosition));
 float route=step(.1,section.x);
@@ -71,7 +75,7 @@ vec2 local=vec2(lateral,mod(m.y,12.)-6.);
 float seed=cellHash(grid);
 vec2 box=abs(local-vec2((seed-.65)*2.,(cellHash(grid+3.)-.5)*4.))-vec2(.41+seed*.34,.37+seed*.88);
 float gap=max(box.x,box.y)+(fine-.5)*.055;
-float repairZone=step(.785,seed)*route*(1.-deck)*closeRange;
+float repairZone=driven*step(.785,seed)*route*(1.-deck)*closeRange;
 float patchIn=(1.-smoothstep(-.01,.01,gap))*repairZone;
 float patchSeam=joint(gap,.019)*repairZone;
 float pan=(1.-smoothstep(.225,.256,distanceFromCurb))*gutter;

@@ -1,3 +1,4 @@
+import { regionalCampaign, drawRegionalAd } from './regional-ads.js'
 import * as T from 'three'
 // Only the physical ad site is mapped. These compositions are illustrative.
 // The original photographs, mark sources and reuse terms are linked per design.
@@ -104,6 +105,8 @@ const catalog = /* sources */ {
 } /* end sources */
 const campaigns = ['fries', 'cola', 'drive', 'coffee', 'chicken', 'bigmac']
 export function campaignFor(site) {
+  const mapped = regionalCampaign(site)
+  if (mapped) return mapped
   const key = String(site?.id ?? site)
   const number = key.match(/\d+$/)?.[0]
   const id = number
@@ -288,6 +291,10 @@ export function campaignTexture(site, changed) {
   tex.colorSpace = T.SRGBColorSpace
   tex.anisotropy = 8
   tex.userData.campaign = item
+  if (item.illustrative) {
+    drawRegionalAd(canvas, item.id)
+    return tex
+  }
   let disposed = false
   tex.addEventListener('dispose', () => {
     disposed = true

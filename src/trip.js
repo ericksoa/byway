@@ -74,5 +74,5 @@ export function trackFor({ coordinates: p, distance }) {
     if (end >= distance) values.add(distance)
     return [...values].sort((a, b) => a - b)
   }
-  return { point, bearing, distance, stations }
+  return { point, bearing, distance, stations, vertexAt: (i) => at[i] }
 }

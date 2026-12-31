@@ -167,6 +167,19 @@ const facilities = new Set([
   'car_repair',
   'electronics',
 ])
+const mapPoint = ([lon, lat]) =>
+  'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=19/' + lat + '/' + lon
+
+function junctionText(value) {
+  if (Number.isFinite(value)) return String(value)
+  if (typeof value !== 'string') return
+  const fields = value
+    .split(';')
+    .map((s) => s.replace(/[\s\p{Cc}]+/gu, ' ').trim())
+    .filter((s) => s && !/^(?:none|yes|no|unknown)$/i.test(s))
+  if (fields.length) return [...new Set(fields)].join(';')
+}
+
 export async function loadNeighborhood(lat, lon) {
   const frame = projection(lat, lon)
   const [tiles, dem] = await Promise.all([
@@ -192,6 +205,7 @@ export async function loadNeighborhood(lat, lon) {
     piers: [],
     woods: [],
     pois: [],
+    exitNodes: [],
     ground: (x, z) => dem?.(...frame.unproject(x, z)) ?? 0,
     elevated: !!dem,
     dem: dem?.grid,
@@ -203,6 +217,7 @@ export async function loadNeighborhood(lat, lon) {
     for (const name of [
       'building',
       'transportation',
+      'transportation_name',
       'water',
       'landcover',
       'park',
@@ -221,6 +236,27 @@ export async function loadNeighborhood(lat, lon) {
         }
         const f = layer.feature(i),
           p = f.properties
+        if (name === 'transportation_name') {
+          // A junction point's ref is an exit identifier. Ignore the route
+          // numbers carried by line features in this same vector layer.
+          if (
+            f.type !== 1 ||
+            p.subclass !== 'junction' ||
+            (p.class !== 'motorway' && p.class !== 'trunk')
+          )
+            continue
+          const exit = junctionText(p.ref)
+          const label = junctionText(p.name)
+          if (!exit && !label) continue
+          const { type, coordinates } = f.toGeoJSON(x, y, z).geometry
+          if (type !== 'Point') continue
+          const point = [wrap(coordinates[0] + 180, 360) - 180, coordinates[1]]
+          const key = JSON.stringify(['exit', point[0].toFixed(6), point[1].toFixed(6), exit, label])
+          if (seen.has(key)) continue
+          seen.add(key)
+          city.exitNodes.push({ point, exit, name: label, sources: [mapPoint(point)] })
+          continue
+        }
         if (name === 'transportation' && !Object.hasOwn(classes, p.class)) continue
         if (name === 'poi' && (!p.name || (!facilities.has(p.class) && !facilities.has(p.subclass))))
           continue
@@ -240,15 +276,7 @@ export async function loadNeighborhood(lat, lon) {
             addressSource: p.housenumber ? 'number' : null,
             category: name === 'housenumber' ? 'address' : p.subclass || p.class,
             source: 'OpenFreeMap · OpenStreetMap',
-            url:
-              'https://www.openstreetmap.org/?mlat=' +
-              coordinates[1] +
-              '&mlon=' +
-              coordinates[0] +
-              '#map=19/' +
-              coordinates[1] +
-              '/' +
-              coordinates[0],
+            url: mapPoint(coordinates),
           })
         }
         if (type.endsWith('LineString') && name === 'transportation') {

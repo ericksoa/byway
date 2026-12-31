@@ -1,5 +1,7 @@
 import { applyRelief } from './relief.js'
+import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
+import { embankOpposite } from './carriageways.js'
 
 // Approximate the hemisphere of sky blocked by nearby facades. Use the true
 // footprint edges, including secondary building records, rather than a radius
@@ -72,6 +74,7 @@ export function wallShade(city, extra) {
 // denser mesh samples the DEM, including through slopes on either curb.
 export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower }) {
   if (!city) return
+  const landscape = landscapePatch(city, x, z)
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(1024, 1024)
@@ -238,12 +241,17 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       pos.push(u, y, v)
       uv.push(u / 6, v / 6)
 
-      // Green excess stores the mapped park / woodland cover for the shader.
-      if (verge) colors.push(0.34, 0.78, 0.13)
-      else if (kind === 3) colors.push(0.21, 0.63, 0.1)
-      else if (kind === 2) colors.push(0.27, 0.76, 0.12)
-      else if (city.tiled && kind && city.buildings.length < 20) colors.push(0.39, 0.64, 0.29)
-      else {
+      // Green excess marks planted land. Only on those vertices, red carries
+      // the dry-grass fraction and low blue identifies actual forest polygons.
+      if (
+        verge ||
+        kind >= 2 ||
+        (kind && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))
+      ) {
+        const cover = kind === 3 ? 0.54 : kind === 2 ? 0.71 : 1
+        const r = 0.2 + 0.34 * landscape.dry * cover
+        colors.push(r, r + 0.42, kind === 3 ? 0.08 : 0.33)
+      } else {
         const ao = Math.abs(a) < 470 && Math.abs(b) < 470 ? shade(u, v) : 1
         // Below the park threshold, red carries sky visibility and the blue
         // to red ratio blends paved edges back into the orthophoto.
@@ -253,6 +261,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       if (k >= axis.length && k % axis.length)
         index.push(k - axis.length - 1, k - 1, k, k - axis.length - 1, k, k - axis.length)
     }
+  if (roadPoints.opposite?.length) embankOpposite(roadPoints.opposite, axis, pos, x, z, type)
   lower?.(pos, index, true)
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
@@ -291,7 +300,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       ? y00 + (y10 - y00) * tx + (y11 - y10) * tz
       : y00 + (y01 - y00) * tz + (y11 - y01) * tx
   }
-  return { ground, type, blocked, closest }
+  return { ground, type, blocked, closest, landscape }
 }
 
 // Keep geometry resident if an aerial image arrives after the mesh.

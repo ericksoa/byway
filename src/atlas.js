@@ -1,3 +1,5 @@
+import { routeMarker, drawMarker } from './route-shields.js'
+import { regionAt } from './regions.js'
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 
@@ -42,7 +44,7 @@ async function getTile(z, x, y, local) {
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
       bytes = new Uint8Array(await new Response(stream).arrayBuffer())
     }
-    return prepare(new VectorTile(new PbfReader(bytes)).layers, z)
+    return prepare(new VectorTile(new PbfReader(bytes)).layers, z, x, y)
   })().catch(() => {
     tileCache.delete(id)
   })
@@ -67,7 +69,7 @@ const styles = {
   trunk: [null, '#c16e4c', 2.65, '#ffd570', 1.6],
   motorway: [null, '#bf644b', 3.05, '#ffd578', 1.6],
 }
-function prepare(layers, z) {
+function prepare(layers, z, tx, ty) {
   const paths = {},
     labels = []
   for (const layerName of [
@@ -114,20 +116,31 @@ function prepare(layers, z) {
           const { x, y } = line[Math.floor(line.length / 2)]
           labels.push({ name: p.name, rank: 8, x, y })
         }
-        if (
-          f.type !== 2 ||
-          !p.ref ||
-          p.ref.length > 4 ||
-          !['motorway', 'trunk', 'primary'].includes(kind)
-        )
+        if (f.type !== 2 || !p.ref || !['motorway', 'trunk', 'primary', 'secondary'].includes(kind))
           continue
-        const interstate = p.network === 'us-interstate'
-        const ref = String(p.ref).split(';')[0]
-        if (!interstate && /^I[- ]/.test(ref)) continue
+        // Tile references are usually bare numbers with a separate network.
+        // Never assume that every 101 is US 101 or that every 90 is I-90.
+        const refs = String(p.ref)
+          .split(';')
+          .map((v) => v.trim())
+          .filter((v) => v && v.length <= 19)
+        if (!refs.length) continue
+        const n = 2 ** z
         for (const line of f.loadGeometry()) {
           for (const t of [0.5, 0.2, 0.8]) {
             const { x, y } = line[Math.floor(line.length * t)]
-            labels.push({ ref, interstate, x, y, rank: interstate ? 1 : 4 })
+            const lon = ((tx + x / 4096) / n) * 360 - 180,
+              lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (ty + y / 4096)) / n))) * 180) / Math.PI
+            for (const ref of refs)
+              labels.push({
+                ref,
+                network: p.network,
+                lon,
+                lat,
+                x,
+                y,
+                rank: p.network === 'us-interstate' ? 1 : 4,
+              })
           }
         }
         continue
@@ -185,38 +198,6 @@ function paintTile(ctx, tile, x, y, size, labels, dpr) {
     if (l.x >= 0 && l.x < 4096 && l.y >= 0 && l.y < 4096)
       labels.push({ ...l, x: x + l.x * scale, y: y + l.y * scale })
   }
-}
-
-function shield(ctx, { x, y, interstate, ref }, scale) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(scale, scale)
-  const half = Math.max(9, ref.length * 3 + 2)
-  ctx.beginPath()
-  if (interstate) {
-    ctx.moveTo(-half, -8)
-    ctx.lineTo(0, -9)
-    ctx.lineTo(half, -8)
-    ctx.bezierCurveTo(half + 1, 1, half - 1, 7, 0, 10)
-    ctx.bezierCurveTo(1 - half, 7, -half - 1, 1, -half, -8)
-    ctx.closePath()
-  } else ctx.ellipse(0, 0, half, 7, 0, 0, 2 * Math.PI)
-  ctx.strokeStyle = interstate ? '#fffdf2' : '#897e63'
-  ctx.lineWidth = interstate ? 2 : 1.6
-  ctx.stroke()
-  ctx.fillStyle = interstate ? '#234973' : '#fffdf2'
-  ctx.fill()
-  if (interstate) {
-    ctx.clip()
-    ctx.fillStyle = '#cc4632'
-    ctx.fillRect(-14, -10, 28, 5.3)
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(-14, -5.2, 28, 0.8)
-  }
-  ctx.font = 'bold 9.5px Arial'
-  ctx.fillStyle = interstate ? 'white' : ink
-  ctx.fillText(ref, 0, interstate ? 1.5 : 0.5)
-  ctx.restore()
 }
 
 // Reserve a narrow corridor so type cannot obscure a bend. Many long routes
@@ -304,15 +285,19 @@ function annotate(ctx, { w, h, points, from, to, picking }, labels) {
   labels.sort((a, b) => a.rank - b.rank)
   for (const l of labels) {
     const { x, y, name, ref, rank } = l
-    if (names.has(ref || name)) continue
     if (ref) {
-      if (rank > 1 && overlapsRoute(x, y, 28 * factor, 22 * factor)) continue
-      if (!fits(x, y, 30 * factor, 25 * factor)) continue
-      reserve(x, y, 38 * factor, 30 * factor)
-      names.add(ref)
-      shield(ctx, l, factor)
+      if (rank > 1 && overlapsRoute(x, y, 31 * factor, 25 * factor)) continue
+      if (!fits(x, y, 33 * factor, 26 * factor)) continue
+      const marker = routeMarker(ref, { network: l.network, region: regionAt(l.lon, l.lat) })
+      if (marker.kind === 'text' && ref.length > 5) continue
+      const id = 'ref/' + marker.text
+      if (names.has(id)) continue
+      names.add(id)
+      reserve(x, y, 40 * factor, 32 * factor)
+      drawMarker(ctx, marker, x, y, 22 * factor, 'map')
       continue
     }
+    if (names.has(name)) continue
     const water = Math.floor(rank) === 6
     const size = (rank < 3 ? 12.2 : rank < 4 ? 11.1 : 10.5) * factor
     ctx.font = water ? `italic ${size}px Georgia` : `${rank < 3 ? 'bold ' : ''}${size}px Arial`
@@ -382,7 +367,7 @@ function paint(s) {
     b,
     s,
     s.cover
-      ? labels.filter((l) => l.rank < 3 && l.x < w * 0.8 && l.y > h * 0.15 && l.y < h * 0.72)
+      ? labels.filter((l) => !l.ref && l.rank < 3 && l.x < w * 0.8 && l.y > h * 0.15 && l.y < h * 0.72)
       : labels,
   )
   if (s.picking)

@@ -114,3 +114,72 @@ test('numbered streets prefer the requested city over a same-named state', async
   assert.equal(calls.mock.callCount(), 2)
   assert.equal(selected.detail, 'Example')
 })
+
+test('custom exit backups use signed OSRM steps, preserve route meters and ignore roundabout ordinals', async (t) => {
+  const left = { lat: 37, lon: -122 },
+    right = { lat: 37.008, lon: -122 }
+  const steps = [
+    { distance: 100.5, maneuver: { type: 'depart' } },
+    { distance: 35, ref: 'I 280', maneuver: { type: 'new name' }, destinations: 'I 280 South' },
+    {
+      distance: 40.1,
+      maneuver: { type: 'off ramp', modifier: 'slight left', location: [-122, 37.0012] },
+      destinations: 'US 101 South: San Jose',
+    },
+    {
+      distance: 250,
+      ref: 'CA 85',
+      exits: '398B',
+      maneuver: { type: 'fork', modifier: 'slight right' },
+      destinations: 'CA 85 South, To I 280: Cupertino, Santa Cruz',
+    },
+    { distance: 30, maneuver: { type: 'roundabout', exit: 2, modifier: 'right' } },
+    { distance: 170, maneuver: { type: 'fork', modifier: 'right' }, destinations: 'Mexico' },
+    { distance: 70, exits: '23', maneuver: { type: 'off ramp' }, destinations: 'Central Expressway' },
+    { distance: 35, name: 'Local bypass', maneuver: { type: 'off ramp', modifier: 'straight' } },
+    { distance: 15, maneuver: { type: 'off ramp', modifier: 'right' } },
+    { distance: 40, maneuver: { type: 'off ramp' }, destinations: 'Pier 39' },
+    { distance: 0, maneuver: { type: 'arrive' } },
+  ]
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      code: 'Ok',
+      routes: [
+        {
+          distance: 785.6,
+          duration: 47,
+          geometry: {
+            coordinates: [
+              [-122, 37],
+              [-122, 37.008],
+            ],
+          },
+          legs: [{ steps }],
+        },
+      ],
+    }),
+  )
+  const { exits } = await routeBetween(left, right)
+  assert.equal(exits.length, 5)
+  assert.deepEqual(
+    exits.map((x) => [x.at, x.exit, x.ref, x.refTo, x.dest, x.side]),
+    [
+      [135.5, undefined, 'US-101 South', undefined, 'San Jose', 'left'],
+      [175.6, '398B', 'CA-85 South', 'I-280', 'Cupertino;Santa Cruz', 'right'],
+      [625.6, '23', undefined, undefined, 'Central Expressway', undefined],
+      [695.6, undefined, undefined, undefined, undefined, undefined],
+      [745.6, undefined, undefined, undefined, 'Pier 39', undefined],
+    ],
+  )
+  assert.equal(exits[3].name, 'Local bypass')
+  assert.deepEqual(exits[0].point, [-122, 37.0012])
+  assert.ok(
+    exits.every(
+      (e) =>
+        e.type === 'exit' &&
+        e.evidence === 'routing' &&
+        e.taken &&
+        e.sources[0] === 'https://project-osrm.org/',
+    ),
+  )
+})

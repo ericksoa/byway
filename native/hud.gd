@@ -30,6 +30,8 @@ var _time := 0.
 var _station := 0.
 var _speed := 0
 var _unit := "MPH"
+var _initial_unit := "MPH"
+var _unit_changes: Array = []
 var _paused := false
 var _mode := ""
 var _rate := 1.
@@ -83,19 +85,19 @@ func setup(scene_data: Dictionary, public_root: String) -> void:
 		_times.append(frame.timeS)
 		_meters.append(frame.distanceM)
 	_duration = _times[-1]
-	_unit = (
-		"MPH"
-		if (
-			str(scene_data.get("city", "")).get_slice("/", 0) in ["us", "gb"]
-			or "United States" in _route.from.get("detail", "")
-		)
-		else "KM/H"
-	)
+	# Legacy scenes predate the per-road unit metadata.
+	var fallback := "km/h"
+	if (
+		str(scene_data.get("city", "")).get_slice("/", 0) in ["us", "gb"]
+		or "United States" in _route.from.get("detail", "")
+	):
+		fallback = "mph"
+	_initial_unit = "MPH" if scene_data.get("speedUnit", fallback) == "mph" else "KM/H"
+	_unit_changes = scene_data.get("unitChanges", [])
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--units=mi":
-			_unit = "MPH"
-		if arg == "--units=km":
-			_unit = "KM/H"
+		if arg == "--units=mi" or arg == "--units=km":
+			_initial_unit = "MPH" if arg == "--units=mi" else "KM/H"
+			_unit_changes = []
 	_make_map(scene_data, public_root)
 	_ui.draw.connect(_draw_hud)
 	get_viewport().size_changed.connect(_layout)
@@ -202,6 +204,12 @@ func update(t_seconds: float, mode: String, paused: bool, rate: float) -> void:
 	var i := clampi(_times.bsearch(_time), 1, _times.size() - 1)
 	var dt := maxf(.0001, _times[i] - _times[i - 1])
 	_station = lerpf(_meters[i - 1], _meters[i], (_time - _times[i - 1]) / dt)
+	# Re-evaluate from the start on seeks in either direction.
+	_unit = _initial_unit
+	for change in _unit_changes:
+		if change.at > _station:
+			break
+		_unit = "MPH" if change.speedUnit == "mph" else "KM/H"
 	# Read vehicle speed from the trajectory, independent of playback rate.
 	var lo := maxi(0, i - 5)
 	var hi := mini(_times.size() - 1, i + 4)

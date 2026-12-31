@@ -1,0 +1,65 @@
+// Retain the full travel direction and geometry, including roads which do
+// not share a node with the route. No reversal guess for undivided trunks.
+export function corridorRoads(osm) {
+  const ways = [],
+    lamps = []
+  const numeric = (value, limit) => {
+    const m = /^(\d+(?:\.\d+)?)\s*(ft|m)?$/.exec(value)
+    if (m) {
+      const n = +m[1] * (m[2] === 'ft' ? 0.3048 : 1)
+      if (n > 0 && n < limit) return n
+    }
+  }
+  const valid = (p) =>
+    p &&
+    Number.isFinite(p.lon) &&
+    Number.isFinite(p.lat) &&
+    Math.abs(p.lon) <= 180 &&
+    Math.abs(p.lat) <= 85
+  for (const e of osm.elements || []) {
+    const t = e.tags || {}
+    if (!Number.isSafeInteger(e.id) || e.id <= 0) continue
+    if (e.type === 'node' && t.highway === 'street_lamp' && valid(e)) {
+      lamps.push({
+        id: e.id,
+        point: [e.lon, e.lat],
+        height: numeric(t.height, 40),
+        type: t['lamp_type'] || t['lamp:type'],
+        mount: t['lamp_mount'],
+      })
+      continue
+    }
+    if (
+      e.type !== 'way' ||
+      !['motorway', 'trunk'].includes(t.highway) ||
+      (t.tunnel && t.tunnel !== 'no') ||
+      t.access === 'no' ||
+      t.motor_vehicle === 'no' ||
+      t.hov === 'designated' ||
+      t.reversible === 'yes' ||
+      !Array.isArray(e.geometry) ||
+      e.geometry.length < 2 ||
+      !e.geometry.every(valid)
+    )
+      continue
+    const one = t.oneway ?? (t.highway === 'motorway' ? 'yes' : '')
+    if (!['yes', '1', 'true', '-1'].includes(one)) continue
+    const line = e.geometry.map((p) => [p.lon, p.lat])
+    if (one === '-1') line.reverse()
+    const lanes = /^[1-9]$/.test(t.lanes) ? +t.lanes : undefined
+    ways.push({
+      id: e.id,
+      line,
+      highway: t.highway,
+      ref: t.ref,
+      name: t.name,
+      lanes,
+      width: numeric(t.width, 46),
+      layer: Number(t.layer) || 0,
+      bridge: (t.bridge && t.bridge !== 'no') || undefined,
+      lit: ['yes', 'no'].includes(t.lit) ? t.lit : undefined,
+      surface: t.surface,
+    })
+  }
+  return { ways, lamps }
+}

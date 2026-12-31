@@ -1,9 +1,36 @@
 import { trackFor } from './trip.js'
+import { regionAt } from './regions.js'
+import { signStandard } from './sign-standards.js'
 import { crookedWay } from './lombard.js'
 import { trafficPlan } from './traffic.js'
 import * as T from 'three'
 import { walkingPaths } from './pedestrians.js'
 import { createClearance } from './clearance.js'
+
+// A route can cross a border inside a 300 m scene. Sample its own road
+// positions, independent of the origin address or the surrounding city tile.
+// Puerto Rico, for example, uses km on distance signs but mph for speed.
+export function nativeRoadUnits(track, start, end) {
+  function at(d) {
+    const region = regionAt(...track.point(d))
+    const { miles, unit } = signStandard(region)
+    return { region, distanceUnit: miles ? 'mi' : 'km', speedUnit: unit }
+  }
+  const initial = at(start)
+  let current = initial
+  const unitChanges = []
+  for (let d = start + 10; d < end; d += 10) {
+    const next = at(d)
+    if (
+      !next.region ||
+      (next.distanceUnit === current.distanceUnit && next.speedUnit === current.speedUnit)
+    )
+      continue
+    unitChanges.push({ at: d, ...next })
+    current = next
+  }
+  return { ...initial, unitChanges }
+}
 
 // Interpolate the actual concrete triangles. The walking planner checks
 // parked lanes, storefronts, traffic shoulders and street furniture, but a
@@ -378,6 +405,7 @@ export async function capture({
     await world.prepare(station)
     world.events(signs)
     world.signs.roadside(supplemental.rows)
+    if (supplemental.highways) world.highways(supplemental.highways)
     if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
     world.setTime(hour)
     const [lon, lat] = track.point(station)
@@ -516,7 +544,9 @@ export async function capture({
     await post('scene.bin', new Blob(parts))
     return {
       schema: 'byway.native.v1',
+      ...nativeRoadUnits(track, start, end),
       scenery: world.scenery,
+      opposingWays: world.opposingWays,
       sightTargets: view.sightTargets ?? [],
       walkers: sidewalkPaths(view, world.signs, start, end),
       mapRoads: (city?.roads || [])
@@ -532,6 +562,7 @@ export async function capture({
       coastal: !!(city?.ocean || city?.land?.length || onBridge),
       center: city?.center || [lat, lon],
       frames,
+      plates: await traffic.plates.export(texture, frames),
       // Chase camera history stays in this section's own map projection.
       approach: Array.from({ length: Math.min(28, Math.floor(start * 4)) + 1 }, (_, i) => {
         const p = profile.pose(start - 0.25 * (Math.min(28, Math.floor(start * 4)) - i))
@@ -548,6 +579,26 @@ export async function capture({
       surveyCredits: world.surveyCredits,
       sources: [
         ...(route.attribution || []),
+        {
+          name: 'Köppen–Geiger climate zones, adapted',
+          author: 'Beck et al. (2023)',
+          license: 'CC BY 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+          url: 'https://doi.org/10.6084/m9.figshare.21789074.v2',
+        },
+        {
+          name: 'GeoNames city index, adapted',
+          author: 'GeoNames',
+          license: 'CC BY 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+          url: 'https://www.geonames.org/',
+        },
+        {
+          name: 'US Census Bureau state boundaries (2024)',
+          url: 'https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html',
+          license: 'Public domain',
+        },
+        { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'Public domain' },
         ...(city?.sources || []),
         ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
       ],

@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import { corridorRoads } from './corridor-roads.mjs'
+import { oppositeSections, setCorridor, oncoming } from '../src/carriageways.js'
+import { projection } from '../src/geography.js'
+import { trackFor } from '../src/trip.js'
+import { roadPoints } from '../src/roadway.js'
+import { roadProfile } from '../src/profile.js'
+import { createClearance } from '../src/clearance.js'
+import { presetRoadside } from './roadside.mjs'
+
+const frame = projection(37, -122)
+const coordinate = (x, z) => frame.unproject(x, z).reverse()
+function lane(id, x, tags = {}, start = 0, end = 700) {
+  return {
+    type: 'way',
+    id,
+    tags: { highway: 'motorway', ref: 'US 101', lanes: '3', ...tags },
+    geometry: [-end, -start].map((z) => {
+      const [lon, lat] = coordinate(x, z)
+      return { lat, lon }
+    }),
+  }
+}
+function paired(direction, ways) {
+  const points = Array.from({ length: 351 }, (_, i) => ({
+    x: 0,
+    z: -2 * i,
+    y: 0,
+    d: 2 * i,
+    dx: 1,
+    dz: 0,
+    direction,
+    oneway: true,
+    freeway: true,
+    half: 6,
+    lanes: 3,
+    row: { id: 1, layer: 0, highway: 'motorway', ref: 'US-101' },
+  }))
+  const track = {}
+  setCorridor(track, corridorRoads({ elements: ways }))
+  oppositeSections(track, points, frame.project, null)
+  return points
+}
+test('both driving sides pair only opposing ways with matching references and preserve the median', () => {
+  for (const direction of [1, -1]) {
+    const x = -direction * 17
+    const points = paired(direction, [
+      lane(1, x),
+      lane(3, -x),
+      lane(4, x * 0.85, { ref: 'I 5' }),
+      lane(5, x * 0.85, { layer: '2' }),
+      lane(6, x * 0.85, { oneway: '-1' }),
+      lane(7, x * 0.85, { tunnel: 'yes' }),
+      lane(8, x * 0.85, { highway: 'trunk', oneway: 'no' }),
+      lane(9, x),
+    ])
+    assert.equal(points.opposite.length, 1)
+    const [run] = points.opposite
+    assert.ok(run.length > 300)
+    assert.ok(run.every((p) => p.id === 9 && p.half + 6 + 0.38 <= p.separation + 0.0001))
+    assert.equal(createClearance(points).point(x, -200, 0), true)
+    const a = oncoming(points.opposite, 200),
+      b = oncoming(points.opposite, 205)
+    assert.ok(a.some((c) => c.opacity === 1))
+    for (const car of a) {
+      assert.ok(Math.abs(car.x - x) + car.width < run[0].half)
+      const next = b.find((v) => v.id === car.id)
+      if (next) {
+        assert.ok(next.z > car.z)
+        assert.equal(next.originStation, car.originStation)
+      }
+    }
+  }
+})
+test('do not bridge gaps in mapped coverage or spawn vehicles outside the measured runs', () => {
+  const points = paired(1, [
+    lane(2, -20, {}, 0, 212),
+    lane(3, -20, {}, 300, 307),
+    lane(4, -20, {}, 355, 700),
+  ])
+  assert.equal(points.opposite.length, 2)
+  assert.ok(points.opposite[0].at(-1).d <= 212 && points.opposite[1][0].d >= 355)
+  for (let d = 100; d <= 460; d += 5)
+    for (const c of oncoming(points.opposite, d)) assert.ok(c.station < 212 || c.station > 355)
+})
+test('real highway windows preserve opposing alignment and the route after a district rebuild', async () => {
+  const id = 'seattle-snoqualmie'
+  const read = (f) => JSON.parse(readFileSync(f))
+  const route = read('data/routes/' + id + '.json'),
+    events = read('data/signs/' + id + '.json').signs
+  const { highways } = await presetRoadside(id)
+  const track = trackFor(route)
+  const data = projection(...track.point(10000).slice().reverse())
+  setCorridor(track, highways)
+  const profile = roadProfile(route, track)
+  profile.setMap(null, data.project)
+  profile.events(events)
+  const window = (at) => {
+    profile.build(at)
+    const points = roadPoints(track, profile.sample, at, { events, project: data.project })
+    return new Map(
+      points.opposite
+        .flat()
+        .filter((p) => p.d >= 10000 && p.d <= 10100)
+        .map((p) => [p.d, p]),
+    )
+  }
+  const a = window(9980),
+    b = window(10146)
+  assert.ok(a.size > 20)
+  for (const [d, p] of a) {
+    const q = b.get(d)
+    assert.ok(q && Math.hypot(p.x - q.x, p.z - q.z) < 0.01)
+    assert.ok(p.id !== profile.sample(d).row.id)
+    assert.ok(highways.ways.some((w) => w.id === p.id))
+    assert.ok(p.half + profile.sample(d).half < p.separation)
+  }
+})

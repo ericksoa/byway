@@ -37,3 +37,11 @@ node scripts/vegetation-canopies.mjs --verge
 [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) and [Marble Cliff 05](https://polyhaven.com/a/marble_cliff_05) by Amal Kumar, plus [Rock Face 03](https://polyhaven.com/a/rock_face_03) by Dario Barresi and Rico Cilliers, are CC0 scans from Poly Haven. The measured repeat lengths are approximately 90, 20 and 2.7 metres. Run `node scripts/relief.mjs` to bake ambient occlusion into the albedo and generate matched OpenGL normal maps.
 
 The renderer blends these examples according to terrain slope and viewing distance. Rock type and small ledges are visual estimates. The road grade and the underlying elevation grid remain unchanged.
+
+## Regional vegetation and ground colour
+
+Byway uses the 1991–2020 Köppen–Geiger climate classes at 0.1° resolution. The [corrected release](https://doi.org/10.6084/m9.figshare.21789074.v2) supplies the historical grid. Byway extracted and run-length encoded its categorical values, then blended the visual settings of neighboring cells. Run `uv run scripts/climate.py` to regenerate `src/climate-grid.json` from the original GeoTIFF. The app reads the compact grid locally.
+
+Climate map attribution under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) follows the [authors’ license](https://www.gloh2o.org/koppen/). Beck, H. E., T. R. McVicar, N. Vergopolan, A. Berg, N. J. Lutsko, A. Dufour, Z. Zeng, X. Jiang, A. I. J. M. van Dijk and D. G. Miralles. [High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections](https://doi.org/10.1038/s41597-023-02549-6). Scientific Data 10, 724 (2023).
+
+The local elevation, climate and [Natural Earth](https://www.naturalearthdata.com/) region influence the dry-grass fraction, canopy shapes and estimated woodland density. They do not measure current weather, species or seasonal colour. Tree records retain their heights and known shape codes. Additional trees require mapped woodland and must clear roads, structures, water and existing tree positions.

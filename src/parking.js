@@ -218,7 +218,7 @@ export function createParking(scene, traffic) {
     metalness: 0.27,
   })
   const contact = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
-  let tires, shadows
+  let tires, shadows, badges
   const bodies = {}
   function pool(geometry, material, count) {
     const mesh = new T.InstancedMesh(geometry, material, count)
@@ -237,7 +237,11 @@ export function createParking(scene, traffic) {
   }
   function build(options) {
     const slots = parkingPlan(options)
-    for (const mesh of group.children) mesh.count = 0
+    for (const mesh of group.children) if (mesh.isInstancedMesh) mesh.count = 0
+    if (!badges && slots.length) {
+      badges = traffic.plates?.batch(capacity, true)
+      if (badges) group.add(badges.mesh)
+    }
     const matrix = new T.Matrix4(),
       pose = new T.Matrix4(),
       local = new T.Matrix4()
@@ -247,6 +251,7 @@ export function createParking(scene, traffic) {
       const mesh = (bodies[s.kind] ??= body(s.kind)),
         shape = profiles[s.kind]
       pose.makeRotationFromEuler(new T.Euler(s.pitch, -s.yaw, 0, 'YXZ')).setPosition(s.x, s.y, s.z)
+      badges?.add(s, pose)
       const tint = new T.Color(s.tint)
       mesh.geometry.attributes.enamel.setXYZ(mesh.count, tint.r, tint.g, tint.b)
       mesh.setMatrixAt(mesh.count++, pose)
@@ -262,7 +267,9 @@ export function createParking(scene, traffic) {
           tires.setMatrixAt(tires.count++, matrix.multiplyMatrices(pose, local))
         }
     }
+    badges?.flush()
     for (const mesh of group.children) {
+      if (!mesh.isInstancedMesh) continue
       mesh.visible = mesh.count > 0
       mesh.instanceMatrix.needsUpdate = true
       if (mesh.geometry.attributes.enamel) mesh.geometry.attributes.enamel.needsUpdate = true
@@ -275,6 +282,7 @@ export function createParking(scene, traffic) {
     build,
     dispose() {
       group.removeFromParent()
+      badges?.dispose()
       for (const mesh of group.children) {
         mesh.geometry.dispose()
         mesh.dispose()

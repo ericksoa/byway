@@ -629,67 +629,8 @@ function body(kind) {
         )
       }
     }
-    // 12 by 6 inch enamel plate. The raised serial identifies a simulation
-    // vehicle type, and uses no registration data. Mirror front typography.
-    const plateY = rear ? 0.614 : 0.461
-    const plate = (cx, cy, w, h, depth, color) =>
-      rubber.patch(
-        1,
-        1,
-        (u, v) => [
-          end * 0.847 * (cx + w * (u - 0.5)),
-          plateY + cy + h * (v - 0.5),
-          z + end * ((rear ? -0.033 : 0.045) + depth),
-        ],
-        color,
-      )
-    plate(0, 0, 0.407, 0.181, 0.046, 0x181a1f)
-    plate(0, 0, 0.362, 0.151, 0.052, 0xe2e3dc)
-    plate(0, 0.052, 0.139, 0.011, 0.056, 0xb0353b)
-    plate(0, -0.06, 0.163, 0.005, 0.056, 0x35577e)
-    for (const s of [-1, 1]) {
-      plate(0.133 * s, 0.049, 0.033, 0.02, 0.057, s < 0 ? 0x2d6792 : 0xe0a734)
-      plate(0.096 * s, 0.051, 0.012, 0.011, 0.058, 0x4d4c4a)
-    }
-    const serial = sedan ? 'S-2815' : wagon ? 'B-6402' : van ? 'V-1853' : 'C-3264'
-    const letters = {
-      S: 109,
-      B: 124,
-      V: 62,
-      C: 57,
-      '-': 64,
-      0: 63,
-      1: 6,
-      2: 91,
-      3: 79,
-      4: 102,
-      5: 109,
-      6: 125,
-      8: 127,
-    }
-    for (let i = 0; i < serial.length; i++) {
-      const x = (i - 2.5) * 0.05,
-        bits = letters[serial[i]]
-      for (const [bit, dx, dy] of [
-        [1, 0, 1],
-        [2, 1, 0.5],
-        [4, 1, -0.5],
-        [8, 0, -1],
-        [16, -1, -0.5],
-        [32, -1, 0.5],
-        [64, 0, 0],
-      ]) {
-        if (bits & bit)
-          plate(
-            x + 0.015 * dx,
-            0.036 * dy - 0.008,
-            dx ? 0.009 : 0.031,
-            dx ? 0.034 : 0.008,
-            0.059,
-            0x102c4e,
-          )
-      }
-    }
+    // Registration panels are fitted separately in plates.js. A vehicle
+    // with a rear-only registration must keep its original front grille.
     if (!van) {
       const y = rear ? 0.786 : sedan ? 0.622 : 0.654
       oval(metal, 0, y, 0.069, 0.032, 0.032, silver)

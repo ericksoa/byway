@@ -94,6 +94,11 @@ void fragment() {
 		vec3 turf = texture(grass,orient*m/3.15).rgb;
 		vec3 meadow = mix(turf*vec3(.68,.84,.55),floor_cover,.68*woodland);
 		meadow = mix(meadow,field,clamp(.34+.41*(1.0-near_field)+1.1*wear.r,.35,.86));
+		// Planted vertices carry the same climate mix as the browser mesh.
+		float dry_cover = clamp((COLOR.r-.20)/.34,0.,1.);
+		float dry_patch = smoothstep(.06,.97,dry_cover+.21*(field.r-field.g));
+		vec3 grass_tone = mix(vec3(.73,1.06,.78),vec3(1.64,.96,.48),dry_patch);
+		meadow *= grass_tone;
 		meadow = mix(meadow,photo,in_photo*mix(.69,.08,near_field));
 		vec3 bedrock = strata(cliff,ground/20.0,weights);
 		vec3 scree = strata(stone,ground/2.7,weights);

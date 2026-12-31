@@ -25,6 +25,26 @@
     h2 {
       font-size: 1.7rem;
     }
+    h3 {
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      border-top: 1px solid #22382c26;
+      padding: 0.5rem 0;
+    }
+    li a {
+      font-weight: 600;
+    }
+    .byline {
+      font-size: 0.9rem;
+      color: #486456;
+    }
     a {
       color: #115249;
     }
@@ -32,9 +52,56 @@
   <a href="/">← Byway</a>
   <h1>Illustrative advertising</h1>
   <p>
-    Byway pairs real photographs with brand marks in original layouts. The mapped locations identify
-    roadside structures only. Advertisers, vehicle wraps and campaign placements are illustrative. No
-    sponsorship or endorsement is implied.
+    Byway places sample advertisements on mapped roadside structures and simulated vehicles. The map
+    records the site. The artwork, advertiser and timing are illustrative. No sponsorship or endorsement
+    is implied. Trademarks belong to their respective owners.
+  </p>
+  <h2>Regional billboard illustrations</h2>
+  <p>
+    Byway designed these 16 layouts for the simulation, drawing the illustrations and typesetting the
+    brand names. The official links identify each company or product. The example headlines do not
+    document a real campaign, offer or travel schedule.
+  </p>
+  <p class="byline">
+    Byway chooses a design using the region and the mapped billboard’s identifier. The selection can vary
+    within a region. Other locations and small posters use the photographic collection below.
+  </p>
+  <h3>San Francisco Bay Area</h3>
+  <ul>
+    <li><a href="https://www.nvidia.com/en-us/ai/">NVIDIA</a> · <span>AI starts here.</span></li>
+    <li><a href="https://chatgpt.com/">ChatGPT</a> · <span>What if?</span></li>
+    <li><a href="https://claude.ai/">Claude</a> · <span>Think it through.</span></li>
+    <li><a href="https://www.perplexity.ai/">Perplexity</a> · <span>Ask a better question.</span></li>
+    <li><a href="https://www.databricks.com/">Databricks</a> · <span>Data meets AI.</span></li>
+  </ul>
+  <h3>Northeastern United States</h3>
+  <ul>
+    <li><a href="https://www.amtrak.com/acela-train">Amtrak</a> · <span>Acela</span></li>
+    <li><a href="https://www.jetblue.com/">jetBlue</a> · <span>JFK → Anywhere.</span></li>
+    <li><a href="https://www.broadway.com/">Broadway.com</a> · <span>Tonight on Broadway.</span></li>
+    <li><a href="https://www.nytimes.com/">The New York Times</a> · <span>Read the city.</span></li>
+  </ul>
+  <h3>Pacific Northwest</h3>
+  <ul>
+    <li><a href="https://www.alaskaair.com/">Alaska Airlines</a> · <span>Seattle to the sky.</span></li>
+    <li><a href="https://www.rei.com/">REI Co-op</a> · <span>Take the long way.</span></li>
+    <li><a href="https://www.columbia.com/">Columbia</a> · <span>Made for the rain.</span></li>
+    <li>
+      <a href="https://copilot.microsoft.com/">Microsoft Copilot</a> · <span>Bring your ideas.</span>
+    </li>
+  </ul>
+  <h3>Mexico</h3>
+  <ul>
+    <li>
+      <a href="https://www.aeromexico.com/">Aeroméxico</a> · <span lang="es">México te espera.</span>
+    </li>
+    <li><a href="https://www.telcel.com/">Telcel</a> · <span lang="es">Conecta tu mundo.</span></li>
+    <li><a href="https://www.oxxo.com/">OXXO</a> · <span lang="es">Un alto en el camino.</span></li>
+  </ul>
+  <h2>Photographs and marks</h2>
+  <p>
+    These six layouts combine photographs with brand marks from Wikimedia Commons. Each entry links to
+    the original image, creator credit, license and mark.
   </p>
   <p>
     Source images were resized, reformatted as WebP and cropped for each format. The bottle image was
@@ -48,7 +115,7 @@
     const links = await (await fetch('credits.json')).json()
     const list = document.querySelector('section')
     for (const v of Object.values(links)) {
-      const h = document.createElement('h2')
+      const h = document.createElement('h3')
       h.textContent = v.name
       list.append(h)
       const p = document.createElement('p')

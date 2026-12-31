@@ -1,3 +1,5 @@
+import { celebration } from '../src/festivity.js'
+import { welcomeKey } from './welcome.mjs'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { accessSync, constants, renameSync, statSync, writeFileSync } from 'node:fs'
@@ -20,6 +22,7 @@ function publishBadge(job) {
     speaker: job.speaker,
     answerTitle: job.answerTitle,
     ...job.rateCommand,
+    welcome: job.welcome,
   })
   if (job.displayed === badge) return
   const staging = job.badgeFile + '.new'
@@ -110,7 +113,7 @@ function options(data) {
     start = 0,
     cycle = 0,
     quality = 6,
-    metric = false,
+    metric,
   } = data || {}
   const place = (p) =>
     typeof p === 'string'
@@ -122,7 +125,7 @@ function options(data) {
     !valid(hour, 0, 24) ||
     !valid(cycle, 0, 720) ||
     ![0, 4, 5, 6].includes(quality) ||
-    typeof metric !== 'boolean' ||
+    (metric !== undefined && typeof metric !== 'boolean') ||
     !valid(damp, 0, 1) ||
     !valid(start, 0, Number.MAX_SAFE_INTEGER) ||
     !['driver', 'chase'].includes(camera) ||
@@ -404,7 +407,7 @@ async function drive(job, config, executable) {
         '--cycle=' + config.cycle,
         '--width=' + (height * 16) / 9,
         '--height=' + height,
-        '--units=' + (config.metric ? 'km' : 'mi'),
+        ...(config.metric === undefined ? [] : ['--units=' + (config.metric ? 'km' : 'mi')]),
         ...(config.quality === 0 ? ['--fast'] : []),
         '--camera=' + camera,
         '--damp=' + damp,
@@ -499,6 +502,26 @@ export function nativeSession() {
         const name = data.speaker === null ? '' : speakers.get(data.speaker)
         if (name === undefined) reject(400, 'Unknown RoadLore speaker.')
         job.speaker = name
+      }
+      if (data.welcome && data.welcome.seekSerial === (job.status.seekSerial ?? 0)) {
+        const { kind, name, country, seekSerial } = data.welcome
+        // A stale label (for example after a catalog update) must never
+        // stop the drive or interrupt rate and seek commands.
+        let validWelcome
+        try {
+          validWelcome = label(name) && welcomeKey(data.welcome)
+        } catch (error) {
+          if (error.statusCode !== 400) throw error
+        }
+        if (validWelcome)
+          job.welcome = {
+            kind,
+            name,
+            country,
+            art: celebration(data.welcome),
+            seekSerial,
+            serial: (job.welcome?.serial ?? 0) + 1,
+          }
       }
       if (Object.hasOwn(data, 'setRate')) {
         if (!valid(data.setRate, 0.25, 3) || !Number.isInteger(data.setRate * 4))

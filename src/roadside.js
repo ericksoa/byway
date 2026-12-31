@@ -1,3 +1,6 @@
+import { distanceSize, distanceFace } from './distance-boards.js'
+import { signStandard } from './sign-standards.js'
+import { assembly } from './route-shields.js'
 import { atTramTrack } from './railways.js'
 import { campaignTexture, campaignFor } from './campaigns.js'
 import * as T from 'three'
@@ -81,21 +84,36 @@ function marker(s, us) {
   const g = c.getContext('2d')
   g.beginPath()
   g.roundRect(6, 6, c.width - 12, c.height - 12, 16)
-  g.fillStyle = large ? '#154578' : '#006247'
+  const mx = signStandard(s).country === 'mx'
+  g.fillStyle = large ? '#154578' : mx ? '#fffef7' : signStandard(s).board
   g.fill()
-  g.strokeStyle = '#f3f7ec'
+  g.strokeStyle = mx && !large ? '#141719' : '#f3f7ec'
   g.lineWidth = 8
   g.stroke()
   g.textAlign = 'center'
   g.fillStyle = g.strokeStyle
   if (large) {
     g.font = 'bold 80px Overpass, Arial'
-    g.fillText(s.name || (s.kind === 'rest_area' ? 'REST AREA' : 'SERVICES'), 400, 124, 739)
+    g.fillText(
+      s.name ||
+        (mx
+          ? s.kind === 'rest_area'
+            ? 'DESCANSO'
+            : 'SERVICIOS'
+          : us
+            ? s.kind === 'rest_area'
+              ? 'REST AREA'
+              : 'SERVICES'
+            : 'P'),
+      400,
+      124,
+      739,
+    )
     g.font = 'bold 69px Overpass, Arial'
     g.fillText(s.side === 'left' ? '↖' : '↗', 400, 229)
   } else {
     g.font = 'bold 64px Overpass, Arial'
-    g.fillText(s.unit === 'mi' || (!s.unit && us) ? 'MILE' : 'km', 112, 91, 185)
+    g.fillText(s.unit === 'mi' || (!s.unit && signStandard(s).miles) ? 'MILE' : 'km', 112, 91, 185)
     g.font = 'bold 137px Overpass, Arial'
     g.fillText(String(s.value ?? s.ref), 112, 286, 180)
   }
@@ -112,13 +130,20 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     serial = 0
   function panel(p, s, x, y, w, h, art = false) {
     const key = [
+      s.lines?.map((r) => r.name + ' ' + r.value + r.unit).join(';'),
+      s.direction,
       s.type,
       s.id,
       s.at,
       s.exit,
+      s.name,
       s.dest,
       s.advance,
       s.ref,
+      s.refTo,
+      s.symbol,
+      s.region,
+      s.exclusive,
       s.gore,
       s.international,
       s.washington,
@@ -129,7 +154,12 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       let texture
       if (art) texture = campaignTexture(s, changed)
       else {
-        const image = ['service', 'milestone'].includes(s.type) ? marker(s, !s.international) : face(s)
+        const image =
+          s.type === 'distanceBoard'
+            ? distanceFace(s)
+            : ['service', 'milestone'].includes(s.type)
+              ? marker(s, !s.international)
+              : face(s)
         texture = new T.CanvasTexture(image)
         texture.colorSpace = T.SRGBColorSpace
       }
@@ -152,8 +182,19 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     m.position.copy(point(p, x, y, -0.119))
     m.scale.set(w, h, 1)
     m.rotation.y = -p.dir
+    // Independent markers are cut to shape. A full rectangular aluminum
+    // backing would show through the transparent corners and between routes.
+    if (s.type === 'reassurance') {
+      hardware.box(p, x, y, 0.004, w * 0.81, 0.085, 0.065, zinc)
+      return
+    }
     // Back frame, ribbed aluminum sheeting, join bars and short light arms.
-    const tab = s.type === 'exit' && s.exit && !s.gore && (s.ref || s.dest || s.advance)
+    const tab =
+      signStandard(s).country !== 'mx' &&
+      s.type === 'exit' &&
+      s.exit &&
+      !s.gore &&
+      (s.ref || s.refTo || s.dest || s.advance)
     const body = tab ? h * 0.78 : h
     const cy = y - (h - body) / 2
     const half = w / 2
@@ -225,15 +266,39 @@ export function roadsideLayer(scene, sample, track, face, changed) {
   function boards(rows) {
     const s = rows[0]
     const p = sample(s.at)
-    if (p.row?.tunnel) return
-    const side = s.side === 'left' ? -1 : 1
+    if (p.row?.tunnel) {
+      if (s.type !== 'exit' || s.gore) return
+      // The road shell is 6.2 m high. Suspend a shallow bank of signs
+      // above 4.65 m of travel clearance, without poles in the tunnel.
+      const width = Math.min(5.6, (2 * p.half - 0.6) / rows.length)
+      for (const [i, board] of rows.entries()) {
+        const x = (i - (rows.length - 1) / 2) * width
+        for (const end of [-1, 1])
+          hardware.rod(p, x + end * width * 0.34, 5.78, x + end * width * 0.34, 6.21, 0.06, steel)
+        panel(p, board, x, 5.42, width - 0.13, 1.32)
+      }
+      return
+    }
+    const standard = signStandard(s)
+    const side = s.side ? (s.side === 'left' ? -1 : 1) : s.left || standard.left ? -1 : 1
+    if (s.type === 'distanceBoard') {
+      const [w, h] = distanceSize(s.lines)
+      const x = side * Math.max(p.half + 1.12 + w / 2, Math.abs(s.offset || 0)),
+        y = 1.74 + h / 2
+      for (const end of [-1, 1]) pole(p, x + w * 0.295 * end, y + 0.09, 0.1)
+      panel(p, s, x, y, w, h)
+      return
+    }
     if (s.type === 'reassurance' || s.gore) {
-      const x = side * (p.half + 1.62),
-        w = s.gore ? 2.44 : 1.08,
-        h = s.gore ? 1.28 : 1.12
+      const size = s.gore ? null : assembly(s)
+      const w = s.gore ? (standard.country === 'mx' ? 1.6 : 2.44) : size.w * 0.9144,
+        h = s.gore ? (standard.country === 'mx' ? 1.6 : 1.28) : size.h * 0.9144,
+        x = side * (p.half + Math.max(1.62, w / 2 + 0.62))
       if (s.gore && !s.side) return
-      pole(p, x, 2.6, 0.102)
-      panel(p, s, x, 2.36, w, h)
+      const y = Math.max(2.36, 1.65 + h / 2)
+      if (w > 1.65 && !s.gore) for (const end of [-1, 1]) pole(p, x + w * 0.26 * end, y + 0.12, 0.091)
+      else pole(p, x, y + 0.16, 0.102)
+      panel(p, s, x, y, w, h)
       return
     }
     const targetHeights = rows.map((s) =>
@@ -241,7 +306,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
         1.62 +
           Math.max(s.dest?.split(';').length || 0, Math.ceil((s.dest || '').length / 18)) * 0.5 +
           (s.advance ? 0.37 : 0) +
-          (s.ref ? 0.49 : 0),
+          (s.ref || s.refTo ? 0.49 : 0),
         1.8,
         4.35,
       ),
@@ -250,9 +315,9 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     const base = p.bay ? 5.32 : 5.81
     const height = Math.min(ceiling - base, Math.max(...targetHeights))
     const widths = rows.map((b, i) => {
-      const text = [b.dest, b.name, b.ref].filter(Boolean).join(';').split(';')
+      const text = [b.dest, b.name, b.ref, b.refTo].filter(Boolean).join(';').split(';')
       const size = Math.max(0, ...text.map((x) => x.length))
-      return clamp(3.12 + size * 0.195 + Number(!!b.ref) * 0.55, 4.85, 8.9)
+      return clamp(3.12 + size * 0.195 + Number(!!(b.ref || b.refTo)) * 0.55, 4.85, 8.9)
     })
     const total = widths.reduce((x, y) => x + y, 0) + 0.34 * (rows.length - 1)
     const armY = base + height * 0.39
@@ -373,7 +438,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
     else panel(site, { ...s, poster: true }, 0, foot + h * 0.5, w, h, true)
   }
   return {
-    draw(d, city, boardsHere, supplements, plan) {
+    draw(d, city, boardsHere, supplements, plan, localize = (s) => s) {
       serial++
       visible = []
       const grouped = new Map()
@@ -384,7 +449,8 @@ export function roadsideLayer(scene, sample, track, face, changed) {
         grouped.get(key).push(s)
       }
       for (const rows of grouped.values()) boards(rows.sort((a, b) => a.offset - b.offset))
-      for (const s of supplements) if (s.at >= d - 155 && s.at < d + 700) extra(s, city, grouped)
+      for (const s of supplements)
+        if (s.at >= d - 155 && s.at < d + 700) extra(localize(s), city, grouped)
       hardware.flush()
       for (const [key, m] of panels) {
         if (m.userData.serial === serial) continue

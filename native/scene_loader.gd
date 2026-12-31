@@ -258,7 +258,7 @@ func install(
 		obj.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		root.add_child(obj)
 		if spec.name == "road" and _rgb(spec.emissive).x > 0:
-			_lamp_layer.collect(obj)
+			_lamp_layer.collect(obj, Color(_rgb(spec.emissive).x, _rgb(spec.emissive).y, _rgb(spec.emissive).z).linear_to_srgb())
 	_lamp_layer.set_night(root, night)
 	landscape.tree_wells(root)
 	data.clear()

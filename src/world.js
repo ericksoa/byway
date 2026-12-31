@@ -1,3 +1,4 @@
+import { setCorridor, oncoming } from './carriageways.js'
 import { addGoldenGate } from './golden-gate.js'
 import { createParking } from './parking.js'
 import { horizon } from './horizon.js'
@@ -758,7 +759,11 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       if (city?.aerial?.source) names.push(city.aerial.source)
       if (survey) names.push(...survey.credits)
 
-      const lines = ['Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0']
+      const lines = [
+        'Map: OpenCities · © OpenStreetMap contributors · ODbL 1.0',
+        'Climate zones adapted from Beck et al. (2023) · CC BY 4.0',
+        'City distances · GeoNames · CC BY 4.0 · Advertising is illustrative',
+      ]
       if (names.length) lines.push(names.join(' · '))
       if (report?.release)
         lines.push('Overture Maps ' + report.release + ' · ODbL 1.0 · Places credits in Map data')
@@ -863,6 +868,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       })
       cleanupLights = lights
       lastPoints = points
+      profile.opposing = (at) => oncoming(points.opposite, at)
       streets(center, points)
       targets = null
       ground.position.set(
@@ -1034,6 +1040,24 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       } else if (alive) await Promise.all([vegetation.prepare(scene, camera), touring?.load])
     },
     signs,
+    highways(data) {
+      if (!data?.ways || !data.lamps) return
+      setCorridor(track, data)
+      dataVersion++
+      districts.invalidate()
+      dirty = true
+    },
+    get opposingWays() {
+      const d = driver?.d
+      return [
+        ...new Set(
+          (lastPoints?.opposite || [])
+            .flat()
+            .filter((r) => Math.abs(r.d - d) < 120)
+            .map((p) => p.id),
+        ),
+      ]
+    },
     restaurants(nodes) {
       restaurants = nodes
       if (!city || !assets) return

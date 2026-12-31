@@ -107,10 +107,12 @@ void fragment() {
 		float lane_width = max(1.75, section.z);
 		float lane = (m.x - section.y) / lane_width;
 		float lane_id = floor(lane + 0.5);
+		float room = (section.x - abs(section.y + lane_id * lane_width)) / lane_width;
+		float driven = smoothstep(0.08, 0.5, room);
 		float lateral = (lane - lane_id) * lane_width;
 		float drift = (noise2(vec2(lane_id, m.y * 0.073)) - 0.5) * 0.27;
 		float track_gap = abs(abs(lateral + drift) - 0.79);
-		float wheel = route * (1.0 - smoothstep(0.045, 0.37, track_gap));
+		float wheel = driven * route * (1.0 - smoothstep(0.045, 0.37, track_gap));
 		float rubber = wheel * (0.33 + 0.43 * coarse + 0.24 * grit);
 		float bonded = seam(abs(lateral) - 0.5 * lane_width, 0.013);
 		float line = seam(mod(m.y + 2.4, 4.8) - 2.4, 0.016);
@@ -127,7 +129,7 @@ void fragment() {
 			- vec2((seed - 0.65) * 1.8, (hash2(block + 3.0) - 0.5) * 5.0))
 			- vec2(0.39 + seed * 0.29, 0.35 + seed * 0.91);
 		float cut = max(box.x, box.y) + (grit - 0.5) * 0.063;
-		float repair = step(0.795, seed) * route * (1.0 - deck) * close;
+		float repair = driven * step(0.795, seed) * route * (1.0 - deck) * close;
 		float apron = repair * (1.0 - smoothstep(-0.012, 0.012, cut));
 		float seal = max(seam(cut, 0.018) * repair, joint);
 		float pan = gutter * (1.0 - smoothstep(0.213, 0.253, edge_distance));

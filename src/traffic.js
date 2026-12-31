@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createPlates } from './plates.js'
 import { axles, contactShadow, profiles, radius, vehicleBody, wheel } from './car.js'
 
 const { sin, cos, abs, PI } = Math
@@ -59,7 +60,7 @@ export function trafficPlan(d, track, profile) {
   const cars = []
   const [lon, lat] = track.point(0)
   const seed = hash(Math.round(lat * 10000) + Math.imul(Math.round(lon * 10000), 71))
-  function add(id, station, index, against, kind, tint) {
+  function add(id, station, index, against, kind, tint, originStation = 0) {
     const own = id === 0
     const dist = station - d
     const shape = profiles[kind]
@@ -140,6 +141,7 @@ export function trafficPlan(d, track, profile) {
     const car = {
       id,
       kind,
+      originStation,
       tint,
       x,
       y,
@@ -221,8 +223,17 @@ export function trafficPlan(d, track, profile) {
         }
         if (gap) continue
       }
-      add(id, pos, index, speed < 0, kind, tint)
+      // Anchor registration where this stream first intersects the camera's
+      // range. It stays fixed across seeks, region borders and native sections.
+      const intercept = phase + n * spacing
+      const entry = Math.max(0, ((speed < 1 ? 158 : -48) - intercept) / (speed - 1))
+      add(id, pos, index, speed < 0, kind, tint, intercept + speed * entry)
     }
+  }
+  // Additional mapped carriageways supply already solved vehicle poses.
+  for (const c of profile.opposing?.(d) || []) {
+    if (cars.length >= limit) break
+    cars.push(c)
   }
   return cars
 }
@@ -398,6 +409,9 @@ export function createTraffic(scene, track, profile) {
     model = new T.Matrix4()
   const euler = new T.Euler(0, 0, 0, 'YXZ')
   const color = new T.Color()
+  const plates = createPlates(track),
+    badges = plates.batch(limit)
+  if (badges) group.add(badges.mesh)
   function push(mesh, m, car) {
     mesh.setMatrixAt(mesh.count, m)
     mesh.geometry.attributes.motion.setXY(mesh.count, car.opacity, car.brake)
@@ -405,7 +419,7 @@ export function createTraffic(scene, track, profile) {
   }
   function update(d, mode, darkness, detailed = false) {
     night.value = darkness
-    for (const mesh of group.children) mesh.count = 0
+    for (const mesh of group.children) if (mesh.isInstancedMesh) mesh.count = 0
     const cars = trafficPlan(d, track, profile)
     for (const car of cars) {
       if (car.id === 0 && mode === 0) continue
@@ -417,6 +431,7 @@ export function createTraffic(scene, track, profile) {
       local.makeScale(shape.width, 1, shape.length)
       model.multiplyMatrices(pose, local)
       push(shadows, model, car)
+      badges?.add(car, pose, detailed && car.id === 0)
       if (detailed && car.id === 0) continue
       color.setHex(car.tint)
       mesh.geometry.attributes.enamel.setXYZ(mesh.count, color.r, color.g, color.b)
@@ -431,7 +446,9 @@ export function createTraffic(scene, track, profile) {
           push(tires, model.multiplyMatrices(pose, local), car)
         }
     }
+    badges?.flush(darkness)
     for (const mesh of group.children) {
+      if (!mesh.isInstancedMesh) continue
       mesh.visible = mesh.count > 0
       if (!mesh.visible) continue
       mesh.instanceMatrix.needsUpdate = true
@@ -444,9 +461,11 @@ export function createTraffic(scene, track, profile) {
   return {
     group,
     material: coats,
+    plates,
     update,
     dispose() {
       group.removeFromParent()
+      badges?.dispose()
       for (const mesh of group.children) {
         mesh.dispose()
         mesh.geometry.dispose()

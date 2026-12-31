@@ -2,19 +2,25 @@ extends RefCounted
 
 ## The light mesh is offset from its pole. Recover the lens position from
 ## the exported geometry, including the transform of each lamp instance.
+var _colors := PackedColorArray()
+var _heights := PackedFloat32Array()
 var _heads := PackedVector3Array()
 var _spots: Array[SpotLight3D] = []
 var _lights: Node3D
 var _glow: StandardMaterial3D
 
 
-func collect(obj: GeometryInstance3D) -> void:
+func collect(obj: GeometryInstance3D, tint: Color) -> void:
 	if obj is MultiMeshInstance3D:
 		var source: MultiMesh = obj.multimesh
 		var center := source.mesh.get_aabb().get_center()
 		for i in source.instance_count:
+			_colors.append(tint)
+			_heights.append(center.y*source.get_instance_transform(i).basis.y.length())
 			_heads.append(obj.transform * (source.get_instance_transform(i) * center))
 	elif obj is MeshInstance3D:
+		_colors.append(tint)
+		_heights.append(obj.mesh.get_aabb().get_center().y)
 		_heads.append(obj.transform * obj.mesh.get_aabb().get_center())
 
 
@@ -57,10 +63,10 @@ func _install(root: Node3D) -> void:
 		var spot := SpotLight3D.new()
 		spot.position = _heads[i] + Vector3.DOWN * 0.10
 		spot.rotation.x = -PI * 0.5
-		spot.light_color = Color("#ffd49e")
+		spot.light_color = _colors[i]
 		spot.spot_angle = 65.0
 		spot.spot_angle_attenuation = 1.38
-		spot.spot_range = 23.0
+		spot.spot_range = 3. * clampf(_heights[i], 6., 17.)
 		spot.spot_attenuation = 1.86
 		spot.light_specular = 0.72
 		spot.light_volumetric_fog_energy = 0.34
@@ -89,6 +95,6 @@ func set_night(root: Node3D, darkness: float) -> void:
 	if _lights == null:
 		_install(root)
 	_lights.visible = true
-	for spot in _spots:
-		spot.light_energy = 78.0 * power
+	for i in _spots.size():
+		_spots[i].light_energy = 78.0 * power * pow(clampf(_heights[i], 6., 17.) / 7.69, 2.)
 	_glow.albedo_color = Color(1.0, 0.80, 0.54, 0.77 * power)

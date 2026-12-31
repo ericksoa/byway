@@ -1,3 +1,4 @@
+import { normalizeRefs as ref } from '../src/route-shields.js'
 import { parkingFlags } from './parking.mjs'
 // All points are [longitude, latitude]. Distances are meters along the chosen drive.
 import { readFile } from 'node:fs/promises'
@@ -5,7 +6,6 @@ import { readFile } from 'node:fs/promises'
 const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oakland']
 const url = (element) => 'https://www.openstreetmap.org/' + element.type + '/' + element.id
 const tenth = (n) => Math.round(n * 10) / 10
-const ref = (value) => value?.replace(/(^|;)(I|US|SR|CA) (\d)/g, '$1$2-$3')
 const same = (p, [x, y]) => Math.abs(p.lon - x) < 0.0000011 && Math.abs(p.lat - y) < 0.0000011
 
 function distances(route, windowed = false) {
@@ -51,9 +51,9 @@ export async function querySigns(route) {
     '[out:json][timeout:45];node(around:2,' +
     points +
     ')->.path;' +
-    '(node.path["highway"~"^(motorway_junction|traffic_signals|stop|crossing)$"];' +
+    '(node.path["highway"~"^(motorway_junction|traffic_signals|stop|give_way|crossing)$"];' +
     'way(bn.path)["footway"="crossing"];' +
-    'node.path[~"^(traffic_sign|maxspeed)(:forward|:backward)?$"~"."];' +
+    'node.path[~"^(traffic_sign|maxspeed|junction:ref|junction:name|exit_to)(:forward|:backward)?$"~"."];' +
     'way(bn.path)["highway"!~"^(path|footway|cycleway|pedestrian|steps|bridleway|track|construction|proposed)$"]["highway"];);out geom;'
   const response = await fetch(process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', {
     method: 'POST',
@@ -137,6 +137,19 @@ function meters(value) {
   if (m && Number(m[1]) > 0) return Number(m[1]) * (m[2] === 'ft' ? 0.3048 : 1)
 }
 const flag = (value) => (value == null ? undefined : !['no', '0', 'false'].includes(value))
+// A merge instruction is evidence for the ending lane only when the
+// outermost lane itself carries it in the travel direction.
+function mergeSide(edge) {
+  const t = edge.w.tags
+  const raw = t['turn:lanes:' + edge.dir] || (edge.one && t['turn:lanes'])
+  if (!raw) return
+  const lanes = raw.split('|')
+  const count = laneCount(t['lanes:' + edge.dir]) ?? (edge.one ? laneCount(t.lanes) : null)
+  if (lanes.length < 2 || (count && lanes.length !== count)) return
+  const left = lanes[0] === 'merge_to_right',
+    right = lanes.at(-1) === 'merge_to_left'
+  if (left !== right) return left ? 'left' : 'right'
+}
 function road(edge) {
   const { w, dir } = edge
   const t = w.tags
@@ -146,7 +159,10 @@ function road(edge) {
     id: w.id,
     highway: t.highway,
     name: t.name,
-    ref: ref(t.ref),
+    ref: ref(t['ref:' + dir] ?? t.ref),
+    mergeSide: mergeSide(edge),
+    lit: ['yes', 'no'].includes(t.lit) ? t.lit : undefined,
+    layer: /^-?\d+$/.test(t.layer) ? Number(t.layer) : undefined,
     lanes: laneCount(t.lanes),
     lanesForward: laneCount(t['lanes:forward']),
     lanesBackward: laneCount(t['lanes:backward']),
@@ -168,10 +184,23 @@ function turnLane(approach, dest) {
   const lanes = tags['turn:lanes:' + approach.dir] || (approach.one && tags['turn:lanes'])
   if (!lanes) return
   const names = tags['destination:lanes:' + approach.dir] || (approach.one && tags['destination:lanes'])
+  const count = laneCount(tags['lanes:' + approach.dir]) ?? (approach.one ? laneCount(tags.lanes) : null)
+  const turnsByLane = lanes.split('|')
+  if (
+    (count && turnsByLane.length !== count) ||
+    (names && names.split('|').length !== turnsByLane.length)
+  )
+    return
   const found = new Map()
-  for (const [i, lane] of lanes.split('|').entries()) {
-    const side = lane.match(/(?:^|;)(?:slight_|sharp_)?(left|right)(?:;|$)/)?.[1]
-    if (!side) continue
+  for (const [i, lane] of turnsByLane.entries()) {
+    const sides = new Set(
+      lane
+        .split(';')
+        .map((t) => /^(?:slight_|sharp_)?(left|right)$/.exec(t)?.[1])
+        .filter(Boolean),
+    )
+    if (sides.size !== 1) continue
+    const [side] = sides
     const targets =
       names
         ?.split('|')
@@ -230,52 +259,143 @@ function alternateRamp(node, ramp, outgoing) {
   }
 }
 
-function exit(node, ways, outgoing, approach) {
-  // A freeway fork can be two motorway ways, with no motorway_link at all.
-  // A numbered branch is authoritative even if the drive stays on the mainline.
-  const branches = ways.filter((w) => {
-    const t = w.tags
-    const directional =
-      t['junction:ref'] || t.destination || t['destination:ref'] || t['destination:street']
-    return (
-      (t.highway.endsWith('_link') || directional) &&
-      w.nodes[t.oneway === '-1' ? w.nodes.length - 1 : 0] === node.id
-    )
-  })
-  const options = branches.filter(
-    ({ tags: t }) =>
-      t.access !== 'no' &&
-      t.motor_vehicle !== 'no' &&
-      t.hov !== 'designated' &&
-      (!node.tags.ref || !t['junction:ref'] || t['junction:ref'] === node.tags.ref),
+// A ramp's own ref can be an inventory or route number. Only junction:ref
+// identifies the exit, and destination:* supplies the signed route names.
+function signText(value) {
+  if (typeof value !== 'string') return
+  const labels = value
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s && !/^(?:none|yes|no|unknown)$/i.test(s))
+  if (labels.length) return [...new Set(labels)].join(';')
+}
+function publicBranch(t, dir) {
+  if (
+    t.hov === 'designated' ||
+    t.psv === 'designated' ||
+    t.bus === 'designated' ||
+    t.construction ||
+    t['oneway:conditional']
   )
-  if (branches.length && !options.length) return
-  const numbered = node.tags.ref && options.find((w) => w.tags['junction:ref'] === node.tags.ref)
-  const ramp = numbered || (options.length === 1 ? options[0] : options.find((w) => w === outgoing))
-  const tags = ramp?.tags || {}
-  const dest =
-    [...new Set([tags.destination, tags['destination:street']].filter(Boolean))].join(';') ||
-    node.tags.exit_to
-  const number = tags['junction:ref'] || node.tags.ref
-  const highway = ref(tags['destination:ref'])
-  const arrow = turnLane(approach, dest)
-  const sources = [url(node)]
-  if (ramp) sources.push(url(ramp))
-  if (arrow && !sources.includes(url(approach.w))) sources.push(url(approach.w))
-  if (!number && !dest && !highway) return
-  return {
-    type: 'exit',
-    exit: number,
-    ref: highway,
-    dest: dest || (!ramp && arrow?.dest) || undefined,
-    side: arrow?.side,
-    exclusive: arrow?.exclusive,
-    name: node.tags.name,
-    taken: ramp && outgoing ? ramp === outgoing : undefined,
-    evidence: 'motorway_junction',
-    branch: alternateRamp(node, ramp, outgoing),
-    sources,
+    return false
+  for (const key of ['access', 'vehicle', 'motor_vehicle', 'motorcar']) {
+    if (t[key + ':conditional'] || t[key + ':' + dir + ':conditional']) return false
+    const value = t[key + ':' + dir] ?? t[key]
+    if (value && !['yes', 'public', 'permissive', 'designated'].includes(value)) return false
   }
+  return true
+}
+function exitsAt(node, ways, outgoing, approach) {
+  const junction = node.tags?.highway === 'motorway_junction'
+  const mainline = ['motorway', 'trunk'].includes(approach.w.tags.highway)
+  if (!junction && (!mainline || !outgoing)) return []
+  // A vehicle arriving from an entrance does not face the signs for
+  // drivers who were already traveling along the through lanes.
+  const entering = !mainline && ['motorway', 'trunk'].includes(outgoing?.tags.highway)
+  const junctionTags = node.tags || {}
+  const number =
+    junctionTags['ref:signed'] === 'no' || junctionTags.noref === 'yes'
+      ? undefined
+      : signText(junctionTags['junction:ref'] || (junction ? junctionTags.ref : undefined))
+  const nodeName =
+    junctionTags['name:signed'] === 'no'
+      ? undefined
+      : signText(junctionTags['junction:name'] || (junction ? junctionTags.name : undefined))
+  const nodeDest = signText(junctionTags.exit_to)
+  const candidates = []
+  let touchesRamp = false
+  for (const w of new Set(ways)) {
+    if (w === approach.w || w.nodes.length < 2) continue
+    const t = w.tags
+    const ramp = ['motorway_link', 'trunk_link'].includes(t.highway)
+    if (ramp) touchesRamp = true
+    if (entering && !ramp) continue
+    if (!ramp && (!junction || !['motorway', 'trunk'].includes(t.highway))) continue
+    const backward = w.nodes.at(-1) === node.id
+    if (!backward && w.nodes[0] !== node.id) continue
+    const dir = backward ? 'backward' : 'forward'
+    const one = t.oneway ?? (t.highway === 'motorway' ? 'yes' : undefined)
+    const directed = one === '-1' || ['yes', 'true', '1'].includes(one)
+    if (directed && backward !== (one === '-1')) continue
+    if (!directed && one && !['no', 'false', '0'].includes(one)) continue
+    const start = w.geometry[backward ? w.geometry.length - 1 : 0]
+    if (!start || !same(start, [node.lon, node.lat]) || !publicBranch(t, dir)) continue
+    // A two-way link may carry a destination for the entrance direction.
+    // Use directional tags only, unless the travel direction is explicit.
+    const read = (key) => signText(t[key + ':' + dir] ?? (directed ? t[key] : undefined))
+    const exit = t['junction:ref:signed'] === 'no' ? undefined : read('junction:ref')
+    const dest =
+      signText([read('destination'), read('destination:street')].filter(Boolean).join(';')) ||
+      read('exit_to')
+    const highway = ref(read('destination:ref'))
+    const refTo = ref(read('destination:ref:to'))
+    const name = t['name:signed'] === 'no' ? undefined : read('junction:name')
+    if (
+      !exit &&
+      !dest &&
+      !highway &&
+      !refTo &&
+      !name &&
+      !(ramp && (directed || junction) && (junction || nodeDest || nodeName || number))
+    )
+      continue
+    candidates.push({ w, ramp, exit, dest, ref: highway, refTo, name })
+  }
+  // A continuing mainline often has its own destination tags. Do not use
+  // them to fill an exit board for an inbound or inaccessible slip road.
+  // A through way may advertise the *next* numbered exit. Do not
+  // move that number onto a different, explicitly numbered off-ramp.
+  const branches = touchesRamp
+    ? candidates.filter((s) => s.ramp || (s.exit && (!number || s.exit === number)))
+    : candidates
+  if (!branches.length && (!junction || touchesRamp || entering)) return []
+  const numbered = new Map()
+  for (const candidate of branches) {
+    if (!candidate.exit) continue
+    if (!numbered.has(candidate.exit)) numbered.set(candidate.exit, [])
+    numbered.get(candidate.exit).push(candidate)
+  }
+  const decisions = numbered.size
+    ? [...numbered.entries()].sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+    : [[number, branches]]
+  const result = []
+  for (const [exit, choices] of decisions) {
+    // If the number is shared, only an actually driven branch can
+    // disambiguate the destination. The common number remains usable.
+    const selected = choices.length === 1 ? choices[0] : choices.find((s) => s.w === outgoing)
+    const ramp = selected?.w
+    const single = decisions.length === 1
+    const name = selected?.name || (single ? nodeName : undefined)
+    const dest = selected?.dest || (single ? nodeDest : undefined)
+    const ambiguous =
+      dest &&
+      branches.some(
+        (other) =>
+          other !== selected && other.dest?.split(';').some((label) => dest.split(';').includes(label)),
+      )
+    const arrow =
+      !ambiguous && (dest || (single && junction && choices.length <= 1))
+        ? turnLane(approach, dest)
+        : undefined
+    const sources = [url(node), ...(ramp ? [url(ramp)] : choices.map((c) => url(c.w)))]
+    if (arrow || !junction) sources.push(url(approach.w))
+    if (!exit && !dest && !selected?.ref && !selected?.refTo && !name) continue
+    result.push({
+      type: 'exit',
+      exit,
+      ref: selected?.ref,
+      refTo: selected?.refTo,
+      dest: dest || name || (!ramp && arrow?.dest) || undefined,
+      side: arrow?.side,
+      exclusive: arrow?.exclusive,
+      name,
+      taken: ramp && outgoing ? ramp === outgoing : undefined,
+      evidence: junction ? 'motorway_junction' : 'signed-link',
+      branch: alternateRamp(node, ramp, outgoing),
+      sources,
+    })
+  }
+  return result
 }
 
 // The presence of a signal or pedestrian crossing alone says nothing
@@ -308,6 +428,28 @@ function crossingPaint(node, footways) {
   return record
 }
 
+// An isolated legal speed or a railway crossing is not evidence of a
+// physical sign. Only draw the specific control when its node applies.
+const limits = new Set([
+  'maxspeed',
+  'MX:SR-9',
+  'US:R2-1',
+  'DE:274',
+  'GB:670',
+  'CA:RB-1',
+  'FR:B14',
+  'ES:R-301',
+])
+const warnings = new Map([
+  ['MX:SP-35', 'level_crossing'],
+  ['MX:SP-37', 'signal'],
+  ['US:W3-3', 'signal'],
+  ['traffic_signals', 'signal'],
+  ['curve_left', 'curve_left'],
+  ['curve_right', 'curve_right'],
+  ['US:W1-2L', 'curve_left'],
+  ['US:W1-2R', 'curve_right'],
+])
 export function extractSigns(route, osm) {
   if (
     osm.remark ||
@@ -343,28 +485,33 @@ export function extractSigns(route, osm) {
         const crossing = crossingPaint(node, crossingWays.get(key) || [])
         if (crossing) add(crossing)
       }
+      // Overpass returns untagged junctions only as shared node IDs and
+      // coordinates within way geometry. An incoming link alone is no exit.
+      if (
+        applies &&
+        (!node || same(node, place)) &&
+        (t?.highway === 'motorway_junction' || (linked && ways.length > 1))
+      ) {
+        const anchor = node ?? { type: 'node', id: key, ...approach.w.geometry[approach.j] }
+        for (const record of exitsAt(anchor, ways, linked ? edge.w : null, approach)) add(record)
+      }
       if (t && same(node, place) && applies) {
-        if (t.highway === 'motorway_junction') {
-          const record = exit(node, ways, linked ? edge.w : null, approach)
-          if (record) add(record)
-        }
-        if (
-          t.highway === 'traffic_signals' ||
-          (t.highway === 'stop' && (direction || approach.one || t.stop === 'all'))
-        ) {
-          add({
-            type: t.highway === 'stop' ? 'stop' : 'signal',
-            evidence: t.highway,
-            sources: [url(node)],
-          })
-        }
-        const sign = t['traffic_sign:' + approach.dir] || t.traffic_sign
+        const directed = t['traffic_sign:' + approach.dir]
+        const sign = directed || t.traffic_sign
+        const known = direction || approach.one || directed
+        const stop = t.highway === 'stop' || sign === 'stop' || sign === 'MX:SR-6' || sign === 'US:R1-1'
+        const giveWay =
+          t.highway === 'give_way' || sign === 'give_way' || sign === 'MX:SR-7' || sign === 'US:R1-2'
+        let control
+        if (t.highway === 'traffic_signals') control = 'signal'
+        else if (stop && (known || t.stop === 'all')) control = 'stop'
+        else if (giveWay && known) control = 'yield'
+        if (control) add({ type: control, evidence: t.highway || 'traffic_sign', sources: [url(node)] })
+        const warning = warnings.get(sign)
+        if (warning && known && !control)
+          add({ type: 'warning', kind: warning, evidence: 'traffic_sign', sources: [url(node)] })
         const limit = speed(t, approach.dir)
-        if (
-          limit &&
-          sign === 'maxspeed' &&
-          (direction || approach.one || t['traffic_sign:' + approach.dir])
-        ) {
+        if (limit && limits.has(sign) && known) {
           lastLimit = add({ type: 'speed', ...limit, evidence: 'traffic_sign', sources: [url(node)] })
         }
       }
@@ -403,7 +550,7 @@ export function extractSigns(route, osm) {
       if (lastLimit.sources.at(-1) !== url(edge.w)) lastLimit.sources.push(url(edge.w))
       lastLimit.until = offsets[i + 1]
     }
-    const routeRef = ref(tags.ref)
+    const routeRef = lastRoad.ref
     if (routeRef && routeRef !== lastRef)
       add({ type: 'route', ref: routeRef, evidence: 'ref', sources: [url(edge.w)] })
     lastRef = routeRef
@@ -442,7 +589,7 @@ export async function signsAlong(route) {
 const measures = new WeakMap()
 export async function signsWindow(route, at = 0) {
   if (!Number.isFinite(at)) throw Error('Invalid road position.')
-  if (route?.coordinates?.length <= 6500 && route.distance <= 250000) {
+  if (route?.coordinates?.length <= 6500 && route.distance <= 47000) {
     return { start: 0, end: route.distance, rows: await signsAlong(route) }
   }
   if (!measures.has(route)) measures.set(route, distances(route, true))

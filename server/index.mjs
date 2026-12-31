@@ -1,3 +1,4 @@
+import { welcomeLine } from './welcome.mjs'
 import goldenInventory from '../data/episodes/future/inventory.json' with { type: 'json' }
 import { createScenery } from './scenery.mjs'
 import { createConversation } from './ask.mjs'
@@ -6,7 +7,7 @@ import { createDirector } from './director.mjs'
 import { createEnsemble } from './ensemble.mjs'
 import { nativeSession } from './native.mjs'
 import { serveCamera, matchCamera } from './camera-library.mjs'
-import { roadsideFor, roadsideWindow } from './roadside.mjs'
+import { roadsideFor, roadsideWindow, presetRoadside } from './roadside.mjs'
 import { signsFor, signsWindow } from './signs.mjs'
 import http from 'node:http'
 import { createVoiceService } from './voice.mjs'
@@ -99,6 +100,7 @@ const server = http.createServer(async (req, res) => {
       req.method !== 'POST' ||
       ((req.url.startsWith('/api/native/') ||
         req.url === '/api/ask' ||
+        req.url === '/api/welcome' ||
         req.url === '/api/crew' ||
         req.url === '/api/voice') &&
         req.headers.origin !== 'http://' + host) ||
@@ -126,7 +128,9 @@ const server = http.createServer(async (req, res) => {
         if (data.id === 'golden-lombard') return ok(goldenInventory.supplemental)
         return ok(
           data.id
-            ? await roadsideFor(data.id, data.reverse)
+            ? data.corridor
+              ? await presetRoadside(data.id, data.reverse)
+              : await roadsideFor(data.id, data.reverse)
             : await roadsideWindow(await routeBetween(data.from, data.to), data.at),
         )
       case '/api/signs':
@@ -141,6 +145,8 @@ const server = http.createServer(async (req, res) => {
         const camera = await matchCamera(route)
         return ok(camera ? { ...route, camera } : route)
       }
+      case '/api/welcome':
+        return ok(welcomeLine(data, ensemble))
       case '/api/ask':
       case '/api/crew': {
         const controller = new AbortController()

@@ -40,6 +40,7 @@ for (const id of [...Object.keys(profiles), 'wheel']) {
   batch.add(m)
 }
 await save(batch, 'traffic')
+if (process.argv.includes('--traffic-only')) process.exit(0)
 const data = fs.readFileSync(new URL('../../public/vehicle/strada.glb', out))
 const n = data.readUInt32LE(12)
 const j = JSON.parse(data.toString('utf8', 20, n + 20))

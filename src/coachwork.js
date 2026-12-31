@@ -129,14 +129,18 @@ export function rearTrim(root, shell) {
   })
   block(0, 0.478, 1.942, 0.383, 0.199, 0.044, 0.019, dark)
   piece(new T.PlaneGeometry(0.347, 0.17).translate(0, 0.478, 1.966), plate)
+  let originalPlate
   for (const [m, items] of mats) {
     const mesh = new T.Mesh(mergeGeometries(items), m)
     mesh.castShadow = mesh.receiveShadow = true
     root.add(mesh)
+    if (m === plate) originalPlate = mesh
     for (const item of items) item.dispose()
   }
   return {
-    set(braking, night) {
+    set(braking, night, regionalPlate = false) {
+      // The standalone reconstructed video keeps its original generic plate.
+      originalPlate.visible = !regionalPlate
       strip.emissiveIntensity = 0.93 + 1.4 * night + 4.9 * braking
       plate.emissiveIntensity = 0.14 + 0.43 * night
     },

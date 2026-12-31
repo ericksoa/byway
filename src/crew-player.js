@@ -58,6 +58,10 @@ export class CrewPlayer {
     this.rate = rate
     if (Number.isFinite(velocity) && velocity > 0) this.velocity = velocity
     this.paused = paused || at >= this.route.distance
+    if (this.audio.muted || at >= this.route.distance) {
+      this.dropWelcome()
+      if (this.current?.story.kind === 'welcome') this.audio.finishWelcome()
+    }
     if (!this.paused) {
       this.advance()
       this.fill()
@@ -77,6 +81,63 @@ export class CrewPlayer {
     if (!r.ok) throw Error('Narration unavailable')
     return r
   }
+  dropWelcome() {
+    this.arrival?.controller.abort()
+    this.arrival = null
+  }
+  welcome(event) {
+    if (this.closed || this.audio.muted || !this.audio.ctx || this.at >= this.route.distance) return
+    this.dropWelcome()
+    this.arrival = { event, controller: new AbortController() }
+    return this.tryWelcome()
+  }
+  async tryWelcome() {
+    const arrival = this.arrival
+    const ready = () =>
+      this.arrival === arrival &&
+      !this.closed &&
+      !this.paused &&
+      !this.audio.paused &&
+      !this.audio.muted &&
+      !this.audio.interruption &&
+      this.current?.story.kind !== 'welcome'
+    if (!arrival || arrival.loading || !ready()) return
+    const {
+      event,
+      controller: { signal },
+    } = arrival
+    arrival.loading = true
+    try {
+      // Keep playing the current line while the welcome is prepared. A
+      // question can preempt either this wait or the eventual performance.
+      arrival.line ??= await (await this.post('welcome', event, signal)).json()
+      if (!ready()) return
+      const { line } = arrival
+      arrival.clips ??= await decodeLine(this.audio, line, signal, this.request)
+      if (!ready()) return
+      this.arrival = null
+      const story = { title: 'Welcome to ' + event.name, kind: 'welcome', sources: [], lines: [line] }
+      const prior = this.current,
+        playing = this.playing
+      const item = { story, line, clips: arrival.clips, index: 0 }
+      this.current = item
+      this.playing = true
+      this.onLine(story, line, 0)
+      this.audio.playWelcome(arrival.clips, line.gain, () => {
+        if (this.closed || this.current !== item) return
+        this.current = prior
+        this.playing = playing
+        if (playing && prior) this.onLine(prior.story, prior.line, prior.index)
+        this.advance()
+        this.fill()
+      })
+    } catch {
+      // A missed welcome should never stop the drive's main narration.
+      if (this.arrival === arrival) this.dropWelcome()
+    } finally {
+      arrival.loading = false
+    }
+  }
   runway() {
     const clips = this.pending.flatMap((item) => item.clips)
     const current = this.audio.current
@@ -89,7 +150,11 @@ export class CrewPlayer {
               (current.source ? this.audio.ctx.currentTime - current.started : 0),
           )
         : 0
-    return clips.reduce((s, b) => s + b.duration, now)
+    const held = current?.saved
+    const parked = held
+      ? Math.max(0, held.queue.reduce((sum, b) => sum + b.duration, 0) - held.offset)
+      : 0
+    return clips.reduce((s, b) => s + b.duration, now + parked)
   }
   async fill() {
     if (
@@ -179,6 +244,7 @@ export class CrewPlayer {
     }
   }
   advance() {
+    if (this.arrival) this.tryWelcome()
     if (this.closed || this.playing || this.paused || this.audio.interruption || !this.pending.length)
       return
     const item = this.pending.shift()
@@ -197,6 +263,7 @@ export class CrewPlayer {
     })
   }
   reset() {
+    this.dropWelcome()
     this.controller.abort()
     this.controller = new AbortController()
     clearTimeout(this.retry)
@@ -209,6 +276,7 @@ export class CrewPlayer {
   replay() {
     const saved = this.current
     if (!saved) return
+    if (saved.story.kind === 'welcome') return this.audio.finishWelcome(saved.clips)
     this.audio.cancel()
     this.pending.unshift(saved)
     this.current = undefined
@@ -218,6 +286,7 @@ export class CrewPlayer {
   skip(more = false) {
     const prior = this.current
     if (!prior || this.closed) return
+    if (prior.story.kind === 'welcome') return this.audio.finishWelcome()
     const next = this.pending.findIndex((row) => row.story !== prior.story)
     if (!more && next !== -1) {
       this.audio.cancel()

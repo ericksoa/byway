@@ -1,3 +1,4 @@
+import { welcomeScript } from './welcome.mjs'
 // Byway's RoadLore cast. Voice IDs are installation settings, never sent to clients.
 // Flash settings and gain follow the same speaker keys used by RoadLore.
 import { createHash } from 'node:crypto'
@@ -116,6 +117,9 @@ export function linesToRecord() {
         .concat(
           interludes,
           Object.values(sights).flatMap((site) => site.answers),
+          welcomeScript({ country: 'MX', region: 'MX-BCN', kind: 'country' }),
+          welcomeScript({ country: 'US', region: 'US-OR', kind: 'state' }),
+          welcomeScript({ country: 'US', region: 'US-CA', kind: 'city', name: 'Oakland' }),
           unclear,
           missing,
         )

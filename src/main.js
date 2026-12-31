@@ -1,3 +1,6 @@
+import { regionAt } from './regions.js'
+import { signStandard } from './sign-standards.js'
+import { arrivals } from './arrival.js'
 import { routeCoverage, sceneSummary } from './route-scenery.js'
 import { openScan, scanRoute } from './scan-playback.js'
 import { videoClock, openCamera } from './camera-playback.js'
@@ -158,7 +161,17 @@ const config = fetch('/api/config')
     return settings
   })
   .catch(() => ({}))
-const distance = (n) => formatDistance(n, prefs.metric)
+let lastPoint, localStandard
+function driveUnits(point = trip?.track.point(trip.at) ?? route?.coordinates?.[0]) {
+  if (!point) return signStandard('US')
+  if (!lastPoint || Math.abs(point[0] - lastPoint[0]) + Math.abs(point[1] - lastPoint[1]) > 0.000035) {
+    lastPoint = point
+    localStandard = signStandard(regionAt(...point))
+  }
+  return localStandard
+}
+const useMetric = () => prefs.metric ?? !driveUnits().miles
+const distance = (n) => formatDistance(n, useMetric())
 const placeName = (p) => (typeof p === 'string' ? p : p.name)
 const el = (tag, txt) => {
   const node = document.createElement(tag)
@@ -216,12 +229,12 @@ const coords = ([lon, lat]) =>
   Math.abs(lon).toFixed(2) +
   '° ' +
   (lon < 0 ? 'W' : 'E')
-const localDistance = (meters) =>
-  meters < (prefs.metric ? 100 : 161)
-    ? prefs.metric
+const localDistance = (meters, metric = useMetric()) =>
+  meters < (metric ? 100 : 161)
+    ? metric
       ? Math.round(meters) + ' m'
       : Math.round(meters * 3.28084) + ' ft'
-    : distance(meters)
+    : formatDistance(meters, metric)
 function stats() {
   if (!route) return
   $('#dist').textContent = localDistance(route.distance)
@@ -1003,6 +1016,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
   <p>The native Mac drive uses <a href="https://godotengine.org/license/">Godot 4.8</a> with Metal. The browser runs the audio guide. Distance, route geometry and signs follow the same map sources.</p>
+  <p>Road regions from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">US Census Bureau</a>. City names and locations adapted from <a href="https://www.geonames.org/">GeoNames</a> under CC BY 4.0. Climate zones adapted from <a href="https://www.gloh2o.org/koppen/">Beck et al. (2023)</a>, CC BY 4.0. Flags by <a href="/flags/LICENSE.txt">Panayiotis Lipiridis, MIT</a>. <a href="/vehicle/plates.html">Simulated license plates and reference designs</a>.</p>
   <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). RoadLore cast audio uses synthesized ElevenLabs voices. Other stories can use local Kokoro voices. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
@@ -1050,9 +1064,9 @@ $('#settings').onclick = async () => {
     trip?.hour ?? prefs.hour ?? ($('#scenery').value === 'metal' ? 16.45 : 16.75),
   )
   $('#setClock').onclick = timeControls
-  $('#units').value = prefs.metric ? 'km' : 'mi'
+  $('#units').value = prefs.metric == null ? 'auto' : prefs.metric ? 'km' : 'mi'
   $('#units').onchange = (e) => {
-    prefs.metric = e.target.value === 'km'
+    prefs.metric = e.target.value === 'auto' ? undefined : e.target.value === 'km'
     save()
     stats()
     if (trip) hud()
@@ -1418,7 +1432,7 @@ $('#nearby').onclick = () => {
   for (const place of sites.slice(0, 12)) {
     const row = el('div', place.name || place.address)
     row.className = 'row'
-    const dist = prefs.metric
+    const dist = useMetric()
       ? Math.round(place.distance) + ' m'
       : Math.round(place.distance * 3.28084) + ' ft'
     row.append(el('small', dist + ' · ' + (place.right ? 'Right' : 'Left')))
@@ -1589,6 +1603,18 @@ $('#elevation').onclick = () => {
     source?.sources?.[0] ||
       'https://www.openstreetmap.org/?mlat=' + lat + '&mlon=' + lon + '#map=18/' + lat + '/' + lon,
   )
+  const other = trip.world.opposingWays || []
+  if (other.length) {
+    content.append(
+      el('h3', 'Opposite carriageway'),
+      el(
+        'p',
+        'The opposite lanes follow separately mapped one-way roads. Traffic, lane widths and unmeasured grades are simulated.',
+      ),
+    )
+    for (const id of other.slice(0, 6))
+      sourceLink('OpenStreetMap way ' + id, 'https://www.openstreetmap.org/way/' + id)
+  }
   if (trip.world.surveyCredits.length) content.append(el('p', trip.world.surveyCredits.join(' · ')))
   const features = [
     ...trip.world.signs.roadsideDetails(trip.at),
@@ -1608,14 +1634,37 @@ $('#elevation').onclick = () => {
             ]
               .filter(Boolean)
               .join(' · ')
+    if (s.type === 'distanceBoard') {
+      content.append(el('p', s.lines.map((l) => l.name + ' ' + l.value + ' ' + l.unit).join(' · ')))
+      const derived = s.evidence === 'route-estimate'
+      content.append(
+        el(
+          'small',
+          derived
+            ? 'Estimated along this route to the nearest point by each city center. '
+            : 'Recorded destination distances. ',
+        ),
+      )
+      for (const url of s.sources || []) sourceLink(derived ? 'GeoNames' : 'Sign record', url)
+      continue
+    }
     content.append(el('p', title))
     if (s.campaign) {
       const ad = s.campaign
       content.append(el('small', ad.caption))
-      sourceLink('Photo by ' + ad.author, ad.source)
-      sourceLink(ad.license, ad.licenseUrl)
-      sourceLink('Brand mark', ad.logoSource)
-    } else if (s.evidence === 'advance')
+      if (ad.illustrative) sourceLink(ad.name, ad.source)
+      else {
+        sourceLink('Photo by ' + ad.author, ad.source)
+        sourceLink(ad.license, ad.licenseUrl)
+        sourceLink('Brand mark', ad.logoSource)
+      }
+    } else if (s.evidence === 'routing')
+      content.append(
+        el('small', 'Exit from OSRM route directions. Layout and placement are estimated. '),
+      )
+    else if (s.evidence === 'tile-junction')
+      content.append(el('small', 'Junction from OpenFreeMap. Layout and placement are estimated. '))
+    else if (s.evidence === 'advance')
       content.append(el('small', 'Distance calculated along the road. '))
     for (const src of s.sources?.slice(0, 3) || []) sourceLink('Map record', src)
   }
@@ -1624,11 +1673,17 @@ async function roadsideData(t) {
   if (!t || t.roadsidePending || performance.now() < (t.nextRoadside || 0)) return
   const { at } = t,
     current = t.roadside
-  if (current && at >= current.start && (at < current.end - 950 || current.end >= route.distance - 1))
+  if (
+    current &&
+    at >= current.start &&
+    (at < current.end - Math.min(4800, (current.end - current.start) * 0.45) ||
+      current.end >= route.distance - 1)
+  )
     return
   t.roadsidePending = true
   try {
     const response = await api('roadside', {
+      corridor: true,
       id: route.preset ?? route.episode,
       reverse: route.reverse,
       from: route.from,
@@ -1636,11 +1691,14 @@ async function roadsideData(t) {
       at,
     })
     if (trip !== t && !(t.preparing && t.id === routeId)) return
-    t.roadside = Array.isArray(response) ? { start: 0, end: route.distance, rows: response } : response
+    t.roadside = Array.isArray(response)
+      ? { start: 0, end: route.distance, rows: response }
+      : { start: 0, end: route.distance, ...response }
+    if (t.roadside.highways) t.world.highways(t.roadside.highways)
     t.world.signs.roadside(t.roadside.rows)
     if (t.roadside.restaurants) t.world.restaurants(t.roadside.restaurants)
   } catch {
-    t.nextRoadside = performance.now() + 30000
+    t.nextRoadside = performance.now() + 12000
   } finally {
     t.roadsidePending = false
   }
@@ -1649,13 +1707,17 @@ async function roadData(t = trip) {
   if (!t || t.pending || performance.now() < (t.retry ?? 0)) return
   const { at } = t
   const edge = t.coverage?.end
-  if (t.coverage && at >= t.coverage.start && (at < edge - 650 || edge >= route.distance - 1)) return
+  if (
+    t.coverage &&
+    at >= t.coverage.start &&
+    (at < edge - Math.min(4800, (edge - t.coverage.start) * 0.45) || edge >= route.distance - 1)
+  )
+    return
   t.pending = true
-  const preset = presets[active]
   try {
     const reply = await api('signs', {
-      id: preset?.id,
-      reverse: route.from.name === preset?.to,
+      id: route.preset ?? route.episode,
+      reverse: route.reverse,
       from: route.from,
       to: route.to,
       at,
@@ -1665,13 +1727,14 @@ async function roadData(t = trip) {
     t.coverage = coverage
     t.world.events(coverage.rows)
   } catch {
-    t.retry = performance.now() + 30000
+    t.retry = performance.now() + 8000
   } finally {
     t.pending = false
   }
 }
 function hud() {
   const { at } = trip
+  if (!paused) trip.arrivals?.update(at)
   const frac = at / route.distance
   if (!trip.playback) {
     roadData()
@@ -1701,7 +1764,7 @@ function hud() {
   if (p) {
     $('#elevation span').textContent = !p.elevationKnown
       ? 'Road details'
-      : (prefs.metric ? Math.round(p.y) + ' m' : Math.round(p.y * 3.28084) + ' ft') +
+      : (useMetric() ? Math.round(p.y) + ' m' : Math.round(p.y * 3.28084) + ' ft') +
         ' · ' +
         (p.grade > 0 ? '+' : '') +
         (p.grade * 100).toFixed(1) +
@@ -1737,10 +1800,11 @@ function hud() {
   $('#elapsed').textContent = localDistance(at)
   $('#left').textContent = localDistance(remaining) + ' left'
   $('#seek').value = Math.round(frac * 10000)
+  const kph = prefs.metric ?? driveUnits().unit === 'km/h'
   $('#speed strong').textContent = paused
     ? '0'
-    : Math.round((trip.velocity ?? speed()) * (prefs.metric ? 3.6 : 2.23694))
-  $('#speed small').textContent = prefs.metric ? 'KM/H' : 'MPH'
+    : Math.round((trip.velocity ?? speed()) * (kph ? 3.6 : 2.23694))
+  $('#speed small').textContent = kph ? 'KM/H' : 'MPH'
   draw()
   chapterAt()
 }
@@ -1776,6 +1840,7 @@ function seek(frac) {
   $('#returnView').hidden = true
   trip.questions?.reset()
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
+  trip.arrivals?.update(trip.at, true)
   crew?.seek(trip.at)
   if (crew) $('#story').hidden = true
   if (trip.playback) {
@@ -1951,6 +2016,13 @@ async function launchMetal(drive) {
   }
 
   const questionTrack = trackFor(drive)
+  let pendingWelcome
+  const arrivalsHere = arrivals(drive, questionTrack, {
+    announce: (event) => radio?.welcome(event),
+    send: (event) => {
+      pendingWelcome = { ...event, seekSerial }
+    },
+  })
   const questions = askPanel({
     parent: content,
     audio,
@@ -1985,6 +2057,7 @@ async function launchMetal(drive) {
     clearTimeout(timer)
     planning = false
     window.removeEventListener('pagehide', close)
+    arrivalsHere.dispose()
     questions.dispose()
     radio?.stop()
     audio.stop()
@@ -1994,6 +2067,7 @@ async function launchMetal(drive) {
   window.addEventListener('pagehide', close)
   function failed(error) {
     if (closed) return
+    arrivalsHere.dispose()
     questions.dispose()
     radio?.stop()
     audio.stop()
@@ -2006,11 +2080,14 @@ async function launchMetal(drive) {
   }
   async function poll() {
     try {
+      const welcome = pendingWelcome
+      pendingWelcome = undefined
       const requested = setRate
       setRate = undefined
       const status = await api('native/status', {
         id,
         setRate: requested,
+        welcome,
         speaker: questions.answer?.speaker ?? radio?.current?.line.speaker ?? null,
         answerTitle: questions.answer?.title?.slice(0, 175) ?? null,
       })
@@ -2023,11 +2100,13 @@ async function launchMetal(drive) {
         const at = status.distanceM
         currentAt = at
         nativeViews = status.sights || []
-        if (status.seekSerial != null && status.seekSerial !== seekSerial) {
+        const jumped = status.seekSerial != null && status.seekSerial !== seekSerial
+        if (jumped) {
           seekSerial = status.seekSerial
           questions.reset()
           radio?.seek(at)
         }
+        arrivalsHere.update(at, jumped)
         questions.update()
         if (status.askSerial > lastAsk) {
           lastAsk = status.askSerial
@@ -2041,8 +2120,13 @@ async function launchMetal(drive) {
         sceneryNote.hidden = !sceneryNote.textContent
         const waiting = status.state === 'buffering'
         state.textContent = waiting ? 'Loading the next stretch…' : status.paused ? 'Paused' : 'Driving'
+        const metric = prefs.metric ?? !driveUnits(questionTrack.point(at)).miles
         road.textContent =
-          roadAt(drive, at) + ' · ' + localDistance(at) + ' of ' + localDistance(drive.distance)
+          roadAt(drive, at) +
+          ' · ' +
+          localDistance(at, metric) +
+          ' of ' +
+          localDistance(drive.distance, metric)
         bar.value = at
         help.textContent =
           'Click the speed button or use ↑ and ↓ in the drive window. Space pauses, C changes cameras, L looks at a landmark in driver view, and Q asks the crew.'
@@ -2075,7 +2159,7 @@ async function launchMetal(drive) {
       damp: prefs.moisture ?? 0.8,
       camera: camera === 0 ? 'driver' : 'chase',
       quality: prefs.stage ?? 6,
-      metric: !!prefs.metric,
+      metric: prefs.metric,
     })
     id = job.id
     if (closed) return stop()
@@ -2153,11 +2237,13 @@ async function start() {
       // driving side are available before placing the driver in the first lane.
       preparing.world = world
       const roads = roadData(preparing)
-      if (route.preset || route.episode) roadsideData(preparing)
-      else roads.then(() => roadsideData(preparing))
+      const panels = roadsideData(preparing)
       await Promise.all([
         world.prepare(),
-        Promise.race([roads, new Promise((resolve) => setTimeout(resolve, 3500))]),
+        Promise.race([
+          Promise.all([roads, panels]),
+          new Promise((resolve) => setTimeout(resolve, 9000)),
+        ]),
       ])
     }
     preparing.preparing = false
@@ -2195,6 +2281,7 @@ async function start() {
     window.scrollTo(0, 0)
     audio.volume(prefs.ambient ?? 40)
     world.render(0, camera)
+    trip.arrivals = arrivals(route, track, { parent: $('#driving'), announce: (e) => crew?.welcome(e) })
     trip.questions = askPanel({
       parent: $('#driving'),
       audio,
@@ -2231,6 +2318,7 @@ function end() {
   resetAngle()
   if (recording) saveRecording()
   cancelAnimationFrame(trip.frame)
+  trip.arrivals?.dispose()
   trip.questions?.dispose()
   trip.world.dispose()
   trip = null
@@ -2312,27 +2400,38 @@ $('#sign').onclick = () => {
   content.append(
     el(
       'p',
-      s.sfmta
-        ? 'SFMTA record ' +
-            s.inventoryId +
-            ' supplies the legend and dimensions. The pole position and orientation are estimated from the intersection.'
-        : s.evidence === 'mapped-panel'
-          ? (s.gantryId
-              ? 'OpenStreetMap records this gantry and the wording on the sign.'
-              : 'OpenStreetMap records this guide sign.') +
-            ' The lettering, dimensions and lighting are simulated.'
-          : s.evidence === 'inventory'
-            ? 'Seattle Department of Transportation record ' +
-              s.id +
-              '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
-            : 'Reconstructed from OpenStreetMap ' +
-              (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
-              ' The lettering, dimensions and pole position are simulated.',
+      s.evidence === 'tile-junction'
+        ? 'The junction is mapped on the driven route in OpenFreeMap. Sign layout and placement are estimated.'
+        : s.evidence === 'routing'
+          ? 'The exit comes from the OSRM route directions. Sign design and placement are estimated.'
+          : s.sfmta
+            ? 'SFMTA record ' +
+              s.inventoryId +
+              ' supplies the legend and dimensions. The pole position and orientation are estimated from the intersection.'
+            : s.evidence === 'mapped-panel'
+              ? (s.gantryId
+                  ? 'OpenStreetMap records this gantry and the wording on the sign.'
+                  : 'OpenStreetMap records this guide sign.') +
+                ' The lettering, dimensions and lighting are simulated.'
+              : s.evidence === 'inventory'
+                ? 'Seattle Department of Transportation record ' +
+                  s.id +
+                  '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
+                : 'Reconstructed from OpenStreetMap ' +
+                  (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
+                  ' The lettering, dimensions and pole position are simulated.',
     ),
   )
   if (s.block)
     content.append(el('p', 'Block ' + s.block + ' and its direction use DataSF street address ranges.'))
   if (s.boundary) sourceLink('Municipal boundary', s.boundary)
+  if (s.sideSource === 'mapped-branch' && !s.advance)
+    content.append(
+      el(
+        'p',
+        'The arrow follows the mapped slip road. The original arrow and lane assignments are unverified.',
+      ),
+    )
   if (s.exclusive && !s.international)
     content.append(
       el(

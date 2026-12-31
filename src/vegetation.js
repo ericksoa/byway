@@ -1,4 +1,5 @@
 import { reliefMaps, terrainOrigin, applyRelief, outcrop } from './relief.js'
+import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
 import { Batch } from './batch.js'
 import broadleaf from './broadleaf.json' with { type: 'json' }
@@ -105,7 +106,10 @@ function deciduous(set, tree, form, radius, close) {
     return [u + r * (x * dx - z * dz), y - 0.055 + h * height, v + r * (x * dz + z * dx)]
   }
   const shade = fract(seed * 43.127)
-  const tint = hue(mix([0.52, 0.78, 0.59], [0.93, 0.88, 0.63], shade), 0.84 + 0.34 * fract(seed * 13.8))
+  const tint = hue(
+    mix([0.49, 0.78, 0.59], [1.04, 0.87, 0.48], shade * 0.54 + tree.dry * 0.46),
+    0.84 + 0.34 * fract(seed * 13.8),
+  )
   if (close) {
     const wood = hue([1.07, 0.99, 0.88], 0.93 + 0.35 * shade)
     const positions = []
@@ -289,10 +293,15 @@ export function vegetation(group, city, x, z, clearance, surface) {
     crags: new Batch(),
   }
   const { ground, type, blocked, closest } = surface
+  const climate = surface.landscape || landscapePatch(city, x, z)
   const candidates = []
-  function tree(u, v, h, shape, seed, mapped, inferred = false) {
+  // Keep observed trunks and canopy detections ahead of woodland infill.
+  const occupied = new Set()
+  const trunkCell = (u, v) => Math.floor(u / 5) * 65536 + Math.floor(v / 5)
+  function tree(u, v, h, shape, seed, mapped, inferred = false, dry = climate.dry) {
     if (!type(u, v) || blocked(u, v, 0, mapped && !inferred)) return
-    const height = clamp(h, 2.6, 30)
+    if (!Number.isFinite(h) || h <= 0) return
+    const height = mapped ? h : clamp(h, 2.6, 30)
     const terrain = ground(u, v)
     if (clearance.point(u, v, terrain, 0.78, height)) return
     const p = closest(u, v)
@@ -308,6 +317,18 @@ export function vegetation(group, city, x, z, clearance, surface) {
       !p.row?.bridge &&
       Math.abs(p.y - terrain) < 1.9
     const y = curb ? p.y + 0.14 : terrain
+    if (mapped) {
+      if (city.woods?.length) occupied.add(trunkCell(u, v))
+      // An unknown shape in a city inventory does not imply an evergreen
+      // forest. Give street trees a smaller conifer share than woodlands.
+      if (!shape || inferred) {
+        const local = climate.at(u, v, city.ground?.(u, v) ?? terrain)
+        const natural = type(u, v) === 3 || p?.freeway || (city.tiled && city.buildings.length < 20)
+        const share = local.pine * (natural ? 1 : height > 14 ? 0.46 : 0.16)
+        shape = fract(seed * 217.53) < share ? 2 : 1
+        dry = local.dry
+      }
+    }
     const conifer = shape === 2,
       palm = shape === 3
     const radius =
@@ -337,6 +358,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
       curb,
       conifer,
       inferred,
+      dry,
     })
   }
   for (const t of city.trees) {
@@ -361,18 +383,27 @@ export function vegetation(group, city, x, z, clearance, surface) {
         }
       }
     }
-    tree(u, v, t.height, t.shape || 1, s, true, t.inferred)
+    tree(u, v, t.height, t.shape, s, true, t.inferred)
   }
   if (city.woods?.length)
     cells(city, x, z, 430, 6.3, (u, v, s) => {
-      if (type(u, v) !== 3 || s < 0.14) return
+      if (type(u, v) !== 3) return
+      if (occupied.size) {
+        const cell = trunkCell(u, v)
+        for (let i = -1; i <= 1; i++)
+          for (let j = -1; j <= 1; j++) if (occupied.has(cell + i * 65536 + j)) return
+      }
       const p = closest(u, v)
       if (p && Math.hypot(p.x - u, p.z - v) < p.half + 2.25) return
-      const lat = Math.abs(city.unproject(u, v)[0])
-      const conifer = lat > 39 && hash(Math.floor(s * 1733), Math.floor(lat * 2120)) < 0.87
+      const local = climate.at(u, v, city.ground(u, v))
+      if (s >= local.density) return
+      const conifer = fract(s * 217.53) < local.pine
       const gap = p ? Math.hypot(p.x - u, p.z - v) - p.half : Infinity
-      const height = Math.min(6.4 + s * 14 + Math.sin(lat * 13000) * 1.1, gap * (conifer ? 3 : 2.4))
-      tree(u, v, height, conifer ? 2 : 1, s, false)
+      const height = Math.min(
+        local.height * (0.41 + 0.73 * fract(s * 19.708)),
+        gap * (conifer ? 3 : 2.4),
+      )
+      tree(u, v, height, conifer ? 2 : 1, s, false, false, local.dry)
     })
   // Prioritize the visible verge over the order of the source arrays.
   // The next patch is built 166 meters ahead. Keep both ends of that
@@ -435,17 +466,24 @@ export function vegetation(group, city, x, z, clearance, surface) {
         }
         if (grade > 0.72 || s > 0.67) return
       }
-      const kind = district === 3 && s > 0.83 ? 3 : 2
+      // Breezy, sun-exposed verges tend to dry before shaded woodland.
+      // The dry grass and shrub are separate scanned atlas cells.
+      const dryness = climate.dry * (district === 3 ? 0.54 : district === 2 ? 0.71 : 1)
+      if (fract(s * 59.7) < Math.max(0, dryness - 0.5) * 1.45) return
+      const kind = district === 3 && s > 0.72 + dryness * 0.27 ? 3 : 2
       const vergeArt = kind !== 3 && fract(s * 71.241) < 0.72
       const variant = fract(s * 54.627)
-      const grass = district === 3 && variant > 0.65 ? 3 : variant < 0.34 ? 0 : variant < 0.72 ? 2 : 1
-      const scale = district === 3 ? 0.12 + 0.37 * s : district === 2 ? 0.13 + 0.18 * s : 0.12 + 0.27 * s
+      const grass =
+        district === 3 && variant > 0.68 ? 3 : variant < dryness ? 1 : fract(s * 11.4) < 0.5 ? 0 : 2
+      const scale =
+        (district === 3 ? 0.12 + 0.37 * s : district === 2 ? 0.13 + 0.18 * s : 0.12 + 0.27 * s) *
+        (1.12 - 0.36 * dryness)
       const tint = kind === 2 ? [1.13 + s * 0.71, 1.19 + s * 0.63, 0.76 + s * 0.73] : [0.94, 1.14, 0.94]
       // Broken vegetation at the shoulder grades into patches of taller
       // groundcover. Single blades keep grazing-light edges irregular.
       if (gap < 10.5) {
         const b = set.blades
-        const dry = fract(s * 873.33) > 0.73
+        const dry = fract(s * 873.33) < dryness
         const sun = hue(dry ? [0.29, 0.233, 0.104] : [0.114, 0.175, 0.055], 0.65 + 0.51 * s)
         const foot = hue(sun, 0.19)
         for (let j = 0; j < 13; j++) {
@@ -496,7 +534,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
           [bx + 0.47 * dx * size, root[1] + size * (1.04 + 0.18 * dx), bz + 0.47 * dz * size],
           size * (0.59 + 0.48 * fract(s * 17.41 + i * 0.487)) * (vergeArt && grass !== 3 ? 1.65 : 1),
           a + PI / 2,
-          vergeArt ? [0.94, 1.09, 0.88] : tint,
+          vergeArt ? [0.77 + 0.32 * dryness, 1.04 - 0.16 * dryness, 0.89 - 0.34 * dryness] : tint,
           vergeArt,
         )
       }

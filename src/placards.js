@@ -1,3 +1,5 @@
+import { signStandard } from './sign-standards.js'
+import { regionAt } from './regions.js'
 // Scene streaming areas overlap and are rectangular. A sign near their edges
 // must follow the municipality containing the crossing, in both directions.
 function contains(ring, lat, lon) {
@@ -47,17 +49,20 @@ export function locateSign(s, city, track, borders, fallback) {
     : s.evidence === 'inventory'
       ? local
       : owner?.id || (!borders?.known.has(local) ? local : null)
-  const [country, style] = id?.split('/') || []
-  const region = owner?.region || city?.region
+  const [cityCountry, style] = id?.split('/') || []
   const result = { ...fallback, ...s }
+  const region = regionAt(...crossing)
+  const country = region.split('-')[0].toLowerCase() || owner?.id.split('/')[0] || cityCountry
+  if (region) result.region = region
   if (country) {
     result.country = country
     result.international = country !== 'us'
-    result.washington = region === 'Washington'
-    result.left = /^(gb|au|nz|jp|sg|ie|th|za|in|my|id|hk|ke|lk|bd|pk)$/.test(country)
+    result.washington =
+      region === 'US-WA' || (!region && (owner?.region || city?.region) === 'Washington')
+    result.left = signStandard(result).left
   }
   if (s.type === 'street') {
-    result.style = style || 'generic'
+    result.style = (country === cityCountry && style) || 'generic'
     if (owner && id === owner.id) result.boundary = owner.source
   }
   return result

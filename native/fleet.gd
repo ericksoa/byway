@@ -23,6 +23,9 @@ var _traffic_beams: Array[SpotLight3D] = []
 var _front: StandardMaterial3D
 var _signals: StandardMaterial3D
 var _plate: StandardMaterial3D
+var _plate_mesh: MeshInstance3D
+var _registrations := {}
+var _regional := ShaderMaterial.new()
 var _batches := {}
 var _counts := {}
 var _surface := ShaderMaterial.new()
@@ -87,6 +90,28 @@ void fragment() {
     EMISSION=color*(.084+placement.z*.076);
 }
 """
+# One opaque fleet draw for fronts and rears. XY selects a cell in the same
+# top-origin canvas atlas used for the browser and curbside vehicles.
+const REGISTRATION := """
+shader_type spatial;
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float rows = 1.;
+varying flat vec4 fitted;
+void vertex() {
+    fitted=INSTANCE_CUSTOM;
+}
+void fragment(){
+    float coverage=fitted.z;
+    if(coverage<.999 && coverage<fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))) discard;
+    vec2 uv=(fitted.xy+.01+.98*UV)/vec2(8.,rows);
+    vec3 paint=texture(sheet,uv).rgb;
+    ALBEDO=paint;
+    ROUGHNESS=.39;
+    METALLIC=.07;
+    EMISSION=paint*vec3(1.,.87,.66)*(.085+fitted.w*.28);
+}
+"""
+
 const CONTACT := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
@@ -154,6 +179,7 @@ func _finish(model: Node3D, folder: String) -> void:
 					_signals = material
 				"plate":
 					_plate = material
+					_plate_mesh = mesh
 					var image := Image.load_from_file(folder.path_join("plate.png"))
 					if image:
 						# PlaneGeometry has UV.y = 1 at the upper edge.
@@ -265,7 +291,7 @@ func _batch(label: String, mesh: Mesh, material: Material, capacity: int) -> voi
 	batch.visible_instance_count = 0
 	node.multimesh = batch
 	node.material_override = material
-	if label == "contact" or label == "wrap":
+	if label in ["contact", "wrap", "plates"]:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	else:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
@@ -317,6 +343,11 @@ func setup(public_root: String) -> bool:
 		_batch(node.name, node.mesh, _surface, CAPACITY * 4 if node.name == "wheel" else CAPACITY)
 	traffic.free()
 	_delivery_graphics(folder)
+	_regional.shader = Shader.new()
+	_regional.shader.code = REGISTRATION
+	var panel := QuadMesh.new()
+	panel.size = Vector2.ONE
+	_batch("plates", panel, _regional, CAPACITY * 2)
 	var contact := ShaderMaterial.new()
 	contact.shader = Shader.new()
 	contact.shader.code = CONTACT
@@ -325,6 +356,30 @@ func setup(public_root: String) -> bool:
 	_batch("contact", patch, contact, CAPACITY + 1)
 	_loaded = true
 	return true
+
+
+func set_plates(spec: Dictionary, city) -> void:
+	_registrations.clear()
+	if _plate_mesh:
+		_plate_mesh.show()
+	if not spec.get("map") or not spec.get("slots") or spec.get("rows",0) <= 0:
+		return
+	var atlas: Texture2D = city._image(spec.map)
+	if not atlas:
+		return
+	_regional.set_shader_parameter("sheet", atlas)
+	_regional.set_shader_parameter("rows", float(spec.rows))
+	for key in spec.slots:
+		var mounts := []
+		for panel in spec.slots[key]:
+			var offset := Vector3(0., panel[0], panel[1])
+			var face := Basis(Vector3.UP, PI if offset.z < 0. else 0.)
+			var basis := face * Basis.from_scale(Vector3(panel[2], panel[3], 1.))
+			var cell := int(panel[4])
+			mounts.append([Transform3D(basis,offset),cell % 8, floori(float(cell)/8.)])
+		_registrations[int(key)] = mounts
+	if _plate_mesh and _registrations.has(0):
+		_plate_mesh.hide()
 
 
 func _append(kind: String, pose: Transform3D, params: Color) -> void:
@@ -389,6 +444,9 @@ func update(cars: Array, night: float, show_player: bool = true) -> void:
 			pose.translated_local(Vector3.UP * .028).scaled_local(track),
 			Color(opacity, 0, 0)
 		)
+		if _registrations.has(int(c.id)):
+			for mount in _registrations[int(c.id)]:
+				_append("plates", pose * mount[0], Color(mount[1], mount[2], opacity, power))
 		if own:
 			pose.origin.y -= .018
 			hero_visible = true

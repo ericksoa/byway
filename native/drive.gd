@@ -24,6 +24,8 @@ var ready_to_play := false
 var fps := 30.0
 var speed := 1.0
 var rate_serial := 0
+var welcome_serial := 0
+var welcome_banner = preload("res://welcome.gd").new()
 var capture_dir := ""
 var next_report := 0
 var seek_serial := 0
@@ -109,6 +111,7 @@ func _ready():
 	atmosphere.install(self, initial.center[0], solar_hour, not options.has("fast"))
 	add_child(walkers)
 	add_child(fleet)
+	add_child(welcome_banner)
 	if not fleet.setup(assets):
 		_fail("Player model could not be loaded")
 		return
@@ -187,6 +190,7 @@ func _enter_section(section: Dictionary):
 		section_index += 1
 	active = section
 	scene = section.data
+	fleet.set_plates(scene.get("plates", {}), active.city)
 	probe = null
 	camera.compositor = null
 	sights = []
@@ -368,6 +372,11 @@ func _update_badge() -> void:
 			if int(badge.get("rateSerial", 0)) > rate_serial:
 				rate_serial = int(badge.rateSerial)
 				_set_rate(float(badge.rate))
+			var arrival = badge.get("welcome")
+			if arrival is Dictionary and int(arrival.serial) > welcome_serial:
+				welcome_serial = int(arrival.serial)
+				if int(arrival.seekSerial) == seek_serial:
+					welcome_banner.welcome(arrival.kind, arrival.name, arrival.country, arrival.get("art", {}))
 			ask_enabled = badge.has("answerTitle")
 			if hud:
 				hud.set_badge(badge.get("speaker", ""), ask_enabled, badge.get("answerTitle", ""))
@@ -541,6 +550,7 @@ func _cycle_rate():
 
 func _seek(t: float):
 	seek_serial += 1
+	welcome_banner.dismiss()
 	position_s = clampf(t, 0., scene.frames[-1].timeS)
 	_pose(position_s)
 

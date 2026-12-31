@@ -1,3 +1,5 @@
+import { regionAt } from './regions.js'
+import { oppositeSections, drawOpposite } from './carriageways.js'
 import { embedTracks, cableDivider } from './railways.js'
 import { parkingWidth } from './parking.js'
 import { crookedStreet } from './lombard.js'
@@ -13,6 +15,7 @@ export function roadPoints(track, sample, d, options) {
   const points = track.stations(d - 315, d + 890, 2).map(sample)
   // Both the active ribbon and the next district's worker use the same ramp sections.
   if (options) points.ramps = planRamps({ ...options, sample, d })
+  if (options?.project) oppositeSections(track, points, options.project, options.city)
   return points
 }
 
@@ -189,9 +192,10 @@ export function roadRibbon({
     v(b, -1)
     v(a, -1)
   }
-  const us =
-    /United States|, (?:WA|CA)$/.test(route.from.detail + ' ' + route.from.name) ||
-    city?.id?.startsWith('us/')
+  const region = regionAt(...track.point(d))
+  const us = region
+    ? region.startsWith('US-')
+    : city?.id?.startsWith('us/') || /United States/.test(route.from.detail || '')
   const points = roadPoints(track, sample, d, { events, city, extra, project })
   const clear = shoulderClearance(points)
   const brick = crookedStreet({ Batch, group, materials, points, clear, pos, sample })
@@ -459,7 +463,7 @@ export function roadRibbon({
       clear(b, edge(b) + 0.62 * side, 0.26, 8)
     ) {
       const [x, y, z] = pos(b, edge(b) + 0.62 * side)
-      lights.push({ x, y, z, dx: b.dx, dz: b.dz, side, grade: b.grade })
+      lights.push({ x, y, z, dx: b.dx, dz: b.dz, side, grade: b.grade, p: b })
     }
   }
   function endFace(p, edge, side) {
@@ -568,21 +572,34 @@ export function roadRibbon({
           white,
         )
     }
-    if (!junction && (dashed || raised) && !crossing && !stop) {
-      const count = Math.ceil(b.half / b.lane) + 1
+    // Use short dotted lead-ins on a narrowing or opening outer lane.
+    // The paint reaches a fine tip before the continuous shoulder line.
+    const dotted = Math.floor(a.d / 2) % 3 === 0
+    if (!junction && (dashed || dotted || raised) && !crossing && !stop) {
+      const reach = (p) => (p.half + Math.abs(p.offset)) / p.lane
+      const count = Math.ceil(Math.max(reach(a), reach(b)))
       for (let lane = -count; lane < count; lane++) {
         if (median && lane === (b.left ? 0 : -1)) continue
         const offset = (p) => p.offset + (lane + 0.5) * p.lane
-        if (Math.abs(offset(a)) >= usable(a) || Math.abs(offset(b)) >= usable(b)) continue
-        if (dashed)
+        const space = (p) => (p.half - 0.36 - Math.abs(offset(p))) / p.lane
+        const roomA = space(a),
+          roomB = space(b)
+        if (Math.max(roomA, roomB) <= 0) continue
+        const width = (room) => {
+          const t = Math.max(0, Math.min(1, room / 0.54))
+          return 0.066 * t * t * (3 - 2 * t)
+        }
+        const mark = (p) => Math.sign(offset(p)) * Math.min(Math.abs(offset(p)), p.half - 0.36)
+        const narrow = Math.min(roomA, roomB) < 0.76
+        if (narrow ? dotted : dashed)
           strip(
             ink,
-            (p) => offset(p) - 0.066,
-            (p) => offset(p) + 0.066,
+            (p) => mark(p) - width(p === a ? roomA : roomB),
+            (p) => mark(p) + width(p === a ? roomA : roomB),
             0.02,
             white,
           )
-        if (raised) marker(curb, b, offset(b), false)
+        if (raised && roomB >= 0.6) marker(curb, b, offset(b), false)
       }
     }
     for (const side of [-1, 1]) {
@@ -696,6 +713,7 @@ export function roadRibbon({
     }
   }
   if (tracks.p.length) tracks.draw(group, materials.railSteel).name = 'Mapped street rails'
+  drawOpposite({ points, quad, pavement, ink, structure, rails, white, yellow, us })
   rails.draw(group, trim, true)
   walk.draw(group, concrete)
   curb.draw(group, solid, true)
@@ -704,5 +722,5 @@ export function roadRibbon({
     lines = ink.draw(group, paint)
   if (paved) paved.geometry.setAttribute('roadSection', new Float32BufferAttribute(asphaltInfo, 4))
   if (lines) lines.geometry.setAttribute('roadSection', new Float32BufferAttribute(paintInfo, 4))
-  return { points, lights: addLights(group, lights) }
+  return { points, lights: addLights(group, lights, track, city, points) }
 }

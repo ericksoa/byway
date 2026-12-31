@@ -5,7 +5,7 @@ import { roadsideWindow } from './roadside.mjs'
 // remove valid road geometry, and a slow refresh must not replace good data.
 export function routeInventory(
   route,
-  { signs = signsWindow, roadside = roadsideWindow, now = Date.now, timeout = 12000 } = {},
+  { signs = signsWindow, roadside = roadsideWindow, now = Date.now, timeout = 20000 } = {},
 ) {
   function layer(load) {
     let window,
@@ -41,7 +41,10 @@ export function routeInventory(
         const current = window
         // Start at most one request per source while we still have over a
         // kilometre of scenery to prepare. Do not block on this prefetch.
-        if (current.end < route.distance && current.end - end < 1800)
+        if (
+          current.end < route.distance &&
+          current.end - end < Math.min(4800, (current.end - current.start) * 0.45)
+        )
           refresh(Math.min(current.end, end + 350))
         return current
       }
@@ -62,7 +65,9 @@ export function routeInventory(
           clearTimeout(timer)
         }
       }
-      return covers() ? window : { rows: [] }
+      // Keep the last valid approach signs at a window seam even if
+      // the next request is slow. The router and tiles can fill gaps.
+      return window && window.start <= end && window.end >= start ? window : { rows: [] }
     }
   }
   const road = layer(signs),

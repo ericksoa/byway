@@ -1,3 +1,5 @@
+import { normalizeRefs } from '../src/route-shields.js'
+import { withCitySigns } from './route-cities.mjs'
 import { readFileSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
 
@@ -14,8 +16,73 @@ function roadName(step) {
   if (ref) return ref
   if (step.name) return step.name
   if (step.mode === 'ferry') return 'Ferry'
-  if (step.maneuver.type.includes('ramp')) return 'Ramp'
+  if (step.maneuver?.type?.includes('ramp')) return 'Ramp'
   return 'Local road'
+}
+
+// OSRM steps report the roads the driver actually takes. A motorway
+// maneuver alone supplies neither a posted exit number nor a destination.
+// Never use maneuver.exit, which counts the exits around a roundabout.
+function routeExit(step, station) {
+  const { type, modifier, location } = step.maneuver || {}
+  const exit = typeof step.exits === 'string' ? step.exits.trim() || undefined : undefined
+  if (type !== 'off ramp' && (!exit || /roundabout|rotary|^(depart|arrive|on ramp)$/.test(type))) return
+
+  const refs = [],
+    connections = [],
+    names = []
+  // A destination list can be prefixed by one or more route references.
+  // Keep unrecognized strings intact rather than promoting a street to a shield.
+  const label = typeof step.destinations === 'string' ? step.destinations.trim() : ''
+  const parts = (value) =>
+    value
+      .split(/[,;]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+  let places = label
+  if (label) {
+    const split = label.indexOf(':')
+    const prefix = parts(split < 0 ? label : label.slice(0, split))
+    const isReference =
+      /^(?:TO\s+)?(?:[a-z]{1,2}|MEX|U\.S\.|Interstate|State Route|US (?:Route|Highway|Hwy))[- ]?\d+[a-z]?(?:\s+(?:north|south|east|west|[nsew])(?:bound)?)?$/i
+    if (prefix.length && prefix.every((s) => isReference.test(s))) {
+      for (const r of prefix) {
+        if (/^TO\s/i.test(r)) connections.push(r.replace(/^TO\s+/i, ''))
+        else refs.push(r)
+      }
+      places = split < 0 ? '' : label.slice(split + 1)
+    }
+    names.push(...parts(places))
+  }
+  // The ramp's own reference (e.g. a spur) need not be a signed
+  // destination. Show it only when there is no destination legend.
+  const ref = normalizeRefs(refs.length ? refs.join(';') : !label ? step.ref : undefined)
+  const refTo = normalizeRefs(connections.join(';'))
+  const name = step.name?.trim() || undefined
+  if (!exit && !ref && !refTo && !names.length && !name) return
+  const side = /^(?:(?:slight|sharp) )?(left|right)$/.exec(modifier)?.[1]
+  const point =
+    Array.isArray(location) &&
+    location.length === 2 &&
+    location.every(Number.isFinite) &&
+    Math.abs(location[0]) <= 180 &&
+    Math.abs(location[1]) <= 90
+      ? location
+      : undefined
+  return {
+    type: 'exit',
+    at: +station.toFixed(1),
+    point,
+    exit,
+    ref,
+    refTo,
+    dest: names.join(';') || undefined,
+    name,
+    side,
+    taken: true,
+    evidence: 'routing',
+    sources: ['https://project-osrm.org/'],
+  }
 }
 
 function routeData(from, to, route) {
@@ -25,14 +92,23 @@ function routeData(from, to, route) {
   }
   let meters = 0
   const roads = [],
+    exits = [],
     drivingSides = []
   for (const leg of legs) {
     for (const step of leg.steps) {
       const name = roadName(step)
+      const exit = routeExit(step, meters)
+      if (exit) exits.push(exit)
       if (step.driving_side && drivingSides.at(-1)?.side !== step.driving_side)
         drivingSides.push({ at: meters, side: step.driving_side })
-      if (step.distance > 0 && roads.at(-1)?.name !== name) {
-        roads.push({ at: +meters.toFixed(1), name })
+      // Preserve a controlled-access hint when a route number replaces
+      // the road name. A US highway number by itself proves no lane layout.
+      const freeway =
+        /\b(?:freeway|motorway|autobahn|autostrada|autoroute|autopista)\b/i.test(step.name || '') ||
+        step.intersections?.[0]?.classes?.includes('motorway') ||
+        false
+      if (step.distance > 0 && (roads.at(-1)?.name !== name || !!roads.at(-1)?.freeway !== freeway)) {
+        roads.push({ at: +meters.toFixed(1), name, ...(freeway && { freeway }) })
       }
       meters += step.distance
     }
@@ -43,6 +119,7 @@ function routeData(from, to, route) {
     distance,
     duration,
     roads,
+    exits,
     coordinates: geometry.coordinates,
     drivingSides,
     attribution,
@@ -237,7 +314,7 @@ export async function routeBetween(start, end) {
   const to = await resolvePlace(end)
   if (sameLocation(from, to)) throw new Error('Choose two different places.')
   const preset = featured.find((route) => sameLocation(route.from, from) && sameLocation(route.to, to))
-  if (preset) return preset
+  if (preset) return withCitySigns(preset)
 
   const path = [from, to].map((p) => p.lon.toFixed(7) + ',' + p.lat.toFixed(7)).join(';')
   const base = (process.env.OSRM_URL || 'https://router.project-osrm.org').replace(/\/$/, '')
@@ -251,5 +328,5 @@ export async function routeBetween(start, end) {
   const data = routeData(from, to, result.routes[0])
   if (result.waypoints)
     data.snaps = result.waypoints.map((w) => ({ name: w.name, meters: w.distance, point: w.location }))
-  return data
+  return withCitySigns(data)
 }

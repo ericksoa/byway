@@ -1,3 +1,4 @@
+import { regionAt } from './regions.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -80,7 +81,7 @@ function glowMaterial() {
       void main() {
         radial = 2.0 * uv - 1.0;
         mat4 local = modelViewMatrix * instanceMatrix;
-        vec4 pos = local * vec4(3.19, 7.68, 0., 1.);
+        vec4 pos = local * vec4(0., 0., 0., 1.);
         pos.xy += radial * vec2(1.83,1.58);
         gl_Position = projectionMatrix * pos;
       }`,
@@ -96,60 +97,243 @@ function glowMaterial() {
   })
 }
 
-// Hold one set of GPU resources across synchronous road-section swaps.
-const lampSets = new WeakMap()
-const luminaires = new WeakMap()
-let template
-export function addLights(group, sites) {
-  template ??= makeLamp()
-  const heads = sites.map(
-    ({ x, y = 0, z, dx, dz, side }) =>
-      new T.Vector3(x - side * 3.19 * dx, y + 7.53, z - side * 3.19 * dz),
-  )
-  luminaires.set(group, heads)
-  const materials = lampSets.get(group) ?? [
-    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.52 }),
-    new T.MeshStandardMaterial({
-      color: 0xffdeb2,
-      emissive: 0xffcf91,
-      emissiveIntensity: 1.55,
-      roughness: 0.21,
-    }),
-    glowMaterial(),
-  ]
-  lampSets.set(group, materials)
-  const fixtures = !sites.length
-    ? []
-    : materials.map((material, i) => {
-        const mesh = new T.InstancedMesh(template[i].clone(), material, sites.length)
-        mesh.castShadow = mesh.receiveShadow = i === 0
-        const matrix = new T.Matrix4()
-        sites.forEach(({ x, y = 0, z, dx, dz, side }, index) => {
-          matrix.makeRotationY(Math.atan2(side * dz, -side * dx)).setPosition(x, y, z)
-          mesh.setMatrixAt(index, matrix)
-        })
-        group.add(mesh)
-        return mesh
+// Significance of pole proportions is documented in docs/road-regions.md.
+// Individual fixtures are approximations unless a lamp node is available.
+const profiles = {
+  cobra: { kind: 'cobra', height: 7.69, arm: 3.19, tint: 0xffcf91 },
+  caltrans: { kind: 'truss', height: 12.19, arm: 3.66, tint: 0xffdaa9 },
+  californiaRamp: { kind: 'truss', height: 10.36, arm: 4.57, tint: 0xffdaa9 },
+  washington: { kind: 'davit', height: 12.19, arm: 4.88, tint: 0xffecd2 },
+  northeast: { kind: 'davit', height: 10.67, arm: 3.66, tint: 0xffeddb },
+  octagonal: { kind: 'bracket', height: 9.14, arm: 2.44, tint: 0xffeddb },
+  european: { kind: 'bracket', height: 10, arm: 2.05, tint: 0xffedd5 },
+  compact: { kind: 'shoebox', height: 8.5, arm: 1.28, tint: 0xfef1df },
+}
+export function lampProfile(region, p) {
+  if (!p.freeway) {
+    if (region === 'US-NY') return 'octagonal'
+    if (region === 'US-CA' && p.row?.highway === 'motorway_link') return 'californiaRamp'
+    return /^(JP|FR|DE|NL|GB)$/.test(region) ? 'compact' : 'cobra'
+  }
+  if (region === 'US-CA') return 'caltrans'
+  if (region === 'US-WA' || region === 'US-OR') return 'washington'
+  if (region === 'US-NY' || region === 'US-NJ' || region === 'US-PA') return 'northeast'
+  if (['DE', 'FR', 'GB', 'NL', 'BE', 'ES', 'IT'].includes(region)) return 'european'
+  if (['JP', 'KR', 'SG', 'HK'].includes(region)) return 'compact'
+  return 'northeast'
+}
+
+function highwayLamp({ height: h, arm: a, kind }) {
+  if (kind === 'cobra') return makeLamp()
+  const parts = []
+  const steel = 0xaeb4b6,
+    edge = 0x52585c,
+    head = 0x999e9d
+  function add(g, tint, x = 0, y = 0, z = 0) {
+    const c = new T.Color(tint)
+    const colors = new Float32Array(g.attributes.position.count * 3)
+    for (let i = 0; i < colors.length; i += 3) c.toArray(colors, i)
+    g.setAttribute('color', new T.BufferAttribute(colors, 3))
+    parts.push(g.translate(x, y, z))
+  }
+  const box = (w, h, d) => new T.BoxGeometry(w, h, d)
+  const cyl = (r, h) => new T.CylinderGeometry(r, r, h, 8)
+  function rod(x, y, u, v, r, tone = steel) {
+    const len = Math.hypot(u - x, v - y)
+    add(cyl(r, len).rotateZ(Math.atan2(y - v, x - u) + Math.PI / 2), tone, (x + u) / 2, (y + v) / 2)
+  }
+  add(cyl(0.268, 0.46), 0x999586, 0, 0.024)
+  add(box(0.41, 0.043, 0.41), edge, 0, 0.262)
+  add(cyl(0.156, 0.096), head, 0, 0.324)
+  const top = kind === 'davit' ? h - 2.28 : h + 0.16
+  add(new T.CylinderGeometry(0.072, 0.149, top - 0.31, 8), steel, 0, (top + 0.31) / 2)
+  add(box(0.03, 0.31, 0.135), edge, 0.14, 0.81)
+  for (const x of [-0.154, 0.154])
+    for (const z of [-0.154, 0.154]) add(cyl(0.026, 0.067), steel, x, 0.286, z)
+  if (kind === 'davit') {
+    const P = (x, y) => new T.Vector3(x, y, 0)
+    add(
+      new T.TubeGeometry(
+        new T.CubicBezierCurve3(
+          P(0, top - 0.02),
+          P(0, h + 0.28),
+          P(a * 0.53, h + 0.16),
+          P(a - 0.36, h + 0.16),
+        ),
+        20,
+        0.072,
+        10,
+        false,
+      ),
+      steel,
+    )
+  } else if (kind === 'truss') {
+    rod(0.02, h - 0.86, a * 0.74, h + 0.16, 0.055)
+    rod(0.02, h - 0.33, a * 0.74, h + 0.16, 0.042)
+    rod(a * 0.74, h + 0.16, a - 0.18, h + 0.16, 0.056)
+    for (const y of [h - 0.9, h - 0.35]) add(cyl(0.103, 0.17), edge, 0, y)
+    rod(a * 0.32, h - 0.44, a * 0.32, h - 0.104, 0.026)
+  } else {
+    rod(0, h - 0.1, a - 0.27, h + 0.15, 0.052)
+    if (kind === 'bracket') rod(0, h - 1.08, a * 0.62, h + 0.047, 0.029)
+    add(cyl(0.088, 0.102), edge, 0, top)
+  }
+  const compact = kind === 'shoebox'
+  add(box(0.94, 0.12, 0.37), head, a - 0.06, h + 0.14)
+  add(box(0.79, 0.041, 0.334), edge, a, h + 0.062)
+  if (!compact) {
+    for (let i = 0; i < 7; i++) add(box(0.02, 0.052, 0.28), steel, a - 0.44 + 0.038 * i, h + 0.214)
+    add(cyl(0.035, 0.054), edge, a - 0.21, h + 0.239)
+  }
+  const lens = box(0.706, 0.028, 0.285).translate(a, h + 0.025, 0)
+  return [mergeGeometries(parts), lens]
+}
+
+const templates = new Map()
+function fixturesFor(type) {
+  if (!templates.has(type)) templates.set(type, highwayLamp(profiles[type]))
+  return templates.get(type)
+}
+const lampSets = new WeakMap(),
+  luminaires = new WeakMap()
+export function planLights(sites, track, city, points = []) {
+  const chosen = []
+  const nodes = points.lamps || []
+  // Do not wrap a remote rural freeway in a continuous row of lights.
+  const development = new Map()
+  function built(p) {
+    const k = Math.floor(p.d / 300)
+    if (!development.has(k)) {
+      let n = 0
+      for (const b of city?.buildings || []) {
+        const xy = b.outline[0]
+        if (xy && (xy[0] - p.x) ** 2 + (xy[1] - p.z) ** 2 < 275 ** 2 && ++n >= 12) break
+      }
+      development.set(k, n >= 12)
+    }
+    return development.get(k)
+  }
+  const used = new Set()
+  for (const s of sites) {
+    const p = s.p || {},
+      side = s.side
+    if (p.row?.lit === 'no' || p.row?.tunnel || p.gate || p.bay) continue
+    const region = track ? regionAt(...track.point(p.d)) : ''
+    const type = lampProfile(region, p)
+    let node,
+      best = 18
+    for (const n of nodes) {
+      const lateral = (n.x - p.x) * p.dx + (n.z - p.z) * p.dz
+      if (used.has(n.id) || lateral * side < p.half + 0.3 || lateral * side > p.half + 4.6) continue
+      const dist = Math.hypot(n.x - s.x, n.z - s.z)
+      if (dist < best) {
+        best = dist
+        node = n
+      }
+    }
+    if (node) {
+      used.add(node.id)
+      // Refuse large snaps into a crossing at a candidate station. The
+      // measured height can still inform the fixture used at the curb.
+      const snap = best < 1.25
+      chosen.push({
+        ...s,
+        type,
+        x: snap ? node.x : s.x,
+        z: snap ? node.z : s.z,
+        measured: snap ? node.id : undefined,
+        height: node.height,
       })
+      continue
+    }
+    if (p.freeway && p.row?.lit !== 'yes' && !built(p)) continue
+    const opposite = points.opposite?.find((run) => run[0].d <= p.d && run.at(-1).d >= p.d)
+    if (opposite && side === -p.direction) {
+      // A close median has no space for a second row. Put the other
+      // fixture on its own outside shoulder, clear of the travel lanes.
+      const at = opposite.find((q) => q.d >= p.d)
+      if (at && at.lit !== 'no')
+        chosen.push({
+          ...s,
+          type,
+          x: at.x + side * (at.half + 0.75) * at.dx,
+          z: at.z + side * (at.half + 0.75) * at.dz,
+          y: at.y,
+          dx: at.dx,
+          dz: at.dz,
+        })
+      continue
+    }
+    chosen.push({ ...s, type })
+  }
+  return chosen
+}
+
+export function addLights(group, sites, track, city, points) {
+  const selected = planLights(sites, track, city, points)
+  const sets = lampSets.get(group) ?? new Map()
+  lampSets.set(group, sets)
+  const heads = [],
+    fixtures = []
+  for (const [type, rows] of Object.entries(Object.groupBy(selected, (s) => s.type))) {
+    const model = profiles[type]
+    const template = fixturesFor(type)
+    const [body, lens, glow] = sets.get(type) ?? [
+      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.53 }),
+      new T.MeshStandardMaterial({ color: 0xfff8e8, emissive: model.tint, roughness: 0.2 }),
+      glowMaterial(),
+    ]
+    sets.set(type, [body, lens, glow])
+    const meshes = [
+      new T.InstancedMesh(template[0].clone(), body, rows.length),
+      new T.InstancedMesh(template[1].clone(), lens, rows.length),
+      new T.InstancedMesh(new T.PlaneGeometry(3.66, 3.16), glow, rows.length),
+    ]
+    const frame = new T.Matrix4(),
+      halo = new T.Matrix4()
+    rows.forEach(({ x, y = 0, z, dx, dz, side, height }, i) => {
+      const scale = height ? T.MathUtils.clamp(height / model.height, 0.78, 1.4) : 1
+      frame
+        .makeRotationY(Math.atan2(side * dz, -side * dx))
+        .scale(new T.Vector3(1, scale, 1))
+        .setPosition(x, y, z)
+      meshes[0].setMatrixAt(i, frame)
+      meshes[1].setMatrixAt(i, frame)
+      const point = new T.Vector3(model.arm, model.height, 0).applyMatrix4(frame)
+      halo.makeTranslation(point.x, point.y, point.z)
+      meshes[2].setMatrixAt(i, halo)
+      point.height = model.height * scale
+      point.tint = model.tint
+      point.y -= 0.13
+      heads.push(point)
+    })
+    meshes[0].castShadow = meshes[0].receiveShadow = true
+    for (const mesh of meshes) group.add(mesh)
+    fixtures.push(meshes)
+  }
+  luminaires.set(group, heads)
   function dispose(reuse = false) {
     if (luminaires.get(group) === heads) luminaires.delete(group)
-    for (const mesh of fixtures) {
-      mesh.removeFromParent()
-      mesh.dispose()
-      mesh.geometry.dispose()
-    }
+    for (const meshes of fixtures)
+      for (const m of meshes) {
+        m.removeFromParent()
+        m.dispose()
+        m.geometry.dispose()
+      }
     if (!reuse) {
       lampSets.delete(group)
-      for (const material of materials) material.dispose()
+      for (const list of sets.values()) for (const m of list) m.dispose()
     }
   }
-
-  dispose.night = (value) => {
-    const power = T.MathUtils.smoothstep(value, 0.01, 0.65)
-    materials[1].emissiveIntensity = 4.6 * power
-    materials[2].uniforms.darkness.value = power
-    if (fixtures.length) fixtures[2].visible = power > 0.005
+  dispose.night = (level) => {
+    const power = T.MathUtils.smoothstep(level, 0.01, 0.65)
+    for (const [, lens, glow] of fixtures) {
+      lens.material.emissiveIntensity = 4.6 * power
+      glow.material.uniforms.darkness.value = power
+      glow.visible = power > 0.005
+    }
   }
+  dispose.profiles = Object.keys(Object.groupBy(selected, (s) => s.type))
   dispose.night(0)
   return dispose
 }
@@ -177,7 +361,7 @@ export function streetLighting(scene) {
           const heads = luminaires.get(group)
           if (!heads || !group.visible) continue
           for (const head of heads) {
-            const d = (head.x - x) ** 2 + (head.y - p.y - 7.53) ** 2 + (head.z - z) ** 2
+            const d = (head.x - x) ** 2 + (head.y - p.y - head.height) ** 2 + (head.z - z) ** 2
             if (d >= 48 * 48 || (distances.length === 5 && d >= distances[4])) continue
             let i = 0
             while (i < distances.length && d >= distances[i]) i++
@@ -201,8 +385,14 @@ export function streetLighting(scene) {
         const reach = Math.sqrt(distances[i])
         const fade = Math.min(48, Math.sqrt(distances[4] ?? 48 ** 2))
         light.position.copy(head)
-        light.target.position.set(head.x, head.y - 7.53, head.z)
-        light.intensity = power * 189 * (1 - T.MathUtils.smoothstep(reach, Math.max(0, fade - 15), fade))
+        light.color.setHex(head.tint)
+        light.distance = head.height * 3
+        light.target.position.set(head.x, head.y - head.height, head.z)
+        light.intensity =
+          power *
+          189 *
+          (head.height / 7.69) ** 2 *
+          (1 - T.MathUtils.smoothstep(reach, Math.max(0, fade - 15), fade))
       }
     },
     dispose() {

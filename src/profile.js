@@ -67,8 +67,12 @@ export function rowAt(rows, at) {
 // Tagged lane counts and widths win. Unmapped cross sections use conservative
 // defaults and remain explicitly marked as estimates in the trip inspector.
 export function section(route, at, row, bay, gate = false) {
+  const fallback = !row && route.roads.findLast((r) => r.at <= at)
   const motorway =
-    gate || (row ? row.highway === 'motorway' : /^(?:I-\d|Golden Gate Bridge)/.test(roadAt(route, at)))
+    gate ||
+    (row
+      ? row.highway === 'motorway'
+      : fallback?.freeway || /^(?:I-\d|Golden Gate Bridge)/.test(fallback?.name))
   const freeway = motorway || row?.highway === 'trunk'
   const oneway = gate || bay || !!(row?.oneway ?? motorway)
   const left = route.drivingSides?.findLast((side) => side.at <= at)?.side === 'left'
@@ -127,6 +131,67 @@ export function section(route, at, row, bay, gate = false) {
 // discrete (for signs and details); only the rendered dimensions interpolate.
 const smooth = (t) => t * t * (3 - 2 * t)
 const mix = (a, b, t) => a + (b - a) * t
+
+// Label lanes in world order, from left to right as seen while driving.
+// At a right-hand drop the left index is unchanged. At a left-hand drop
+// the right index is unchanged. The OSM way is still the pavement centre.
+function throughLanes(route, rows, events) {
+  const exits = new Map(events.filter((e) => e.type === 'exit').map((e) => [e.at, e]))
+  const result = new Map()
+  let run = [],
+    low,
+    high,
+    direction
+  function finish() {
+    if (!run.length) return
+    // Pick an actual lane shared by every section, resolving ties according
+    // to the driving side. Do this once per inventory, never at mesh seams.
+    const slot = direction === 1 ? Math.ceil((low + high) / 2) : Math.floor((low + high) / 2)
+    const start = run[0].row.at,
+      end = run.at(-1).row.until
+    for (const { row, left, count } of run)
+      result.set(row, { index: slot - left - (count - 1) / 2, start, end })
+    run = []
+  }
+  for (const row of rows) {
+    const cs = section(route, row.at, row, false)
+    const link = row.highway?.endsWith('_link')
+    if (!cs.oneway || !row.lanes || (!cs.freeway && !link)) {
+      finish()
+      continue
+    }
+    const prev = run.at(-1)
+    const exit = exits.get(row.at)
+    if (
+      prev &&
+      (row.at - prev.row.until > 1 || prev.link !== link || cs.direction !== direction || exit?.taken)
+    )
+      finish()
+    let left = 0
+    if (run.length) {
+      const change = prev.count - cs.lanes
+      // mergeSide denotes the lane that ends, not where its traffic goes.
+      // With no side evidence, estimate an outer lane change; never turn
+      // the estimate into a road sign or an instruction to the driver.
+      const side = change > 0 && (prev.row.mergeSide || exit?.side)
+      const onLeft = side ? side === 'left' : cs.left
+      left = prev.left + (onLeft ? change : 0)
+      if (left > high || left + cs.lanes - 1 < low) finish()
+    }
+    if (!run.length) {
+      direction = cs.direction
+      low = left = 0
+      high = cs.lanes - 1
+    } else {
+      low = Math.max(low, left)
+      high = Math.min(high, left + cs.lanes - 1)
+    }
+    run.push({ row, left, count: cs.lanes, link })
+  }
+  finish()
+  return result
+}
+
 function shapeRoad(samples) {
   const last = samples.length - 1
   const index = (i) => samples[clamp(i, 0, last)]
@@ -146,7 +211,12 @@ function shapeRoad(samples) {
     }
     // A one-lane ramp can meet a five-lane deck. The slab is fixed, so
     // finish widening on the approach rather than shifting the deck rails.
-    const radius = 7 + 9 * smooth(1 - highway / 16)
+    // A motorway lane takes longer to open than an urban turn pocket. Limit
+    // the support at a ramp boundary so the taper cannot reach across it.
+    const run = s.through
+    const room =
+      run && !s.row.highway.endsWith('_link') ? Math.min(s.d - run.start, run.end - s.d) / 2 : 0
+    const radius = Math.max(7 + 9 * smooth(1 - highway / 16), Math.min(40, room))
     let sum = 0,
       half = 0,
       offset = 0,
@@ -210,7 +280,8 @@ export function roadProfile(route, track) {
     start,
     end,
     samples = [],
-    structures = []
+    structures = [],
+    slots = new Map()
   function setMap(map, frame) {
     city = map
     project = frame
@@ -219,6 +290,7 @@ export function roadProfile(route, track) {
   }
   function events(features) {
     rows = features.filter((s) => s.type === 'road').sort((a, b) => a.at - b.at)
+    slots = throughLanes(route, rows, features)
     structures = []
     for (const row of rows) {
       const type = row.tunnel ? 'tunnel' : row.bridge ? 'bridge' : ''
@@ -241,6 +313,9 @@ export function roadProfile(route, track) {
     const gate = goldenGateHeight(lon, lat, angle, name)
     const specialized = gate ?? bayHeight(lon, lat, angle, name, city ? ground : undefined)
     const crossing = specialized ?? (!row?.tunnel ? deck(x, z, dir) : null)
+    const cs = section(route, d, row, bay, gate != null)
+    const through = !bay && !cs.gate && slots.get(row)
+    if (through) cs.offset = through.index * cs.lane
     return {
       d,
       x,
@@ -250,7 +325,8 @@ export function roadProfile(route, track) {
       row,
       crossing,
       y: crossing ?? ground,
-      cs: section(route, d, row, bay, gate != null),
+      through,
+      cs,
     }
   }
   function build(d) {

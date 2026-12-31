@@ -155,7 +155,7 @@ export function touringCar(scene, probe, changed) {
       if (!group.visible) return
       group.position.set(car.x, car.y - 0.012, car.z)
       group.rotation.set(car.pitch, -car.yaw, 0, 'YXZ')
-      trim?.set(car.brake, night)
+      trim?.set(car.brake, night, car.id === 0)
       if (brakes) brakes.emissiveIntensity = 0.8 + night * 2.4 + car.brake * 6
       if (lights) lights.emissiveIntensity = 0.4 + night * 8
       if (signals) signals.emissiveIntensity = 0.024 + night * 0.09

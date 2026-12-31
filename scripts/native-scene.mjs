@@ -9,9 +9,10 @@ import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { exportHorizon } from './native-horizon.mjs'
+import { withCitySigns } from '../server/route-cities.mjs'
 import { routeBetween } from '../server/routes.mjs'
 import { routeInventory } from '../server/native-route.mjs'
-import { roadsideFor } from '../server/roadside.mjs'
+import { presetRoadside } from '../server/roadside.mjs'
 
 const { values: v } = parseArgs({
   options: {
@@ -72,6 +73,7 @@ if (
   throw Error('Expected a Byway OSRM route with valid endpoints, coordinates, distance and roads')
 // Reuse an exact route file from the planner. Avoid geocoding again, and
 // resolve only the matching direction of the bundled way/sign inventories.
+if (!route.cities) Object.assign(route, withCitySigns(route))
 const id =
   routeFile || v.from
     ? route.preset
@@ -110,7 +112,7 @@ const presetData =
   (id
     ? {
         signs: (await json('data/signs/' + id + '.json')).signs,
-        supplemental: { rows: await roadsideFor(id.replace(/-reverse$/, ''), id.endsWith('-reverse')) },
+        supplemental: await presetRoadside(id.replace(/-reverse$/, ''), id.endsWith('-reverse')),
       }
     : null)
 

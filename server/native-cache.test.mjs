@@ -164,3 +164,11 @@ test('cancellation before or after generation never publishes a section', async 
   stopped.abort()
   await assert.rejects(prewarmNative({ signal: stopped.signal }), { name: 'AbortError' })
 })
+
+test('only reproducible preset city and mileage data may enter the persistent cache', async (t) => {
+  const { go } = await fixture(t)
+  const enriched = { ...route, cities: [], distanceBoards: [] }
+  assert.equal((await go({}, enriched)).status, 'stored')
+  assert.equal((await go({}, enriched)).status, 'hit')
+  assert.equal((await go({}, { ...enriched, cities: [{ name: 'private' }] })).status, 'uncached')
+})

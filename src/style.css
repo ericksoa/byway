@@ -1842,3 +1842,168 @@ dialog.lighting::backdrop {
   font: inherit;
   font-weight: 650;
 }
+
+.arrival {
+  position: absolute;
+  left: 50%;
+  top: clamp(96px, 14vh, 160px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.59em;
+  padding: 0.56em 0.87em 0.56em 0.62em;
+  max-width: min(72vw, 720px);
+  border-radius: 0.58em;
+  background: linear-gradient(118deg, #1d302ff7, #101918f7);
+  border: 1px solid #f5f4dc44;
+  box-shadow: 0 10px 38px #060d0c63;
+  pointer-events: none;
+  z-index: 7;
+  animation: arrival var(--duration) both;
+}
+.arrival img {
+  width: 2.29em;
+  height: auto;
+  aspect-ratio: 4/3;
+  flex-shrink: 0;
+  border-radius: 0.14em;
+  box-shadow:
+    0 0 0 1px #ffffff27,
+    0 0.08em 0.3em #0004;
+}
+.arrival small {
+  display: block;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 0.19em;
+  font-size: clamp(11px, 0.33em, 16px);
+}
+.arrival strong {
+  display: block;
+  color: var(--cream);
+  font: 400 1em/1.14 var(--serif);
+  overflow-wrap: anywhere;
+}
+.arrival-country {
+  font-size: clamp(30px, 3.6vw, 53px);
+  border-color: #ffbe7299;
+}
+.arrival-country img {
+  animation: flagIn 0.57s 0.12s ease-out both;
+  transform-origin: left;
+}
+.arrival-state {
+  font-size: clamp(24px, 2.65vw, 35px);
+}
+.arrival-city {
+  font-size: clamp(19px, 2vw, 26px);
+}
+@keyframes arrival {
+  0% {
+    opacity: 0;
+    transform: translateY(-1em) scale(0.88);
+  }
+  11%,
+  84% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.3em) scale(0.98);
+  }
+}
+@keyframes flagIn {
+  0% {
+    transform: perspective(190px) rotateY(-75deg);
+  }
+  75% {
+    transform: perspective(190px) rotateY(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .arrival {
+    top: 26%;
+    max-width: 93vw;
+    width: max-content;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival,
+  .arrival-country img {
+    animation: none;
+  }
+}
+.arrival {
+  width: max-content;
+}
+.arrival-country {
+  top: clamp(116px, 17vh, 164px);
+}
+.festoon {
+  position: absolute;
+  bottom: 98%;
+  left: 50%;
+  translate: -50%;
+  width: min(12.9em, 54vw, 72vh);
+  aspect-ratio: 5.6;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1.5px #15191866);
+}
+.festoon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.festoon i {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+  mask-size: 100% 100%;
+  transform-origin: 50% 0;
+  animation: unfold 0.65s cubic-bezier(0.2, 0.72, 0.27, 1.45) both;
+}
+.spark {
+  position: absolute;
+  top: 42%;
+  width: 0.115em;
+  height: 0.285em;
+  border-radius: 0.02em;
+  box-shadow: 0 1px 3px #20182033;
+}
+.spark.glint {
+  width: 0.56em;
+  height: 0.56em;
+  mask: url(/flags/art/glint.svg) center/contain;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(5em) rotateX(-90deg) scaleY(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .arrival-country {
+    top: max(116px, 23vh);
+  }
+  .festoon {
+    width: 85vw;
+  }
+  .arrival-city .festoon {
+    width: 65vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festoon i {
+    animation: none;
+  }
+}

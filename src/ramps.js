@@ -382,7 +382,8 @@ export function roadbed(points) {
     }
   }
   const edge = (p, x, y) => [p.x + p.dx * x, y, p.z + p.dz * x]
-  add(points, (p) => [edge(p, -p.half, p.y), edge(p, p.half, p.y)])
+  for (const ribbon of [points, ...(points.opposite || [])])
+    add(ribbon, (p) => [edge(p, -p.half, p.y), edge(p, p.half, p.y)])
   for (const ramp of points.ramps || [])
     add(ramp.rows, (r) => [
       edge(r.p, r.sign * (r.gap < 4.5 ? r.p.half - 0.045 : r.inner), r.y - 0.016),

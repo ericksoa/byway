@@ -178,27 +178,28 @@ export function createClearance(points, city) {
   function station(p, sign) {
     return [p.x + p.dx * sign * p.half, p.z + p.dz * sign * p.half]
   }
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1],
-      b = points[i]
-    const ring = hull([station(a, -1), station(a, 1), station(b, 1), station(b, -1)])
-    if (ring.length < 3) continue
-    const { l, r, t, b: south } = bounds(ring),
-      margin = setback * 1.1
-    const span = {
-      ring,
-      l: l - margin,
-      r: r + margin,
-      t: t - margin,
-      b: south + margin,
-      min: Math.min(a.y, b.y) - 0.4,
-      max: Math.max(a.y, b.y) + clearanceHeight,
+  for (const ribbon of [points, ...(points.opposite || [])])
+    for (let i = 1; i < ribbon.length; i++) {
+      const a = ribbon[i - 1],
+        b = ribbon[i]
+      const ring = hull([station(a, -1), station(a, 1), station(b, 1), station(b, -1)])
+      if (ring.length < 3) continue
+      const { l, r, t, b: south } = bounds(ring),
+        margin = setback * 1.1
+      const span = {
+        ring,
+        l: l - margin,
+        r: r + margin,
+        t: t - margin,
+        b: south + margin,
+        min: Math.min(a.y, b.y) - 0.4,
+        max: Math.max(a.y, b.y) + clearanceHeight,
+      }
+      visit(span, (k) => {
+        if (!grid.has(k)) grid.set(k, [])
+        grid.get(k).push(span)
+      })
     }
-    visit(span, (k) => {
-      if (!grid.has(k)) grid.set(k, [])
-      grid.get(k).push(span)
-    })
-  }
 
   function candidates({ l, r, t, b }, min, max) {
     const found = new Set()
