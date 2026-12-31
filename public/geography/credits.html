@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#143c32" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>Building photographs and credits · Byway</title>
+    <script type="module" src="./credits.js"></script>
+    <style>
+      :root {
+        --ink: #143c32;
+        --paper: #f9f5e9;
+        --rust: #ab441a;
+        --gold: #ffb45f;
+        --muted: #4e655d;
+        --rule: #c7cbbc;
+        --serif: Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      p,
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font: 500 1em/1.1 var(--serif);
+        text-wrap: balance;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(41px, 5vw, 72px);
+        letter-spacing: -0.055em;
+      }
+      em,
+      .use,
+      .index,
+      nav a:hover,
+      summary:hover {
+        color: var(--rust);
+      }
+      h2 {
+        font-size: clamp(28px, 2.5vw, 39px);
+      }
+      h3 {
+        font-size: clamp(24px, 2vw, 31px);
+        margin: 6px 0 9px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      :focus-visible {
+        outline: 3px solid #ea722c;
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(91%, 1340px);
+        margin-inline: auto;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .eyebrow {
+        font: 700 12px/1.35 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      header {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      header .wrap {
+        height: 74px;
+        justify-content: space-between;
+      }
+      .brand {
+        font: bold italic 36px/1 var(--serif);
+        letter-spacing: -0.06em;
+      }
+      .brand svg {
+        width: 47px;
+      }
+      .brand small {
+        font-size: 11px;
+        border-left: 1px solid #ffffff55;
+        padding: 3px 0 3px 18px;
+        margin-left: 12px;
+      }
+      .drive {
+        color: var(--ink);
+        background: var(--gold);
+        border-radius: 30px;
+        padding: 11px 19px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .drive:hover {
+        background: #ffca88;
+      }
+      .intro {
+        padding: 38px 0 26px;
+      }
+      .intro p {
+        max-width: 72ch;
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px 24px;
+        flex-wrap: wrap;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      nav a:last-child {
+        margin-left: auto;
+        color: var(--rust);
+      }
+      #status:not(:empty) {
+        margin-block: 20px;
+      }
+      section {
+        scroll-margin-top: 18px;
+        border-top: 2px solid var(--ink);
+        margin-top: 32px;
+      }
+      .heading {
+        padding: 17px 0 21px;
+        gap: 16px;
+      }
+      .heading .count {
+        margin-left: auto;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 36px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        gap: 20px;
+        align-items: start;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .photo {
+        display: block;
+        position: relative;
+        background: #1b2b35;
+        border-radius: 5px;
+        overflow: hidden;
+        cursor: zoom-in;
+      }
+      .photo img {
+        display: block;
+        width: 100%;
+        height: 236px;
+        object-fit: cover;
+        color: var(--paper);
+      }
+      .photo::after {
+        content: '↗';
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: #0c191cd4;
+        color: white;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 17px;
+      }
+      .photo:hover::after {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .use {
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .author,
+      .record {
+        color: var(--muted);
+      }
+      .title {
+        display: block;
+        margin: 6px 0;
+      }
+      .license {
+        font-weight: 650;
+      }
+      details {
+        margin-top: 12px;
+        border-top: 1px solid var(--rule);
+        padding: 10px 0 4px;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .record {
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .record a {
+        display: inline-block;
+        margin-right: 12px;
+      }
+      .record strong {
+        display: block;
+      }
+      #rights {
+        margin-top: 44px;
+        padding-top: 18px;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 36px;
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        margin-top: 24px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 20px 0 32px;
+        font-size: 14px;
+      }
+      @media (max-width: 1000px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .photo img {
+          height: 225px;
+        }
+        nav a:last-child {
+          margin-left: 0;
+        }
+      }
+      @media (max-width: 610px) {
+        .brand small,
+        .index {
+          display: none;
+        }
+        .brand {
+          font-size: 31px;
+        }
+        .brand svg {
+          width: 39px;
+        }
+        header .wrap {
+          height: 66px;
+        }
+        .drive {
+          font-size: 13px;
+          padding: 10px 13px;
+        }
+        .intro {
+          padding: 24px 0 18px;
+        }
+        .intro p,
+        nav {
+          font-size: 14px;
+        }
+        nav {
+          gap: 9px 16px;
+        }
+        .heading {
+          gap: 8px;
+        }
+        .heading .count {
+          font-size: 10px;
+        }
+        article,
+        .notes {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .photo img {
+          height: 58vw;
+        }
+        .grid {
+          gap: 28px;
+        }
+        h3 {
+          font-size: 26px;
+        }
+        summary {
+          padding: 4px 0;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap line">
+        <div class="brand line">
+          <svg viewBox="0 0 66 49" fill="#ffaf54" aria-hidden="true">
+            <path d="M7 26a26 26 0 0 1 52 0L43 17l-8 5-11-9z" />
+            <path
+              d="M1 34 24 17l11 8 8-5 22 14H43l-7-4H25L5 39H1zm24 1h8c14 0 15 5 27 10H32c-3-4-3-6-15-6z"
+            />
+            <path
+              fill="#fff8e8"
+              d="M34 30c-15 3-14 5-6 7 6 2 17 4 17 10H16c5-5 9-5 3-7-12-4-3-9 15-10"
+            />
+          </svg>
+          Byway <small class="eyebrow">Field guide</small>
+        </div>
+        <a class="drive line" href="/"
+          >Back to drive
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M3 12h17m-7-7 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1>Building <em>photographs</em></h1>
+        <p>
+          Browse the photographs Byway uses to recreate buildings. Select a photograph to see the full
+          image or open its building records to explore the map and sources.
+        </p>
+      </div>
+      <nav aria-label="Browse by city">
+        <a href="#rights">Use and licenses ↓</a>
+      </nav>
+      <p id="status" role="status"></p>
+      <noscript
+        >Enable JavaScript to browse the photographs or open the
+        <a href="./index.json">geographic index</a>.</noscript
+      >
+      <div id="cities"></div>
+      <section id="rights" aria-labelledby="terms">
+        <h2 id="terms">Use and licenses</h2>
+        <div class="notes">
+          <p>
+            <strong>Photographed façades.</strong> Byway crops and adjusts the perspective of selected
+            wall details, then fits them to a 3D building. A model reference informs the shape or
+            material. Images marked “Reference only” stay off the rendered walls.
+          </p>
+          <p>
+            <strong>Time and place.</strong> Each credit gives the photograph’s date. A building record
+            links to the mapped footprint and its data date. Tenants, signs and paint may have changed.
+            Heights, entrances and roof shapes can be estimates.
+          </p>
+          <p>
+            <strong>Photograph licenses.</strong> Each linked license applies to its source image and the
+            adapted wall artwork. Credit the photographer and identify changes when reusing CC BY or CC
+            BY-SA material. Share adaptations of CC BY-SA images under the same or a compatible license.
+            CC0 identifies a public domain dedication.
+          </p>
+          <p>
+            <strong>Panoramas and maps.</strong> Etalab Open Licence 2.0 credits include the producer and
+            a link to the Panoramax record with its latest update. Chartres also uses adapted
+            <a href="https://www.data.gouv.fr/datasets/bd-topo-r/">IGN BD TOPO® building data</a> under
+            <a href="https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/">Etalab 2.0</a>.
+            Map data ©
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Source credits imply
+            no endorsement.
+          </p>
+        </div>
+      </section>
+      <footer class="line">
+        <a href="./index.json">Geographic index</a>
+        <a href="./context.json">Tree and height data</a>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>

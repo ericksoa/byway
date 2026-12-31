@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "chunks": [
+    {
+      "key": "16/10485/25327",
+      "area": "San Francisco, California",
+      "bbox": [
+        -122.4002605,
+        37.7913556,
+        -122.4001523,
+        37.7917266
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "619c658d61eacd2272eeb7c140703c17513127c7160bdaa303a079517b2fe66f"
+    },
+    {
+      "key": "16/10486/25327",
+      "area": "San Francisco, California",
+      "bbox": [
+        -122.3987888,
+        37.7875986,
+        -122.394954,
+        37.7906342
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "0c09a92fc91c4084cc9513d6a762fc0dee0601982d4b82f3151a20833c0eea39"
+    },
+    {
+      "key": "16/13417/24987",
+      "area": "Leadville, Colorado",
+      "bbox": [
+        -106.2930064,
+        39.2503609,
+        -106.2926698,
+        39.2505713
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "540621853507706c07460892b96cfa41937686741d402c7af0dbc5e96b5eadbc"
+    },
+    {
+      "key": "16/13418/24987",
+      "area": "Leadville, Colorado",
+      "bbox": [
+        -106.2928389,
+        39.2495333,
+        -106.2915623,
+        39.2514569
+      ],
+      "buildings": 5,
+      "photos": 4,
+      "sha256": "4dc7f1f7a5056b8d9f9d65e10ee85724f61cefda986862a86c684c1f2c3eafe8"
+    },
+    {
+      "key": "16/13418/24988",
+      "area": "Leadville, Colorado",
+      "bbox": [
+        -106.2921194,
+        39.2465837,
+        -106.2904176,
+        39.248876
+      ],
+      "buildings": 7,
+      "photos": 8,
+      "sha256": "db077442660bfca974ad25b119ff47b4d259d08bed0d12927075084d321c102f"
+    },
+    {
+      "key": "16/14892/29235",
+      "area": "Puebla, Mexico",
+      "bbox": [
+        -98.1957392,
+        19.0437062,
+        -98.1930971,
+        19.0448008
+      ],
+      "buildings": 3,
+      "photos": 3,
+      "sha256": "0ccd477729d2db1a7b672e8be03fbbc75d14221afbd87ae9f9b73ee05e439b17"
+    },
+    {
+      "key": "16/33037/22658",
+      "area": "Chartres, France",
+      "bbox": [
+        1.481839,
+        48.447405,
+        1.482217,
+        48.447656
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "8d1451335a3b2644e6d89d22564fc5bbc50f806b53491eeaaf75df235152a33f"
+    },
+    {
+      "key": "16/33038/22660",
+      "area": "Chartres, France",
+      "bbox": [
+        1.485416,
+        48.442225,
+        1.485862,
+        48.442653
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "a032a5083d6ecb3332ae82b51ea5086d5f1ff62bcb8b0b14d8dfef9c606f8779"
+    },
+    {
+      "key": "16/58956/40155",
+      "area": "Ballarat, Australia",
+      "bbox": [
+        143.8573134,
+        -37.5618036,
+        143.8586865,
+        -37.5581796
+      ],
+      "buildings": 6,
+      "photos": 7,
+      "sha256": "e51c6638fa07b8b8f48540af21496282e61684e1262bdd2d3c872f802cb7b989"
+    },
+    {
+      "key": "16/58956/40156",
+      "area": "Ballarat, Australia",
+      "bbox": [
+        143.8577639,
+        -37.5628864,
+        143.8584068,
+        -37.5625828
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "5b7b002a989b7696440be750f9287a89c727f93ee3fe819806647cb1c30a9824"
+    }
+  ],
+  "facilities": [
+    {
+      "key": "16/10488/25367",
+      "area": "San Francisco International Airport, California",
+      "bbox": [
+        -122.393,
+        37.613,
+        -122.381,
+        37.621
+      ],
+      "buildings": 5,
+      "photos": 2,
+      "sha256": "6d0714da6069c13e7ccd344f6bec85f3e22089885a7eb4b137ab163fbbbfdc60"
+    }
+  ]
+}
