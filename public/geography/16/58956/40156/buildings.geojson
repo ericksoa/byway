@@ -1,0 +1,126 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w202867721",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8577639,
+              -37.5628177
+            ],
+            [
+              143.8578067,
+              -37.5625828
+            ],
+            [
+              143.8580086,
+              -37.5626059
+            ],
+            [
+              143.858238,
+              -37.5626321
+            ],
+            [
+              143.8584068,
+              -37.5626514
+            ],
+            [
+              143.8583994,
+              -37.5626921
+            ],
+            [
+              143.8583957,
+              -37.5627124
+            ],
+            [
+              143.858364,
+              -37.5628864
+            ],
+            [
+              143.8583477,
+              -37.5628845
+            ],
+            [
+              143.8583299,
+              -37.5628825
+            ],
+            [
+              143.858043,
+              -37.5628496
+            ],
+            [
+              143.8579556,
+              -37.5628396
+            ],
+            [
+              143.8577639,
+              -37.5628177
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 202867721,
+        "area": "Ballarat, Australia",
+        "name": "Her Majesty’s Theatre",
+        "address": "17 Lydiard Street South",
+        "levels": 2,
+        "height": 13.5,
+        "wallColor": "#d1cbc0",
+        "trimColor": "#fcf4dc",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "her-majesty",
+            "source": "her-majesty",
+            "use": "texture",
+            "wall": [
+              [
+                143.8578067,
+                -37.5625828
+              ],
+              [
+                143.8577639,
+                -37.5628177
+              ]
+            ],
+            "quad": [
+              [
+                259,
+                393
+              ],
+              [
+                1053,
+                269
+              ],
+              [
+                1060,
+                765
+              ],
+              [
+                254,
+                761
+              ]
+            ],
+            "role": "front",
+            "cap": "Classical pale parapet with urns, balustrade and a raised central lyre",
+            "entry": "A deep cream canopy on dark iron posts marks the main doorway.",
+            "notes": "A row of eleven arched windows spans the upper level. The original lettering remains over the door. Crop omits cars and the lowest portion of the doors. The 2011 frontage predates later renovations.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/202867721",
+              "https://www.openstreetmap.org/node/560607613",
+              "https://www.hermaj.com/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
