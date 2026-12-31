@@ -1,0 +1,77 @@
+{
+  "area": "San Francisco International Airport, California",
+  "asOf": "2026-12-31T20:05:17Z",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    -122.393,
+    37.613,
+    -122.381,
+    37.621
+  ],
+  "buildings": {
+    "w23654700": {
+      "type": "terminal",
+      "name": "Terminal 3",
+      "url": "https://www.openstreetmap.org/way/23654700"
+    },
+    "w60500080": {
+      "type": "terminal",
+      "name": "Terminal 2",
+      "url": "https://www.openstreetmap.org/way/60500080"
+    },
+    "r2920181": {
+      "type": "parking",
+      "name": "Domestic Garage",
+      "url": "https://www.openstreetmap.org/relation/2920181"
+    },
+    "r14273628": {
+      "type": "terminal",
+      "name": "International Terminal Main Hall",
+      "url": "https://www.openstreetmap.org/relation/14273628"
+    },
+    "r17538425": {
+      "type": "terminal",
+      "name": "Harvey Milk Terminal 1",
+      "url": "https://www.openstreetmap.org/relation/17538425"
+    }
+  },
+  "coveredWays": [
+    256787748,
+    1230759557,
+    701476987,
+    701209940
+  ],
+  "sources": {
+    "arrivals-1": {
+      "title": "Outside SFO domestic arrivals 1",
+      "author": "BrokenSphere",
+      "date": "2009-06-08",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Outside_SFO_domestic_arrivals_1.JPG",
+      "photoURL": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Outside_SFO_domestic_arrivals_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license": "CC BY-SA 3.0",
+      "file": "arrivals-1.jpg",
+      "size": [
+        2288,
+        1712
+      ],
+      "sha256": "b9acb600d7a77e48cf8b25932a1261d46ca71a9b177ab8d8a45543101000b741"
+    },
+    "arrivals-2": {
+      "title": "Outside SFO domestic arrivals 2",
+      "author": "BrokenSphere",
+      "date": "2009-06-08",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Outside_SFO_domestic_arrivals_2.JPG",
+      "photoURL": "https://upload.wikimedia.org/wikipedia/commons/2/29/Outside_SFO_domestic_arrivals_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "license": "CC BY-SA 3.0",
+      "file": "arrivals-2.jpg",
+      "size": [
+        2288,
+        1712
+      ],
+      "sha256": "65e8bca9a645c0647cba064fd13a95697a797b509b07963fde38bf8e9133fa47"
+    }
+  },
+  "notes": "Terminal and garage names come from OpenStreetMap. The historic photographs guide the modeled finish and form. Canopy extent, color bands, clearances, entrance lettering, columns and lighting are interpretations. These records make no claim about current pickups, airlines or door numbers."
+}
