@@ -264,7 +264,13 @@
               "https://leadville.com/historic-leadville-walking-tour/",
               "https://www.openstreetmap.org/node/12552368969",
               "https://www.openstreetmap.org/node/12552368970"
-            ]
+            ],
+            "curb": {
+              "way": 27637918,
+              "orientation": "parallel",
+              "evidence": "photo",
+              "note": "Street-facing vehicles photographed along this frontage. Historical visual evidence only. Current restrictions and occupancy are unknown."
+            }
           }
         ]
       }
@@ -357,7 +363,13 @@
               "https://leadville.com/historic-leadville-walking-tour/",
               "https://delawarehotel.com/",
               "https://www.loc.gov/pictures/item/2011632982/"
-            ]
+            ],
+            "curb": {
+              "way": 27637918,
+              "orientation": "parallel",
+              "evidence": "photo",
+              "note": "Street-facing vehicles photographed along this frontage. Historical visual evidence only. Current restrictions and occupancy are unknown."
+            }
           }
         ]
       }
