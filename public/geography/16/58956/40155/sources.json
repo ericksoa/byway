@@ -7,12 +7,12 @@
     "license": "CC BY 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Post_Office_2011_001.JPG",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ballarat_Post_Office_2011_001.JPG/1280px-Ballarat_Post_Office_2011_001.JPG",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Ballarat_Post_Office_2011_001.JPG",
     "size": [
-      1280,
-      975
+      3276,
+      2496
     ],
-    "sha256": "61fd23f4bdf715d3b3b47156aaef193bb82fa21f653d1ddeb3aba59c145e5cd7"
+    "sha256": "fa93d89718015299bf224c58cad8653664c648548a7c65a5560cd1d535d3ed03"
   },
   "post-office": {
     "file": "post-office.jpg",
@@ -37,12 +37,12 @@
     "license": "CC BY-SA 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_0061.jpg",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Ballarat_0061.jpg/1280px-Ballarat_0061.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Ballarat_0061.jpg",
     "size": [
-      1280,
-      853
+      2048,
+      1365
     ],
-    "sha256": "9e71aad73156185f7d0efaa8ceb6ccfcf96f08413b0f77e075613afdfe98ee85"
+    "sha256": "14a1ba74f5cf9fd1ac29f1b25d9d1395903d072a03b60a6fb6c7ed216f6aa759"
   },
   "colonists-hall": {
     "file": "colonists-hall.jpg",
@@ -52,12 +52,12 @@
     "license": "CC BY 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Old_Colonists_Hall_002.JPG",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Ballarat_Old_Colonists_Hall_002.JPG/1280px-Ballarat_Old_Colonists_Hall_002.JPG",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Ballarat_Old_Colonists_Hall_002.JPG",
     "size": [
-      1280,
-      933
+      3412,
+      2488
     ],
-    "sha256": "3b15cf9907c3165e0b21d25227d75d81b2e8c7a44a2f136953567ad49872ca39"
+    "sha256": "47b5bc8b9c1acb7e744c759cc72a99604f3142c9131469db09c9395c635cbbec"
   },
   "art-gallery": {
     "file": "art-gallery.jpg",
@@ -67,12 +67,12 @@
     "license": "CC BY 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Fine_Art_Gallery.JPG",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Ballarat_Fine_Art_Gallery.JPG/1280px-Ballarat_Fine_Art_Gallery.JPG",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/8/82/Ballarat_Fine_Art_Gallery.JPG",
     "size": [
-      1280,
-      943
+      3384,
+      2492
     ],
-    "sha256": "9463c7bfe9a8445701f927c61f048edf893b74aad629089890809e6e8a19675d"
+    "sha256": "f754d15966147ad6739775b697ed39fe32d6e4ff62283f385cf50d84ea4b9b15"
   },
   "regent": {
     "file": "regent.jpg",
@@ -82,12 +82,12 @@
     "license": "CC BY 3.0",
     "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Regent_Cinemas_002.JPG",
-    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ballarat_Regent_Cinemas_002.JPG/1280px-Ballarat_Regent_Cinemas_002.JPG",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ballarat_Regent_Cinemas_002.JPG",
     "size": [
-      1280,
-      911
+      3500,
+      2492
     ],
-    "sha256": "40d324deb16b52c098dbb4de893e9b3369a8a26b1714f8e443be665a658975fa"
+    "sha256": "ea5712b3cf9cbd73130555065a9c54d0f72661c0329c5fb131fb3aa8a19312d7"
   },
   "provincial": {
     "file": "provincial.jpg",
@@ -103,5 +103,20 @@
       875
     ],
     "sha256": "86eb443d568a5118501acb122984c234efafa7c42bd3137df7fe502db42607ff"
+  },
+  "sporting-globe": {
+    "file": "sporting-globe.jpg",
+    "title": "Sporting Globe Hotel Ballarat.jpg",
+    "author": "Peterdownunder",
+    "date": "1 March 2017, 11:07:54",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Sporting_Globe_Hotel_Ballarat.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Sporting_Globe_Hotel_Ballarat.jpg/3840px-Sporting_Globe_Hotel_Ballarat.jpg",
+    "size": [
+      3840,
+      2562
+    ],
+    "sha256": "02828b368529323370f971155afc14f0754fbb29676eb960be4289ef3358efff"
   }
 }
