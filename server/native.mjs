@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { accessSync, constants, statSync } from 'node:fs'
+import { accessSync, constants, renameSync, statSync, writeFileSync } from 'node:fs'
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -8,6 +8,23 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { sectionCache, sectionLength as lengthM, sectionCount } from './native-cache.mjs'
 import { routeBetween } from './routes.mjs'
+import cast from '../data/cast.json' with { type: 'json' }
+
+const speakers = new Map(Object.entries(cast).map(([key, { name }]) => [key, name]))
+// A display name is the entire payload. The server owns both filenames.
+// Rename on transitions so the renderer never sees half a UTF-8 string.
+function publishSpeaker(job) {
+  if (!job.speakerFile || job.controller.signal.aborted || job.displayed === job.speaker) return
+  const staging = job.speakerFile + '.new'
+  try {
+    writeFileSync(staging, job.speaker, { mode: 0o600 })
+    renameSync(staging, job.speakerFile)
+    job.displayed = job.speaker
+  } catch {
+    // A transient badge write must not interrupt driving or expose a path.
+    // The next poll carrying a speaker retries the pending transition.
+  }
+}
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const failed = 'Could not prepare the next stretch of road. Try a different route.'
@@ -245,6 +262,8 @@ async function drive(job, config, executable) {
       published = n
     }
     await exportScene(0)
+    job.speakerFile = join(dir, 'speaker.txt')
+    if (job.speaker) publishSpeaker(job)
     function progress(row) {
       if (
         signal.aborted ||
@@ -257,6 +276,7 @@ async function drive(job, config, executable) {
       if (valid(row.distanceM, start, route.distance + 0.01))
         status.distanceM = Math.min(row.distanceM, route.distance)
       if (valid(row.rate, 0.1, 16)) status.rate = row.rate
+      if (Number.isSafeInteger(row.seekSerial) && row.seekSerial >= 0) status.seekSerial = row.seekSerial
       if (typeof row.paused === 'boolean') status.paused = row.paused
       status.state = row.state
       if (row.state === 'error') status.message = driverError
@@ -349,6 +369,8 @@ export function nativeSession() {
         reject(409, 'End the current native drive before starting another.')
       session = {
         id: randomUUID(),
+        speaker: '',
+        displayed: '',
         controller: new AbortController(),
         status: { state: 'preparing', distanceM: config.start, paused: false, rate: 1 },
       }
@@ -356,7 +378,14 @@ export function nativeSession() {
       return { id: session.id }
     },
     status(data) {
-      return { ...lookup(data).status }
+      const job = lookup(data)
+      if (Object.hasOwn(data, 'speaker')) {
+        const name = data.speaker === null ? '' : speakers.get(data.speaker)
+        if (name === undefined) reject(400, 'Unknown RoadLore speaker.')
+        job.speaker = name
+        publishSpeaker(job)
+      }
+      return { ...job.status }
     },
     async stop(data) {
       const job = lookup(data)

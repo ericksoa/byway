@@ -58,11 +58,11 @@ function engine() {
 // Serial inference avoids competing for CPU with the renderer. A seek can
 // discard a waiting job before it reaches ONNX, even during first setup.
 let queue = Promise.resolve()
-export function synthesize(text, active = () => true) {
+export function synthesize(text, active = () => true, voice = 'am_michael') {
   const result = queue.then(async () => {
     const model = await engine()
     if (!active()) throw Error('Chapter changed.')
-    const clip = await model.generate(text, { voice: 'am_michael', speed: 0.97 })
+    const clip = await model.generate(text, { voice, speed: 0.97 })
     // Bring the raw waveform near the loudness of the prerecorded guide,
     // with a soft ceiling to avoid clipping louder words.
     let energy = 0

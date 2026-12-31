@@ -1419,3 +1419,69 @@ dialog.lighting::backdrop {
   margin-top: 2px;
   overflow-wrap: anywhere;
 }
+
+#castDetails {
+  text-align: left;
+  gap: 10px;
+  font-weight: 500;
+}
+#castDetails:hover .voiceIcon {
+  transform: scale(1.12);
+}
+#castDetails small {
+  white-space: nowrap;
+}
+#reader div {
+  min-width: 0;
+}
+#reader span {
+  display: block;
+}
+#who {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+[data-speaker='deez'] {
+  color: #ffc37b;
+}
+[data-speaker='guest_peacock'] {
+  color: #efb1ca;
+}
+[data-speaker='amanda'] {
+  color: #96dcbd;
+}
+[data-speaker='harold'] {
+  color: #aecffc;
+}
+#story #replay,
+#nextStory {
+  padding: 10px 2px;
+}
+#nextStory svg {
+  width: 17px;
+  height: 17px;
+}
+#story button:hover,
+.castControls button:hover {
+  color: var(--amber);
+}
+.castControls {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 14px 0;
+}
+.castControls button {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.storySources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 12px;
+}

@@ -1,4 +1,6 @@
+import { goldenGateHeight } from './golden-gate.js'
 import { roadAt } from './trip.js'
+import { crookedWay, lombardRow } from './lombard.js'
 import { bayHeight, onBayBridge } from './bay-bridge.js'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
@@ -64,21 +66,28 @@ export function rowAt(rows, at) {
 }
 // Tagged lane counts and widths win. Unmapped cross sections use conservative
 // defaults and remain explicitly marked as estimates in the trip inspector.
-export function section(route, at, row, bay) {
-  const motorway = row ? row.highway === 'motorway' : /^I-\d/.test(roadAt(route, at))
+export function section(route, at, row, bay, gate = false) {
+  const motorway =
+    gate || (row ? row.highway === 'motorway' : /^(?:I-\d|Golden Gate Bridge)/.test(roadAt(route, at)))
   const freeway = motorway || row?.highway === 'trunk'
-  const oneway = bay || !!(row?.oneway ?? motorway)
+  const oneway = gate || bay || !!(row?.oneway ?? motorway)
   const left = route.drivingSides?.findLast((side) => side.at <= at)?.side === 'left'
-  const lanes = bay
-    ? 5
-    : clamp(
-        row?.lanes ||
-          (row?.lanesForward || 0) + (row?.lanesBackward || 0) ||
-          (oneway ? (freeway ? 3 : 1) : 2),
-        1,
-        10,
-      )
-  const half = bay ? 9.45 : clamp((row?.width || lanes * (freeway ? 3.63 : 3.17) + 0.64) / 2, 1.43, 25)
+  const lanes = gate
+    ? 3
+    : bay
+      ? 5
+      : clamp(
+          row?.lanes ||
+            (row?.lanesForward || 0) + (row?.lanesBackward || 0) ||
+            (oneway ? (freeway ? 3 : 1) : 2),
+          1,
+          10,
+        )
+  const half = gate
+    ? 4.7
+    : bay
+      ? 9.45
+      : clamp((row?.width || lanes * (freeway ? 3.63 : 3.17) + 0.64) / 2, 1.43, 25)
   const lane = (half * 2 - 0.48) / lanes
   const forward = oneway
     ? lanes
@@ -96,7 +105,21 @@ export function section(route, at, row, bay) {
     : lanes === 1
       ? 0
       : divider + direction * lane * 0.5
-  return { bay, lanes, half, lane, divider, offset, oneway, forward, freeway, left, direction, row }
+  return {
+    bay,
+    gate,
+    lanes,
+    half,
+    lane,
+    divider,
+    offset,
+    oneway,
+    forward,
+    freeway,
+    left,
+    direction,
+    row,
+  }
 }
 
 // Sample cross sections on a fixed two-meter grid tied to the route origin.
@@ -116,7 +139,7 @@ function shapeRoad(samples) {
       const r = samples[j],
         delta = Math.abs(j - i)
       if (r.cs.freeway || r.row?.highway?.endsWith('_link')) highway = Math.min(highway, delta)
-      if (r.bay && delta <= deck) {
+      if ((r.bay || r.cs.gate) && delta <= deck) {
         deck = delta
         join = r.cs
       }
@@ -130,7 +153,7 @@ function shapeRoad(samples) {
       lane = 0
     for (let k = -Math.floor(radius); k <= radius; k++) {
       const r = index(i + k)
-      if (r.bay) continue
+      if (r.bay || r.cs.gate) continue
       const w = 1 + Math.cos((Math.PI * k) / radius)
       sum += w
       half += w * r.cs.half
@@ -144,7 +167,7 @@ function shapeRoad(samples) {
 
     // Average unit vectors, not compass angles that wrap at ±180°. Widen
     // the support on broad roads to avoid inverted curbs at sharp corners.
-    const turn = Math.max(5, Math.min(16, s.half * 1.9))
+    const turn = s.row?.id === crookedWay ? 2.2 : Math.max(5, Math.min(16, s.half * 1.9))
     let dx = 0,
       dz = 0
     for (let k = -Math.floor(turn); k <= turn; k++) {
@@ -166,12 +189,16 @@ function shapeRoad(samples) {
     const fair = (key) => {
       if (i === 0 || i === last) return s[key]
       const near = (index(i - 1)[key] + index(i + 1)[key]) / 2
+      if (s.row?.id === crookedWay) return mix(s[key], near, 0.32)
       if (i === 1 || i === last - 1) return (s[key] + near) * 0.5
       const far = (index(i - 2)[key] + index(i + 2)[key]) / 2
       return (3 * s[key] + 4 * near + far) / 8
     }
     s.driveX = fair('laneX')
     s.driveZ = fair('laneZ')
+    s.tight = 0
+    for (let k = -4; k <= 4; k++)
+      if (index(i + k).row?.id === crookedWay) s.tight += (5 - Math.abs(k)) / 25
   }
 }
 
@@ -207,13 +234,24 @@ export function roadProfile(route, track) {
       [x, z] = project(lat, lon)
     const angle = track.bearing(d, 3),
       dir = angle * radians
-    const row = rowAt(rows, d),
-      name = roadAt(route, d)
+    const name = roadAt(route, d)
+    const row = lombardRow(lon, lat, name, rowAt(rows, d))
     const ground = city?.ground(x, z) ?? 0
     const bay = onBayBridge(lon, lat, angle, name)
-    const specialized = bayHeight(lon, lat, angle, name, city ? ground : undefined)
+    const gate = goldenGateHeight(lon, lat, angle, name)
+    const specialized = gate ?? bayHeight(lon, lat, angle, name, city ? ground : undefined)
     const crossing = specialized ?? (!row?.tunnel ? deck(x, z, dir) : null)
-    return { d, x, z, dir, bay, row, crossing, y: crossing ?? ground, cs: section(route, d, row, bay) }
+    return {
+      d,
+      x,
+      z,
+      dir,
+      bay,
+      row,
+      crossing,
+      y: crossing ?? ground,
+      cs: section(route, d, row, bay, gate != null),
+    }
   }
   function build(d) {
     start = Math.max(0, Math.floor((d - 660) / 2) * 2)
@@ -289,9 +327,10 @@ export function roadProfile(route, track) {
     const [lon, lat] = track.point(m),
       [x, z] = project(lat, lon)
     const angle = track.bearing(m, 3.5)
-    const row = rowAt(rows, m),
+    const row = lombardRow(lon, lat, roadAt(route, m), rowAt(rows, m)),
       bay = onBayBridge(lon, lat, angle, roadAt(route, m))
-    const cs = section(route, m, row, bay)
+    const gate = goldenGateHeight(lon, lat, angle, roadAt(route, m))
+    const cs = section(route, m, row, bay, gate != null)
     let dir = angle * radians
     if (samples.length) {
       dir = Math.atan2(curve(m, 'dz'), curve(m, 'dx'))
@@ -318,8 +357,11 @@ export function roadProfile(route, track) {
     if (!samples.length) return p
     // A short look-ahead begins steering into the turn. Endpoint clamping
     // prevents a vehicle or camera from driving past the actual route.
-    const a = Math.max(0, m - 7),
-      b = Math.min(track.distance, m + 11)
+    // Keep the look-ahead within one of the eight hairpins. The broad
+    // 18 m baseline otherwise points across the garden into the next bend.
+    const tight = curve(m, 'tight')
+    const a = Math.max(0, m - mix(7, 2.25, tight)),
+      b = Math.min(track.distance, m + mix(11, 3.45, tight))
     const east = curve(b, 'driveX') - curve(a, 'driveX')
     const north = curve(a, 'driveZ') - curve(b, 'driveZ')
     const dir = Math.hypot(east, north) > 0.01 ? Math.atan2(east, north) : p.dir

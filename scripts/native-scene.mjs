@@ -1,3 +1,4 @@
+import { parkAtEnd } from '../src/film-parking.js'
 import { randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
@@ -17,6 +18,7 @@ const { values: v } = parseArgs({
       'from',
       'to',
       'route-file',
+      'inventory',
       'preset',
       'out',
       'fps',
@@ -89,23 +91,31 @@ if (!(
   radius <= 1500
 ))
   throw Error('Check shot bounds. One scene supports up to 320 metres.')
-const [signs, supplemental] = !id
-  ? await Promise.all([
-      signsWindow(route, start)
-        .then((s) => s.rows)
-        .catch((error) => {
-          console.warn('Signs unavailable', error.message)
-          return []
+const episode = route.episode === 'golden-lombard'
+const stock = v.inventory
+  ? await json(v.inventory)
+  : episode
+    ? await json('data/episodes/future/inventory.json')
+    : null
+const [signs, supplemental] = stock
+  ? [stock.signs, stock.supplemental]
+  : !id
+    ? await Promise.all([
+        signsWindow(route, start)
+          .then((s) => s.rows)
+          .catch((error) => {
+            console.warn('Signs unavailable', error.message)
+            return []
+          }),
+        roadsideWindow(route, start).catch((error) => {
+          console.warn('Roadside data unavailable', error.message)
+          return { rows: [] }
         }),
-      roadsideWindow(route, start).catch((error) => {
-        console.warn('Roadside data unavailable', error.message)
-        return { rows: [] }
-      }),
-    ])
-  : [
-      (await json('data/signs/' + id + '.json')).signs,
-      { rows: await roadsideFor(id.replace(/-reverse$/, ''), id.endsWith('-reverse')) },
-    ]
+      ])
+    : [
+        (await json('data/signs/' + id + '.json')).signs,
+        { rows: await roadsideFor(id.replace(/-reverse$/, ''), id.endsWith('-reverse')) },
+      ]
 await mkdir(resolve(out, 'textures'), { recursive: true })
 // Send typed arrays as binary streams instead of routing large geometry
 // through JSON or exposing an arbitrary file-write endpoint to the browser.
@@ -172,6 +182,7 @@ try {
   )
   if (errors.length) throw Error(errors.join('\n'))
   if (!scene.meshes.some((m) => m.roadSection)) throw Error('No road geometry was exported')
+  if (episode && end === route.distance && end - start >= 30) parkAtEnd(scene)
   scene.horizon = await exportHorizon(scene.center[0], scene.center[1], out, scene.frames[0].position)
   if (scene.horizon && !scene.sources.some((s) => s.url === scene.horizon.url))
     scene.sources.push({ name: scene.horizon.source, url: scene.horizon.url })

@@ -1,3 +1,6 @@
+import goldenInventory from '../data/episodes/future/inventory.json' with {type:'json'}
+import { createDirector } from './director.mjs'
+import { createEnsemble } from './ensemble.mjs'
 import { nativeSession } from './native.mjs'
 import { serveCamera, matchCamera } from './camera-library.mjs'
 import { roadsideFor, roadsideWindow } from './roadside.mjs'
@@ -21,6 +24,8 @@ const narration = createVoiceService({
   model: process.env.ELEVENLABS_MODEL_ID || undefined,
   cacheOnly: !apiKey && preferEleven,
 })
+const ensemble = createEnsemble({ stock: narration })
+const director = createDirector({ ensemble })
 const narratorName = process.env.ELEVENLABS_VOICE_NAME?.slice(0, 45)
 const dist = resolve('dist')
 const mime = {
@@ -70,6 +75,7 @@ const server = http.createServer(async (req, res) => {
     const ok = (body) => res.end(JSON.stringify(body))
     if (req.url === '/api/config')
       return ok({
+        castLive: ensemble.live,
         elevenLabs: narration.enabled,
         elevenDefault: narration.enabled && preferEleven,
         elevenCached: narration.enabled && !apiKey,
@@ -78,7 +84,8 @@ const server = http.createServer(async (req, res) => {
       })
     if (
       req.method !== 'POST' ||
-      (req.url.startsWith('/api/native/') && req.headers.origin !== 'http://' + host) ||
+      ((req.url.startsWith('/api/native/') || req.url === '/api/crew' || req.url === '/api/voice') &&
+        req.headers.origin !== 'http://' + host) ||
       req.headers['content-type'] !== 'application/json' ||
       (req.headers.origin && req.headers.origin !== 'http://' + host)
     )
@@ -100,12 +107,14 @@ const server = http.createServer(async (req, res) => {
       case '/api/search':
         return ok(await searchPlaces(data.query))
       case '/api/roadside':
+        if(data.id==='golden-lombard')return ok(goldenInventory.supplemental)
         return ok(
           data.id
             ? await roadsideFor(data.id, data.reverse)
             : await roadsideWindow(await routeBetween(data.from, data.to), data.at),
         )
       case '/api/signs':
+        if(data.id==='golden-lombard')return ok(goldenInventory.signs)
         return ok(
           data.id
             ? await signsFor(data.id, data.reverse)
@@ -116,13 +125,23 @@ const server = http.createServer(async (req, res) => {
         const camera = await matchCamera(route)
         return ok(camera ? { ...route, camera } : route)
       }
+      case '/api/crew': {
+        const controller = new AbortController()
+        res.once('close', () => {
+          if (!res.writableEnded) controller.abort()
+        })
+        return ok(await director.next(data, controller.signal))
+      }
       case '/api/guide': {
         const chapters = await getStories(data)
         return ok(chapters.map(narration.authorize))
       }
       case '/api/voice': {
         try {
-          const { bytes, mime } = await narration.render(data.id, () => !res.destroyed)
+          const active = () => !res.destroyed
+          const { bytes, mime } = data.speaker
+            ? await ensemble.render(data.speaker, data.id, active)
+            : await narration.render(data.id, active)
           res.setHeader('Content-Type', mime)
           return res.end(bytes)
         } catch {

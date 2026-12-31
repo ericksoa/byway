@@ -1,4 +1,5 @@
 import { trackFor } from './trip.js'
+import { crookedWay } from './lombard.js'
 import { trafficPlan } from './traffic.js'
 import * as T from 'three'
 import { walkingPaths } from './pedestrians.js'
@@ -208,7 +209,8 @@ function travelTimes(profile, track, start, end, cruise) {
       b = profile.pose(d + 4)
     const curvature = Math.abs(Math.atan2(Math.sin(b.dir - a.dir), Math.cos(b.dir - a.dir))) / 8
     const v2 = Math.min(cruise ** 2, Math.max(3.2 ** 2, 2.3 / Math.max(0.00001, curvature)))
-    path.push({ d, v2 })
+    const crooked = a.row?.id === crookedWay || b.row?.id === crookedWay
+    path.push({ d, v2: crooked ? Math.min(v2, 2.2 ** 2) : v2 })
   }
   for (let d = lo; d < start; d++) add(d)
   const first = path.length
@@ -386,8 +388,8 @@ export async function capture({
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
         data[k] = await texture(m[k])
       if (m.userData?.tower) {
-        data.towerStone=await texture(view.materials.walls[2].map)
-        data.towerGlass=await texture(view.materials.walls[0].map)
+        data.towerStone = await texture(view.materials.walls[2].map)
+        data.towerGlass = await texture(view.materials.walls[0].map)
       }
       materialIds.set(m, materials.length)
       materials.push(data)
@@ -484,6 +486,6 @@ export async function capture({
       ...(city?.sources || []),
       ...world.storefronts.filter((r) => r.photo).map((r) => r.photo),
     ],
-    signs: signs.filter((s) => s.at >= start - 80 && s.at <= end + 350),
+    signs: signs.filter((s) => (s.until ?? s.at) >= start - 120 && s.at <= end + 350),
   }
 }

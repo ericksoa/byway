@@ -98,8 +98,14 @@
             <span><i data-icon="Milestone"></i><span id="road"></span></span>
           </div>
           <div id="guide">
-            <span class="voiceIcon"><i data-icon="AudioLines"></i></span
-            ><span>Audio guide<small id="activeGuide" hidden></small></span>
+            <button
+              id="castDetails"
+              title="Meet the RoadLore cast"
+              aria-label="Meet the RoadLore cast and choose a narrator"
+            >
+              <span class="voiceIcon"><i data-icon="AudioLines"></i></span>
+              <span>Audio guide<small id="activeGuide" hidden></small></span>
+            </button>
             <label class="selectWrap"
               ><select id="topic" aria-label="Audio guide topic">
                 <option value="history">History</option>
@@ -159,9 +165,15 @@
           <div><strong id="currentRoad"></strong><small id="towards"></small></div>
         </div>
         <div id="story" class="glass" hidden>
-          <button id="reader" title="Read chapter"><i data-icon="AudioLines"></i><span></span></button>
+          <button id="reader" title="Transcript and sources">
+            <i data-icon="AudioLines"></i>
+            <div><small id="who" hidden></small><span></span></div>
+          </button>
           <button id="replay" aria-label="Replay chapter" title="Replay chapter">
             <i data-icon="RotateCcw"></i>
+          </button>
+          <button id="nextStory" title="Next story" aria-label="Next story" hidden>
+            <i data-icon="SkipForward"></i>
           </button>
         </div>
         <button
@@ -245,6 +257,7 @@
       </div>
       <div class="row">
         Narrator<select id="narrator" aria-label="Narrator">
+          <option value="crew">RoadLore cast</option>
           <option value="standard">Kokoro · Michael</option>
           <option value="eleven">ElevenLabs</option>
         </select>

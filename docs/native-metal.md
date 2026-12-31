@@ -31,7 +31,7 @@ Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=met
 | Up and down | Change playback speed from ¼× to 3× |
 | Escape or End drive in the browser | Close the drive |
 
-The on-screen time bar covers the current 300 m section. The browser shows progress along the full route and plays narration according to actual road distance. Select History, Food, Economy or Off before launch. Configure an authorized ElevenLabs voice in the local environment and select it in Settings to use that provider. The default uses Kokoro. The standalone command below launches a silent window.
+The on-screen time bar covers the current 300 m section. The browser shows progress along the full route and plays narration according to actual road distance. Select History, Food, Economy or Off before launch. The cast prepares new topics while you listen. Replay, more and skip controls are in the browser. Configure an authorized ElevenLabs voice in the local environment and select it in Settings to use that provider. The default uses the RoadLore cast. The native HUD follows speaker changes. The standalone command below launches a silent window.
 
 ```sh
 npm run native -- --from "San Francisco, CA" --to "Oakland, CA" --hour 16.45 --cycle 48

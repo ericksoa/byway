@@ -25,6 +25,7 @@ var fps := 30.0
 var speed := 1.0
 var capture_dir := ""
 var next_report := 0
+var seek_serial := 0
 var orbit := Vector2.ZERO
 var dragging := false
 var focus_time := -10.0
@@ -160,6 +161,7 @@ func _build_section(folder: String, chunk: Dictionary) -> Dictionary:
 	if not city.install(root, chunk, folder, assets, atmosphere.night, wetness):
 		root.free()
 		return {}
+	preload("res://tunnel_lights.gd").install(root, chunk)
 	var horizon = Horizon.new()
 	horizon.install(root, chunk, folder, atmosphere.night)
 	return {"data": chunk, "root": root, "city": city, "horizon": horizon}
@@ -200,6 +202,7 @@ func _enter_section(section: Dictionary):
 		hud = Hud.new()
 		add_child(hud)
 		hud.setup(scene, assets)
+		_update_speaker()
 		hud.toggle_pause.connect(_pause)
 		hud.toggle_camera.connect(_camera)
 		hud.exit_drive.connect(_exit_drive)
@@ -337,6 +340,14 @@ func _pose(t: float):
 		hud.update(t, mode, stopped, speed)
 
 
+func _update_speaker() -> void:
+	if stream.is_empty() or not hud:
+		return
+	var path := stream.path_join("speaker.txt")
+	if FileAccess.file_exists(path):
+		hud.set_speaker(FileAccess.get_file_as_string(path).strip_edges())
+
+
 func _next_ready():
 	if (
 		stream.is_empty()
@@ -392,6 +403,7 @@ func _process(delta):
 	frame_count += 1
 	var now = Time.get_ticks_msec()
 	if now >= next_report:
+		_update_speaker()
 		_report("buffering" if buffering else "driving")
 		next_report = now + 200
 	if options.has("benchmark"):
@@ -434,6 +446,7 @@ func _report(state: String):
 					"paused": stopped,
 					"distanceM": distance,
 					"rate": speed,
+					"seekSerial": seek_serial,
 					"index": section_index
 				}
 			)
@@ -455,6 +468,7 @@ func _exit_tree():
 
 
 func _seek(t: float):
+	seek_serial += 1
 	position_s = clampf(t, 0., scene.frames[-1].timeS)
 	_pose(position_s)
 
@@ -517,6 +531,22 @@ func _unhandled_key_input(event):
 
 
 func _capture():
+	# A local encoder can receive raw rendered frames over loopback. Blocking
+	# writes keep the simulation clock independent of hardware throughput.
+	var encoder: StreamPeerTCP
+	if options.has("encoder-port"):
+		encoder = StreamPeerTCP.new()
+		if encoder.connect_to_host("127.0.0.1", int(options["encoder-port"])) != OK:
+			_fail("Could not open movie encoder")
+			return
+		for attempt in 180:
+			encoder.poll()
+			if encoder.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+				break
+			await get_tree().process_frame
+		if encoder.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+			_fail("Local movie encoder unavailable")
+			return
 	var sample_times = options.get("stills", "").split(",", false)
 	var total = int(options.get("frames", scene.frames.size() - 1))
 	if sample_times.size():
@@ -525,7 +555,15 @@ func _capture():
 	var begin = Time.get_ticks_msec()
 	for i in total:
 		var t = float(sample_times[i]) if sample_times.size() else position_s + i / fps
+		if options.has("fit"):
+			var moving = maxi(1, total - int(options.get("hold", 0)))
+			t = scene.frames[-1].timeS * minf(1., float(i) / moving)
 		_pose(t)
+		if options.has("lift"):
+			camera.position += Vector3.UP * float(options.lift)
+			camera.rotation.x -= float(options.get("tilt", 0))
+		if options.has("fov"):
+			camera.fov = float(options.fov)
 		if not i or sample_times.size():
 			for j in warmup:
 				await RenderingServer.frame_post_draw
@@ -533,7 +571,13 @@ func _capture():
 				begin = Time.get_ticks_msec()
 		await RenderingServer.frame_post_draw
 		var frame = get_viewport().get_texture().get_image()
-		if frame.save_jpg(capture_dir.path_join("%06d.jpg" % i), .97) != OK:
+		if encoder:
+			if frame.get_format() != Image.FORMAT_RGBA8:
+				frame.convert(Image.FORMAT_RGBA8)
+			if encoder.put_data(frame.get_data()) != OK:
+				_fail("Encoder disconnected")
+				return
+		elif frame.save_jpg(capture_dir.path_join("%06d.jpg" % i), .97) != OK:
 			get_tree().quit(1)
 			return
 		if i % 30 == 0:

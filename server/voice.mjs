@@ -33,30 +33,35 @@ export function createVoiceService({
   apiKey,
   voice,
   model = 'eleven_v4',
+  settings = voiceSettings,
   cacheOnly = false,
   cache = '.cache',
   local = synthesize,
   request = fetch,
 } = {}) {
   const enabled = !!(voice && (apiKey || cacheOnly))
-  const profile = JSON.stringify([voice, model, format, voiceSettings])
+  const profile = JSON.stringify([voice, model, format, settings])
   const allowed = new Map()
   const inFlight = new Map()
 
-  function permit(text, paid) {
-    const generator = paid ? profile : 'kokoro-v1-q8/am_michael/0.97'
+  function permit(text, paid, speaker = '') {
+    const fallback =
+      { amanda: 'af_heart', deez: 'bm_george', harold: 'am_onyx', guest_peacock: 'am_fenrir' }[
+        speaker
+      ] || 'am_michael'
+    const generator = paid ? profile : 'kokoro-v1-q8/' + fallback + '/0.97'
     const id = createHash('sha256')
       .update(generator + '\0' + text)
       .digest('hex')
     if (allowed.size >= 2000) allowed.delete(allowed.keys().next().value)
-    allowed.set(id, { text, paid })
+    allowed.set(id, { text, paid, fallback })
     return id
   }
 
-  function authorize(chapter) {
+  function authorize(chapter, speaker) {
     return {
       ...chapter,
-      localVoice: phrases(chapter.text).map((text) => permit(text, false)),
+      localVoice: phrases(chapter.text).map((text) => permit(text, false, speaker)),
       ...(enabled ? { voice: permit(chapter.text, true), configuredNarrator: true } : {}),
     }
   }
@@ -71,7 +76,7 @@ export function createVoiceService({
       {
         method: 'POST',
         headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-        body: JSON.stringify({ text, model_id: model, voice_settings: voiceSettings }),
+        body: JSON.stringify({ text, model_id: model, voice_settings: settings }),
         redirect: 'error',
         signal: AbortSignal.timeout(30000),
       },
@@ -97,7 +102,7 @@ export function createVoiceService({
         let bytes = await readFile(path).catch(() => null)
         if (!bytes) {
           if (!needed()) throw Error('Chapter changed.')
-          bytes = paid ? await eleven(text) : await local(text, needed)
+          bytes = paid ? await eleven(text) : await local(text, needed, spec.fallback)
           if (!bytes?.length) throw Error('Empty audio.')
           await storeFile(path, bytes)
         }

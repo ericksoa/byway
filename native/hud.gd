@@ -39,6 +39,7 @@ var _origin := Vector2.ZERO
 var _scale := 1.
 var _buttons := {}
 var _mark: ImageTexture
+var _speaker := ""
 
 
 func setup(scene_data: Dictionary, public_root: String) -> void:
@@ -412,6 +413,26 @@ func _controls() -> void:
 		)
 
 
+func set_speaker(display_name: String) -> void:
+	if _speaker == display_name or not _ui:
+		return
+	_speaker = display_name
+	_ui.queue_redraw()
+
+
+func _speaker_badge() -> void:
+	var label := "RoadLore  ·  "
+	var x := 68. + _bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x
+	var width := _bold.get_string_size(_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x
+	_panel(_ui, Rect2(30, 107, x + width - 14., 32), 16)
+	for i in 5:
+		var bar := Vector2(45 + i * 4, 123)
+		var reach := Vector2(0, [2, 5, 7, 4, 2][i])
+		_ui.draw_line(bar - reach, bar + reach, AMBER, 2., true)
+	_text(label, Vector2(68, 128), 14, AMBER, true)
+	_text(_speaker, Vector2(x, 128), 14, WHITE, true)
+
+
 func _draw_hud() -> void:
 	var road_name: String = _route.from.name
 	for road in _route.roads:
@@ -438,3 +459,5 @@ func _draw_hud() -> void:
 		_ui.draw_texture_rect(_mark, Rect2(46, 47, 40, 30), false)
 	_text(road_name, Vector2(99, 59), 21, WHITE, true, false, w - 83.)
 	_text("To " + destination, Vector2(99, 82), 14, MUTED, false, false, w - 83.)
+	if not _speaker.is_empty():
+		_speaker_badge()

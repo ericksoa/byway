@@ -23,3 +23,7 @@ Set `BYWAY_CAMERA_DIR` to an absolute local directory and restart Byway. Accepta
 Selecting a library item loads its own route. New routes must fit completely inside the clip, in the same direction. Matching checks both ends, the vertices of both polylines, intermediate locations and local headings. Small offsets are tolerated. Nearby parallel roads may still be ambiguous. The interactive 3D option remains available. An exact solution for a new street needs its own registered imagery or scene.
 
 Routes and map-derived metadata use [OSRM](https://project-osrm.org/) and data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Video rights are separate as noted above.
+
+## Union Square · Powell Street
+
+The [Union Square render](union-square/drive.mp4) is a silent 300 m Godot simulation. Its [manifest](union-square/drive.json) contains the 30 fps timeline, route and asset credits. The app adds the RoadLore cast at playback. Photography by Dietmar Rabich and Evan0512, [adapted under CC BY-SA 4.0](../../public/landmarks/credits.html). Maps © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [OpenCities](https://opencities.dev). Keep these credits with the video.

@@ -1,8 +1,10 @@
 # Byway
 
-Pick two places, follow the road in 3D and hear stories as you pass through. The local browser planner launches a native Godot window on Apple Silicon or plays a drive in the browser. The car follows a route automatically, so you can focus on the road, listen to a chapter or change the camera.
+Take the RoadLore cast for a drive. Deez Nuts follows the food, Amanda Hugginkiss reads the landscape, and Harold Paratestes knows how the freight gets through. Chris Peacock joins the trip from Queens. Byway follows the mapped roads while the cast tells stories.
 
-[Drive through Union Square](http://127.0.0.1:5173/?drive=union-square) · [See the 30-second render](data/camera/union-square/drive.mp4) · [Native setup and performance](docs/native-metal.md)
+[Watch the narrated preview](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-RoadLore.mp4) · [Download the seven-drive scenery pack](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-Metal-Drives.zip) · [Run locally](#start-a-drive)
+
+On a running installation, try [Union Square with the full cast](http://127.0.0.1:5173/?drive=union-square) or [Golden Gate Bridge to the eight turns on Lombard](http://127.0.0.1:5173/?drive=golden-lombard). [Native setup and performance](docs/native-metal.md) covers the Apple Silicon version.
 
 ![The turn from Geary onto Powell Street](docs/powell-street.jpg)
 
@@ -38,7 +40,7 @@ Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` inst
 
 ## Choose a road view
 
-On a browser-only installation, the default drive starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
+On a browser-only installation the default is Union Square. The longer San Francisco recording starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
 
 | Drive | Original camera frames | Position source |
 | --- | --- | --- |
@@ -46,7 +48,7 @@ On a browser-only installation, the default drive starts on Randolph Street in S
 | [Blue Gray Trail](http://127.0.0.1:5173/?drive=blue-gray-trail) | 1,800 at 2560 × 1440 | 61 GPS readouts on US 33 and measured lane markings |
 | [Pelješac coast](http://127.0.0.1:5173/?drive=peljesac) | 944 at 3840 × 2160 | Estimated from landmarks and lane positions along the D414 |
 
-The **Road view** menu shows modes available for each route.
+The **Road view** menu shows modes available for each route. To add high-bitrate rendered drives, extract the [scenery pack](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-Metal-Drives.zip), set `BYWAY_CAMERA_DIR` to its absolute folder path and restart Byway.
 
 - **Godot · Metal** renders the route in a separate native window. Choose driver or chase camera, surface condition, resolution and solar clock before launch. Press Space to pause, C to change camera or Escape to close. See [controls and coverage](docs/native-metal.md).
 
@@ -62,7 +64,7 @@ The **Road view** menu shows modes available for each route.
 
 Source images © 2018 comma.ai, [MIT license](data/camera/sf-daly-city/LICENSE). Learn how to [rebuild the geometry with InstantNuRec](docs/instant.md), [export an OpenUSD camera](docs/export-drive.md), or [render a registered scene through NVIDIA NuRec](docs/nurec.md). The included assets were computed on Apple Metal and rendered in WebGL. The remote rendering client is optional. Set `BYWAY_CAMERA_DIR` to a local folder of time-aligned renders to add them to the library.
 
-**Explore drives** also includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
+The [Golden Gate to Lombard route](data/episodes/future/README.md) is a one-way scenic drive. **Explore drives** also includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
 
 | Trip | Destination | Highlights |
 | --- | --- | --- |
@@ -113,9 +115,15 @@ Advertising sites include 25 distinct mapped billboards. Six [illustrative ad de
 
 ## Narration
 
-The default guide uses a stock Kokoro voice for the featured trips. See [voice credits and rebuild instructions](public/guide/README.md) and [chapter text and sources](data/stories.json). Custom routes use nearby English Wikipedia extracts and local [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) narration. The first custom chapter downloads and verifies about 92 MB of model files. Run `npm run voice:prepare` to do that ahead of time. The local engine uses the same Michael voice as the bundled clips. Short phrases are cached on this computer. There is no browser or OS speech fallback. When audio fails, the chapter transcript remains available. Article selection favors the chosen topic, and coverage varies. A chapter's source opens the full article. Wikipedia material is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit those articles when sharing a custom guide.
+**RoadLore cast** is the default. Tap **Audio guide** to meet the crew and choose a narrator. History, Food and Economy guide the choice of nearby topics. The opening exchanges mix all three perspectives. The active speaker appears in the browser and native window. Click their name in the browser for the transcript and sources, replay a line, skip a story, or choose **Tell me more**.
 
-For your own authorized ElevenLabs voice, copy `.env.example` to `.env`, set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, restart the server and select **Settings → Narrator → ElevenLabs**. New takes send the chapter text to ElevenLabs and use account credits. Byway requests Eleven v4 at 0.95× speed and caches each MP3 privately by voice, model, sound settings and text. Set `ELEVENLABS_MODEL_ID` to choose another supported model. The optional `ELEVENLABS_VOICE_NAME` shows a label in the planner. Set `ELEVENLABS_DEFAULT=true` to select it by default on this installation. With that flag, keeping just the voice ID and the same model after removing a temporary key allows local replays. Missing takes show a notice and the transcript. Select Kokoro explicitly for local speech. Personal recordings, credentials and caches stay out of source control.
+Byway includes [133 character clips](public/crew/README.md) performed with ElevenLabs, 20 scripted conversations and 15 independent stories for stretches with sparse coverage. Playback advances when a line finishes. The player prepares the next voices ahead of time using the route, playback rate and remaining distance. A seek clears pending audio. With no nearby sources the crew draws on general stories. On very long disconnected trips the reserve can repeat after it is exhausted. Network or voice generation delays can still cause pauses.
+
+**Live stories** use nearby English Wikipedia articles. Byway sends approximate coordinates to Wikipedia, filters for location and topic, and avoids recently used subjects. The server tries local [Ollama](https://ollama.com/) with `nemotron-mini:latest` for character commentary on sourced passages. To enable it, install Ollama, run `ollama pull nemotron-mini` and leave the service running. Alternatively, set `BYWAY_BRAIN_URL`, `BYWAY_BRAIN_MODEL` and an optional `BYWAY_BRAIN_KEY` for a compatible chat endpoint. That endpoint receives character direction and public excerpts. A generated reaction can be mistaken. The guide keeps the source passage when the model is missing, times out, or the response fails validation. Credit [Wikipedia contributors](https://en.wikipedia.org/) and the linked articles under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) when sharing adaptations.
+
+**Voice setup** is optional. The default conversations work directly from the checkout. Without a configured online voice, new speech uses distinct local Kokoro voices. The first use downloads and verifies about 92 MB of model files. Run `npm run voice:prepare` in advance. Byway never invokes system speech. Choose **Settings → Narrator** for the solo guide, including an authorized personal voice.
+
+To use ElevenLabs for new stories, configure the server using [the example environment file](.env.example). Set the four character voice IDs for the cast or a separate `ELEVENLABS_VOICE_ID` for solo chapters. New takes send the story text to the provider and use credits. Replays from the local cache use no credits. No voice IDs or keys are needed to hear the bundled cast. Keep your private configuration and recordings out of Git. [Chapter text and sources](data/stories.json) · [Solo voice credits](public/guide/README.md).
 
 ## Data coverage and limits
 

@@ -1,3 +1,4 @@
+import { addGoldenGate } from './golden-gate.js'
 import { createParking } from './parking.js'
 import { horizon } from './horizon.js'
 import { wheelSpray } from './wheel-spray.js'
@@ -43,6 +44,7 @@ function mesh(group, geo, mat, cast = true) {
 function clear(group, materials = false) {
   group.traverse((o) => {
     if (o.isMesh) {
+      if (o.isInstancedMesh) o.dispose()
       o.geometry.dispose()
       if (materials) o.material.dispose()
     }
@@ -313,6 +315,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     assets,
     cleanupLights = () => {},
     bay,
+    gateLight,
     driver,
     coastal = false,
     nearBay = false
@@ -506,6 +509,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     survey?.dispose()
     survey = null
     freeAerial()
+    gateLight = null
     clear(landmarksGroup, true)
     clear(backdropLand)
     city = next
@@ -533,6 +537,13 @@ export function makeWorld(host, route, track, status, stage = 5) {
       if (!/bridge|pier/i.test(model.name)) model.position.y = city.ground(center.x, center.z)
     }
     landmarksGroup.add(detailed.group)
+    if (
+      city.id === 'us/san-francisco' &&
+      route.coordinates.some(
+        ([lon, lat]) => lon > -122.51 && lon < -122.45 && lat > 37.795 && lat < 37.85,
+      )
+    )
+      gateLight = addGoldenGate(landmarksGroup, city, detailed.skip)
     landmarkSkip = detailed.skip
     skip = landmarkSkip
     const blue = new Batch()
@@ -724,7 +735,17 @@ export function makeWorld(host, route, track, status, stage = 5) {
         project,
         city,
         route,
-        materials: { asphalt, paint: pavementInk, solid, trim, concrete, railSteel },
+        materials: {
+          ...architecture.materials,
+          ...vegetation.materials,
+          soil,
+          asphalt,
+          paint: pavementInk,
+          solid,
+          trim,
+          concrete,
+          railSteel,
+        },
       })
       cleanupLights = lights
       lastPoints = points
@@ -785,6 +806,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
     night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir)
     horizonLayer?.update(lon, lat, p, night)
     bay?.night(night)
+    gateLight?.(night)
     signs.update(night)
     cleanupLights.night?.(night)
     architecture.night(night)

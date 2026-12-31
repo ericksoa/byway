@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   RotateCcw,
   Pause,
+  SkipForward,
   Video,
   X,
   Plus,
@@ -39,6 +40,9 @@ import { drawAtlas } from './atlas'
 import { formatDistance, formatTime, mainRoad, trackFor, roadAt } from './trip'
 import { beginClip } from './capture'
 import { DriveAudio } from './audio'
+import { CrewPlayer } from './crew-player.js'
+import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
+import cast from '../data/cast.json' with { type: 'json' }
 
 const $ = (s) => document.querySelector(s)
 const icons = {
@@ -64,6 +68,7 @@ const icons = {
   ArrowLeft,
   RotateCcw,
   Pause,
+  SkipForward,
   Video,
   X,
 }
@@ -102,6 +107,15 @@ const presets = [
     picture: 'rainier',
     location: 'Mount Rainier, Washington',
   },
+  {
+    id: 'golden-lombard',
+    name: 'Golden Gate to Lombard',
+    from: goldenRoute.from.name,
+    to: goldenRoute.to.name,
+    endpoints: [goldenRoute.from, goldenRoute.to],
+    picture: 'golden-gate',
+    location: 'San Francisco, California',
+  },
 ]
 const prefs = JSON.parse(localStorage.byway || '{}')
 const save = () => (localStorage.byway = JSON.stringify(prefs))
@@ -118,15 +132,21 @@ let route,
 let camera = Number(prefs.camera ?? 1),
   topic = prefs.topic || 'history',
   narration,
+  crew,
   guideId = 0
 const audio = new DriveAudio(notice)
 const modal = $('#modal'),
   content = $('#content'),
   fields = [$('#from'), $('#to')]
+const crewMode = () => !prefs.narrator || prefs.narrator === 'crew'
 function guideLabel({ elevenLabs, narrator, elevenCached }) {
   const label = $('#activeGuide')
-  label.hidden = topic === 'off' || !prefs.eleven || !elevenLabs
-  label.textContent = [narrator, 'ElevenLabs', elevenCached ? 'Saved' : ''].filter(Boolean).join(' · ')
+  label.hidden = topic === 'off'
+  label.textContent = crewMode()
+    ? 'RoadLore · Continuous'
+    : prefs.eleven && elevenLabs
+      ? [narrator, 'ElevenLabs', elevenCached ? 'Saved' : ''].filter(Boolean).join(' · ')
+      : 'Michael · Kokoro'
 }
 const config = fetch('/api/config')
   .then((r) => r.json())
@@ -290,7 +310,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
     $('#snapNote').hidden = !snaps.length
     setField(fields[0], route.from)
     setField(fields[1], route.to)
-    active = presets.findIndex((p) => p.id === route.preset)
+    active = presets.findIndex((p) => p.id === (route.preset ?? route.episode))
     const scene = presets[active]
     const background =
       scene?.picture || (/California|, CA/.test(route.from.detail) ? 'san-francisco' : 'rainier')
@@ -310,7 +330,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
       const option = select.querySelector('[value="' + mode + '"]')
       option.hidden = option.disabled = !available
     }
-    const view = linkedDrive === (clip?.id ?? route.preset) ? query.get('view') : null
+    const view = linkedDrive === (clip?.id ?? route.preset ?? route.episode) ? query.get('view') : null
     select.value =
       view === '3d'
         ? 'simulation'
@@ -374,7 +394,7 @@ $('#scenery').onchange = () => {
     stats()
   }
 }
-const choose = (i) => plan(presets[i].from, presets[i].to)
+const choose = (i) => plan(...(presets[i].endpoints ?? [presets[i].from, presets[i].to]))
 $('#prev').onclick = () => choose((active + presets.length - 1) % presets.length)
 $('#next').onclick = () => choose((active + 1) % presets.length)
 $('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
@@ -858,7 +878,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
   <p>The native Mac drive uses <a href="https://godotengine.org/license/">Godot 4.8</a> with Metal. The browser runs the audio guide. Distance, route geometry and signs follow the same map sources.</p>
-  <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Standard narration by Kokoro, using the same Michael voice on every route. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
+  <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). RoadLore cast audio uses synthesized ElevenLabs voices. Other stories can use local Kokoro voices. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
     a.target = '_blank'
     a.rel = 'noopener'
@@ -870,10 +890,35 @@ function changeTopic(value) {
   save()
   if (trip) loadGuide()
 }
+$('#castDetails').onclick = () => {
+  popup('RoadLore on Byway')
+  content.append(
+    el(
+      'p',
+      'Three friends take turns telling stories about the places along your route. Chris joins them early in the drive.',
+    ),
+  )
+  for (const [id, member] of Object.entries(cast)) {
+    const head = el('h3', member.name)
+    head.dataset.speaker = id
+    const bio = {
+      deez: 'He left the family pistachio orchard to cook on food trucks across three continents. Ask about the courthouse bet and he’ll tell you he won. Technically.',
+      amanda:
+        'A former wedding planner turned landscape painter. Her last great love was a volcanologist. She still prefers what comes after the eruption.',
+      harold:
+        'Navy quartermaster, then twenty years hauling freight. Give Harold a harbor and he’ll tell you how a town pays its bills.',
+      guest_peacock:
+        'A retired nightclub bouncer from Astoria, Queens. He teaches ballroom dancing and claims he’s driven every road in the country twice. At night.',
+    }
+    content.append(head, el('p', bio[id]))
+  }
+  const change = btn('Choose narrator', () => $('#settings').click(), 'go')
+  content.append(change)
+}
 $('#topic').value = topic
 $('#topic').onchange = (e) => changeTopic(e.target.value)
 $('#settings').onclick = async () => {
-  const { elevenLabs, elevenCached, narrator } = await config
+  const { elevenLabs, elevenCached, narrator, castLive } = await config
   popup('Settings')
   content.append($('#prefs').content.cloneNode(true))
   $('#setClock').textContent = formatClock(
@@ -898,18 +943,28 @@ $('#settings').onclick = async () => {
   }
   $('#narrator option[value=eleven]').disabled = !elevenLabs
   if (narrator) $('#narrator option[value=eleven]').textContent = 'ElevenLabs · ' + narrator
-  $('#narrator').value = elevenLabs && prefs.eleven ? 'eleven' : 'standard'
+  $('#narrator').value = crewMode() ? 'crew' : elevenLabs && prefs.eleven ? 'eleven' : 'standard'
+  function voiceNote() {
+    $('#voiceNote').textContent = crewMode()
+      ? 'Deez, Amanda and Harold share the ride, with Chris Peacock as their guest. ' +
+        (castLive
+          ? 'New stories use ElevenLabs credits. The recorded conversations replay free.'
+          : 'Recorded conversations use ElevenLabs. New stories use local voices when the cast is unavailable.')
+      : prefs.eleven && elevenLabs
+        ? elevenCached
+          ? 'Plays saved chapters only.'
+          : 'Each new ElevenLabs chapter uses credits. Saved chapters replay locally.'
+        : 'Kokoro uses the same local narrator for each chapter. The first custom drive downloads a verified 92 MB model.'
+  }
+  voiceNote()
   $('#narrator').onchange = (e) => {
+    prefs.narrator = e.target.value
     prefs.eleven = e.target.value === 'eleven'
+    voiceNote()
     config.then(guideLabel)
     save()
     if (trip) loadGuide()
   }
-  $('#voiceNote').textContent = elevenLabs
-    ? elevenCached
-      ? 'ElevenLabs plays previously saved chapters on this Mac. Choose Kokoro for uncached routes.'
-      : 'ElevenLabs uses your configured voice. New chapters use credits. Saved chapters replay locally.'
-    : 'Standard narration uses Kokoro. The first custom trip downloads a verified 92 MB model once, then synthesizes on this computer. For your own ElevenLabs voice, set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env and restart Byway.'
   const metal = $('#scenery').value === 'metal'
   if (metal) {
     for (const option of $('#camera').options)
@@ -993,7 +1048,7 @@ Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   const selected = linkedDrive
     ? [...cameraDrives, ...scans()].find((c) => c.id === linkedDrive)
     : !nativeMetal &&
-      (cameraDrives.find((c) => c.neural?.scans?.length) || cameraDrives.find((c) => c.neural))
+      (cameraDrives.find((c) => c.id === 'union-square') || cameraDrives.find((c) => c.neural))
   if (selected) selectDrive(selected)
   else choose(nativeMetal ? 0 : 1)
 })
@@ -1010,10 +1065,32 @@ function guideFor(route, track, topic) {
 
 async function loadGuide() {
   const id = ++guideId
+  crew?.stop()
+  crew = undefined
   narration = null
   audio.cancel()
   $('#story').hidden = true
   if (!trip || topic === 'off') return
+  $('#nextStory').hidden = $('#who').hidden = !crewMode()
+  if (crewMode()) {
+    crew = new CrewPlayer({
+      audio,
+      route,
+      track: trip.track,
+      clock: trip.playback && !trip.playback.scan ? videoClock(route.camera, route.distance) : undefined,
+      topic,
+      notice,
+      onLine(story, line) {
+        if (!trip || id !== guideId) return
+        $('#story').hidden = false
+        $('#who').textContent = line.name
+        $('#who').dataset.speaker = line.speaker
+        $('#reader span').textContent = story.title
+      },
+    })
+    chapterAt()
+    return
+  }
   try {
     const chapters = await guideFor(route, trip.track, topic)
     if (id !== guideId || !trip) return
@@ -1028,6 +1105,7 @@ async function loadGuide() {
   }
 }
 function chapterAt() {
+  if (crew && trip) return crew.update(trip.at, paused, trip.rate, trip.velocity)
   if (!narration) return
   const chapter = narration.chapters.findLast((s) => s.at <= trip.at / route.distance)
   if (narration.current === chapter) return
@@ -1036,14 +1114,50 @@ function chapterAt() {
   if (chapter) $('#reader span').textContent = chapter.title
   audio.read(chapter, prefs.eleven)
 }
+$('#nextStory').onclick = () => {
+  if (paused) pause(false)
+  crew?.skip()
+}
 $('#replay').onclick = () => {
   if (paused) pause(false)
+  if (crew) return crew.replay()
   audio.read(narration?.current, prefs.eleven)
 }
 $('#reader').onclick = () => {
-  const c = narration.current
+  const c = crew?.current?.story || narration?.current
+  if (!c) return
   popup(c.title)
-  content.append(el('p', c.text))
+  if (crew) {
+    const more = btn(
+      'Tell me more',
+      () => {
+        modal.close()
+        crew?.skip(true)
+        pause(false)
+      },
+      'go',
+    )
+    content.append(more)
+    for (const line of c.lines) {
+      const name = el('strong', line.short)
+      name.dataset.speaker = line.speaker
+      const turn = el('p', '')
+      turn.append(name, document.createTextNode('   ' + line.text))
+      content.append(turn)
+    }
+    content.append(
+      el(
+        'small',
+        c.kind === 'written'
+          ? 'AI commentary with a source excerpt'
+          : c.kind === 'source'
+            ? 'Source excerpt'
+            : c.kind === 'interlude'
+              ? 'A story for the open road'
+              : 'RoadLore cast conversation',
+      ),
+    )
+  } else content.append(el('p', c.text))
   if (c.wiki)
     content.append(
       el(
@@ -1060,6 +1174,7 @@ $('#reader').onclick = () => {
     p.append(a)
     content.append(p)
   }
+  if (crew) return
   const jump = el('div', '')
   jump.className = 'row'
   jump.textContent = 'Jump to chapter'
@@ -1356,7 +1471,7 @@ async function roadsideData(t) {
   t.roadsidePending = true
   try {
     const response = await api('roadside', {
-      id: route.preset,
+      id: route.preset ?? route.episode,
       reverse: route.reverse,
       from: route.from,
       to: route.to,
@@ -1488,6 +1603,8 @@ function seek(frac) {
   trip.world.lookAt?.(null)
   $('#returnView').hidden = true
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
+  crew?.seek(trip.at)
+  if (crew) $('#story').hidden = true
   if (trip.playback) {
     trip.playback.seek(trip.at)
     trip.velocity = trip.playback.sample().velocity
@@ -1599,7 +1716,47 @@ async function launchMetal(drive) {
   const story = el('p', '')
   const transcript = el('p', '')
   const exit = btn('Cancel', () => modal.close(), 'go')
-  content.append(state, bar, road, help, story, transcript, exit)
+  let radio,
+    seekSerial = 0
+  const controls = el('div', '')
+  controls.className = 'castControls'
+  controls.hidden = true
+  const sources = el('div', '')
+  sources.className = 'storySources'
+  controls.append(
+    btn('Replay', () => radio.replay()),
+    btn('Tell me more', () => radio.skip(true)),
+    btn('Next story', () => radio.skip()),
+  )
+  content.append(state, bar, road, help, story, transcript, sources, controls, exit)
+  if (crewMode() && topic !== 'off') {
+    radio = new CrewPlayer({
+      audio,
+      route: drive,
+      track: trackFor(drive),
+      topic,
+      notice: (message) => {
+        if (!closed) transcript.textContent = message
+      },
+      onLine(bit, line) {
+        if (closed) return
+        controls.hidden = false
+        const name = el('strong', line.name)
+        name.dataset.speaker = line.speaker
+        story.replaceChildren(name, document.createTextNode(' · ' + bit.title))
+        transcript.textContent = line.text
+        sources.replaceChildren()
+        for (const url of bit.sources) {
+          const link = el('a', new URL(url).hostname.replace(/^www\./, '') + ' ↗')
+          link.href = url
+          link.target = '_blank'
+          link.rel = 'noopener'
+          sources.append(link)
+        }
+        if (bit.wiki) sources.append(el('small', 'Adapted from Wikipedia contributors · CC BY-SA 4.0'))
+      },
+    })
+  }
 
   let closed = false,
     id,
@@ -1622,6 +1779,7 @@ async function launchMetal(drive) {
     clearTimeout(timer)
     planning = false
     window.removeEventListener('pagehide', close)
+    radio?.stop()
     audio.stop()
     stop()
   }
@@ -1629,6 +1787,7 @@ async function launchMetal(drive) {
   window.addEventListener('pagehide', close)
   function failed(error) {
     if (closed) return
+    radio?.stop()
     audio.stop()
     stop()
     state.textContent = 'Drive unavailable'
@@ -1638,7 +1797,7 @@ async function launchMetal(drive) {
   }
   async function poll() {
     try {
-      const status = await api('native/status', { id })
+      const status = await api('native/status', { id, speaker: radio?.current?.line.speaker ?? null })
       if (closed) return
       if (status.state === 'error') throw Error(status.message)
       if (status.state === 'done') return modal.close()
@@ -1657,6 +1816,13 @@ async function launchMetal(drive) {
           'Press Space to pause and C to switch cameras. In driver view, press L to look at a nearby landmark. Keep this tab open for audio.'
         exit.textContent = 'End drive'
         audio.pause(waiting || status.paused)
+        if (radio) {
+          if (status.seekSerial != null && status.seekSerial !== seekSerial) {
+            seekSerial = status.seekSerial
+            radio.seek(at)
+          }
+          radio.update(at, waiting || status.paused, status.rate, 12)
+        }
         const chapter = chapters?.findLast((c) => c.at <= at / drive.distance)
         if (current !== chapter) {
           current = chapter
@@ -1685,7 +1851,7 @@ async function launchMetal(drive) {
     })
     id = job.id
     if (closed) return stop()
-    if (topic !== 'off')
+    if (!radio && topic !== 'off')
       guideFor(drive, trackFor(drive), topic)
         .then((rows) => {
           chapters = rows
@@ -1758,7 +1924,7 @@ async function start() {
       // driving side are available before placing the driver in the first lane.
       preparing.world = world
       const roads = roadData(preparing)
-      if (route.preset) roadsideData(preparing)
+      if (route.preset || route.episode) roadsideData(preparing)
       else roads.then(() => roadsideData(preparing))
       await Promise.all([
         world.prepare(),
@@ -1825,6 +1991,8 @@ function end() {
   trip.world.dispose()
   trip = null
   guideId++
+  crew?.stop()
+  crew = undefined
   narration = null
   audio.stop()
   notice('')

@@ -60,6 +60,13 @@ const featured = ['seattle-snoqualmie', 'seattle-rainier', 'sf-monterey', 'sf-oa
   })),
 )
 
+// One direction only. In reverse the routing service must respect the
+// one-way switchbacks and choose a different road.
+const golden = JSON.parse(
+  readFileSync(new URL('../data/episodes/future/route.json', import.meta.url), 'utf8'),
+)
+featured.push({ ...golden, episode: 'golden-lombard' })
+
 function key(text) {
   return text.toLowerCase().replace(/[,.]/g, ' ').trim().replace(/\s+/g, ' ')
 }

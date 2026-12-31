@@ -1,0 +1,597 @@
+{
+  "Pioneer Square": [
+    {
+      "speaker": "deez",
+      "text": "I’d start Seattle’s food story with the tide. Around today’s Pioneer Square, Coast Salish families could gather shellfish close to home.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "And fish for flounder, too. In Queens I’d call that a good neighborhood. How far for the salmon?",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Salmon were close to home, too. I keep trying to paint that shoreline in my head, before the streets, with room for the tide to come and go.",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "The brick and stone around Pioneer Square? Seattle’s answer to the fire of eighteen eighty-nine. Most of the wooden business district was gone.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "Then came the Klondike rush. Roughly seventy thousand people passed through Seattle to buy supplies for the trip north. I’d have sold them breakfast.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "harold",
+      "text": "I’d have sold tents, Deez. A man can skip breakfast. Try telling him he’s going to sleep outside.",
+      "topic": "economy"
+    }
+  ],
+  "Lake Washington": [
+    {
+      "speaker": "deez",
+      "text": "There’s a river I’d want on any map of salmon fishing around Lake Washington. The Black River. Good luck finding it today.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "A whole river missing. And here I thought I was doing pretty well with a map of this country.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Take the blue of Lake Washington, lift it nine feet up the shore, and there’s the lake before nineteen sixteen. The Black River was its outlet.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Engineers lowered the lake to connect it to Lake Union. Canoes ended up on dry land. The Black River dried up.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "The Duwamish had a village along the Black River for centuries. Losing the river cut families off from traditional salmon fishing grounds.",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "A car crossed Lake Washington by ferry as early as nineteen thirteen. In nineteen forty the floating bridge made a daily commute much easier.",
+      "topic": "economy"
+    }
+  ],
+  "Bellevue": [
+    {
+      "speaker": "deez",
+      "text": "A strawberry warm from the field is just about perfect. Bellevue’s Japanese farmers had a problem with perfect. It had to survive a ferry ride to Seattle.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "If I’m a ripe strawberry, my friend, I’d like to make it very clear… I don’t care for a long connection.",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "All that lovely red, and such a little window of time. How did Bellevue’s growers ever get berries farther east?",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "In nineteen thirty-two the growers formed an association. Bought a railcar they could cool with ice. Put a warehouse beside the tracks.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Bellevue had held its first strawberry festival in nineteen twenty-five. I used to plan weddings. I know how much work can disappear into one beautiful afternoon.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "In nineteen forty-two the government forced Japanese American families into incarceration camps. The harvest collapsed. Bellevue went decades without that festival.",
+      "topic": "history"
+    }
+  ],
+  "Issaquah Creek": [
+    {
+      "speaker": "deez",
+      "text": "A sockeye that spends its whole life in fresh water. That’s a kokanee, and Issaquah Creek has them.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "A salmon with no interest in going to sea. I’ve driven this country twice at night. I admire the restraint.",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "For generations, Indigenous families here relied on those kokanee for food and for trade. All in fresh water, Deez.",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "Mining and logging devastated local salmon runs. Federal crews built the Issaquah hatchery in nineteen thirty-six. These days it raises millions of young Chinook and coho.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "In nineteen ninety-two, residents and business owners fought to keep the hatchery open. Now the returning salmon get a festival the first weekend in October.",
+      "topic": "economy"
+    }
+  ],
+  "Snoqualmie Falls": [
+    {
+      "speaker": "deez",
+      "text": "There’s a date for the first sightseeing train to Snoqualmie Falls, eighteen eighty-nine. Amanda, where would you start the story?",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I like a train full of sightseers. For once the view out the window is the whole point of the trip.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "I’d start with the mist rising through the falling water. The falls are sacred to the Snoqualmie people, at the heart of their creation story.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "The falls also powered four waterwheels inside the rock. At the opening in eighteen ninety-nine, the engineer’s daughter Dorothy threw the switch. She was eighteen months old.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "An eight-foot pipe to carry the water, Harold, and a hand that small to set the whole thing going.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "Above the falls, the food story changes. Salmon can’t swim up them. Indigenous families gathered berries, roots and edible bulbs on the prairie.",
+      "topic": "food"
+    }
+  ],
+  "Kent Valley": [
+    {
+      "speaker": "deez",
+      "text": "A railroad station in Washington named for a stretch of English hop country. Kent Valley grew enough hops to put beer on the map.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "And when the European crop ran into trouble, prices went up here. Quite a distance for a little flower to make itself felt.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Hops are such delicate little flowers, and for a while they helped pay for roads and bridges. What happened to all that lovely green, Harold?",
+      "topic": "economy"
+    },
+    {
+      "speaker": "harold",
+      "text": "Aphids. Wiped out most of the crop in eighteen ninety-one. For about a decade before that, farmers made a fortune shipping hops out by steamboat.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "By eighteen ninety-nine, a company in Kent was packing condensed milk. It later took the name Carnation. Another flower, Amanda. This one keeps.",
+      "topic": "food"
+    }
+  ],
+  "Puyallup": [
+    {
+      "speaker": "deez",
+      "text": "The first town council in Puyallup had roads to lay out and land to buy. Its first ordinance? Licensing the places that sold drinks.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "As a man who spent years standing between a nightclub and the general public… I admire a council with priorities.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "And out in the Puyallup Valley, insects had ruined the hops. Growers turned to blackberries and raspberries, and soon the fruit had somewhere to go.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "harold",
+      "text": "Canneries opened. Fresh berries might last a few days. Put them in a can and they could go around the world.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "I’d send the raspberries as far as a warm Fisher scone, split down the middle and spread with jam. Fisher introduced those scones at the fair in nineteen fifteen.",
+      "topic": "food"
+    }
+  ],
+  "Ohop Valley": [
+    {
+      "speaker": "deez",
+      "text": "I can think of two good reasons to care about the shape of Ohop Creek. One’s the farmland. The other’s a salmon.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I’m interested in those curves. In a ballroom I spend half the evening getting people to stop walking in straight lines.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "A winding creek can fool a landscape painter. Some of the newest work in Ohop Valley is a beautiful old bend.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Scandinavian settlers straightened miles of Ohop Creek in the late eighteen hundreds. Wetlands became pasture. Over a century later, crews put bends back in.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "Pasture could feed people. So could salmon. Straightening the creek made life harder for fish, and now the Nisqually Tribe and its partners are restoring Chinook habitat.",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Crews and volunteers replanted more than a hundred and eighty acres of floodplain with native trees and shrubs. The project even helped create a farm campus for local students.",
+      "topic": "economy"
+    }
+  ],
+  "Longmire": [
+    {
+      "speaker": "deez",
+      "text": "In Longmire, the best seat in the house is by the library fire at the National Park Inn. I’d order tea just to keep it.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "You’re in the annex, my friend. The original inn burned down in nineteen twenty-six. The annex got the name.",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "And the springs brought people here long before the road to Paradise. By eighteen eighty-nine, James Longmire had cabins open for travelers.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "The family had the springs. The park wanted competition. By nineteen oh six, a railroad company had a rival inn across the road.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "Two inns competing across one road, and I’m still giving the edge to a pot of tea by that library fire.",
+      "topic": "food"
+    }
+  ],
+  "Paradise": [
+    {
+      "speaker": "deez",
+      "text": "Paradise Inn opened in nineteen seventeen with thirty-seven guest rooms. I’d have lost a sizable bet on how many people the dining room could seat.",
+      "topic": "food"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I worked doors in Queens. I’d want to know the answer to that one before anybody started lining up.",
+      "topic": "food"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Before we count places at the table, consider the rafters. Builders used yellow cedars a wildfire had killed and left standing nearby.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Four hundred seats, Deez. Thirty-seven guest rooms. I’d have counted those chairs again before I paid up.",
+      "topic": "food"
+    },
+    {
+      "speaker": "deez",
+      "text": "Snow kept the inn closed more than half the year. And still, by nineteen twenty, demand was strong enough to add a hundred and four rooms.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Today the inn serves Pacific Northwest steelhead beside the fireplace. Of all those places to sit, I know exactly which one I’d choose.",
+      "topic": "food"
+    }
+  ],
+  "Union Square and Powell Street": [
+    {
+      "speaker": "deez",
+      "text": "I’m Deez Nuts. We’re on Geary by Union Square, named for rallies supporting the Union. Chris Peacock?",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "That slot between the rails on Powell, my friend… I’d keep my dancing shoes clear.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Amanda Hugginkiss. I’d paint Powell with one long brushstroke, straight up that hill. What pulls the cars?",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Harold Paratestes. Steel cable underneath. Car lets go to stop. Cable keeps right on going.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Imagine following that cable in a loop under Powell Street, over nine thousand feet, back to a powerhouse several blocks away.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "Just south of Union Square, John’s Grill opened on Ellis Street two years after the earthquake. I’d go for a steak and stay for the jazz upstairs.",
+      "topic": "food"
+    }
+  ],
+  "Half Moon Bay": [
+    {
+      "speaker": "deez",
+      "text": "The Arata brothers grew pumpkins for their pigs. One day in the thirties a motorist spotted their wagon on Highway One and bought a few.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "Somewhere on that farm, my friend, a pig is about to have a very serious conversation about dinner.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "I’ve a soft spot for the Brussels sprouts at a Half Moon Bay farm stand, all those little green heads clinging to one great thick stalk.",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "The Aratas made a quarter on those pumpkins. Nowadays a pumpkin can bring a whole family out to the farm for the day.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "Add in a train ride, a slice of pie and a jar of jam. That’s quite a day’s business to grow out of pig feed.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Save a little room for the sprouts, Deez. I do love a vegetable that comes with its own handle.",
+      "topic": "food"
+    }
+  ],
+  "Pigeon Point": [
+    {
+      "speaker": "deez",
+      "text": "Lard oil in a lighthouse. I’ve cooked on food trucks on three continents, and I’d never have thought to use it to light the coast.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I’ve traveled this country at night, and I thought I knew my way around a light supper. That’s a new one.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "At Pigeon Point in November of eighteen seventy-two, imagine five wicks burning at sunset, and more than a thousand glass prisms carrying the light out to sea.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "A short way inland, Frank Duarte opened a barbershop and saloon in Pescadero in eighteen ninety-four. One establishment. Two excellent reasons to sit down.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "Four generations in, Duarte’s Tavern buys local fish and grows vegetables out back. My order’s settled. Cream of artichoke soup, then a slice of pie.",
+      "topic": "food"
+    }
+  ],
+  "Santa Cruz": [
+    {
+      "speaker": "deez",
+      "text": "The big attraction at the beach in Santa Cruz in eighteen sixty-five was a bath. For once, I’d like somebody to explain the appeal.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "In my old line of work, a public bathhouse by the river would have been a very interesting place to check coats.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "People thought salt water could heal them, Deez. Then along came the wooden Giant Dipper in nineteen twenty-four, for a rather different prescription.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Another amusement park opened forty miles away in the seventies. The Boardwalk needed to keep families coming. They traded a popular coaster for a log ride.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "I’d head for Marianne’s Ice Cream. Over two hundred and fifty recipes, and just two names went into the sign. The founders’ daughters, Mary and Anne.",
+      "topic": "food"
+    }
+  ],
+  "Watsonville": [
+    {
+      "speaker": "deez",
+      "text": "Luigi Martinelli left Switzerland hoping to find California gold. He ended up farming in Watsonville. His younger brother looked at the apples and saw a business.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "All that way from Switzerland in search of gold. I’d have been a little suspicious of anybody offering me an apple.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "I’d need a whole orchard’s worth of greens for that picture. Which apple gives that Watsonville juice its little bite?",
+      "topic": "food"
+    },
+    {
+      "speaker": "harold",
+      "text": "Newtown Pippin. They still sort the apples by hand before grinding and pressing them. The family’s cider business goes back to eighteen sixty-eight.",
+      "topic": "food"
+    },
+    {
+      "speaker": "deez",
+      "text": "Then cities started banning alcohol. A Berkeley professor helped Martinelli’s adapt a canning technique to keep juice from fermenting in the bottle.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "And during Prohibition, their sparkling cider stood in for champagne on movie sets. I do love a good understudy.",
+      "topic": "economy"
+    }
+  ],
+  "Monterey Bay": [
+    {
+      "speaker": "deez",
+      "text": "The Monterey Bay Aquarium stands where the largest cannery on Cannery Row packed sardines. When the fishery collapsed in the early fifties, the factory switched to squid.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I was prepared for sardines. I was even prepared for squid. I had no idea how many people would be coming through that door.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "That waterfront site has had such a curious life. How long did it take to go from a working cannery to an aquarium?",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "The Hovden cannery closed in nineteen seventy-three. Eleven years later the aquarium opened on that site. More than ten thousand people came through on day one.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "One aquarium exhibit gave us Seafood Watch. I love where that little pocket guide to sustainable seafood ended up. Right beside a dinner menu.",
+      "topic": "food"
+    }
+  ],
+  "The western suspension span": [
+    {
+      "speaker": "deez",
+      "text": "I’ve always called this the Bay Bridge, singular. On the San Francisco side, though, I count two suspension bridges.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "Two of them, dancing end to end. Somebody ought to introduce them properly before they get any closer.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "There’s a huge concrete block between them. If I took it out of my painting, Harold, how much trouble would that cause?",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Plenty. It anchors cables for both suspension bridges. They’re joined end to end. Both opened in November of nineteen thirty-six.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "The original Bay Bridge cost seventy-seven million dollars during the Depression. That included the San Francisco transit terminal where passengers could change connections.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "By the old ferry terminal, the waterfront market has smaller lunch markets Tuesdays and Thursdays. Saturday’s the big one, Deez. I’d clear the afternoon.",
+      "topic": "food"
+    }
+  ],
+  "Yerba Buena Island": [
+    {
+      "speaker": "deez",
+      "text": "We’ve got a tunnel through the hill on Yerba Buena Island. The island just north of it took an entirely different approach to construction.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "A distinction worth making, my friend. I’d like to know which island I’m on before anybody tells me what’s underneath it.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Engineers made Treasure Island from mud dredged out of the bay. In nineteen thirty-nine and forty, its world’s fair celebrated bridges and flights across the Pacific.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Three permanent buildings were meant for an airport. Flying boats used the terminal. The airport never took shape. After the naval station closed, two hangars became movie sound stages.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "For lunch on Treasure Island, I’d pick Mersea. Shipping container style, counter service, specials on a chalkboard. All that scenery across the bay, and I’m reading the board.",
+      "topic": "food"
+    }
+  ],
+  "The eastern skyway": [
+    {
+      "speaker": "deez",
+      "text": "The eastern half of the Bay Bridge belongs to a different generation. An earthquake damaged the original span in nineteen eighty-nine.",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I’m used to crossing bridges in the dark, my friend. I’d like to see what the daylight makes of this one.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "The replacement opened in September of twenty thirteen. One suspension tower rises over the shipping channel, and the skyway stretches out over the shallows.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "Only westbound drivers pay the toll toward San Francisco. One direction. Over two hundred and seventy million dollars in the fiscal year ending in twenty twenty-three.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "deez",
+      "text": "I come from a California pistachio orchard. So I take it personally that rice and almonds made Oakland’s list of leading exports in twenty seventeen.",
+      "topic": "food"
+    }
+  ],
+  "Oakland waterfront": [
+    {
+      "speaker": "deez",
+      "text": "In nineteen twenty-seven, Oakland made its port an independent city department. A question for our old Navy quartermaster. What happened on that waterfront during the Second World War?",
+      "topic": "history"
+    },
+    {
+      "speaker": "guest_peacock",
+      "text": "I’ll defer to the quartermaster. In my line of work, a delivery meant somebody knocking at the wrong door.",
+      "topic": "history"
+    },
+    {
+      "speaker": "amanda",
+      "text": "And after the war, Harold, when did those big standardized containers enter the picture? I’d need a ruler to paint that waterfront.",
+      "topic": "history"
+    },
+    {
+      "speaker": "harold",
+      "text": "First, a major wartime supply depot. Then Oakland helped pioneer container shipping in the sixties. I hauled freight for twenty years. I appreciate a standard.",
+      "topic": "history"
+    },
+    {
+      "speaker": "deez",
+      "text": "Oakland handles over ninety-nine percent of Northern California’s containerized cargo. In twenty twenty-three nearly three quarters of the port’s trade was with Asia.",
+      "topic": "economy"
+    },
+    {
+      "speaker": "amanda",
+      "text": "Yet at the First and Last Chance Saloon in Jack London Square, I’d put my ruler away. The earthquake of nineteen oh six left the floor tilted.",
+      "topic": "food"
+    }
+  ]
+}

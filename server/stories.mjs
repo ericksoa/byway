@@ -65,7 +65,7 @@ function metres(a, b) {
   if (!Array.isArray(b) || b.length !== 2 || !b.every(Number.isFinite)) return Infinity
   return 111195 * Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1])
 }
-async function localOpening(point, topic) {
+export async function localOpening(point, topic) {
   const stop = guideStops.find(([, , center, radius]) => metres(center, point) <= radius)
   if (!stop) return
   const [id, title] = stop

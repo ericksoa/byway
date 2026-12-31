@@ -61,7 +61,7 @@ export class DriveAudio {
   mute(value) {
     this.muted = value
     this.volume(this.level)
-    if (this.voiceGain) this.voiceGain.gain.value = value ? 0 : 1
+    if (this.voiceGain) this.voiceGain.gain.value = value ? 0 : (this.current?.gain ?? 1)
   }
   pause(value) {
     this.paused = value
@@ -89,6 +89,7 @@ export class DriveAudio {
     if (!current.queue.length) return
     const node = this.ctx.createBufferSource()
     node.buffer = current.queue[0]
+    this.voiceGain.gain.value = this.muted ? 0 : (current.gain ?? 1)
     node.connect(this.voiceGain)
     node.onended = () => {
       node.disconnect()
@@ -97,12 +98,19 @@ export class DriveAudio {
       current.queue.shift()
       current.offset = 0
       this.volume(this.level)
-      this.playNext()
+      if (!current.queue.length && current.onEnd) current.onEnd()
+      else this.playNext()
     }
     current.source = node
     this.volume(this.level)
-    current.started = this.ctx.currentTime
-    node.start(0, current.offset)
+    current.started = this.ctx.currentTime + (current.delay || 0)
+    node.start(current.delay ? current.started : 0, current.offset)
+    current.delay = 0
+  }
+  playCast(clips, gain, delay, onEnd) {
+    this.cancel()
+    this.current = { abort: new AbortController(), queue: [...clips], offset: 0, gain, delay, onEnd }
+    this.playNext()
   }
   cancel() {
     this.hold()

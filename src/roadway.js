@@ -1,5 +1,6 @@
 import { embedTracks, cableDivider } from './railways.js'
 import { parkingWidth } from './parking.js'
+import { crookedStreet } from './lombard.js'
 import { wallShade } from './terrain.js'
 import { rampGeometry, planRamps } from './ramps.js'
 import { Float32BufferAttribute } from 'three'
@@ -193,6 +194,7 @@ export function roadRibbon({
     city?.id?.startsWith('us/')
   const points = roadPoints(track, sample, d, { events, city, extra, project })
   const clear = shoulderClearance(points)
+  const brick = crookedStreet({ Batch, group, materials, points, clear, pos, sample })
   signs.draw(d, sample(d).half)
   // Use the actual offset and station at BOTH ends of each band. A constant
   // quad width reset the asphalt UVs at every join through a lane taper.
@@ -280,6 +282,9 @@ export function roadRibbon({
   const arms = armLookup(city)
   const junctionWindows = []
   function junctionAt(p, sides, signal) {
+    // A coarse map segment on a hairpin can look like a side road cutting
+    // through the next turn. Only Hyde and Leavenworth meet this block.
+    if (brick?.(p, p)) return
     if (junctionWindows.some((w) => Math.abs(w.at - p.d) < 3)) return
     let extent = signal ? 7 : 0
     for (const arm of sides) {
@@ -479,11 +484,11 @@ export function roadRibbon({
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
-    if (b.d - a.d < 0.00001) continue
+    if (b.d - a.d < 0.00001 || brick?.(a, b)) continue
     const strip = (batch, near, far, h, color, high) => quad(a, b, batch, near, far, h, color, high)
     const bay = b.bay,
       row = b.row
-    const bridge = bay || row?.bridge || (city && b.y - city.ground(b.x, b.z) > 2.25)
+    const bridge = bay || b.gate || row?.bridge || (city && b.y - city.ground(b.x, b.z) > 2.25)
     const mid = (a.d + b.d) * 0.5
     const junction = !bay && junctionWindows.find((w) => Math.abs(mid - w.at) < w.extent)
     const crossing = crossings.some(
@@ -508,7 +513,7 @@ export function roadRibbon({
     )
     if (materials.railSteel && !bridge && !tunnel && !b.freeway && city?.tramways?.size)
       embedTracks(tracks, pavement.p.slice(roadStart), city.tramways)
-    if (bridge && !bay) {
+    if (bridge && !bay && !b.gate) {
       strip(structure, left, right, -0.72, grey(0.18))
       if (b.d % 36 === 0) {
         structure.quad(
@@ -595,7 +600,7 @@ export function roadRibbon({
         (!exit || Math.floor(mid / 2) % 3 === 0)
       )
         strip(ink, line(-0.26), line(-0.125), 0.019, b.oneway && side < 0 && us ? yellow : white)
-      if (bay || exit) continue
+      if (bay || b.gate || exit) continue
       if (tunnel) {
         strip(structure, edge, edge, -0.2, grey(0.26), 6.25)
         continue
