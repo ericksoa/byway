@@ -2,8 +2,17 @@
 // The photographed frontage takes precedence over the brand-only sign.
 export function applyIdentities(records, photos, logos) {
   if (!records) return
-  for (const places of records.values())
+  for (const [building, places] of records) {
     for (const place of places) if (place.id) applyIdentity(place, photos[place.id], logos[place.id])
+    // A vector tile can also supply a bare trading name for an identified
+    // shop. Only suppress an explicitly attested alias on the same footprint.
+    const alias = places.find((p) => p.photo?.tileAlias)?.photo.tileAlias
+    if (alias)
+      records.set(
+        building,
+        places.filter((p) => p.id || p.address || p.name !== alias),
+      )
+  }
 }
 
 export function applyIdentity(place, photo, logo) {
@@ -115,4 +124,50 @@ export function photoFront({ batch, photo, x, z, nx, nz, ground, width, height, 
     1,
     steel,
   )
+}
+
+// Independently rectify the tall name and the short lower plaque, which are
+// different sizes on the photographed sign. The outer case stays inside the
+// same 1.2 m clearance allowance as the reconstructed street frontage.
+export function photoBlade({ batch, photo, x, z, nx, nz, ground, trim }) {
+  const point = (side, depth, y) => [x + nx * depth + nz * side, ground + y, z + nz * depth - nx * side]
+  const trimColor = [0.048, 0.049, 0.054]
+  function box(lo, hi, front, back, half) {
+    for (const y of [lo, hi])
+      trim.quad(
+        point(-half, front, y),
+        point(half, front, y),
+        point(half, back, y),
+        point(-half, back, y),
+        1,
+        1,
+        trimColor,
+      )
+    for (const depth of [front, back])
+      trim.quad(
+        point(-half, depth, lo),
+        point(half, depth, lo),
+        point(half, depth, hi),
+        point(-half, depth, hi),
+        1,
+        1,
+        trimColor,
+      )
+  }
+  const { bladeBase: base, bladeHeight: height } = photo
+  const upper = base + height
+  for (const [quad, lo, hi, inner] of [
+    [photo.uv, base + 0.48, upper, 0.33],
+    [photo.bladeUv, base, base + 0.48, 0.085],
+  ]) {
+    const outer = 1.14,
+      half = 0.086
+    box(lo, hi, inner, outer, half)
+    // Face each direction of traffic with correctly oriented lettering.
+    for (const side of [-1, 1])
+      surface(batch, quad, (u, v) =>
+        point(side * half, inner + (outer - inner) * (side > 0 ? 1 - u : u), hi - v * (hi - lo)),
+      )
+  }
+  for (const y of [base + 0.68, upper - 0.18]) box(y, y + 0.1, 0, 0.33, 0.05)
 }

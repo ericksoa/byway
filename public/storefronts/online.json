@@ -1,0 +1,115 @@
+{
+  "overture:549a813c-c34e-45ac-b8ec-2b136e92af47": {
+    "place": {
+      "name": "Apple",
+      "detail": "Apple, 340 University Avenue, Palo Alto",
+      "lat": 37.44640957462026,
+      "lon": -122.16083407402039
+    },
+    "id": "overture:549a813c-c34e-45ac-b8ec-2b136e92af47",
+    "image": "/storefronts/apple-palo-alto.jpg",
+    "name": "Apple",
+    "address": "340 University Avenue",
+    "city": "palo-alto",
+    "cityName": "Palo Alto",
+    "recordUrl": "https://explore.overturemaps.org/?feature=places.place.549a813c-c34e-45ac-b8ec-2b136e92af47#18/37.446410/-122.160834",
+    "tallBay": true,
+    "tileAlias": "Apple Store",
+    "uv": [
+      [
+        0.296875,
+        0.343292
+      ],
+      [
+        0.7375,
+        0.374927
+      ],
+      [
+        0.739062,
+        0.586995
+      ],
+      [
+        0.296875,
+        0.594025
+      ]
+    ],
+    "width": 9.6,
+    "height": 7.2,
+    "url": "https://commons.wikimedia.org/wiki/File:Apple_Palo_Alto_2_2022-03-25.jpeg",
+    "author": "Fastily",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-02-07",
+    "title": "Apple Palo Alto 2 2022-03-25.jpeg",
+    "osm": "https://www.openstreetmap.org/way/133116352",
+    "building": "https://www.openstreetmap.org/way/133116352",
+    "note": "University Avenue glass entrance, with pedestrians and lighting as photographed. The exposure date follows the source metadata. Neighboring traffic lights and the adjoining Thai restaurant are excluded.",
+    "sha256": "fc56cd1c1a33ea5251e344529fae48f1fe6f899eff2910a38531249028ed527b"
+  },
+  "w265260913": {
+    "place": {
+      "name": "Hotel Stanford",
+      "detail": "Hotel Stanford, 43 West 32nd Street, New York",
+      "lat": 40.7482334,
+      "lon": -73.9874643
+    },
+    "id": "w265260913",
+    "image": "/storefronts/hotel-stanford.jpg",
+    "name": "Hotel Stanford",
+    "address": "43 West 32nd Street",
+    "city": "new-york",
+    "cityName": "New York",
+    "recordUrl": "https://www.openstreetmap.org/way/265260913",
+    "signOnly": true,
+    "bladeBase": 4.2,
+    "bladeHeight": 7.8,
+    "uv": [
+      [
+        0.314844,
+        0.695958
+      ],
+      [
+        0.335938,
+        0.677211
+      ],
+      [
+        0.359375,
+        0.817223
+      ],
+      [
+        0.340625,
+        0.833626
+      ]
+    ],
+    "bladeUv": [
+      [
+        0.340625,
+        0.83597
+      ],
+      [
+        0.374219,
+        0.801992
+      ],
+      [
+        0.376563,
+        0.813122
+      ],
+      [
+        0.342969,
+        0.847686
+      ]
+    ],
+    "width": 6,
+    "height": 3.5,
+    "url": "https://commons.wikimedia.org/wiki/File:Hotel_Stanford_(south_facade),_43_West_32nd_Street,_Koreatown,_Midtown_Manhattan_02.jpg",
+    "author": "Deans Charbal",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2024-01-11",
+    "title": "Hotel Stanford (south facade), 43 West 32nd Street, Koreatown, Midtown Manhattan 02.jpg",
+    "osm": "https://www.openstreetmap.org/way/265260913",
+    "building": "https://www.openstreetmap.org/way/265260913",
+    "note": "West 32nd Street projecting sign only. The vertical name and lower hotel panel are fitted separately to an estimated two-sided case. The shared storefront at street level is modeled.",
+    "sha256": "acee0ff807535c83d386ea49cfe79af4e156bff5b8bca45438eff953388374e7"
+  }
+}

@@ -90,8 +90,9 @@ void fragment() {
 const CONTACT := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+uniform bool parked=false;
 varying float opacity;
-void vertex(){opacity=INSTANCE_CUSTOM.r;}
+void vertex(){opacity=parked?1.:INSTANCE_CUSTOM.r;}
 void fragment(){
     vec2 d=abs(UV*2.-1.);
     float shadow=1.-smoothstep(.31,1.,pow(d.x,3.)+pow(d.y,4.));

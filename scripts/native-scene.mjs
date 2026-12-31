@@ -1,9 +1,9 @@
 import { parkAtEnd } from '../src/film-parking.js'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { on } from 'node:events'
-import { createReadStream, createWriteStream } from 'node:fs'
+import { constants, createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { copyFile, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
@@ -117,6 +117,7 @@ const presetData =
 // One browser and server per route. Rotate the write capability for every
 // section so a late upload can never reach another section's files.
 let upload
+let prior = new Map()
 const plugins = scenery ? [(await import('../server/scenery.mjs')).sceneryPlugin()] : []
 const server = await createServer({
   configFile: false,
@@ -151,14 +152,36 @@ const server = await createServer({
           }
           if (!upload || !req.url.startsWith(upload.token) || req.method !== 'POST') return next()
           if (req.headers.origin !== 'http://' + req.headers.host) return res.writeHead(403).end()
-          const { token, out } = upload
+          const { token, out, textures } = upload
           const file = req.url.slice(token.length)
           if (!/^(scene\.bin|textures\/\d+\.(png|jpg|webp))$/.test(file)) {
             res.writeHead(400).end()
             return
           }
-          pipeline(req, createWriteStream(resolve(out, file))).then(
-            () => res.end(),
+          const dest = resolve(out, file)
+          const texture = v.session && file.startsWith('textures/')
+          const id = req.headers['x-byway-copy']
+          if (id !== undefined) {
+            // Only the server assigns source paths. Copy-on-write leaves
+            // either section safe to release without affecting the other.
+            const src = texture && prior.get(id)
+            if (!src || !src.endsWith(file.slice(file.lastIndexOf('.')))) return res.writeHead(409).end()
+            copyFile(src, dest, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE).then(
+              () => {
+                textures.set(id, dest)
+                res.end()
+              },
+              () => res.writeHead(409).end(),
+            )
+            return
+          }
+          const hash = texture && createHash('sha256')
+          if (hash) req.on('data', (chunk) => hash.update(chunk))
+          pipeline(req, createWriteStream(dest)).then(
+            () => {
+              if (hash) textures.set(hash.digest('hex'), dest)
+              res.end()
+            },
             () => res.writeHead(500).end(),
           )
         })
@@ -194,10 +217,24 @@ try {
     const { signs, supplemental } = presetData ?? (await inventory(start, end))
     await mkdir(resolve(out, 'textures'), { recursive: true })
     const token = '/native-' + randomUUID() + '/'
-    upload = { token, out }
+    const textures = new Map()
+    upload = { token, out, textures }
     const scene = await page.evaluate(
       async (params) => (await import('/src/native-export.js')).capture(params),
-      { route, start, end, fps, speed, hour, signs, supplemental, radius, token, scenery },
+      {
+        route,
+        start,
+        end,
+        fps,
+        speed,
+        hour,
+        signs,
+        supplemental,
+        radius,
+        token,
+        scenery,
+        priorTextures: [...prior.keys()],
+      },
     )
     upload = null
     if (errors.length) throw Error(errors.join('\n'))
@@ -207,6 +244,7 @@ try {
     if (scene.horizon && !scene.sources.some((s) => s.url === scene.horizon.url))
       scene.sources.push({ name: scene.horizon.source, url: scene.horizon.url })
     await writeFile(resolve(out, 'scene.json'), JSON.stringify(scene))
+    prior = textures
     if (!v.session)
       console.log(
         out,

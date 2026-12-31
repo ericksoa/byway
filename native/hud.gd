@@ -3,6 +3,7 @@ extends CanvasLayer
 signal seek_seconds(value: float)
 signal toggle_pause
 signal toggle_camera
+signal cycle_rate
 signal ask
 signal exit_drive
 
@@ -12,7 +13,7 @@ const MUTED := Color("c5cfca")
 const AMBER := Color("ffb453")
 const EDGE := Color("ffffff37")
 const R := 79.
-const BAR := 518.
+const BAR := 558.
 var _ui: Control
 var _strip: Control
 var _normal := SystemFont.new()
@@ -114,8 +115,9 @@ func _layout() -> void:
 	_buttons = {
 		"pause": Rect2(4, 4, 52, 46),
 		"seek": Rect2(107, 4, 199, 46),
-		"camera": Rect2(382, 4, 86, 46),
-		"exit": Rect2(472, 4, 43, 46)
+		"rate": Rect2(350, 4, 68, 46),
+		"camera": Rect2(422, 4, 86, 46),
+		"exit": Rect2(512, 4, 43, 46)
 	}
 	_ui.queue_redraw()
 	_strip.queue_redraw()
@@ -228,7 +230,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventMouseMotion or event is InputEventMouseButton):
 		return
-	var local: Vector2 = event.position / _scale - _origin
+	var local: Vector2 = event.position / _scale - _strip.position
 	_idle = 0.
 	_hover = ""
 	for action in _buttons:
@@ -246,6 +248,8 @@ func _input(event: InputEvent) -> void:
 					toggle_pause.emit()
 				"camera":
 					toggle_camera.emit()
+				"rate":
+					cycle_rate.emit()
 				"ask":
 					ask.emit()
 				"exit":
@@ -368,6 +372,8 @@ func _dial(o: Vector2) -> void:
 			1.2,
 			true
 		)
+	if _rate != 1.:
+		_text(String.num(_rate, 2) + "×", o + Vector2(0, -22), 14, AMBER, true, true)
 	_text(str(_speed), o + Vector2(0, 12), 42, WHITE, true, true)
 	_text(_unit, o + Vector2(0, 34), 12, AMBER, true, true)
 
@@ -406,17 +412,27 @@ func _controls() -> void:
 	_strip.draw_line(a, thumb, AMBER, 3., true)
 	_strip.draw_circle(thumb, 6. if _hover == "seek" or _seeking else 4., AMBER)
 	_caption(_stamp(ceilf(_duration)), 328, 14, MUTED)
-	_caption(String.num(_rate, 2) + "×", 365, 13, AMBER)
+	var highlighted := _hover == "rate"
+	var pill := StyleBoxFlat.new()
+	pill.set_corner_radius_all(14)
+	pill.bg_color = AMBER if highlighted else Color("ffb45326")
+	_strip.draw_style_box(pill, Rect2(352, 12, 64, 30))
+	var ink := INK if highlighted else AMBER
+	for x in [362, 367]:
+		_strip.draw_polyline(
+			PackedVector2Array([Vector2(x, 23), Vector2(x + 4, 27), Vector2(x, 31)]), ink, 1.7, true
+		)
+	_caption(String.num(_rate, 2) + "×", 393, 13, ink)
 	var cam := AMBER if _hover == "camera" else WHITE
-	_strip.draw_rect(Rect2(389, 22, 15, 11), cam, false, 1.5, true)
-	_strip.draw_rect(Rect2(393, 19, 6, 3), cam)
-	_strip.draw_circle(Vector2(396.5, 27.5), 2.8, cam, false, 1.3, true)
-	_caption(_mode.capitalize(), 437, 14, cam)
-	_strip.draw_line(o + Vector2(470, 16), o + Vector2(470, 38), EDGE, 1.)
+	_strip.draw_rect(Rect2(429, 22, 15, 11), cam, false, 1.5, true)
+	_strip.draw_rect(Rect2(433, 19, 6, 3), cam)
+	_strip.draw_circle(Vector2(436.5, 27.5), 2.8, cam, false, 1.3, true)
+	_caption(_mode.capitalize(), 477, 14, cam)
+	_strip.draw_line(o + Vector2(510, 16), o + Vector2(510, 38), EDGE, 1.)
 	for s in [-1, 1]:
 		_strip.draw_line(
-			o + Vector2(488, 27 + 6 * s),
-			o + Vector2(500, 27 - 6 * s),
+			o + Vector2(528, 27 + 6 * s),
+			o + Vector2(540, 27 - 6 * s),
 			AMBER if _hover == "exit" else WHITE,
 			2.,
 			true

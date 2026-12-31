@@ -117,7 +117,10 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(62, 1, 0.31, 5800)
-  const sky = new T.TextureLoader()
+  const exporting = !!scenery?.nativeExport
+  const mapsReady = Promise.withResolvers()
+  const manager = new T.LoadingManager(mapsReady.resolve)
+  const sky = new T.TextureLoader(manager)
   function map(name, folder = 'surface') {
     const texture = sky.load('/' + folder + '/' + name + '.webp', (t) => {
       t.userData.onLoad.forEach((fn) => fn())
@@ -229,14 +232,14 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   const masonry = ['brick_wall_001', 'concrete_wall_007'].map((name) =>
     mat({ map: map(name), roughness: 0.89 }),
   )
-  const architecture = finishes(map, walls, stage)
+  const architecture = finishes(map, walls, stage, [storeAtlas, displayAtlas])
   const retailerPhotos = Promise.all(
-    ['/storefronts/index.json', '/brands/index.json'].map((path) =>
+    ['/storefronts/index.json', '/brands/index.json', '/storefronts/online.json'].map((path) =>
       fetch(path)
         .then((r) => r.json())
         .catch(() => ({})),
     ),
-  )
+  ).then(([photos, brands, online]) => [{ ...photos, ...online }, brands])
   const stream = () =>
     districtStream({
       group: urban,
@@ -266,6 +269,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   const releasePBR =
     stage >= 2
       ? upgradeMaterials({
+          manager,
           asphalt,
           concrete,
           soil,
@@ -309,7 +313,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     redraw = true
   })
   const touring =
-    stage >= 2
+    !exporting && stage >= 2
       ? touringCar(scene, probe, () => {
           redraw = true
         })
@@ -319,6 +323,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   let velocity
   let elapsed = 0,
     survey,
+    surveyReady,
     landmarkSkip,
     lookAt
   const sample = profile.sample
@@ -345,7 +350,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
 
   // Work in route-distance windows even inside a multi-kilometre city.
   // Keep the base map immutable so seeks and revisits always get clean data.
-  const windows = scenery && sceneWindows(track)
+  const windows = scenery && scenery.onDemand !== false ? sceneWindows(track) : null
   const photograph = scenery?.photos && facadeSession(windows.signal)
   let layer, report, refreshRequest
   async function detailFor(base, windowTask, current = () => true) {
@@ -354,6 +359,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     if (!alive || !current()) return
     try {
       const data = mergeDetail(base.map, base.shops, window, route, track)
+      applyIdentities(data.records, ...assets)
       if (photograph) {
         if (data.records === base.shops) {
           data.records = new Map(base.shops)
@@ -607,6 +613,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   function install(next, prepared = false, lat, lon) {
     survey?.dispose()
     survey = null
+    surveyReady = null
     freeAerial()
     gateLight = null
     clear(landmarksGroup, true)
@@ -677,7 +684,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         },
       }))
       scene.add(layer.group)
-      layer.load().catch(() => {})
+      surveyReady = layer.load().catch(() => {})
     }
     return signReady
   }
@@ -938,6 +945,9 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     pedestrians.update(d, mode, night, elapsed)
     vegetation.update(d, elapsed)
     reflections?.update({ active: coastal, coast: nearBay && p.bay, d, time: performance.now() / 1000 })
+    // The external player draws this geometry and computes its own lighting.
+    // Avoid competing for GPU time with the active Metal drive.
+    if (exporting) return
     if (!dirty) probe.tick(p, d, hour, touring?.group, livery.group, spray.mesh)
     if (cameraFx)
       cameraFx.draw(lookAt?.distance ?? (mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33), night)
@@ -1007,7 +1017,21 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
           loading,
           new Promise((resolve) => setTimeout(resolve, windows ? 23500 : 14500)),
         ])
-      if (alive) await Promise.all([vegetation.prepare(scene, camera), touring?.load])
+      if (exporting) {
+        let timer
+        try {
+          await Promise.race([
+            mapsReady.promise,
+            new Promise((resolve) => {
+              timer = setTimeout(resolve, 8000)
+            }),
+          ])
+        } finally {
+          clearTimeout(timer)
+        }
+        // WebGL normally fires these PBR mask callbacks on texture upload.
+        for (const wall of walls) wall.map.onUpdate?.(wall.map)
+      } else if (alive) await Promise.all([vegetation.prepare(scene, camera), touring?.load])
     },
     signs,
     restaurants(nodes) {
@@ -1051,6 +1075,9 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     },
     get surveyCredits() {
       return survey?.credits || []
+    },
+    get surveyReady() {
+      return surveyReady
     },
     setTime(value) {
       hour = value

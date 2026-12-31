@@ -29,7 +29,8 @@ Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=met
 | Drag, then release | Look around and ease back to center |
 | R | Recenter immediately |
 | Left and right | Seek two seconds within the current section |
-| Up and down | Change playback speed from ¼× to 3× |
+| Click the speed button | Cycle through 1×, 2×, 3× and 0.5× |
+| Up and down, or the browser’s Playback menu | Change speed in 0.25× steps from 0.25× to 3× |
 | Escape or End drive in the browser | Close the drive |
 
 ### Ask RoadLore on Metal
@@ -39,6 +40,8 @@ Point the camera toward a landmark, shop sign or cable car track. The upper-righ
 Switch to the planner tab for sources, replay and follow-ups. In that tab, press **?** to type or **V** to speak after [local microphone setup](../README.md#optional-microphone-setup). Pause to send or press **V** again. The limit is 15 seconds. The browser handles microphone access and plays the reply. See [Ask RoadLore](../README.md#ask-roadlore) for coverage, privacy and voice costs.
 
 ### Playback
+
+Move the pointer to reveal the bottom controls. The selected multiplier stays visible above the speedometer whenever it differs from 1×. You can change it while paused. The car’s speedometer shows the vehicle’s road speed, so a car traveling at 27 mph still reads 27 mph when you watch at double speed. The drive clock, traffic, and sun advance faster. Speech plays at its usual pace. Downloads and preparing the next section can still cause a wait at higher rates.
 
 The on-screen time bar covers the current 300 m section. The browser shows progress along the full route and plays narration according to actual road distance. Select History, Food, Economy or Off before launch. The cast prepares new topics while you listen. Replay, more and skip controls are in the browser. Configure an authorized ElevenLabs voice in the local environment and select it in Settings to use that provider. The default uses the RoadLore cast. The native HUD follows speaker changes. The standalone command below launches a silent window.
 

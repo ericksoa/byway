@@ -66,9 +66,9 @@
     <a href="/">← Byway</a>
     <h1>Storefront photography</h1>
     <p>
-      These archival photographs show particular businesses in Seattle and San Francisco. Select a photo
-      to inspect its source and license on Wikimedia Commons. The date is the date of the photo. A sign,
-      building or tenant may have changed since then.
+      These archival photographs show individual businesses and signs. Select a photo to inspect its
+      source and license on Wikimedia Commons. The date is the date of the photo. A sign, building or
+      tenant may have changed since then.
     </p>
     <p>
       Byway selects part of each photograph, corrects its perspective and applies it to a mapped wall or
@@ -82,8 +82,11 @@
         Locations from <a href="https://opencities.dev">OpenCities</a>, ©
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the
         <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See
-        <a href="/businesses/sources.html">business matching</a> and the
-        <a href="index.json">photography manifest</a>.
+        <a href="/businesses/sources.html">business matching</a>, the
+        <a href="index.json">bundled photography manifest</a> and the
+        <a href="online.json">streamed map photography manifest</a>. Additional records from the
+        <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>. The Apple
+        listing comes from Meta under <a href="https://cdla.dev/permissive-2-0/">CDLA Permissive 2.0</a>.
       </p>
     </footer>
   </main>
@@ -94,7 +97,12 @@
       a.href = url
       return a
     }
-    const shots = await (await fetch('index.json')).json()
+    const shots = Object.assign(
+      {},
+      ...(await Promise.all(
+        ['index.json', 'online.json'].map(async (path) => (await fetch(path)).json()),
+      )),
+    )
     for (const shot of Object.values(shots)) {
       const section = document.createElement('section')
       section.id = shot.id
@@ -110,8 +118,10 @@
       const address = document.createElement('p')
       address.append(
         link(shot.address, shot.osm),
-        shot.city === 'seattle' ? ', Seattle' : ', San Francisco',
+        ', ' + (shot.cityName || (shot.city === 'seattle' ? 'Seattle' : 'San Francisco')),
       )
+      if (shot.recordUrl && shot.recordUrl !== shot.osm)
+        address.append(' · ', link('Business record', shot.recordUrl))
       const attribution = document.createElement('p')
       attribution.append(
         link(shot.title, shot.url),

@@ -6,7 +6,64 @@ import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 const dir = 'public/storefronts/'
-const photos = [
+// Run --online separately to refresh photos matched to streamed maps.
+const online = process.argv.includes('--online')
+const streamed = [
+  {
+    id: 'overture:549a813c-c34e-45ac-b8ec-2b136e92af47',
+    buildingId: 'w133116352',
+    name: 'Apple',
+    tileAlias: 'Apple Store',
+    address: '340 University Avenue',
+    city: 'palo-alto',
+    cityName: 'Palo Alto',
+    file: 'apple-palo-alto',
+    page: 116412484,
+    author: 'Fastily',
+    date: '2022-02-07',
+    width: 9.6,
+    height: 7.2,
+    tallBay: true,
+    uv: [
+      [190, 293],
+      [472, 320],
+      [473, 501],
+      [190, 507],
+    ],
+    note: 'University Avenue glass entrance, with pedestrians and lighting as photographed. The exposure date follows the source metadata. Neighboring traffic lights and the adjoining Thai restaurant are excluded.',
+  },
+  {
+    id: 'w265260913',
+    buildingId: 'w265260913',
+    name: 'Hotel Stanford',
+    address: '43 West 32nd Street',
+    city: 'new-york',
+    cityName: 'New York',
+    file: 'hotel-stanford',
+    page: 144097317,
+    author: 'Deans Charbal',
+    date: '2024-01-11',
+    signOnly: true,
+    width: 6,
+    height: 3.5,
+    bladeBase: 4.2,
+    bladeHeight: 7.8,
+    uv: [
+      [201.5, 594],
+      [215, 578],
+      [230, 697.5],
+      [218, 711.5],
+    ],
+    bladeUv: [
+      [218, 713.5],
+      [239.5, 684.5],
+      [241, 694],
+      [219.5, 723.5],
+    ],
+    note: 'West 32nd Street projecting sign only. The vertical name and lower hotel panel are fitted separately to an estimated two-sided case. The shared storefront at street level is modeled.',
+  },
+]
+const bundled = [
   {
     id: 'n383507544',
     address: '401 Geary Street',
@@ -157,10 +214,11 @@ const photos = [
     note: 'Open counter on Pike Place and separate sign under the arcade.',
   },
 ]
+const photos = online ? streamed : bundled
 await mkdir(dir, { recursive: true })
-const cities = JSON.parse(await readFile('public/cities/catalog.json')).places
+const cities = online ? [] : JSON.parse(await readFile('public/cities/catalog.json')).places
 const records = new Map()
-for (const city of ['seattle', 'san-francisco']) {
+for (const city of online ? [] : ['seattle', 'san-francisco']) {
   const compressed = await readFile('public/businesses/us-' + city + '.json.gz')
   for (const [idx, bid, rows] of JSON.parse(gunzipSync(compressed)).rows) {
     for (const row of rows) records.set(row.id, { ...row, city, bid, idx })
@@ -169,7 +227,49 @@ for (const city of ['seattle', 'san-francisco']) {
 const headers = {
   'User-Agent': 'BywayOpenMap/1.0 (https://github.com/ericksoa/byway; licensed street textures)',
 }
-const cache = process.argv[2]
+// Separate online records from the six offline map inventories. Check the
+// exact OSM way and address before accepting either a way ID or a GERS ID.
+if (online) {
+  const body = new URLSearchParams({
+    data:
+      '[out:json][timeout:15];way(id:' +
+      photos.map((photo) => photo.buildingId.slice(1)).join(',') +
+      ');out center;',
+  })
+  const response = await fetch('https://overpass-api.de/api/interpreter', {
+    method: 'POST',
+    headers,
+    body,
+    signal: AbortSignal.timeout(22000),
+  })
+  assert.ok(response.ok, 'Building lookup failed')
+  const { elements } = await response.json()
+  for (const photo of photos) {
+    const b = elements.find((r) => r.type === 'way' && 'w' + r.id === photo.buildingId)
+    assert.ok(b?.center, 'Missing OSM way ' + photo.buildingId)
+    const address = b.tags['addr:housenumber'] + ' ' + b.tags['addr:street']
+    assert.equal(address, photo.address)
+    assert.equal(b.tags.name, photo.tileAlias || photo.name)
+    const url = 'https://www.openstreetmap.org/way/' + b.id
+    const place = {
+      name: photo.name,
+      detail: [photo.name, address, photo.cityName].join(', '),
+      ...b.center,
+    }
+    let recordUrl = url
+    if (photo.id.startsWith('overture:')) {
+      const { overtureWindow } = await import('../server/overture.mjs')
+      const { places } = await overtureWindow({ point: [place.lon, place.lat], radiusM: 60 })
+      const row = places.find((r) => 'overture:' + r.id === photo.id)
+      assert.ok(row && row.name === photo.name && row.address === address, 'Recheck the Overture record')
+      place.lon = row.point[0]
+      place.lat = row.point[1]
+      recordUrl = row.url
+    }
+    records.set(photo.id, { ...photo, place, url, buildingUrl: url, recordUrl })
+  }
+}
+const cache = online ? null : process.argv[2]
 let pages
 if (cache) {
   pages = Object.assign(
@@ -223,13 +323,17 @@ for (const photo of photos) {
     points?.map(([x, y]) =>
       [x / 640, (y * meta.thumbwidth) / (640 * meta.thumbheight)].map((n) => +n.toFixed(6)),
     )
-  const {
-    center: [lat, lon],
-    name,
-  } = cities.find((city) => city.id === 'us/' + match.city)
-  const place = {
+  if (online) {
+    assert.equal(license, 'CC BY-SA 4.0')
+    assert.equal(fields.DateTimeOriginal.value.slice(0, 10), date)
+    assert.equal(meta.thumbwidth, 1280)
+    assert.equal(meta.thumbheight, 1707)
+  }
+  const city = cities.find((c) => c.id === 'us/' + match.city)
+  const [lat, lon] = city?.center || []
+  const place = match.place || {
     name: match.name,
-    detail: [match.name, address, name].join(', '),
+    detail: [match.name, address, city.name].join(', '),
     lat: +(lat - match.z / 111320).toFixed(7),
     lon: +(lon + match.x / (111320 * Math.cos((lat * Math.PI) / 180))).toFixed(7),
   }
@@ -240,6 +344,15 @@ for (const photo of photos) {
     name: match.name,
     address,
     city: match.city,
+    ...(online && {
+      cityName: photo.cityName,
+      recordUrl: match.recordUrl,
+      tallBay: photo.tallBay,
+      tileAlias: photo.tileAlias,
+      signOnly: photo.signOnly,
+      bladeBase: photo.bladeBase,
+      bladeHeight: photo.bladeHeight,
+    }),
     uv: coords(uv),
     bladeUv: coords(bladeUv),
     width,
@@ -257,4 +370,4 @@ for (const photo of photos) {
   }
   await writeFile(dir + filename, bytes)
 }
-await writeFile(dir + 'index.json', JSON.stringify(manifest, null, 2) + '\n')
+await writeFile(dir + (online ? 'online.json' : 'index.json'), JSON.stringify(manifest, null, 2) + '\n')

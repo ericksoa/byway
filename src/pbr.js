@@ -129,8 +129,18 @@ function facadeMaps(image, i) {
 
 // Poly Haven's ARM packing matches Three's red ambient occlusion, green
 // roughness and blue metalness channels. All data maps use linear sampling.
-export function upgradeMaterials({ asphalt, concrete, soil, trim, solid, pavementInk, walls, changed }) {
-  const loader = new T.TextureLoader()
+export function upgradeMaterials({
+  manager,
+  asphalt,
+  concrete,
+  soil,
+  trim,
+  solid,
+  pavementInk,
+  walls,
+  changed,
+}) {
+  const loader = new T.TextureLoader(manager)
   const textures = new Set(),
     undo = []
   let active = true

@@ -292,7 +292,7 @@ export function campaignTexture(site, changed) {
   tex.addEventListener('dispose', () => {
     disposed = true
   })
-  Promise.all([image(item.image), image(item.logo)])
+  tex.userData.ready = Promise.all([image(item.image), image(item.logo)])
     .then(([photo, logo]) => {
       if (disposed) return
       art(canvas, item.id, photo, logo, portrait)

@@ -31,6 +31,9 @@ export function districtStream({
         throw Error('Unexpected storefront image')
       const map = new T.Texture()
       const image = new Image()
+      const loaded = Promise.withResolvers()
+      map.userData.ready = loaded.promise
+      image.onerror = loaded.resolve
       image.onload = () => {
         const c = document.createElement('canvas')
         const ratio = Math.min(
@@ -43,6 +46,7 @@ export function districtStream({
         c.getContext('2d').drawImage(image, 0, 0, c.width, c.height)
         map.image = c
         map.needsUpdate = true
+        loaded.resolve()
         refresh()
       }
       image.src = path

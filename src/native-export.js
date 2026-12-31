@@ -158,6 +158,64 @@ export function nativeInstances(obj, box) {
   }
 }
 
+// Godot installs these materials from its own pavement and foliage libraries.
+// Preserve the complete material schema, without copying the browser atlases.
+const nativeLibrary = new Set([
+  'asphalt',
+  'paint',
+  'concrete',
+  'canopies',
+  'boughs',
+  'herbs',
+  'bark',
+  'trees',
+  'blades',
+  'broadleaf',
+  'verge',
+  'treeShade',
+])
+export async function materialTextures(data, material, texture) {
+  const local = nativeLibrary.has(data.name)
+  for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
+    data[k] = local ? null : await texture(material[k])
+}
+
+// A session worker hands us the content IDs it actually received for the last
+// section. Even procedurally drawn signs can be reused if every byte matches.
+export function sectionUploader(token, prior = [], request = fetch) {
+  const available = new Set(prior)
+  return async (file, body) => {
+    if (available.size && file.startsWith('textures/') && body.size >= 16384) {
+      const digest = await crypto.subtle.digest('SHA-256', await body.arrayBuffer())
+      const id = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('')
+      if (available.has(id)) {
+        const copy = await request(token + file, { method: 'POST', headers: { 'X-Byway-Copy': id } })
+        if (copy.ok) return
+        if (copy.status !== 409) throw Error('Copy failed ' + file)
+      }
+    }
+    const r = await request(token + file, { method: 'POST', body })
+    if (!r.ok) throw Error('Write failed ' + file)
+  }
+}
+
+// An empty survey is a completed lookup too. Do not make every section with
+// no local survey (or no visible models) wait for a credit to appear.
+export async function waitForSurvey(ready, timeout = 22000) {
+  if (!ready) return
+  let timer
+  try {
+    await Promise.race([
+      ready,
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, timeout)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 function textureWriter(post) {
   const images = new Map()
   return async function texture(t) {
@@ -304,6 +362,7 @@ export async function capture({
   supplemental,
   radius,
   token,
+  priorTextures,
   scenery = false,
 }) {
   const { makeWorld } = await import('./world.js')
@@ -311,29 +370,18 @@ export async function capture({
   // Keep the complete clip in a single, stable projection for the native app.
   const station = (start + end) / 2
   const track = trackFor(route)
-  const world = makeWorld(
-    document.querySelector('main'),
-    route,
-    track,
-    console.log,
-    5,
-    scenery ? {} : null,
-  )
+  const world = makeWorld(document.querySelector('main'), route, track, console.log, 5, {
+    nativeExport: true,
+    onDemand: scenery,
+  })
   try {
     await world.prepare(station)
     world.events(signs)
     world.signs.roadside(supplemental.rows)
     if (supplemental.restaurants) world.restaurants(supplemental.restaurants)
     world.setTime(hour)
-    for (let i = 0; i < 18; i++) {
-      world.render(station, 0)
-      await new Promise((resolve) => requestAnimationFrame(resolve))
-    }
     const [lon, lat] = track.point(station)
-    if (lon >= 120 && lon <= 158 && lat >= 15 && lat <= 49) {
-      for (let i = 0; i < 110 && !world.surveyCredits?.length; i++)
-        await new Promise((resolve) => setTimeout(resolve, 200))
-    }
+    await waitForSurvey(world.surveyReady)
     await document.fonts.ready
     world.render(station, 0)
     const view = world.nativeView()
@@ -350,15 +398,20 @@ export async function capture({
       landmarksGroup,
       ground,
     } = view
+    // Wait for the actual image decodes, including signs added by the last
+    // survey update. A fixed number of WebGL frames could race the network.
+    const pending = new Set()
+    scene.traverseVisible((obj) => {
+      const ready = obj.material?.map?.userData?.ready
+      if (ready) pending.add(ready)
+    })
+    if (pending.size) await waitForSurvey(Promise.allSettled(pending), 8000)
     scene.updateMatrixWorld(true)
     const frames = sampleFrames(profile, track, start, end, speed, fps)
     const box = new T.Box3()
       .setFromPoints(frames.map((f) => new T.Vector3(...f.position)))
       .expandByScalar(radius)
-    const post = async (file, body) => {
-      const r = await fetch(token + file, { method: 'POST', body })
-      if (!r.ok) throw Error('Write failed ' + file)
-    }
+    const post = sectionUploader(token, priorTextures)
     const meshes = [],
       materials = [],
       parts = [],
@@ -394,8 +447,7 @@ export async function capture({
           normalScale: m.normalScale?.toArray(),
           aoMapIntensity: m.aoMapIntensity,
         }
-        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'])
-          data[k] = await texture(m[k])
+        await materialTextures(data, m, texture)
         if (m.userData?.tower) {
           data.towerStone = await texture(view.materials.walls[2].map)
           data.towerGlass = await texture(view.materials.walls[0].map)

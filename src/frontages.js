@@ -1,6 +1,7 @@
 import { cladding, wallFinish } from './cladding.js'
 import { streetBay } from './street-bays.js'
-import { photoFront } from './storefronts.js'
+import { retailBay } from './retail.js'
+import { photoFront, photoBlade } from './storefronts.js'
 import { hotelFacade, hotelShop, stFrancisWing } from './st-francis.js'
 import { archetype, modelWall, detailBatches } from './architecture.js'
 import { buildingTop } from './crown.js'
@@ -64,6 +65,7 @@ export function displayFor(category, seed) {
   if (food.test(category)) return [10, 5, 9][seed % 3]
   if (/hotel|office|bank|lawyer/.test(category)) return seed % 2 ? 4 : 7
   if (/boutique|clothes|jewelry|fashion|shoes/.test(category)) return 6
+  if (/electronics|computer|mobile_phone|video_games|optician/.test(category)) return 7
   return [4, 6, 7, 9][seed % 4]
 }
 function drawLegend(ctx, x, y, record, seed) {
@@ -112,14 +114,12 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
     const edges = new Batch(),
       canvas =
         typeof OffscreenCanvas === 'function'
-          ? new OffscreenCanvas(2048, 1536)
+          ? new OffscreenCanvas(1, 1)
           : document.createElement('canvas'),
       g = canvas.getContext('2d')
     const placards = new Batch(),
       awnings = new Batch(),
       queued = []
-    canvas.width = 2048
-    canvas.height = 1536
     for (const original of [...city.buildings, ...(records?.additionalBuildings || [])]) {
       const b = original
       if (!b.outline.length || b.height < 1 || skip.has(b.id) || isBaySupport(city, b)) continue
@@ -179,7 +179,20 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           const detailed = distance < 310 && !b.base && width > 2.4
           const y1 = grounds[i],
             y2 = grounds[(i + 1) % grounds.length]
-          const lobby = detailed ? Math.min(top, Math.max(y1, y2) + 3.85) : bottom
+          // Only a single intact, measured bay can replace an upper story.
+          const tall =
+            recordsOnEdge.length === 1 &&
+            b.outline === original.outline &&
+            recordsOnEdge[0].photo?.tallBay
+              ? recordsOnEdge[0].photo
+              : null
+          const fit = tall
+            ? Math.min(1, (width * 0.92) / tall.width, (top - Math.max(y1, y2) - 0.14) / tall.height)
+            : 0
+          const tallHeight = fit >= 0.8 ? fit * tall.height : 0
+          const lobby = detailed
+            ? Math.min(top, Math.max(y1, y2) + (tallHeight ? tallHeight + 0.14 : 3.85))
+            : bottom
           const shell = detailed ? features.materials[design.material] : kind === 1 ? lower[0] : lower[1]
           const mass =
             b.look === 3 ||
@@ -311,19 +324,24 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             const end = k + 1 < sections.length ? (loc(sections[k + 1]) + t) / 2 : 1
             const space = (end - start) * width
             if (space < 1.2) return
+            const photo = r.photo?.tallBay && !tallHeight ? null : r.photo
+            const photoWidth = photo?.tallBay ? fit * photo.width : photo?.signOnly ? 0 : photo?.width
             const span =
-              (r.name ? Math.min(r.photo?.width || 14, space * 0.92) : Math.min(1.05, space * 0.7)) /
-              width
+              (r.name ? Math.min(photoWidth || 14, space * 0.92) : Math.min(1.05, space * 0.7)) / width
             const center = clamp(t, start + span * 0.51, end - span * 0.51)
             const l = center - span / 2,
               rr = center + span / 2
             const [fx, fz] = along(a, e, center),
               ground = city.ground(fx, fz)
-            const h = Math.min(lobby - ground - 0.13, r.photo?.height || 3.5)
+            const h = Math.min(
+              lobby - ground - 0.13,
+              tallHeight || (photo?.signOnly ? 3.5 : photo?.height) || 3.5,
+            )
             if (h < 1.5) return
             if (r.name) occupied.push([l - 0.14 / width, rr + 0.14 / width])
             const placed = {
               ...r,
+              photo,
               frontX: fx,
               frontZ: fz,
               nx,
@@ -333,7 +351,69 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             found.push(placed)
             // Record the physical sign only if it is submitted for drawing.
             // A mapped tenant may miss the atlas limit or be clipped away.
-            if (r.photo) {
+            if (photo?.signOnly) {
+              if (top - ground >= photo.bladeBase + photo.bladeHeight && b.outline === original.outline)
+                photoBlade({
+                  batch: realSurface(photo),
+                  photo,
+                  x: fx,
+                  z: fz,
+                  nx,
+                  nz,
+                  ground,
+                  trim: edges,
+                })
+              else placed.photo = null
+            }
+            if (photo && !photo.signOnly) {
+              if (photo.tallBay) {
+                // Continue the measured entrance's metal surround down to
+                // the pavement. Keep the return outside the photographed glass.
+                const trim = features.materials.aluminum,
+                  aluminum = [0.45, 0.43, 0.4]
+                const step = Math.min(0.19 / width, span * 0.045)
+                for (const [t, offset] of [
+                  [l, step],
+                  [rr, -step],
+                ]) {
+                  trim.quad(
+                    pt(t, ground - 0.19, 0.026),
+                    pt(t, ground - 0.19, 0.32),
+                    pt(t, ground + h, 0.32),
+                    pt(t, ground + h, 0.026),
+                    1,
+                    1,
+                    aluminum,
+                  )
+                  trim.quad(
+                    pt(t, ground - 0.19, 0.32),
+                    pt(t + offset, ground - 0.19, 0.32),
+                    pt(t + offset, ground + h, 0.32),
+                    pt(t, ground + h, 0.32),
+                    1,
+                    1,
+                    aluminum,
+                  )
+                }
+                trim.quad(
+                  pt(l, ground + 0.06, 0.124),
+                  pt(rr, ground + 0.06, 0.124),
+                  pt(rr, ground + 0.06, 0.45),
+                  pt(l, ground + 0.06, 0.45),
+                  1,
+                  1,
+                  aluminum,
+                )
+                trim.quad(
+                  pt(l, ground - 0.13, 0.45),
+                  pt(rr, ground - 0.13, 0.45),
+                  pt(rr, ground + 0.06, 0.45),
+                  pt(l, ground + 0.06, 0.45),
+                  1,
+                  1,
+                  aluminum,
+                )
+              }
               placed.sign = { center: pt(center, ground + h / 2, 0.114), width: span * width, height: h }
               photoFront({
                 batch: realSurface(r.photo),
@@ -362,51 +442,35 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               return
             }
             const canopy =
-              r.name && h > 2.78 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
-            if (r.name) {
-              // Vary the visible portion and bay geometry instead of tiling a
-              // photograph over the entire block. One frontage per matched POI.
-              const type = displayFor(r.category, seed)
-              const section = clamp((span * width) / 14, 0.35, 1)
-              surfaces[type].quad(
-                pt(l, ground - 0.29, 0.065),
-                pt(rr, ground - 0.29, 0.065),
-                pt(rr, ground + h, 0.065),
-                pt(l, ground + h, 0.065),
-                section,
-                1,
-                tint,
-                (1 - section) * ((seed % 7) / 6),
-              )
-              if (canopy) {
-                const cloth = color(palette[seed % palette.length])
-                awnings.quad(
-                  pt(l, ground + h, 0.13),
-                  pt(rr, ground + h, 0.13),
-                  pt(rr, ground + h - 0.36, 1.06),
-                  pt(l, ground + h - 0.36, 1.06),
-                  1,
-                  1,
-                  cloth,
-                )
-                awnings.quad(
-                  pt(l, ground + h - 0.39, 1.06),
-                  pt(rr, ground + h - 0.39, 1.06),
-                  pt(rr, ground + h - 0.57, 1.06),
-                  pt(l, ground + h - 0.57, 1.06),
-                  1,
-                  1,
-                  cloth,
-                )
-              }
-            }
-            const y = ground + (r.name ? h - (canopy ? 0.475 : 0.19) : 1.92)
-            const w = r.name ? Math.min(span * width, Math.max(2.6, r.name.length * 0.34)) : span * width
-            const height = r.name ? clamp(w / 5.35, 0.42, canopy ? 0.55 : 0.83) : 0.42
-            const q = pt(center, y, canopy ? 1.073 : 0.13)
+              r.name && h > 3.04 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
             const dist = Math.hypot(fx - x, fz - z)
+            const bay = r.name
+              ? retailBay({
+                  materials: features.materials,
+                  awnings,
+                  x: fx,
+                  z: fz,
+                  nx,
+                  nz,
+                  ground,
+                  width: span * width,
+                  height: h,
+                  seed,
+                  design,
+                  kind: displayFor(r.category, seed),
+                  canopy,
+                  paint: color(palette[seed % palette.length]),
+                  near: dist < 105,
+                })
+              : null
+            const y = ground + (bay?.signY ?? 1.92)
+            const w = r.name
+              ? Math.min(span * width - 0.09, Math.max(2.45, r.name.length * 0.34))
+              : span * width
+            const height = bay ? Math.min(bay.maxSign, clamp(w / 5.35, 0.39, 0.68)) : 0.42
+            const q = pt(center, y, bay?.depth ?? 0.13)
             if (r.logo && dist < 200) {
-              const xo = canopy ? 1.078 : 0.14
+              const xo = bay?.depth ?? 0.14
               const corner = (a, b) => [fx + nz * a + nx * xo, y + b, fz - nx * a + nz * xo]
               const sw = Math.min(
                 w / 2,
@@ -459,6 +523,14 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       }
     }
     const count = Math.max(1, Math.ceil(Math.min(queued.length, 64) / 4))
+    // Keep the full canvas proportional to actual signs, including the
+    // sparsely populated stretches outside city centres.
+    if (queued.length) {
+      const scale = count <= 6 ? 2 : 1.5
+      canvas.width = 2048 * scale
+      canvas.height = count * 96 * scale
+      g.scale(scale, scale)
+    }
     queued
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 64)
@@ -489,9 +561,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
     if (queued.length) placards.draw(group, 'placards', true)
     return {
       found,
-      lettering: queued.length
-        ? g.getImageData(0, 0, canvas.width, Math.ceil(Math.min(queued.length, 64) / 4) * 96)
-        : null,
+      lettering: queued.length ? g.getImageData(0, 0, canvas.width, canvas.height) : null,
     }
   }
   return { build }

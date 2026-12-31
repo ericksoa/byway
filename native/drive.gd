@@ -23,6 +23,7 @@ var mode := "chase"
 var ready_to_play := false
 var fps := 30.0
 var speed := 1.0
+var rate_serial := 0
 var capture_dir := ""
 var next_report := 0
 var seek_serial := 0
@@ -219,6 +220,7 @@ func _enter_section(section: Dictionary):
 		hud.ask.connect(_ask)
 		hud.toggle_pause.connect(_pause)
 		hud.toggle_camera.connect(_camera)
+		hud.cycle_rate.connect(_cycle_rate)
 		hud.exit_drive.connect(_exit_drive)
 		hud.seek_seconds.connect(_seek)
 		pending_label.move_to_front()
@@ -361,6 +363,11 @@ func _update_badge() -> void:
 	if FileAccess.file_exists(path):
 		var badge = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if badge is Dictionary:
+			# A planner command applies exactly once. Later badge updates and
+			# section changes must preserve the driver's local speed choice.
+			if int(badge.get("rateSerial", 0)) > rate_serial:
+				rate_serial = int(badge.rateSerial)
+				_set_rate(float(badge.rate))
 			ask_enabled = badge.has("answerTitle")
 			if hud:
 				hud.set_badge(badge.get("speaker", ""), ask_enabled, badge.get("answerTitle", ""))
@@ -404,13 +411,20 @@ func _process(delta):
 	if not dragging and not stopped:
 		orbit = orbit.lerp(Vector2.ZERO, 1. - exp(-4. * delta))
 	var previous = position_s
+	var advance := 0.
 	if not stopped:
-		position_s = minf(scene.frames[-1].timeS, position_s + minf(delta, .1) * speed)
+		advance = minf(delta, .1) * speed
+		position_s = minf(scene.frames[-1].timeS, previous + advance)
 	var buffering = false
 	if position_s >= scene.frames[-1].timeS and not stopped:
 		if not following.is_empty():
+			# Carry the remainder of this frame across a ready boundary.
+			# Never jump forward to catch up on time spent buffering.
+			var remainder := maxf(0., previous + advance - position_s)
 			_enter_section(following)
 			following = {}
+			position_s = minf(remainder, scene.frames[-1].timeS)
+			next_report = 0
 		elif stream and scene.frames[-1].distanceM < scene.route.distance - .05:
 			if FileAccess.file_exists(stream.path_join("error.txt")):
 				_fail("The next section was unavailable")
@@ -483,6 +497,7 @@ func _report(state: String):
 					"paused": stopped,
 					"distanceM": distance,
 					"rate": speed,
+					"rateSerial": rate_serial,
 					"seekSerial": seek_serial,
 					"sights": sights,
 					"askSerial": ask_serial,
@@ -507,6 +522,21 @@ func _exit_tree():
 			pending.root.free()
 	if not following.is_empty():
 		following.root.free()
+
+
+func _set_rate(value: float):
+	speed = clampf(value, .25, 3.)
+	if hud:
+		hud.update(position_s, mode, stopped, speed)
+	next_report = 0
+
+
+func _cycle_rate():
+	for choice in [.5, 1., 2., 3.]:
+		if choice > speed:
+			_set_rate(choice)
+			return
+	_set_rate(.5)
 
 
 func _seek(t: float):
@@ -560,9 +590,9 @@ func _unhandled_key_input(event):
 		KEY_LEFT:
 			_seek(position_s - 2.)
 		KEY_UP:
-			speed = minf(3., speed + .25)
+			_set_rate(speed + .25)
 		KEY_DOWN:
-			speed = maxf(.25, speed - .25)
+			_set_rate(speed - .25)
 		KEY_L:
 			if mode == "driver" and _sight(camera.position, position_s):
 				orbit = Vector2.ZERO

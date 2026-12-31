@@ -1,9 +1,72 @@
 import * as T from 'three'
 import { cladding } from './cladding.js'
 
+// Kept in sync with the Metal shader by the retail optics contract test.
+// WebGL's texture origin is opposite the exported image's top-left origin.
+const retailShader = `// Retail optics. Both renderers use the same ray in units of window height.
+// Only the display goods are cropped from the artwork, never a door or fascia.
+vec4 displayCrop(float kind, bool alternate) {
+ if(kind<.5) return alternate?vec4(824.,43.,1210.,275.):vec4(49.,43.,436.,275.);
+ if(kind<1.5) return alternate?vec4(831.,404.,1177.,560.):vec4(86.,404.,461.,560.);
+ if(kind<2.5) return alternate?vec4(883.,786.,1198.,913.):vec4(48.,786.,376.,913.);
+ if(kind<3.5) return alternate?vec4(886.,982.,1171.,1214.):vec4(81.,982.,380.,1214.);
+ if(kind<4.5) return alternate?vec4(784.,90.,1151.,219.):vec4(100.,90.,464.,219.);
+ if(kind<5.5) return alternate?vec4(786.,346.,1185.,589.):vec4(73.,346.,472.,589.);
+ if(kind<6.5) return alternate?vec4(809.,703.,1175.,841.):vec4(83.,703.,447.,841.);
+ return alternate?vec4(822.,1002.,1160.,1168.):vec4(91.,1002.,445.,1168.);
+}
+
+vec3 retailInterior(vec2 q, vec3 toEye, float suiteID, float kind, float aspect, float nightMix) {
+ vec3 key=fract((suiteID+1.)*vec3(.1031,.11369,.13787));
+ key+=dot(key,key.yzx+31.32);
+ key=fract((key.xxy+key.yzz)*key.zyx);
+ vec2 sizeM=vec2(aspect,1.);
+ vec2 ray=clamp(toEye.xy/max(toEye.z,.06),vec2(-18.),vec2(18.));
+ vec2 limit=mix(1.-q,q,step(vec2(0.),ray))*sizeM/max(abs(ray),vec2(.0001));
+ float depth=min(min(limit.x,limit.y),1.15+.43*key.x);
+ vec2 back=(q-.5)*sizeM-ray*depth;
+ vec3 dir=normalize(vec3(back,depth-.39));
+ vec2 sphere=vec2(atan(dir.x,dir.z)*.15915494+key.y,.5+asin(clamp(dir.y,-1.,1.))*.31830989);
+ sphere.y=(floor(4.*key.z)+clamp(sphere.y,.028,.972))*.25;
+ vec3 room=shopRoom(sphere);
+
+ // The near display sits between the glazing and the back of the room.
+ // Compute derivatives before wrapping coordinates to keep the mip level
+ // stable across adjacent bays as they pass through the camera frustum.
+ float offset=.115+.12*key.y;
+ vec2 front=q-ray*offset/sizeM;
+ float bays=clamp(floor(.48+aspect/(1.45+.52*key.z)),1.,4.);
+ vec2 page=vec2(front.x*bays,1.-front.y);
+ vec4 crop=displayCrop(kind,mod(floor(page.x)+floor(2.*key.x),2.)>.5);
+ vec2 span=(crop.zw-crop.xy)/1254.;
+ vec2 uv=crop.xy/1254.+span*vec2(fract(page.x),clamp(page.y,0.,1.));
+ vec3 stock=shopDisplay(uv,dFdx(page)*span,dFdy(page)*span,kind);
+ vec2 aa=min(fwidth(page),vec2(.16));
+ float displayEdge=smoothstep(.0,.018+aa.x,min(fract(page.x),1.-fract(page.x)));
+ float displayHeight=mix(.68,.95,key.z);
+ float show=smoothstep(offset,offset+.045,depth)*displayEdge;
+ show*=smoothstep(.025,.10+aa.y,front.y)*(1.-smoothstep(displayHeight-.17,displayHeight+aa.y,front.y));
+
+ // Distinct, stable fixture positions in a deeper plane behind the display.
+ vec2 ceiling=(q-ray*.41/sizeM)*vec2(max(1.,floor(aspect*1.34+.5)),1.);
+ float w=min(.2,max(fwidth(ceiling.x),fwidth(ceiling.y)));
+ vec2 bulb=vec2(fract(ceiling.x)-.5,(ceiling.y-.86)*1.3);
+ float lamp=(1.-smoothstep(.018,.044+w,length(bulb)))*(1.-smoothstep(.05,.18,w));
+ lamp*=smoothstep(.41,.46,depth);
+ vec3 warm=mix(vec3(1.,.61,.31),vec3(1.,.89,.74),key.x);
+ float openAtNight=mix(.11,1.,step(.12,key.y));
+ vec3 light=mix(room*.43,stock*1.25,.92*show)+warm*lamp*1.6;
+ light*=mix(vec3(.81,.85,.89),warm*1.8*openAtNight,nightMix);
+ float clearance=min(min(q.x,1.-q.x)*aspect,min(q.y,1.-q.y));
+ float contact=smoothstep(.0,.08,clearance)*mix(.38,1.,smoothstep(.01,.22,depth));
+ float transmit=1.-.85*pow(clamp(1.-normalize(toEye).z,0.,1.),3.);
+ return light*contact*transmit;
+}
+// End retail optics.`
+
 // The glass reflects the sky and reveals a recessed room as the view moves.
 // Room coordinates, projected shades and fixtures are anchored to each bay.
-function glazing(darkness, reflection, rooms) {
+function glazing(darkness, reflection, rooms, retail) {
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
     side: T.DoubleSide,
@@ -14,6 +77,8 @@ function glazing(darkness, reflection, rooms) {
     shader.uniforms.dusk = darkness
     shader.uniforms.neighbors = { value: reflection }
     shader.uniforms.roomAtlas = { value: rooms }
+    shader.uniforms.storeAtlas = { value: retail[0] }
+    shader.uniforms.shopAtlas = { value: retail[1] }
     shader.vertexShader =
       `
       varying vec2 roomUV;
@@ -39,13 +104,31 @@ function glazing(darkness, reflection, rooms) {
       flat in float frameType;
       varying vec3 localView;
       uniform float dusk;
-      uniform sampler2D neighbors, roomAtlas;
+      uniform sampler2D neighbors, roomAtlas, storeAtlas, shopAtlas;
+      vec3 shopRoom(vec2 coord) {
+        return texture(roomAtlas,coord).rgb;
+      }
+      vec3 shopDisplay(vec2 p, vec2 sx, vec2 sy, float kind) {
+        p.y=1.-p.y;
+        sx.y=-sx.y;
+        sy.y=-sy.y;
+        if(kind<3.5)return textureGrad(storeAtlas,p,sx,sy).rgb;
+        return textureGrad(shopAtlas,p,sx,sy).rgb;
+      }
+      ${retailShader}
     ` +
-      shader.fragmentShader
-        .replace(
-          '#include <color_fragment>',
-          `
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
         #include <color_fragment>
+        // reflectionProbe uses frame to blend the captured street reflection.
+        float frame;
+        if(frameType>=3.) {
+          float aspect=clamp(diffuseColor.b*10.,.25,9.9);
+          frame=.62*clamp(normalize(localView).z,0.,1.);
+          diffuseColor.rgb=vec3(.022,.029,.035)+diffuseColor.rgg*.081;
+          totalEmissiveRadiance+=retailInterior(roomUV,localView,suite,frameType-3.,aspect,dusk);
+        } else {
         vec2 q=roomUV;
         float roll=fract(sin(suite*27.17+19.17)*19837.71);
         float warm=fract(sin(suite*15.37+8.44)*14813.21);
@@ -70,7 +153,7 @@ function glazing(darkness, reflection, rooms) {
         float casing=1.-smoothstep(.014,.023+aa.x,border);
         float mullion=(1.-smoothstep(.005,.010+aa.x,abs(q.x-.50)))*step(frameType,.5);
         float transom=(1.-smoothstep(.006,.012+aa.y,abs(q.y-.745)))*(1.-shop);
-        float frame=max(casing,max(mullion,transom));
+        frame=max(casing,max(mullion,transom));
         vec2 shadeCoord=q-ray*.038;
         float blinds=smoothstep(1.02-.84*roll,1.04-.84*roll,shadeCoord.y)*step(.46,warm)*(1.-shop);
         float slat=.58+.22*cos(168.*shadeCoord.y)*clamp(1.-aa.y*36.,0.,1.);
@@ -84,12 +167,6 @@ function glazing(darkness, reflection, rooms) {
         diffuseColor.rgb+=vec3(.258,.242,.216)*(blinds*slat+curtain*fold);
         diffuseColor.rgb*=.50+.50*smoothstep(.01,.075,border);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.041,.043,.046),frame);
-      `,
-        )
-        .replace(
-          '#include <emissivemap_fragment>',
-          `
-        #include <emissivemap_fragment>
         vec3 lampColor=mix(vec3(.43,.62,.81),vec3(1.,.57,.24),warm);
         float lit=max(shop,step(.61,roll));
         float daylight=mix(.025,.126,roll)+.095*shop;
@@ -101,13 +178,14 @@ function glazing(darkness, reflection, rooms) {
         float contact=0.44+0.56*smoothstep(.006,.056,border);
         float visible=contact*(1.-frame)*max(0.,1.-blinds*.91-curtain*.89)*(1.-bounce);
         totalEmissiveRadiance += mix(vec3(1.),lampColor,dusk*.65)*room*interior*visible;
+        }
       `,
-        )
+      )
   }
   return material
 }
 
-export function finishes(map, walls, stage) {
+export function finishes(map, walls, stage, retail) {
   const darkness = { value: 0 }
   const textures = []
   function tile([name, metres]) {
@@ -136,12 +214,16 @@ export function finishes(map, walls, stage) {
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness, metalness })
   const rooms = map('rooms', 'architecture')
   textures.push(rooms)
+  if (!retail) {
+    retail = [map('stores', 'surface'), map('shops', 'surface')]
+    textures.push(...retail)
+  }
   const materials = {
     ...Object.fromEntries(Object.entries(cladding).map(([key, spec]) => [key, tile(spec)])),
     structure: make(0.71, 0.09),
     aluminum: make(0.36, 0.67),
     shadow: make(0.89, 0.05),
-    glazing: glazing(darkness, walls[0].map, rooms),
+    glazing: glazing(darkness, walls[0].map, rooms, retail),
   }
   return {
     materials,

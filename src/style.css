@@ -1821,3 +1821,24 @@ dialog.lighting::backdrop {
     background: linear-gradient(0deg, #0a1717 33%, #0c191ae0 49%, transparent 74%, #091817b0);
   }
 }
+.nativePlayback,
+.nativePlayback label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nativePlayback label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.nativePlayback select {
+  color: var(--amber);
+  background: #ffffff0c;
+  border: 1px solid #ffb45342;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font: inherit;
+  font-weight: 650;
+}

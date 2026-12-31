@@ -84,10 +84,19 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 	var m = ShaderMaterial.new()
 	m.resource_name = role
 	mats[key] = m
+	# The portable mesh format keeps RGB and drops the browser's fourth
+	# contact-shadow channel. Evaluate the same soft tire patch as traffic.
+	if role == "parking" and spec.transparent:
+		m.shader = Shader.new()
+		m.shader.code = preload("res://fleet.gd").CONTACT
+		m.set_shader_parameter("parked", true)
+		return m
 	if role == "glazing":
 		_glass.append(m)
 		m.shader = GLASS
 		m.set_shader_parameter("rooms", _texture(public_root.path_join("architecture/rooms.webp")))
+		m.set_shader_parameter("stores", _texture(public_root.path_join("surface/stores.webp")))
+		m.set_shader_parameter("shops", _texture(public_root.path_join("surface/shops.webp")))
 		m.set_shader_parameter("darkness", night)
 		return m
 	m.shader = SURFACE

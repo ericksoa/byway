@@ -16,7 +16,11 @@ const speakers = new Map(Object.entries(cast).map(([key, { name }]) => [key, nam
 // browser, and atomically replace the two display labels on transitions.
 function publishBadge(job) {
   if (!job.badgeFile || job.controller.signal.aborted) return
-  const badge = JSON.stringify({ speaker: job.speaker, answerTitle: job.answerTitle })
+  const badge = JSON.stringify({
+    speaker: job.speaker,
+    answerTitle: job.answerTitle,
+    ...job.rateCommand,
+  })
   if (job.displayed === badge) return
   const staging = job.badgeFile + '.new'
   try {
@@ -366,7 +370,8 @@ async function drive(job, config, executable) {
       status.scenery = producer.scenery(index)
       if (valid(row.distanceM, start, route.distance + 0.01))
         status.distanceM = Math.min(row.distanceM, route.distance)
-      if (valid(row.rate, 0.1, 16)) status.rate = row.rate
+      if (valid(row.rate, 0.25, 3)) status.rate = row.rate
+      if (Number.isSafeInteger(row.rateSerial) && row.rateSerial >= 0) status.rateSerial = row.rateSerial
       if (Number.isSafeInteger(row.seekSerial) && row.seekSerial >= 0) status.seekSerial = row.seekSerial
       status.sights = Array.isArray(row.sights)
         ? row.sights.slice(0, 6).map(nativeSight).filter(Boolean)
@@ -477,6 +482,7 @@ export function nativeSession() {
           distanceM: config.start,
           paused: false,
           rate: 1,
+          rateSerial: 0,
           sights: [],
           askSerial: 0,
           askedSight: null,
@@ -494,9 +500,14 @@ export function nativeSession() {
         if (name === undefined) reject(400, 'Unknown RoadLore speaker.')
         job.speaker = name
       }
+      if (Object.hasOwn(data, 'setRate')) {
+        if (!valid(data.setRate, 0.25, 3) || !Number.isInteger(data.setRate * 4))
+          reject(400, 'Invalid playback speed.')
+        job.rateCommand = { rateSerial: (job.rateCommand?.rateSerial ?? 0) + 1, rate: data.setRate }
+      }
       if (Object.hasOwn(data, 'answerTitle')) job.answerTitle = data.answerTitle?.trim() || ''
       publishBadge(job)
-      return { ...job.status }
+      return { ...job.status, requestedRateSerial: job.rateCommand?.rateSerial ?? 0 }
     },
     async stop(data) {
       const job = lookup(data)

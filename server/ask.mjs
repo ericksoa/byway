@@ -315,7 +315,23 @@ export function createConversation({
               ' meters from this spot.'
             : ''
         const detail = subject.address ? ', at ' + subject.address : ''
-        const kind = subject.category?.replaceAll('_', ' ')
+        const kind =
+          {
+            electronics: 'electronics store',
+            clothes: 'clothing store',
+            video_games: 'video game store',
+            shoes: 'shoe store',
+            books: 'bookstore',
+            jewelry: 'jewelry store',
+            fast_food: 'fast food restaurant',
+            mobile_phone: 'phone store',
+            ice_cream: 'ice cream shop',
+            coffee: 'coffee shop',
+            grocery: 'grocery store',
+            hardware: 'hardware store',
+            sports: 'sporting goods store',
+            furniture: 'furniture store',
+          }[subject.category] ?? subject.category?.replaceAll('_', ' ')
         return response(
           subject,
           person(

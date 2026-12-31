@@ -519,12 +519,15 @@ $('#prev').onclick = () => choose((active + presets.length - 1) % presets.length
 $('#next').onclick = () => choose((active + 1) % presets.length)
 $('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
 let storefronts = {}
-const restaurantsReady = fetch('/storefronts/index.json')
-  .then((r) => r.json())
-  .then((data) => {
-    storefronts = data
-  })
-  .catch(() => {})
+const restaurantsReady = Promise.all(
+  ['index', 'online'].map((name) =>
+    fetch('/storefronts/' + name + '.json')
+      .then((r) => r.json())
+      .catch(() => ({})),
+  ),
+).then(([local, online]) => {
+  storefronts = { ...local, ...online }
+})
 const catalog = fetch('/cities/catalog.json')
   .then((r) => r.json())
   .then(({ places }) => {
@@ -1441,7 +1444,16 @@ $('#nearby').onclick = () => {
       img.alt = item.name
       const caption = el(
         'figcaption',
-        [place.photo ? 'Photographed exterior' : 'Brand mark', item.date, item.author, item.license]
+        [
+          place.photo?.signOnly
+            ? 'Photographed sign'
+            : place.photo
+              ? 'Photographed exterior'
+              : 'Brand mark',
+          item.date,
+          item.author,
+          item.license,
+        ]
           .filter(Boolean)
           .join(' · '),
       )
@@ -1870,6 +1882,19 @@ async function launchMetal(drive) {
   popup('Godot · Metal')
   const state = el('strong', 'Preparing the road…')
   state.setAttribute('role', 'status')
+  const playback = el('div', '')
+  playback.className = 'nativePlayback'
+  const rateLabel = el('label', 'Playback')
+  const rateSelect = el('select', '')
+  rateSelect.setAttribute('aria-label', 'Playback speed')
+  for (let n = 1; n <= 12; n++) rateSelect.add(new Option(n / 4 + '×', String(n / 4)))
+  rateSelect.value = '1'
+  let setRate
+  rateSelect.onchange = () => {
+    setRate = Number(rateSelect.value)
+  }
+  rateLabel.append(rateSelect)
+  playback.append(state, rateLabel)
   const bar = el('progress')
   bar.setAttribute('aria-label', 'Route progress')
   bar.max = drive.distance
@@ -1895,7 +1920,7 @@ async function launchMetal(drive) {
     btn('Tell me more', () => radio.skip(true)),
     btn('Next story', () => radio.skip()),
   )
-  content.append(state, bar, road, sceneryNote, help, story, transcript, sources, controls, exit)
+  content.append(playback, bar, road, sceneryNote, help, story, transcript, sources, controls, exit)
   if (crewMode() && topic !== 'off') {
     radio = new CrewPlayer({
       audio,
@@ -1974,14 +1999,18 @@ async function launchMetal(drive) {
     audio.stop()
     stop()
     state.textContent = 'Drive unavailable'
+    rateLabel.hidden = true
     help.textContent = error.message
     bar.hidden = true
     exit.textContent = 'Back to route'
   }
   async function poll() {
     try {
+      const requested = setRate
+      setRate = undefined
       const status = await api('native/status', {
         id,
+        setRate: requested,
         speaker: questions.answer?.speaker ?? radio?.current?.line.speaker ?? null,
         answerTitle: questions.answer?.title?.slice(0, 175) ?? null,
       })
@@ -1989,6 +2018,8 @@ async function launchMetal(drive) {
       if (status.state === 'error') throw Error(status.message)
       if (status.state === 'done') return modal.close()
       if (status.state !== 'preparing') {
+        if (setRate == null && status.rateSerial === status.requestedRateSerial)
+          rateSelect.value = String(status.rate)
         const at = status.distanceM
         currentAt = at
         nativeViews = status.sights || []
@@ -2009,16 +2040,12 @@ async function launchMetal(drive) {
         sceneryNote.textContent = sceneSummary(status.scenery)
         sceneryNote.hidden = !sceneryNote.textContent
         const waiting = status.state === 'buffering'
-        state.textContent = waiting
-          ? 'Loading the next stretch…'
-          : status.paused
-            ? 'Paused'
-            : 'Driving · ' + status.rate + '×'
+        state.textContent = waiting ? 'Loading the next stretch…' : status.paused ? 'Paused' : 'Driving'
         road.textContent =
           roadAt(drive, at) + ' · ' + localDistance(at) + ' of ' + localDistance(drive.distance)
         bar.value = at
         help.textContent =
-          'Press Q in the drive window to ask about the view. Space pauses, C switches cameras, and L looks toward a landmark in driver view. Use the microphone here for a follow-up.'
+          'Click the speed button or use ↑ and ↓ in the drive window. Space pauses, C changes cameras, L looks at a landmark in driver view, and Q asks the crew.'
         exit.textContent = 'End drive'
         audio.pause(waiting || status.paused)
         if (radio) {

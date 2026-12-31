@@ -239,8 +239,8 @@ async function film(args) {
     if (source.title && source.source) add({ ...source, name: source.title, url: source.source })
   }
   const used = new Set(scene.meshes.map((m) => m.name))
-  for (const catalog of ['brands', 'storefronts', 'landmarks']) {
-    for (const entry of Object.values(await json(join(root, 'public', catalog, 'index.json'))))
+  for (const catalog of ['brands/index', 'storefronts/index', 'storefronts/online', 'landmarks/index']) {
+    for (const entry of Object.values(await json(join(root, 'public', catalog + '.json'))))
       if (used.has('store:' + entry.image)) add(entry)
   }
   const sources = [...items.values()]

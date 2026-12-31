@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D rooms : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D shops : source_color,filter_linear_mipmap_anisotropic,repeat_disable;
+uniform sampler2D stores : source_color,filter_linear_mipmap_anisotropic,repeat_disable;
 uniform float darkness=0.;
 varying flat vec2 id;
 varying vec2 panel;
@@ -25,7 +27,85 @@ vec3 apartment(vec3 p) {
  return fract((p.xxy+p.yxx)*p.zyx);
 }
 
+vec3 shopRoom(vec2 p) {
+ return texture(rooms,vec2(p.x,1.-p.y)).rgb;
+}
+vec3 shopDisplay(vec2 p, vec2 sx, vec2 sy, float kind) {
+ if(kind<3.5)return textureGrad(stores,p,sx,sy).rgb;
+ return textureGrad(shops,p,sx,sy).rgb;
+}
+
+// Retail optics. Both renderers use the same ray in units of window height.
+// Only the display goods are cropped from the artwork, never a door or fascia.
+vec4 displayCrop(float kind, bool alternate) {
+ if(kind<.5) return alternate?vec4(824.,43.,1210.,275.):vec4(49.,43.,436.,275.);
+ if(kind<1.5) return alternate?vec4(831.,404.,1177.,560.):vec4(86.,404.,461.,560.);
+ if(kind<2.5) return alternate?vec4(883.,786.,1198.,913.):vec4(48.,786.,376.,913.);
+ if(kind<3.5) return alternate?vec4(886.,982.,1171.,1214.):vec4(81.,982.,380.,1214.);
+ if(kind<4.5) return alternate?vec4(784.,90.,1151.,219.):vec4(100.,90.,464.,219.);
+ if(kind<5.5) return alternate?vec4(786.,346.,1185.,589.):vec4(73.,346.,472.,589.);
+ if(kind<6.5) return alternate?vec4(809.,703.,1175.,841.):vec4(83.,703.,447.,841.);
+ return alternate?vec4(822.,1002.,1160.,1168.):vec4(91.,1002.,445.,1168.);
+}
+
+vec3 retailInterior(vec2 q, vec3 toEye, float suiteID, float kind, float aspect, float nightMix) {
+ vec3 key=fract((suiteID+1.)*vec3(.1031,.11369,.13787));
+ key+=dot(key,key.yzx+31.32);
+ key=fract((key.xxy+key.yzz)*key.zyx);
+ vec2 sizeM=vec2(aspect,1.);
+ vec2 ray=clamp(toEye.xy/max(toEye.z,.06),vec2(-18.),vec2(18.));
+ vec2 limit=mix(1.-q,q,step(vec2(0.),ray))*sizeM/max(abs(ray),vec2(.0001));
+ float depth=min(min(limit.x,limit.y),1.15+.43*key.x);
+ vec2 back=(q-.5)*sizeM-ray*depth;
+ vec3 dir=normalize(vec3(back,depth-.39));
+ vec2 sphere=vec2(atan(dir.x,dir.z)*.15915494+key.y,.5+asin(clamp(dir.y,-1.,1.))*.31830989);
+ sphere.y=(floor(4.*key.z)+clamp(sphere.y,.028,.972))*.25;
+ vec3 room=shopRoom(sphere);
+
+ // The near display sits between the glazing and the back of the room.
+ // Compute derivatives before wrapping coordinates to keep the mip level
+ // stable across adjacent bays as they pass through the camera frustum.
+ float offset=.115+.12*key.y;
+ vec2 front=q-ray*offset/sizeM;
+ float bays=clamp(floor(.48+aspect/(1.45+.52*key.z)),1.,4.);
+ vec2 page=vec2(front.x*bays,1.-front.y);
+ vec4 crop=displayCrop(kind,mod(floor(page.x)+floor(2.*key.x),2.)>.5);
+ vec2 span=(crop.zw-crop.xy)/1254.;
+ vec2 uv=crop.xy/1254.+span*vec2(fract(page.x),clamp(page.y,0.,1.));
+ vec3 stock=shopDisplay(uv,dFdx(page)*span,dFdy(page)*span,kind);
+ vec2 aa=min(fwidth(page),vec2(.16));
+ float displayEdge=smoothstep(.0,.018+aa.x,min(fract(page.x),1.-fract(page.x)));
+ float displayHeight=mix(.68,.95,key.z);
+ float show=smoothstep(offset,offset+.045,depth)*displayEdge;
+ show*=smoothstep(.025,.10+aa.y,front.y)*(1.-smoothstep(displayHeight-.17,displayHeight+aa.y,front.y));
+
+ // Distinct, stable fixture positions in a deeper plane behind the display.
+ vec2 ceiling=(q-ray*.41/sizeM)*vec2(max(1.,floor(aspect*1.34+.5)),1.);
+ float w=min(.2,max(fwidth(ceiling.x),fwidth(ceiling.y)));
+ vec2 bulb=vec2(fract(ceiling.x)-.5,(ceiling.y-.86)*1.3);
+ float lamp=(1.-smoothstep(.018,.044+w,length(bulb)))*(1.-smoothstep(.05,.18,w));
+ lamp*=smoothstep(.41,.46,depth);
+ vec3 warm=mix(vec3(1.,.61,.31),vec3(1.,.89,.74),key.x);
+ float openAtNight=mix(.11,1.,step(.12,key.y));
+ vec3 light=mix(room*.43,stock*1.25,.92*show)+warm*lamp*1.6;
+ light*=mix(vec3(.81,.85,.89),warm*1.8*openAtNight,nightMix);
+ float clearance=min(min(q.x,1.-q.x)*aspect,min(q.y,1.-q.y));
+ float contact=smoothstep(.0,.08,clearance)*mix(.38,1.,smoothstep(.01,.22,depth));
+ float transmit=1.-.85*pow(clamp(1.-normalize(toEye).z,0.,1.),3.);
+ return light*contact*transmit;
+}
+// End retail optics.
+
 void fragment(){
+ if(id.y>=3.) {
+  // COLOR.b carries width / height divided by ten on retail panes.
+  float aspect=clamp(COLOR.b*10.,.25,9.9);
+  ALBEDO=vec3(.022,.029,.035)+vec3(COLOR.rg,COLOR.g)*.081;
+  ROUGHNESS=.095+.037*fract(id.x*.127);
+  METALLIC=.12;
+  SPECULAR=.68;
+  EMISSION=retailInterior(panel,eye,id.x,id.y-3.,aspect,darkness);
+ } else {
  vec3 choice=apartment(vec3(id,13.29)+COLOR.rgb*23.14);
  vec3 furnishing=apartment(vec3(id.yx,23.83)+COLOR.brg*42.72);
  float seed=hash(id.x*26.173+.759);
@@ -100,5 +180,6 @@ void fragment(){
   vec3 lighting=room*tint*lit*glow*(lobby?1.54:1.);
   vec3 dim=inside*vec3(.018,.029,.046)+vec3(.001,.002,.004);
   EMISSION=mix(day,(dim+lighting)*(1.-frame)*(.47+.53*reveal)*(1.-.44*shade_edge),darkness);
+ }
  }
 }
