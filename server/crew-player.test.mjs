@@ -161,3 +161,14 @@ test('a late response after a seek cannot start speech from the abandoned road',
   assert.deepEqual(events, [])
   player.stop()
 })
+
+test('a temporary provider key stays effective for new character lines after launch', () => {
+  const env = { ELEVENLABS_API_KEY: 'temporary' }
+  for (const name of Object.keys(cast)) env['ELEVENLABS_VOICE_ID_' + name.toUpperCase()] = 'test-' + name
+  const ensemble = createEnsemble({ env })
+  delete env.ELEVENLABS_API_KEY
+  assert.equal(ensemble.live, true)
+  const line = ensemble.authorize({ speaker: 'harold', text: 'One bridge. Two tolls. Three receipts.' })
+  assert.match(line.voice, /^[a-f0-9]{64}$/)
+  assert.ok(!JSON.stringify(line).includes('test-harold'))
+})

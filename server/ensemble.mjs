@@ -20,6 +20,9 @@ export const castPath = (speaker, text) =>
   '.mp3'
 
 export function createEnsemble({ env = process.env, request, cache, stock } = {}) {
+  // The launcher can clear its temporary environment once the services own
+  // their credentials. Capability must stay consistent with those services.
+  const online = Boolean(env.ELEVENLABS_API_KEY)
   const services = new Map()
   for (const [speaker, actor] of Object.entries(cast)) {
     const voice = env['ELEVENLABS_VOICE_ID_' + speaker.toUpperCase()]
@@ -31,7 +34,7 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
         voice,
         model: castModel,
         settings: actor.settings,
-        cacheOnly: !env.ELEVENLABS_API_KEY,
+        cacheOnly: !online,
         cache,
         request,
       }),
@@ -48,8 +51,7 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     const service = services.get(speaker)
     const clip = service?.authorize({ text })
     const voice = clip?.voice
-    const canPlay =
-      voice && (env.ELEVENLABS_API_KEY || existsSync((cache || '.cache') + '/' + voice + '.mp3'))
+    const canPlay = voice && (online || existsSync((cache || '.cache') + '/' + voice + '.mp3'))
     return {
       ...row,
       voice: canPlay ? voice : undefined,
@@ -64,7 +66,7 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     authorize,
     render,
     services,
-    live: !!env.ELEVENLABS_API_KEY && services.size === Object.keys(cast).length,
+    live: online && services.size === Object.keys(cast).length,
   }
 }
 
