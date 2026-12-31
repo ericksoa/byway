@@ -1,0 +1,68 @@
+{
+  "khedive": {
+    "file": "khedive.jpg",
+    "title": "Avenue Jehan de Beauce · Le Khedive · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "updated": "2026-07-27T02:18:51.662534+00:00",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=b8a58fce-a3da-414d-a392-f558503cef21",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/b8/a5/8f/ce/a3da-414d-a392-f558503cef21.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/b8a58fce-a3da-414d-a392-f558503cef21",
+    "capture": [
+      1.482885281,
+      48.447177877
+    ],
+    "heading": 121,
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "bac14e81886a393e7496d51749341e59f25296c517578099367c45d11f624799"
+  },
+  "babylone": {
+    "file": "babylone.jpg",
+    "title": "Avenue Jehan de Beauce · Babylone · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "updated": "2026-07-27T02:18:52.482828+00:00",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=8224bdb3-1078-489b-98d0-48c64c356e7b",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/82/24/bd/b3/1078-489b-98d0-48c64c356e7b.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/8224bdb3-1078-489b-98d0-48c64c356e7b",
+    "capture": [
+      1.482969646,
+      48.447125444
+    ],
+    "heading": 120,
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "8e67a21bafbca821a05d741481c92dadb10b0bdf9abcc04675db4f5a1d9aa8a3"
+  },
+  "epars-dentaire": {
+    "file": "epars-dentaire.jpg",
+    "title": "Place des Épars · Cabinet dentaire des Épars · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "updated": "2026-08-18T23:10:37.538685+00:00",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=1f9df1a4-4b79-4224-baec-9f1319b14afc",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/1f/9d/f1/a4/4b79-4224-baec-9f1319b14afc.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/1f9df1a4-4b79-4224-baec-9f1319b14afc",
+    "capture": [
+      1.483188174,
+      48.445070553
+    ],
+    "heading": 152,
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "b32e8a35cb797de59b0af4347466a848da2b6485e9b711843fb12c2e3ec15cff"
+  }
+}

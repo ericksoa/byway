@@ -1,0 +1,387 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102801040",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.482997,
+              48.446895
+            ],
+            [
+              1.483109,
+              48.446973
+            ],
+            [
+              1.483001,
+              48.4470378
+            ],
+            [
+              1.482959,
+              48.447063
+            ],
+            [
+              1.482885,
+              48.447009
+            ],
+            [
+              1.482876,
+              48.447003
+            ],
+            [
+              1.482913,
+              48.446983
+            ],
+            [
+              1.482912,
+              48.446976
+            ],
+            [
+              1.482905,
+              48.446969
+            ],
+            [
+              1.482891,
+              48.446959
+            ],
+            [
+              1.482896,
+              48.446956
+            ],
+            [
+              1.482997,
+              48.446895
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102801040,
+        "area": "Chartres, France",
+        "name": "Babylone",
+        "address": "Avenue Jehan de Beauce",
+        "levels": 3,
+        "height": 14.4,
+        "wallColor": "#c2b9a7",
+        "trimColor": "#303962",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "babylone",
+            "source": "babylone",
+            "use": "texture",
+            "wall": [
+              [
+                1.483109,
+                48.446973
+              ],
+              [
+                1.483001,
+                48.4470378
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.72
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4421,
+                1508
+              ],
+              [
+                4882,
+                1305
+              ],
+              [
+                4879,
+                2100
+              ],
+              [
+                4429,
+                2051
+              ]
+            ],
+            "role": "front",
+            "entry": "Dark entry below a blue fascia and projecting canopy.",
+            "notes": "Mapped shop and visible lettering match. Only the commercial bay is shown. Its extent along the long street wall is estimated. A street tree obscures the upper floor, so the projected crop does not show the whole roofline. June 2026 view. Estimated scale informed by IGN BD TOPO® BATIMENT0000000335548587 (Licence Ouverte 2.0).",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102801040",
+              "https://panoramax.xyz/#focus=pic&pic=8224bdb3-1078-489b-98d0-48c64c356e7b",
+              "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/8224bdb3-1078-489b-98d0-48c64c356e7b",
+              "https://www.data.gouv.fr/datasets/bd-topo-r/",
+              "https://www.openstreetmap.org/node/1672558212"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102801738",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.482771,
+              48.447015
+            ],
+            [
+              1.482679,
+              48.44707
+            ],
+            [
+              1.482718,
+              48.447099
+            ],
+            [
+              1.482795,
+              48.447052
+            ],
+            [
+              1.482799,
+              48.447055
+            ],
+            [
+              1.482814,
+              48.447047
+            ],
+            [
+              1.482811,
+              48.447044
+            ],
+            [
+              1.48285,
+              48.44702
+            ],
+            [
+              1.482857,
+              48.447025
+            ],
+            [
+              1.48293,
+              48.447081
+            ],
+            [
+              1.482772,
+              48.447176
+            ],
+            [
+              1.482641,
+              48.447077
+            ],
+            [
+              1.482625,
+              48.447065
+            ],
+            [
+              1.48275,
+              48.447
+            ],
+            [
+              1.482771,
+              48.447015
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102801738,
+        "area": "Chartres, France",
+        "name": "Le Khedive",
+        "address": "Avenue Jehan de Beauce",
+        "levels": 2,
+        "height": 7.9,
+        "wallColor": "#cfb999",
+        "trimColor": "#7f3840",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "khedive",
+            "source": "khedive",
+            "use": "texture",
+            "wall": [
+              [
+                1.48293,
+                48.447081
+              ],
+              [
+                1.482772,
+                48.447176
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4811,
+                1189
+              ],
+              [
+                6634,
+                1238
+              ],
+              [
+                6619,
+                2014
+              ],
+              [
+                4830,
+                2021
+              ]
+            ],
+            "role": "front",
+            "entry": "Burgundy café awning with lettering below four shuttered windows.",
+            "notes": "The awning and shop name agree with the mapped business. The lower seating area and most pedestrians are excluded. Foliage remains along the eaves. June 2026 view. Estimated scale informed by IGN BD TOPO® BATIMENT0000000335548620 (Licence Ouverte 2.0).",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102801738",
+              "https://panoramax.xyz/#focus=pic&pic=b8a58fce-a3da-414d-a392-f558503cef21",
+              "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/b8a58fce-a3da-414d-a392-f558503cef21",
+              "https://www.data.gouv.fr/datasets/bd-topo-r/",
+              "https://www.openstreetmap.org/node/1672563749"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102804659",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.4825347,
+              48.4448715
+            ],
+            [
+              1.4826061,
+              48.4448953
+            ],
+            [
+              1.482674,
+              48.444914
+            ],
+            [
+              1.482799,
+              48.44495
+            ],
+            [
+              1.482969,
+              48.44498
+            ],
+            [
+              1.483142,
+              48.445012
+            ],
+            [
+              1.483075,
+              48.445142
+            ],
+            [
+              1.483068,
+              48.445139
+            ],
+            [
+              1.483006,
+              48.445213
+            ],
+            [
+              1.482845,
+              48.445158
+            ],
+            [
+              1.482857,
+              48.445143
+            ],
+            [
+              1.482692,
+              48.445087
+            ],
+            [
+              1.482719,
+              48.445051
+            ],
+            [
+              1.4824632,
+              48.4449608
+            ],
+            [
+              1.4825347,
+              48.4448715
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102804659,
+        "area": "Chartres, France",
+        "name": "Cabinet dentaire des Épars",
+        "address": "Place des Épars",
+        "levels": 3,
+        "height": 10.3,
+        "wallColor": "#d3cbbe",
+        "trimColor": "#575446",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "epars-dentaire",
+            "source": "epars-dentaire",
+            "use": "texture",
+            "wall": [
+              [
+                1.483142,
+                48.445012
+              ],
+              [
+                1.483075,
+                48.445142
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                5272,
+                791
+              ],
+              [
+                6949,
+                1069
+              ],
+              [
+                6930,
+                2078
+              ],
+              [
+                5280,
+                2134
+              ]
+            ],
+            "role": "front",
+            "entry": "Pale limestone bands and a glass entrance.",
+            "notes": "The 2026 sign appears on the commercial frontage just south of the neighboring hotel. The cropped frontage avoids the parked car and traffic pole. This is a dated observation of lettering, not a current business listing. June 2026 view. Estimated scale informed by IGN BD TOPO® BATIMENT0000000335548064 (Licence Ouverte 2.0).",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102804659",
+              "https://panoramax.xyz/#focus=pic&pic=1f9df1a4-4b79-4224-baec-9f1319b14afc",
+              "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/1f9df1a4-4b79-4224-baec-9f1319b14afc",
+              "https://www.data.gouv.fr/datasets/bd-topo-r/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
