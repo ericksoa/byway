@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102801361",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.481839,
+              48.447615
+            ],
+            [
+              1.482068,
+              48.447405
+            ],
+            [
+              1.482217,
+              48.447513
+            ],
+            [
+              1.48198,
+              48.447656
+            ],
+            [
+              1.481909,
+              48.447633
+            ],
+            [
+              1.48187,
+              48.447622
+            ],
+            [
+              1.481839,
+              48.447615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102801361,
+        "area": "Chartres, France",
+        "name": "Hôtel Jehan de Beauce",
+        "levels": 4,
+        "height": 15,
+        "wallColor": "#d5c5a6",
+        "trimColor": "#48372e",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "jehan-de-beauce",
+            "source": "jehan-de-beauce",
+            "use": "texture",
+            "wall": [
+              [
+                1.48198,
+                48.447656
+              ],
+              [
+                1.481839,
+                48.447615
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4362,
+                896
+              ],
+              [
+                5238,
+                1083
+              ],
+              [
+                5228,
+                2048
+              ],
+              [
+                4391,
+                2087
+              ]
+            ],
+            "role": "front",
+            "entry": "Glass canopy over the center entrance.",
+            "notes": "Cream facade looking toward the station, projecting outer bays and dark balconies. The photographed front approximates the faceted corner.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102801361"
+            ],
+            "shape": "hotel"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "jehan-de-beauce": {
+    "title": "Avenue Jehan de Beauce · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=789d4538-0b9c-4c03-b6ed-6522b3bbce81",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/78/9d/45/38/0b9c-4c03-b6ed-6522b3bbce81.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/789d4538-0b9c-4c03-b6ed-6522b3bbce81",
+    "capture": [
+      1.481947195,
+      48.447764564
+    ],
+    "heading": 124,
+    "file": "jehan-de-beauce.jpg",
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "ab3031532f92aea0cd9df57e2758ffd5e47c8482f22b49fdbd2597a45a68bf04",
+    "updated": "2026-08-20T20:13:32.914415+00:00"
+  }
+}
