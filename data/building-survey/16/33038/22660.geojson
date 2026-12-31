@@ -1,0 +1,260 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102882156",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.485188,
+            48.443449
+          ],
+          [
+            1.485473,
+            48.443252
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102882156,
+        "tile": "16/33038/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "name": "Mission locale",
+        "category": "civic",
+        "need": "missing",
+        "score": 76.6,
+        "frontageM": 30.4,
+        "setbackM": 18.6,
+        "visibility": 77.6,
+        "stationM": 664,
+        "camera": [
+          1.4850065,
+          48.4433326
+        ],
+        "roadHeading": 136.2,
+        "lookBearing": 85.3,
+        "source": "https://www.openstreetmap.org/way/102882156",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "geovelo",
+          "date": "2026-06-08",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/10063ca8-b86b-4dd1-a688-595f1afd1a97",
+          "url": "https://panoramax.xyz/#focus=pic&pic=10063ca8-b86b-4dd1-a688-595f1afd1a97",
+          "distanceM": 22.1,
+          "lookBearing": 30.4
+        },
+        "rank": 28
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102798498",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.4862305,
+            48.4425238
+          ],
+          [
+            1.486042,
+            48.4425586
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102798498,
+        "tile": "16/33038/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 70.8,
+        "frontageM": 14.4,
+        "setbackM": 12.8,
+        "visibility": 91.4,
+        "stationM": 774,
+        "camera": [
+          1.4861064,
+          48.4426754
+        ],
+        "roadHeading": 116.3,
+        "lookBearing": 171.6,
+        "source": "https://www.openstreetmap.org/way/102798498",
+        "useEvidence": "https://www.openstreetmap.org/node/12688481297",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "geovelo",
+          "date": "2026-06-08",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/64a7e07b-ef97-43cc-95d1-8851f71dd3de",
+          "url": "https://panoramax.xyz/#focus=pic&pic=64a7e07b-ef97-43cc-95d1-8851f71dd3de",
+          "distanceM": 10,
+          "lookBearing": 178.2
+        },
+        "rank": 45
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102798784",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.484205,
+            48.443637
+          ],
+          [
+            1.484129,
+            48.443602
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102798784,
+        "tile": "16/33038/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "bank",
+        "need": "missing",
+        "score": 67.2,
+        "frontageM": 6.8,
+        "setbackM": 11.4,
+        "visibility": 98.1,
+        "stationM": 484,
+        "camera": [
+          1.4833585,
+          48.4441362
+        ],
+        "roadHeading": 180.9,
+        "lookBearing": 133.9,
+        "source": "https://www.openstreetmap.org/way/102798784",
+        "useEvidence": "https://www.openstreetmap.org/node/1672603714",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "geovelo",
+          "date": "2026-06-08",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/c4b67cbf-4120-47fd-a26a-fec552d8ccf0",
+          "url": "https://panoramax.xyz/#focus=pic&pic=c4b67cbf-4120-47fd-a26a-fec552d8ccf0",
+          "distanceM": 9.6,
+          "lookBearing": 166.5
+        },
+        "rank": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102798712",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.487337,
+            48.442297
+          ],
+          [
+            1.487193,
+            48.442318
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102798712,
+        "tile": "16/33038/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "bank",
+        "need": "missing",
+        "score": 62.3,
+        "frontageM": 10.9,
+        "setbackM": 16.7,
+        "visibility": 79.6,
+        "stationM": 854,
+        "camera": [
+          1.4871454,
+          48.4424789
+        ],
+        "roadHeading": 103.4,
+        "lookBearing": 155.1,
+        "source": "https://www.openstreetmap.org/way/102798712",
+        "useEvidence": "https://www.openstreetmap.org/node/13411455520",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "carto'cité",
+          "date": "2026-09-16",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/24da76c2-4e37-4b7b-a3d6-fa8083075000/items/532c12ed-6922-455c-b4a8-80fe3e24e826",
+          "url": "https://panoramax.xyz/#focus=pic&pic=532c12ed-6922-455c-b4a8-80fe3e24e826",
+          "distanceM": 28.6,
+          "lookBearing": 198.3
+        },
+        "rank": 65
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102884061",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.487004,
+            48.442672
+          ],
+          [
+            1.487143,
+            48.442651
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102884061,
+        "tile": "16/33038/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 60.2,
+        "frontageM": 10.5,
+        "setbackM": 18.5,
+        "visibility": 76.9,
+        "stationM": 829,
+        "camera": [
+          1.4868162,
+          48.442531
+        ],
+        "roadHeading": 103.4,
+        "lookBearing": 52.6,
+        "source": "https://www.openstreetmap.org/way/102884061",
+        "useEvidence": "https://www.openstreetmap.org/node/12543615030",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "carto'cité",
+          "date": "2026-09-16",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/24da76c2-4e37-4b7b-a3d6-fa8083075000/items/532c12ed-6922-455c-b4a8-80fe3e24e826",
+          "url": "https://panoramax.xyz/#focus=pic&pic=532c12ed-6922-455c-b4a8-80fe3e24e826",
+          "distanceM": 26.2,
+          "lookBearing": 297.9
+        },
+        "rank": 73
+      }
+    }
+  ]
+}

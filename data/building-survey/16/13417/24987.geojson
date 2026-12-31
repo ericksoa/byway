@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w1355442294",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2925383,
+            39.2499979
+          ],
+          [
+            -106.2926274,
+            39.2502889
+          ]
+        ]
+      },
+      "properties": {
+        "way": 1355442294,
+        "tile": "16/13417/24987",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 77.2,
+        "frontageM": 33.3,
+        "setbackM": 15.2,
+        "visibility": 73.9,
+        "stationM": 639,
+        "camera": [
+          -106.2923655,
+          39.2500499
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 299,
+        "source": "https://www.openstreetmap.org/way/1355442294",
+        "useEvidence": "https://www.openstreetmap.org/node/9993852941",
+        "rank": 25
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w480819325",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2927235,
+            39.2505713
+          ],
+          [
+            -106.2926698,
+            39.2504219
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480819325,
+        "tile": "16/13417/24987",
+        "area": "Leadville · US 24",
+        "name": "The Old Church",
+        "category": "place_of_worship",
+        "need": "verify-reference",
+        "score": 76.1,
+        "frontageM": 17.3,
+        "setbackM": 13.9,
+        "visibility": 80.1,
+        "stationM": 684,
+        "camera": [
+          -106.2925081,
+          39.2504398
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 291.3,
+        "source": "https://www.openstreetmap.org/way/480819325",
+        "rank": 30
+      }
+    }
+  ]
+}

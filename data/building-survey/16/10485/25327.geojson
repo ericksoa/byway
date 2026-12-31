@@ -1,0 +1,245 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w260282389",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4001903,
+            37.7913556
+          ],
+          [
+            -122.4006715,
+            37.7912975
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260282389,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Adam Grant Building",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 81.2,
+        "frontageM": 42.8,
+        "setbackM": 11.5,
+        "visibility": 80.8,
+        "stationM": 1124,
+        "camera": [
+          -122.4005045,
+          37.7912143
+        ],
+        "roadHeading": 81.4,
+        "lookBearing": 27.4,
+        "source": "https://www.openstreetmap.org/way/260282389",
+        "useEvidence": "https://www.openstreetmap.org/node/4632081525",
+        "rank": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32946570",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.399124,
+            37.7908456
+          ],
+          [
+            -122.3987302,
+            37.7905357
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32946570,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "First Market Tower",
+        "category": "public-use-lead",
+        "useHint": "fast_food",
+        "need": "missing",
+        "score": 80.6,
+        "frontageM": 48.9,
+        "setbackM": 13.4,
+        "visibility": 81.9,
+        "stationM": 1289,
+        "camera": [
+          -122.3988952,
+          37.7908359
+        ],
+        "roadHeading": 135.4,
+        "lookBearing": 189.9,
+        "source": "https://www.openstreetmap.org/way/32946570",
+        "useEvidence": "https://www.openstreetmap.org/node/1617283373",
+        "rank": 7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w129142347",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.402978,
+            37.7910101
+          ],
+          [
+            -122.4025441,
+            37.791066
+          ]
+        ]
+      },
+      "properties": {
+        "way": 129142347,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Russ Building",
+        "category": "public-use-lead",
+        "useHint": "bank",
+        "need": "missing",
+        "score": 78.7,
+        "frontageM": 38.7,
+        "setbackM": 11.5,
+        "visibility": 72.3,
+        "stationM": 914,
+        "camera": [
+          -122.4028631,
+          37.7909204
+        ],
+        "roadHeading": 80.7,
+        "lookBearing": 34.4,
+        "source": "https://www.openstreetmap.org/way/129142347",
+        "useEvidence": "https://www.openstreetmap.org/node/1205027717",
+        "rank": 15
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132125163",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4022764,
+            37.7908911
+          ],
+          [
+            -122.4018969,
+            37.7909381
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132125163,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "bank",
+        "need": "missing",
+        "score": 77.3,
+        "frontageM": 33.8,
+        "setbackM": 11.7,
+        "visibility": 68,
+        "stationM": 969,
+        "camera": [
+          -122.4022458,
+          37.7909993
+        ],
+        "roadHeading": 81.1,
+        "lookBearing": 124,
+        "source": "https://www.openstreetmap.org/way/132125163",
+        "useEvidence": "https://www.openstreetmap.org/node/11260953153",
+        "rank": 24
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w260282390",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.3997364,
+            37.7914105
+          ],
+          [
+            -122.4000344,
+            37.7913744
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260282390,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Shell Building",
+        "category": "public-use-lead",
+        "useHint": "fast_food",
+        "need": "missing",
+        "score": 75,
+        "frontageM": 26.5,
+        "setbackM": 12.9,
+        "visibility": 72.2,
+        "stationM": 1169,
+        "camera": [
+          -122.3999974,
+          37.7912663
+        ],
+        "roadHeading": 85.3,
+        "lookBearing": 35,
+        "source": "https://www.openstreetmap.org/way/260282390",
+        "useEvidence": "https://www.openstreetmap.org/node/1617283907",
+        "rank": 31
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w256066232",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.401341,
+            37.7912194
+          ],
+          [
+            -122.4014179,
+            37.7916043
+          ]
+        ]
+      },
+      "properties": {
+        "way": 256066232,
+        "tile": "16/10485/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Mills Tower",
+        "category": "public-use-lead",
+        "useHint": "fast_food",
+        "need": "missing",
+        "score": 73,
+        "frontageM": 43.4,
+        "setbackM": 33.6,
+        "visibility": 91.8,
+        "stationM": 974,
+        "camera": [
+          -122.4021896,
+          37.7910063
+        ],
+        "roadHeading": 81.1,
+        "lookBearing": 57.6,
+        "source": "https://www.openstreetmap.org/way/256066232",
+        "useEvidence": "https://www.openstreetmap.org/node/10617038681",
+        "rank": 39
+      }
+    }
+  ]
+}

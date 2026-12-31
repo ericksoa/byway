@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102800979",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.483367,
+            48.443739
+          ],
+          [
+            1.483042,
+            48.443649
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102800979,
+        "tile": "16/33037/22660",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "name": "Direction générale de la solidarité et de l'action sociale",
+        "category": "public",
+        "need": "missing",
+        "score": 73,
+        "frontageM": 26,
+        "setbackM": 23.1,
+        "visibility": 84.3,
+        "stationM": 464,
+        "camera": [
+          1.4833671,
+          48.4443156
+        ],
+        "roadHeading": 183.6,
+        "lookBearing": 189.8,
+        "source": "https://www.openstreetmap.org/way/102800979",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "geovelo",
+          "date": "2026-06-08",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/23a7abb7-dc55-4576-a564-394af54d4e8f",
+          "url": "https://panoramax.xyz/#focus=pic&pic=23a7abb7-dc55-4576-a564-394af54d4e8f",
+          "distanceM": 30.9,
+          "lookBearing": 197.9
+        },
+        "rank": 38
+      }
+    }
+  ]
+}

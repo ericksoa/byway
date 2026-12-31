@@ -1,0 +1,122 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w91626348",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.3972163,
+            37.7893008
+          ],
+          [
+            -122.3975362,
+            37.7895688
+          ]
+        ]
+      },
+      "properties": {
+        "way": 91626348,
+        "tile": "16/10486/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "100 First Street",
+        "category": "office",
+        "need": "missing",
+        "score": 79.9,
+        "frontageM": 41,
+        "setbackM": 14.5,
+        "visibility": 81.6,
+        "stationM": 1484,
+        "camera": [
+          -122.3973369,
+          37.7895895
+        ],
+        "roadHeading": 135.4,
+        "lookBearing": 191.4,
+        "source": "https://www.openstreetmap.org/way/91626348",
+        "rank": 11
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w159280395",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.398918,
+            37.7909997
+          ],
+          [
+            -122.3985829,
+            37.7907323
+          ]
+        ]
+      },
+      "properties": {
+        "way": 159280395,
+        "tile": "16/10486/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 78,
+        "frontageM": 41.9,
+        "setbackM": 11.5,
+        "visibility": 70.2,
+        "stationM": 1284,
+        "camera": [
+          -122.3989351,
+          37.7908678
+        ],
+        "roadHeading": 135.4,
+        "lookBearing": 90.7,
+        "source": "https://www.openstreetmap.org/way/159280395",
+        "useEvidence": "https://www.openstreetmap.org/node/11612234504",
+        "rank": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w159280391",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.3975686,
+            37.7899231
+          ],
+          [
+            -122.397854,
+            37.7901481
+          ]
+        ]
+      },
+      "properties": {
+        "way": 159280391,
+        "tile": "16/10486/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "bar",
+        "need": "missing",
+        "score": 77.9,
+        "frontageM": 35.5,
+        "setbackM": 11.5,
+        "visibility": 69.8,
+        "stationM": 1414,
+        "camera": [
+          -122.3978957,
+          37.7900373
+        ],
+        "roadHeading": 135.3,
+        "lookBearing": 90.7,
+        "source": "https://www.openstreetmap.org/way/159280391",
+        "useEvidence": "https://www.openstreetmap.org/node/1713861776",
+        "rank": 21
+      }
+    }
+  ]
+}

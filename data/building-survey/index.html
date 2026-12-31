@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123f35" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file:; connect-src 'self'; img-src data:; base-uri 'none'"
+    />
+    <title>Byway · Building survey</title>
+    <link rel="icon" href="data:," />
+    <script defer src="viewer.js"></script>
+    <style>
+      :root {
+        --pine: #123f35;
+        --paper: #f7f4e9;
+        --page: #fffef8;
+        --line: #d8d9cc;
+        --orange: #b9471c;
+        --green: #dbeade;
+        --amber: #ffb55f;
+        --quiet: #51675f;
+        --serif: Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+        color: var(--pine);
+        background: var(--paper);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .split {
+        justify-content: space-between;
+      }
+      .wrap {
+        width: min(94%, 1420px);
+        margin-inline: auto;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--orange);
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #ec8635;
+        outline-offset: 2px;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        background: var(--page);
+        border: 1px solid #bcc7bc;
+        padding: 9px 12px;
+        border-radius: 6px;
+      }
+      button {
+        font-weight: 650;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:hover:not(:disabled) {
+        background: #e9efde;
+      }
+      h1,
+      h2 {
+        font: 500 38px/1.09 var(--serif);
+        letter-spacing: -0.037em;
+      }
+      h2 {
+        font-size: clamp(27px, 2.1vw, 35px);
+        overflow-wrap: anywhere;
+      }
+      small,
+      .quiet,
+      footer {
+        font-size: 13px;
+        color: var(--quiet);
+      }
+      .label,
+      dt {
+        font: 700 11px/1.45 var(--mono);
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        color: var(--quiet);
+      }
+      header {
+        background: var(--pine);
+        color: var(--paper);
+      }
+      header .wrap {
+        height: 67px;
+      }
+      .brand {
+        font: bold italic 34px/1 var(--serif);
+        letter-spacing: -0.055em;
+        gap: 8px;
+      }
+      .brand svg {
+        width: 45px;
+      }
+      header button {
+        color: inherit;
+        background: transparent;
+        border-color: #ffffff64;
+        font-size: 14px;
+        min-height: 40px;
+      }
+      header button:hover:not(:disabled) {
+        background: #ffffff19;
+      }
+      #export {
+        background: var(--amber);
+        color: var(--pine);
+        border-color: var(--amber);
+      }
+      #export:hover:not(:disabled) {
+        background: #ffd19b;
+      }
+      #export svg {
+        width: 16px;
+        vertical-align: -3px;
+        margin-right: 7px;
+      }
+      .opening {
+        padding: 25px 0 19px;
+      }
+      #progress {
+        font: 600 13px var(--mono);
+        text-align: right;
+      }
+      progress {
+        height: 6px;
+        width: 100%;
+        min-width: 160px;
+        display: block;
+        accent-color: var(--pine);
+        margin-top: 7px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(120px, 1.45fr) repeat(5, minmax(110px, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .filters select,
+      .filters input {
+        font-size: 14px;
+        min-width: 0;
+        height: 42px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(290px, 31%) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+      .sheet {
+        border: 1px solid var(--line);
+        background: var(--page);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .queue-head {
+        padding: 15px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      #count {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      #reset {
+        padding: 0;
+        border: 0;
+        color: var(--quiet);
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #list {
+        height: clamp(450px, 65dvh, 810px);
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      .job {
+        text-align: left;
+        display: grid;
+        align-items: start;
+        grid-template-columns: 32px 1fr auto;
+        gap: 10px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        width: 100%;
+        padding: 15px 14px;
+        border-radius: 0;
+      }
+      .job:focus-visible {
+        outline-offset: -3px;
+      }
+      .job[aria-current] {
+        background: #e1ede0;
+        box-shadow: inset 4px 0 var(--orange);
+      }
+      .job strong,
+      .job small {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .job small {
+        margin-top: 3px;
+        font-weight: 400;
+      }
+      .rank {
+        font: 600 13px/1.6 var(--mono);
+        color: var(--quiet);
+      }
+      .job[aria-current] .rank,
+      .accent {
+        color: var(--orange);
+      }
+      .camera {
+        width: 18px;
+        height: 18px;
+        align-self: center;
+      }
+      .detail {
+        padding: clamp(16px, 2vw, 27px);
+        scroll-margin-top: 10px;
+      }
+      .headline {
+        align-items: start;
+        margin-bottom: 17px;
+      }
+      .headline .label {
+        display: block;
+        margin-bottom: 6px;
+      }
+      #place {
+        margin-top: 6px;
+        color: var(--quiet);
+        font-size: 14px;
+      }
+      .steps {
+        flex: none;
+        gap: 7px;
+      }
+      .steps button {
+        font-size: 20px;
+        line-height: 1;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        padding: 0;
+      }
+      .steps button:last-child {
+        background: var(--pine);
+        color: white;
+      }
+      .steps button:last-child:hover {
+        background: #265548;
+      }
+      .map {
+        background: #edf0e5;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      #plan {
+        display: block;
+        width: 100%;
+        height: clamp(210px, 28vh, 340px);
+      }
+      .legend {
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 9px 13px;
+        background: #ffffff85;
+        font-size: 12px;
+        color: var(--quiet);
+        border-top: 1px solid var(--line);
+      }
+      .legend span {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .legend span::before {
+        content: '';
+        width: 17px;
+        border-top: 4px solid var(--orange);
+      }
+      .legend span:nth-child(2)::before {
+        border-color: var(--pine);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--pine);
+        box-sizing: border-box;
+      }
+      .legend span:nth-child(3)::before {
+        border-top: 2px dashed #6d8b77;
+      }
+      .legend a {
+        margin-left: auto;
+        font-weight: 650;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin: 17px 0;
+      }
+      dd {
+        font: 600 17px/1.65 var(--mono);
+        white-space: nowrap;
+      }
+      .links {
+        flex-wrap: wrap;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .links a {
+        display: inline-block;
+        margin-right: 2px;
+      }
+      .footnote {
+        font-size: 13px;
+        color: var(--quiet);
+        margin: 4px 0;
+      }
+      #evidence {
+        margin-bottom: 14px;
+      }
+      .photo,
+      .review {
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+        margin-top: 15px;
+      }
+      h3 {
+        font-size: 15px;
+        margin-bottom: 5px;
+      }
+      .photo .links {
+        margin-top: 6px;
+      }
+      .review {
+        display: grid;
+        grid-template-columns: minmax(165px, 29%) 1fr;
+        gap: 12px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      #save {
+        font-size: 12px;
+        margin-top: 6px;
+        color: var(--quiet);
+      }
+      footer {
+        padding: 18px 0 26px;
+        flex-wrap: wrap;
+      }
+      .message {
+        padding: 28px;
+      }
+      .message p {
+        margin: 12px 0;
+      }
+      code {
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 1080px) {
+        .filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .layout {
+          gap: 13px;
+        }
+        .review {
+          grid-template-columns: 1fr;
+        }
+        .legend {
+          gap: 10px;
+        }
+        .job {
+          padding: 13px 11px;
+          gap: 6px;
+        }
+        dt {
+          font-size: 10px;
+        }
+        dd {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 785px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        #list {
+          height: 210px;
+        }
+        .queue-head {
+          padding: 9px 15px;
+        }
+        .opening {
+          padding: 18px 0;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        progress {
+          min-width: 105px;
+        }
+        #progress {
+          font-size: 12px;
+        }
+        #plan {
+          height: auto;
+          aspect-ratio: 2/1;
+        }
+      }
+      @media (max-width: 560px) {
+        .brand svg {
+          width: 32px;
+        }
+        .brand {
+          font-size: 26px;
+          gap: 4px;
+        }
+        header .wrap {
+          height: 57px;
+        }
+        header button {
+          font-size: 13px;
+          padding: 6px 9px;
+        }
+        .long {
+          display: none;
+        }
+        .row {
+          gap: 8px;
+        }
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+          margin-bottom: 12px;
+        }
+        .filters select,
+        .filters input {
+          padding: 7px 8px;
+          height: 39px;
+        }
+        .label,
+        dt {
+          font-size: 10px;
+          letter-spacing: 0.04em;
+        }
+        #list {
+          height: 165px;
+        }
+        .job {
+          padding: 10px;
+        }
+        .job strong {
+          font-size: 14px;
+        }
+        .headline {
+          flex-wrap: wrap;
+        }
+        .headline .steps {
+          order: -1;
+          width: 100%;
+          justify-content: space-between;
+        }
+        .steps button {
+          width: 40px;
+          height: 40px;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        dl {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        #plan {
+          aspect-ratio: 1.45;
+        }
+        .legend a {
+          margin-left: 0;
+        }
+        footer {
+          gap: 12px;
+        }
+        .opening {
+          flex-wrap: wrap;
+        }
+        h1 {
+          font-size: 27px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row split">
+        <div class="brand row">
+          <svg viewBox="0 0 66 49" fill="#ffaf54" aria-hidden="true">
+            <path d="M7 26a26 26 0 0 1 52 0L43 17l-8 5-11-9z" />
+            <path
+              d="M1 34 24 17l11 8 8-5 22 14H43l-7-4H25L5 39H1zm24 1h8c14 0 15 5 27 10H32c-3-4-3-6-15-6z"
+            />
+            <path
+              fill="#fff8e8"
+              d="M34 30c-15 3-14 5-6 7 6 2 17 4 17 10H16c5-5 9-5 3-7-12-4-3-9 15-10"
+            /></svg
+          >Byway
+        </div>
+        <div class="row">
+          <input type="file" id="directory" hidden multiple webkitdirectory />
+          <button id="open">Open folder</button>
+          <button id="export" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 2v13m-6-6 6 6 6-6M4 15v6h16v-6" /></svg
+            >Export<span class="long"> reviews</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="opening row split">
+        <h1>Building survey</h1>
+        <div id="progress" hidden>
+          <span id="done"></span><progress id="bar" aria-label="Survey review progress"></progress>
+        </div>
+      </div>
+      <section class="sheet message" id="message">
+        <h2 id="messageTitle">Opening the survey…</h2>
+        <p id="explanation"></p>
+        <div id="help" hidden>
+          <button id="choose">Choose survey folder</button>
+          <p>
+            Or serve the page separately from Byway. From the repository root, run
+            <code>node data/building-survey/viewer.js</code> and open
+            <a href="http://127.0.0.1:5184/">127.0.0.1:5184</a>.
+          </p>
+        </div>
+      </section>
+      <div id="survey" hidden>
+        <div class="filters">
+          <label
+            ><span class="label">Find a building</span
+            ><input type="search" id="query" placeholder="Name or way ID"
+          /></label>
+          <label
+            ><span class="label">City</span
+            ><select id="city"></select
+          ></label>
+          <label
+            ><span class="label">Photo lead</span
+            ><select id="photo">
+              <option value="">All records</option>
+              <option value="yes">With a photo</option>
+              <option value="no">Without a photo</option>
+            </select></label
+          >
+          <label
+            ><span class="label">Asset need</span
+            ><select id="need">
+              <option value="">All needs</option>
+            </select></label
+          >
+          <label
+            ><span class="label">Review</span
+            ><select id="state">
+              <option value="">All reviews</option>
+            </select></label
+          >
+          <label
+            ><span class="label">Sort by</span
+            ><select id="sort">
+              <option value="rank">Priority</option>
+              <option value="city">City and station</option>
+              <option value="photo">Photo first</option>
+              <option value="state">Review status</option>
+              <option value="frontage">Widest wall</option>
+              <option value="visibility">Best visibility</option>
+            </select></label
+          >
+        </div>
+        <div class="layout">
+          <aside class="sheet" aria-label="Survey queue">
+            <div class="queue-head row split">
+              <span id="count" aria-live="polite"></span><button id="reset">Clear filters</button>
+            </div>
+            <div id="list"></div>
+          </aside>
+          <section class="sheet message" id="empty" hidden>
+            <h2>No matching buildings</h2>
+            <p>Try another city or clear the filters.</p>
+          </section>
+          <section id="detail" class="sheet detail" tabindex="-1" aria-labelledby="name">
+            <div class="headline row split">
+              <div aria-live="polite">
+                <span id="meta" class="label accent"></span>
+                <h2 id="name"></h2>
+                <div id="place"></div>
+              </div>
+              <div class="row steps">
+                <button id="prev" aria-label="Previous building" title="Previous building (←)">←</button>
+                <small id="number"></small>
+                <button id="next" aria-label="Next building" title="Next building (→)">→</button>
+              </div>
+            </div>
+            <div class="map">
+              <svg
+                id="plan"
+                role="img"
+                aria-label="Projected view of the camera and wall, north up"
+              ></svg>
+              <div class="legend row">
+                <span>Target wall</span><span>Camera</span><span>Road heading</span>
+                <a id="camera" target="_blank" rel="noopener noreferrer">Open camera map ↗</a>
+              </div>
+            </div>
+            <dl>
+              <div>
+                <dt>Station</dt>
+                <dd id="station"></dd>
+              </div>
+              <div>
+                <dt>Frontage</dt>
+                <dd id="frontage"></dd>
+              </div>
+              <div>
+                <dt>Setback</dt>
+                <dd id="setback"></dd>
+              </div>
+              <div>
+                <dt>Visibility</dt>
+                <dd id="visibility"></dd>
+              </div>
+              <div>
+                <dt>Look bearing</dt>
+                <dd id="bearing"></dd>
+              </div>
+            </dl>
+            <div id="evidence">
+              <div class="row links" id="links"></div>
+              <p class="footnote" id="hint"></p>
+            </div>
+            <div class="photo">
+              <h3 id="photoTitle"></h3>
+              <div class="footnote" id="attribution"></div>
+              <div class="row links" id="photoLinks"></div>
+            </div>
+            <div class="review">
+              <label
+                ><span class="label">Your decision</span
+                ><select id="decision"></select
+              ></label>
+              <label
+                ><span class="label">Field notes</span
+                ><textarea
+                  id="notes"
+                  rows="2"
+                  maxlength="2000"
+                  placeholder="What still needs checking?"
+                ></textarea>
+              </label>
+            </div>
+            <p id="save" role="status"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap row split">
+      <span
+        >Map geometry ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >OpenStreetMap contributors</a
+        >
+        · ODbL 1.0 · Routes by OSRM</span
+      >
+      <span>Local review only. Links open external sources.</span>
+    </footer>
+    <template id="photoIcon"
+      ><svg
+        viewBox="0 0 24 24"
+        class="camera"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        role="img"
+        aria-label="Unverified photo lead"
+      >
+        <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+        <circle cx="12" cy="13" r="4" /></svg
+    ></template>
+  </body>
+</html>

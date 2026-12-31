@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w477130853",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.292236,
+            39.2501187
+          ],
+          [
+            -106.2923199,
+            39.2503235
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130853,
+        "tile": "16/13418/24987",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 74.3,
+        "frontageM": 23.9,
+        "setbackM": 12.5,
+        "visibility": 76.2,
+        "stationM": 644,
+        "camera": [
+          -106.2923814,
+          39.2500933
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 32.1,
+        "source": "https://www.openstreetmap.org/way/477130853",
+        "useEvidence": "https://www.openstreetmap.org/node/9812351965",
+        "rank": 34
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w477130848",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.292236,
+            39.2501187
+          ],
+          [
+            -106.2921812,
+            39.2499872
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130848,
+        "tile": "16/13418/24987",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 67,
+        "frontageM": 15.4,
+        "setbackM": 13.2,
+        "visibility": 77,
+        "stationM": 624,
+        "camera": [
+          -106.292318,
+          39.24992
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 32.5,
+        "source": "https://www.openstreetmap.org/way/477130848",
+        "useEvidence": "https://www.openstreetmap.org/node/9812351966",
+        "rank": 54
+      }
+    }
+  ]
+}

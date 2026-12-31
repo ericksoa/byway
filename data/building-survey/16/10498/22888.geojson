@@ -1,0 +1,94 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w111557287",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.3304557,
+            47.6040478
+          ],
+          [
+            -122.3298823,
+            47.6042875
+          ]
+        ]
+      },
+      "properties": {
+        "way": 111557287,
+        "tile": "16/10498/22888",
+        "area": "Seattle · Cherry Street and 6th Avenue",
+        "name": "Seattle City Hall",
+        "category": "townhall",
+        "need": "missing",
+        "score": 79.6,
+        "frontageM": 50.6,
+        "setbackM": 9,
+        "visibility": 71.1,
+        "stationM": 4,
+        "camera": [
+          -122.3303318,
+          47.6041941
+        ],
+        "roadHeading": 58,
+        "lookBearing": 103.5,
+        "source": "https://www.openstreetmap.org/way/111557287",
+        "rank": 14
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w107124286",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.3289252,
+            47.6049094
+          ],
+          [
+            -122.3292483,
+            47.6047778
+          ]
+        ]
+      },
+      "properties": {
+        "way": 107124286,
+        "tile": "16/10498/22888",
+        "area": "Seattle · Cherry Street and 6th Avenue",
+        "name": "Seattle Municipal Tower",
+        "category": "office",
+        "need": "missing",
+        "score": 76.4,
+        "frontageM": 28.3,
+        "setbackM": 12.5,
+        "visibility": 70.9,
+        "stationM": 109,
+        "camera": [
+          -122.3291421,
+          47.6046905
+        ],
+        "roadHeading": 58,
+        "lookBearing": 13.7,
+        "source": "https://www.openstreetmap.org/way/107124286",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "slinky309",
+          "date": "2025-08-01",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/7cfb3695-98e5-460e-b125-74bcc9c4c323/items/66282ee4-2fa8-4d1e-a3d3-7a118878148d",
+          "url": "https://panoramax.xyz/#focus=pic&pic=66282ee4-2fa8-4d1e-a3d3-7a118878148d",
+          "distanceM": 35.6,
+          "lookBearing": 284.1
+        },
+        "rank": 29
+      }
+    }
+  ]
+}

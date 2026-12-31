@@ -1,0 +1,541 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w480458654",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2923045,
+            39.2494417
+          ],
+          [
+            -106.2920598,
+            39.2487655
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480458654,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "place_of_worship",
+        "need": "missing",
+        "score": 80.5,
+        "frontageM": 78.2,
+        "setbackM": 13.5,
+        "visibility": 81.5,
+        "stationM": 524,
+        "camera": [
+          -106.2920016,
+          39.2490535
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 289.7,
+        "source": "https://www.openstreetmap.org/way/480458654",
+        "useEvidence": "https://www.openstreetmap.org/node/9697456591",
+        "rank": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w480458655",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2915125,
+            39.2481838
+          ],
+          [
+            -106.2916591,
+            39.2485757
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480458655,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "cafe",
+        "need": "missing",
+        "score": 77.6,
+        "frontageM": 45.4,
+        "setbackM": 14.2,
+        "visibility": 73.2,
+        "stationM": 429,
+        "camera": [
+          -106.2917013,
+          39.2482302
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 30.9,
+        "source": "https://www.openstreetmap.org/way/480458655",
+        "useEvidence": "https://www.openstreetmap.org/node/3035997389",
+        "rank": 22
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w906471738",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2912152,
+            39.2464865
+          ],
+          [
+            -106.2915087,
+            39.2464239
+          ]
+        ]
+      },
+      "properties": {
+        "way": 906471738,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 74.9,
+        "frontageM": 26.2,
+        "setbackM": 25.8,
+        "visibility": 94.7,
+        "stationM": 154,
+        "camera": [
+          -106.2908309,
+          39.2458475
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 325.9,
+        "source": "https://www.openstreetmap.org/way/906471738",
+        "useEvidence": "https://www.openstreetmap.org/node/8417506466",
+        "rank": 32
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158154",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2913039,
+            39.2476143
+          ],
+          [
+            -106.2912247,
+            39.247396
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158154,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Community Banks of Colorado",
+        "category": "bank",
+        "need": "missing",
+        "score": 74.2,
+        "frontageM": 25.2,
+        "setbackM": 14.4,
+        "visibility": 75.5,
+        "stationM": 329,
+        "camera": [
+          -106.2913844,
+          39.2473639
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 33.4,
+        "source": "https://www.openstreetmap.org/way/132158154",
+        "rank": 35
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w906471735",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2914236,
+            39.2479202
+          ],
+          [
+            -106.2913519,
+            39.2477312
+          ]
+        ]
+      },
+      "properties": {
+        "way": 906471735,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Quincy Block",
+        "category": "retail",
+        "need": "missing",
+        "score": 74,
+        "frontageM": 21.9,
+        "setbackM": 13.7,
+        "visibility": 82.9,
+        "stationM": 369,
+        "camera": [
+          -106.291511,
+          39.2477105
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 39.6,
+        "source": "https://www.openstreetmap.org/way/906471735",
+        "rank": 36
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w319511155",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2917255,
+            39.2487702
+          ],
+          [
+            -106.2916825,
+            39.2486454
+          ]
+        ]
+      },
+      "properties": {
+        "way": 319511155,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Iron Building",
+        "category": "commercial",
+        "need": "verify-reference",
+        "score": 72.9,
+        "frontageM": 14.4,
+        "setbackM": 14.3,
+        "visibility": 77.9,
+        "stationM": 469,
+        "camera": [
+          -106.2918279,
+          39.2485768
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 36.2,
+        "source": "https://www.openstreetmap.org/way/319511155",
+        "rank": 42
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158157",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2903352,
+            39.2451515
+          ],
+          [
+            -106.2902629,
+            39.2449562
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158157,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Circle K",
+        "category": "retail",
+        "need": "missing",
+        "score": 68.9,
+        "frontageM": 22.6,
+        "setbackM": 20.2,
+        "visibility": 75.1,
+        "stationM": 39,
+        "camera": [
+          -106.2904671,
+          39.244851
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 32.7,
+        "source": "https://www.openstreetmap.org/way/132158157",
+        "rank": 48
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158156",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2905152,
+            39.2454505
+          ],
+          [
+            -106.2903519,
+            39.2454864
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158156,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Wild Bill's Hamburgers",
+        "category": "retail",
+        "need": "missing",
+        "score": 68,
+        "frontageM": 14.6,
+        "setbackM": 21.5,
+        "visibility": 96.6,
+        "stationM": 24,
+        "camera": [
+          -106.2904198,
+          39.244721
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 359.2,
+        "source": "https://www.openstreetmap.org/way/132158156",
+        "rank": 51
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158153",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2916343,
+            39.2492509
+          ],
+          [
+            -106.2915495,
+            39.2490222
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158153,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "Pueblo Bank & Trust",
+        "category": "bank",
+        "need": "missing",
+        "score": 64.5,
+        "frontageM": 26.5,
+        "setbackM": 36.5,
+        "visibility": 78.2,
+        "stationM": 494,
+        "camera": [
+          -106.2919066,
+          39.2487936
+        ],
+        "roadHeading": 344.4,
+        "lookBearing": 35.4,
+        "source": "https://www.openstreetmap.org/way/132158153",
+        "rank": 59
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w906466861",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2910889,
+            39.2470132
+          ],
+          [
+            -106.2909589,
+            39.2470405
+          ]
+        ]
+      },
+      "properties": {
+        "way": 906466861,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "retail",
+        "need": "missing",
+        "score": 63.8,
+        "frontageM": 11.6,
+        "setbackM": 19.7,
+        "visibility": 88,
+        "stationM": 249,
+        "camera": [
+          -106.2911315,
+          39.2466706
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 13.2,
+        "source": "https://www.openstreetmap.org/way/906466861",
+        "rank": 60
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w836800454",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2916675,
+            39.2471035
+          ],
+          [
+            -106.2915602,
+            39.2471281
+          ]
+        ]
+      },
+      "properties": {
+        "way": 836800454,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 60.8,
+        "frontageM": 9.6,
+        "setbackM": 26.6,
+        "visibility": 95.2,
+        "stationM": 229,
+        "camera": [
+          -106.2910682,
+          39.2464973
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 325.7,
+        "source": "https://www.openstreetmap.org/way/836800454",
+        "useEvidence": "https://www.openstreetmap.org/node/8417506453",
+        "rank": 70
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w304373440",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2912735,
+            39.2466503
+          ],
+          [
+            -106.2912516,
+            39.2465887
+          ]
+        ]
+      },
+      "properties": {
+        "way": 304373440,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 58.5,
+        "frontageM": 7.1,
+        "setbackM": 12.6,
+        "visibility": 70.6,
+        "stationM": 234,
+        "camera": [
+          -106.291084,
+          39.2465407
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 299.7,
+        "source": "https://www.openstreetmap.org/way/304373440",
+        "useEvidence": "https://www.openstreetmap.org/node/12909657345",
+        "rank": 77
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w480458659",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2907403,
+            39.2460497
+          ],
+          [
+            -106.2907527,
+            39.2460834
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480458659,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "category": "retail",
+        "need": "missing",
+        "score": 57.1,
+        "frontageM": 3.9,
+        "setbackM": 13.7,
+        "visibility": 76.7,
+        "stationM": 164,
+        "camera": [
+          -106.2908626,
+          39.2459341
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 34.2,
+        "source": "https://www.openstreetmap.org/way/480458659",
+        "rank": 79
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w132158144",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2916195,
+            39.2473761
+          ],
+          [
+            -106.2915932,
+            39.2473055
+          ]
+        ]
+      },
+      "properties": {
+        "way": 132158144,
+        "tile": "16/13418/24988",
+        "area": "Leadville · US 24",
+        "name": "First Mountain Bank",
+        "category": "bank",
+        "need": "missing",
+        "score": 56.7,
+        "frontageM": 8.2,
+        "setbackM": 19.2,
+        "visibility": 72.9,
+        "stationM": 314,
+        "camera": [
+          -106.2913369,
+          39.2472339
+        ],
+        "roadHeading": 344.3,
+        "lookBearing": 297.1,
+        "source": "https://www.openstreetmap.org/way/132158144",
+        "rank": 80
+      }
+    }
+  ]
+}

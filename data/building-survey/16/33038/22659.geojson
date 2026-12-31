@@ -1,0 +1,388 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w102800918",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.48334,
+            48.445354
+          ],
+          [
+            1.483422,
+            48.4457611
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102800918,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "name": "Hôtel des Postes de Chartres",
+        "category": "public-use-lead",
+        "useHint": "library",
+        "need": "missing",
+        "score": 78.1,
+        "frontageM": 45.7,
+        "setbackM": 15.1,
+        "visibility": 76.7,
+        "stationM": 314,
+        "camera": [
+          1.4836043,
+          48.4456511
+        ],
+        "roadHeading": 187.8,
+        "lookBearing": 237.7,
+        "source": "https://www.openstreetmap.org/way/102800918",
+        "useEvidence": "https://www.openstreetmap.org/node/5875583273",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "Carto'Cité",
+          "date": "2025-09-22",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/0cb5e210-2e50-4cf0-98f5-f0ad8a0300e7/items/9c806f56-ea15-4be3-86df-85d6227d7d99",
+          "url": "https://panoramax.xyz/#focus=pic&pic=9c806f56-ea15-4be3-86df-85d6227d7d99",
+          "distanceM": 19,
+          "lookBearing": 224.5
+        },
+        "rank": 17
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102885050",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.483889,
+            48.444759
+          ],
+          [
+            1.483939,
+            48.445015
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102885050,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 68.2,
+        "frontageM": 28.7,
+        "setbackM": 33.3,
+        "visibility": 78.7,
+        "stationM": 369,
+        "camera": [
+          1.4835075,
+          48.4451615
+        ],
+        "roadHeading": 186,
+        "lookBearing": 135.5,
+        "source": "https://www.openstreetmap.org/way/102885050",
+        "useEvidence": "https://www.openstreetmap.org/node/10029794317",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "pasq_fr",
+          "date": "2026-06-10",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/f77feca1-deb7-467a-8e36-1e1faab32333/items/1d610683-8c36-43a4-8401-493219183fa6",
+          "url": "https://panoramax.xyz/#focus=pic&pic=1d610683-8c36-43a4-8401-493219183fa6",
+          "distanceM": 24.3,
+          "lookBearing": 95.8
+        },
+        "rank": 50
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102804630",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.483454,
+            48.446552
+          ],
+          [
+            1.4833,
+            48.446653
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102804630,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "hotel",
+        "need": "missing",
+        "score": 61.3,
+        "frontageM": 16,
+        "setbackM": 27.3,
+        "visibility": 80.6,
+        "stationM": 164,
+        "camera": [
+          1.4834418,
+          48.4468929
+        ],
+        "roadHeading": 132.6,
+        "lookBearing": 188.4,
+        "source": "https://www.openstreetmap.org/way/102804630",
+        "useEvidence": "https://www.openstreetmap.org/node/1672616193",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "Carto'Cité",
+          "date": "2025-09-22",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/0cb5e210-2e50-4cf0-98f5-f0ad8a0300e7/items/a2aa7ee0-6279-4d65-8813-2c58cde5240c",
+          "url": "https://panoramax.xyz/#focus=pic&pic=a2aa7ee0-6279-4d65-8813-2c58cde5240c",
+          "distanceM": 30.6,
+          "lookBearing": 214.3
+        },
+        "rank": 69
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102802216",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.48355,
+            48.4464
+          ],
+          [
+            1.483567,
+            48.446484
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102802216,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 60.6,
+        "frontageM": 9.4,
+        "setbackM": 15.6,
+        "visibility": 76.3,
+        "stationM": 214,
+        "camera": [
+          1.4837906,
+          48.4465404
+        ],
+        "roadHeading": 186,
+        "lookBearing": 237.4,
+        "source": "https://www.openstreetmap.org/way/102802216",
+        "useEvidence": "https://www.openstreetmap.org/node/2203971723",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "Carto'Cité",
+          "date": "2025-09-22",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/0cb5e210-2e50-4cf0-98f5-f0ad8a0300e7/items/32c5b4be-709d-4631-8943-fa7a7faa8246",
+          "url": "https://panoramax.xyz/#focus=pic&pic=32c5b4be-709d-4631-8943-fa7a7faa8246",
+          "distanceM": 19.9,
+          "lookBearing": 223.7
+        },
+        "rank": 71
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102882570",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.484455,
+            48.443952
+          ],
+          [
+            1.484496,
+            48.443925
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102882570,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "bank",
+        "need": "missing",
+        "score": 60.5,
+        "frontageM": 4.3,
+        "setbackM": 21.2,
+        "visibility": 100,
+        "stationM": 579,
+        "camera": [
+          1.4841479,
+          48.4437227
+        ],
+        "roadHeading": 68.8,
+        "lookBearing": 45.2,
+        "source": "https://www.openstreetmap.org/way/102882570",
+        "useEvidence": "https://www.openstreetmap.org/node/1672609324",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "geovelo",
+          "date": "2026-06-08",
+          "license": "etalab-2.0",
+          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/a8998753-ec85-4076-8da3-512b24f325f4",
+          "url": "https://panoramax.xyz/#focus=pic&pic=a8998753-ec85-4076-8da3-512b24f325f4",
+          "distanceM": 28.2,
+          "lookBearing": 22.6
+        },
+        "rank": 72
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102801851",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.483196,
+            48.446871
+          ],
+          [
+            1.483134,
+            48.446828
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102801851,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "civic",
+        "need": "missing",
+        "score": 58.7,
+        "frontageM": 6.6,
+        "setbackM": 17.5,
+        "visibility": 80.8,
+        "stationM": 129,
+        "camera": [
+          1.483095,
+          48.447107
+        ],
+        "roadHeading": 132.1,
+        "lookBearing": 169.8,
+        "source": "https://www.openstreetmap.org/way/102801851",
+        "rank": 75
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102801782",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.483542,
+            48.447349
+          ],
+          [
+            1.48359,
+            48.447292
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102801782,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 51.3,
+        "frontageM": 7.3,
+        "setbackM": 41.1,
+        "visibility": 95.4,
+        "stationM": 109,
+        "camera": [
+          1.4828942,
+          48.4472275
+        ],
+        "roadHeading": 132.1,
+        "lookBearing": 78.2,
+        "source": "https://www.openstreetmap.org/way/102801782",
+        "useEvidence": "https://www.openstreetmap.org/node/13591228578",
+        "rank": 82
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w102810054",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1.4843959,
+            48.4468177
+          ],
+          [
+            1.484303,
+            48.446761
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102810054,
+        "tile": "16/33038/22659",
+        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
+        "name": "Conseil départemental - Eure-et-Loir",
+        "category": "public",
+        "need": "missing",
+        "score": 48.1,
+        "frontageM": 9.3,
+        "setbackM": 44.4,
+        "visibility": 84.9,
+        "stationM": 149,
+        "camera": [
+          1.4832924,
+          48.4469841
+        ],
+        "roadHeading": 133,
+        "lookBearing": 105.5,
+        "source": "https://www.openstreetmap.org/way/102810054",
+        "candidate": {
+          "status": "unverified",
+          "source": "Panoramax",
+          "author": "Carto'Cité",
+          "date": "2025-09-22",
+          "license": "CC-BY-SA-4.0",
+          "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "record": "https://api.panoramax.xyz/api/collections/0cb5e210-2e50-4cf0-98f5-f0ad8a0300e7/items/154ec016-2ac0-4792-a00e-743be7b3b1df",
+          "url": "https://panoramax.xyz/#focus=pic&pic=154ec016-2ac0-4792-a00e-743be7b3b1df",
+          "distanceM": 40.1,
+          "lookBearing": 168.3
+        },
+        "rank": 84
+      }
+    }
+  ]
+}

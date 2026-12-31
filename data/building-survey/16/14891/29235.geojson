@@ -1,0 +1,162 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w527759285",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1974472,
+            19.0458967
+          ],
+          [
+            -98.197695,
+            19.0460233
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759285,
+        "tile": "16/14891/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 84.7,
+        "frontageM": 29.6,
+        "setbackM": 5.1,
+        "visibility": 82.1,
+        "stationM": 14,
+        "camera": [
+          -98.1976202,
+          19.0459366
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 63.2,
+        "source": "https://www.openstreetmap.org/way/527759285",
+        "useEvidence": "https://www.openstreetmap.org/node/5077746231",
+        "rank": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527759324",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.196705,
+            19.0453626
+          ],
+          [
+            -98.1968698,
+            19.0454472
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759324,
+        "tile": "16/14891/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "post_office",
+        "need": "missing",
+        "score": 70.2,
+        "frontageM": 19.7,
+        "setbackM": 9.9,
+        "visibility": 69.8,
+        "stationM": 109,
+        "camera": [
+          -98.1968273,
+          19.0455267
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 162.8,
+        "source": "https://www.openstreetmap.org/way/527759324",
+        "useEvidence": "https://www.openstreetmap.org/node/11111022369",
+        "rank": 46
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527759397",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1964492,
+            19.0447691
+          ],
+          [
+            -98.1963298,
+            19.0449731
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759397,
+        "tile": "16/14891/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 63.1,
+        "frontageM": 26,
+        "setbackM": 42,
+        "visibility": 84.5,
+        "stationM": 119,
+        "camera": [
+          -98.1967439,
+          19.0454836
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 151.3,
+        "source": "https://www.openstreetmap.org/way/527759397",
+        "useEvidence": "https://www.openstreetmap.org/node/10587448212",
+        "rank": 61
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527759420",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1959557,
+            19.0456015
+          ],
+          [
+            -98.1960183,
+            19.0454956
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759420,
+        "tile": "16/14891/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "cafe",
+        "need": "missing",
+        "score": 51.4,
+        "frontageM": 13.5,
+        "setbackM": 44.5,
+        "visibility": 84.4,
+        "stationM": 114,
+        "camera": [
+          -98.1967856,
+          19.0455052
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 86.7,
+        "source": "https://www.openstreetmap.org/way/527759420",
+        "useEvidence": "https://www.openstreetmap.org/node/10703210555",
+        "rank": 81
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w477130859",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2906587,
+            39.2446235
+          ],
+          [
+            -106.2907114,
+            39.2447622
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130859,
+        "tile": "16/13418/24989",
+        "area": "Leadville · US 24",
+        "name": "Two Mile Brewing",
+        "category": "bar",
+        "need": "missing",
+        "score": 62.7,
+        "frontageM": 16.1,
+        "setbackM": 22.9,
+        "visibility": 77.5,
+        "stationM": 9,
+        "camera": [
+          -106.2903724,
+          39.244591
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 292.8,
+        "source": "https://www.openstreetmap.org/way/477130859",
+        "rank": 64
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w477130851",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -106.2908227,
+            39.244908
+          ],
+          [
+            -106.290874,
+            39.2450336
+          ]
+        ]
+      },
+      "properties": {
+        "way": 477130851,
+        "tile": "16/13418/24989",
+        "area": "Leadville · US 24",
+        "name": "Earl's",
+        "category": "retail",
+        "need": "missing",
+        "score": 58.7,
+        "frontageM": 14.7,
+        "setbackM": 28.1,
+        "visibility": 77,
+        "stationM": 39,
+        "camera": [
+          -106.2904671,
+          39.244851
+        ],
+        "roadHeading": 344.2,
+        "lookBearing": 292.1,
+        "source": "https://www.openstreetmap.org/way/477130851",
+        "rank": 76
+      }
+    }
+  ]
+}

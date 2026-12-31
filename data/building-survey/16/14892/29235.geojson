@@ -1,0 +1,355 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w527070648",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.194058,
+            19.0441379
+          ],
+          [
+            -98.1942959,
+            19.0442609
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527070648,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "name": "Historic health offices, monument 03879",
+        "category": "reference",
+        "need": "confirm-placement",
+        "score": 85.1,
+        "frontageM": 28.5,
+        "setbackM": 4.1,
+        "visibility": 61.5,
+        "stationM": 419,
+        "camera": [
+          -98.1942399,
+          19.0441897
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 80.8,
+        "source": "https://www.openstreetmap.org/way/527070648",
+        "rank": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527669273",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1944103,
+            19.0442102
+          ],
+          [
+            -98.1947171,
+            19.0443667
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527669273,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "pub",
+        "need": "missing",
+        "score": 83.9,
+        "frontageM": 36.7,
+        "setbackM": 6.7,
+        "visibility": 81.2,
+        "stationM": 379,
+        "camera": [
+          -98.1945738,
+          19.0443622
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 172.6,
+        "source": "https://www.openstreetmap.org/way/527669273",
+        "useEvidence": "https://www.openstreetmap.org/node/2426358340",
+        "rank": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527070644",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1946595,
+            19.044449
+          ],
+          [
+            -98.1945125,
+            19.0447032
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527070644,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "hotel",
+        "need": "missing",
+        "score": 80,
+        "frontageM": 32.2,
+        "setbackM": 20.4,
+        "visibility": 92,
+        "stationM": 319,
+        "camera": [
+          -98.1950745,
+          19.044621
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 95.6,
+        "source": "https://www.openstreetmap.org/way/527070644",
+        "useEvidence": "https://www.openstreetmap.org/node/7056026576",
+        "rank": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527669214",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1932633,
+            19.0435984
+          ],
+          [
+            -98.193491,
+            19.0437148
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527669214,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 78.1,
+        "frontageM": 27.2,
+        "setbackM": 8.8,
+        "visibility": 73.1,
+        "stationM": 519,
+        "camera": [
+          -98.1934052,
+          19.0437585
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 165.4,
+        "source": "https://www.openstreetmap.org/way/527669214",
+        "useEvidence": "https://www.openstreetmap.org/node/8883718817",
+        "rank": 18
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527759435",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1955276,
+            19.0449208
+          ],
+          [
+            -98.1953332,
+            19.0452472
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759435,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 76.9,
+        "frontageM": 41.7,
+        "setbackM": 27.4,
+        "visibility": 93.9,
+        "stationM": 184,
+        "camera": [
+          -98.1962012,
+          19.0452035
+        ],
+        "roadHeading": 118.6,
+        "lookBearing": 99.3,
+        "source": "https://www.openstreetmap.org/way/527759435",
+        "useEvidence": "https://www.openstreetmap.org/node/3035432480",
+        "rank": 27
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527759450",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1949717,
+            19.0446371
+          ],
+          [
+            -98.1951169,
+            19.0447144
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527759450,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "townhall",
+        "need": "missing",
+        "score": 73.7,
+        "frontageM": 17.5,
+        "setbackM": 6.9,
+        "visibility": 82.3,
+        "stationM": 314,
+        "camera": [
+          -98.1951163,
+          19.0446426
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 64,
+        "source": "https://www.openstreetmap.org/way/527759450",
+        "useEvidence": "https://www.openstreetmap.org/node/2181130102",
+        "rank": 37
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w526812423",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1920479,
+            19.043003
+          ],
+          [
+            -98.192137,
+            19.0427208
+          ]
+        ]
+      },
+      "properties": {
+        "way": 526812423,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "name": "Samborns",
+        "category": "restaurant",
+        "need": "missing",
+        "score": 65.1,
+        "frontageM": 32.8,
+        "setbackM": 44.6,
+        "visibility": 84.6,
+        "stationM": 629,
+        "camera": [
+          -98.1924856,
+          19.0432866
+        ],
+        "roadHeading": 118.3,
+        "lookBearing": 138.8,
+        "source": "https://www.openstreetmap.org/way/526812423",
+        "rank": 58
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527669240",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1944372,
+            19.0443342
+          ],
+          [
+            -98.1945066,
+            19.04437
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527669240,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 62.1,
+        "frontageM": 8.3,
+        "setbackM": 4.2,
+        "visibility": 64.3,
+        "stationM": 384,
+        "camera": [
+          -98.194532,
+          19.0443407
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 78.6,
+        "source": "https://www.openstreetmap.org/way/527669240",
+        "useEvidence": "https://www.openstreetmap.org/node/12695276618",
+        "rank": 67
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w527070643",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -98.1945125,
+            19.0447032
+          ],
+          [
+            -98.1944438,
+            19.044822
+          ]
+        ]
+      },
+      "properties": {
+        "way": 527070643,
+        "tile": "16/14892/29235",
+        "area": "Puebla · Calle 4 Oriente",
+        "category": "public-use-lead",
+        "useHint": "hotel",
+        "need": "missing",
+        "score": 48.5,
+        "frontageM": 15.1,
+        "setbackM": 44,
+        "visibility": 69.5,
+        "stationM": 324,
+        "camera": [
+          -98.1950328,
+          19.0445995
+        ],
+        "roadHeading": 118.7,
+        "lookBearing": 72.7,
+        "source": "https://www.openstreetmap.org/way/527070643",
+        "useEvidence": "https://www.openstreetmap.org/node/10152480477",
+        "rank": 83
+      }
+    }
+  ]
+}

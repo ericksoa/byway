@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w332378158",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4085352,
+            37.7881904
+          ],
+          [
+            -122.4084763,
+            37.7879026
+          ]
+        ]
+      },
+      "properties": {
+        "way": 332378158,
+        "tile": "16/10484/25328",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "The Westin St. Francis",
+        "category": "hotel",
+        "need": "missing",
+        "score": 77.1,
+        "frontageM": 32.5,
+        "setbackM": 10.9,
+        "visibility": 66.1,
+        "stationM": 139,
+        "camera": [
+          -122.4083636,
+          37.787954
+        ],
+        "roadHeading": 350.7,
+        "lookBearing": 309.5,
+        "source": "https://www.openstreetmap.org/way/332378158",
+        "rank": 26
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w35174693",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4080875,
+            37.7872872
+          ],
+          [
+            -122.4078379,
+            37.7873181
+          ]
+        ]
+      },
+      "properties": {
+        "way": 35174693,
+        "tile": "16/10484/25328",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 72.7,
+        "frontageM": 22.2,
+        "setbackM": 12.1,
+        "visibility": 74.9,
+        "stationM": 39,
+        "camera": [
+          -122.4078639,
+          37.7874249
+        ],
+        "roadHeading": 261,
+        "lookBearing": 212.6,
+        "source": "https://www.openstreetmap.org/way/35174693",
+        "useEvidence": "https://www.openstreetmap.org/node/9901000604",
+        "rank": 43
+      }
+    }
+  ]
+}

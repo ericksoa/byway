@@ -1,0 +1,161 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w204027446",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8582024,
+            -37.5583965
+          ],
+          [
+            143.8581279,
+            -37.5587206
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204027446,
+        "tile": "16/58956/40155",
+        "area": "Ballarat · Lydiard Street South and North",
+        "name": "The Provincial Hotel",
+        "category": "reference",
+        "need": "verify-reference",
+        "score": 84.1,
+        "frontageM": 36.7,
+        "setbackM": 15.4,
+        "visibility": 73.7,
+        "stationM": 639,
+        "camera": [
+          143.8583129,
+          -37.5587133
+        ],
+        "roadHeading": 9,
+        "lookBearing": 322.9,
+        "source": "https://www.openstreetmap.org/way/204027446",
+        "rank": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204020086",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8580886,
+            -37.5608099
+          ],
+          [
+            143.8581248,
+            -37.5606157
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204020086,
+        "tile": "16/58956/40155",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "fast_food",
+        "need": "missing",
+        "score": 71.3,
+        "frontageM": 21.9,
+        "setbackM": 15.2,
+        "visibility": 76.6,
+        "stationM": 404,
+        "camera": [
+          143.8579151,
+          -37.5608062
+        ],
+        "roadHeading": 8.9,
+        "lookBearing": 58.4,
+        "source": "https://www.openstreetmap.org/way/204020086",
+        "useEvidence": "https://www.openstreetmap.org/node/12475268862",
+        "rank": 44
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204018206",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8579572,
+            -37.5598715
+          ],
+          [
+            143.8579336,
+            -37.5600008
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204018206,
+        "tile": "16/58956/40155",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "bar",
+        "need": "missing",
+        "score": 65.9,
+        "frontageM": 14.5,
+        "setbackM": 12.1,
+        "visibility": 73.6,
+        "stationM": 489,
+        "camera": [
+          143.8580617,
+          -37.5600494
+        ],
+        "roadHeading": 8.7,
+        "lookBearing": 320.9,
+        "source": "https://www.openstreetmap.org/way/204018206",
+        "useEvidence": "https://www.openstreetmap.org/node/2388108334",
+        "rank": 56
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204020091",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8582842,
+            -37.5600079
+          ],
+          [
+            143.8583007,
+            -37.5599165
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204020091,
+        "tile": "16/58956/40155",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "cafe",
+        "need": "missing",
+        "score": 61.7,
+        "frontageM": 10.3,
+        "setbackM": 18.8,
+        "visibility": 83.3,
+        "stationM": 489,
+        "camera": [
+          143.8580617,
+          -37.5600494
+        ],
+        "roadHeading": 8.7,
+        "lookBearing": 64.5,
+        "source": "https://www.openstreetmap.org/way/204020091",
+        "useEvidence": "https://www.openstreetmap.org/node/1594018604",
+        "rank": 68
+      }
+    }
+  ]
+}

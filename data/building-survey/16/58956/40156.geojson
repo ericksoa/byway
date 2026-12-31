@@ -1,0 +1,273 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w204006308",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8575351,
+            -37.5622187
+          ],
+          [
+            143.8575103,
+            -37.5623536
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204006308,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "retail",
+        "need": "missing",
+        "score": 69.1,
+        "frontageM": 15.2,
+        "setbackM": 9.7,
+        "visibility": 78.4,
+        "stationM": 229,
+        "camera": [
+          143.8576159,
+          -37.5623646
+        ],
+        "roadHeading": 5.9,
+        "lookBearing": 316.7,
+        "source": "https://www.openstreetmap.org/way/204006308",
+        "useEvidence": "https://www.openstreetmap.org/node/4437613793",
+        "rank": 47
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w202868137",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8575656,
+            -37.5639032
+          ],
+          [
+            143.8575908,
+            -37.5637627
+          ]
+        ]
+      },
+      "properties": {
+        "way": 202868137,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "office",
+        "need": "missing",
+        "score": 66,
+        "frontageM": 15.8,
+        "setbackM": 14.3,
+        "visibility": 74.3,
+        "stationM": 54,
+        "camera": [
+          143.8574001,
+          -37.5639279
+        ],
+        "roadHeading": 8,
+        "lookBearing": 56.1,
+        "source": "https://www.openstreetmap.org/way/202868137",
+        "rank": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204006238",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8574082,
+            -37.5628236
+          ],
+          [
+            143.8573906,
+            -37.5629168
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204006238,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "hotel",
+        "need": "missing",
+        "score": 63,
+        "frontageM": 10.5,
+        "setbackM": 16.5,
+        "visibility": 83,
+        "stationM": 159,
+        "camera": [
+          143.8575665,
+          -37.5629913
+        ],
+        "roadHeading": 8,
+        "lookBearing": 312.4,
+        "source": "https://www.openstreetmap.org/way/204006238",
+        "useEvidence": "https://www.openstreetmap.org/node/3011541128",
+        "rank": 62
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204006240",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.857371,
+            -37.5630213
+          ],
+          [
+            143.8573517,
+            -37.5631238
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204006240,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "public-use-lead",
+        "useHint": "hotel",
+        "need": "missing",
+        "score": 62.3,
+        "frontageM": 11.5,
+        "setbackM": 16.7,
+        "visibility": 78,
+        "stationM": 134,
+        "camera": [
+          143.8575268,
+          -37.5632143
+        ],
+        "roadHeading": 8,
+        "lookBearing": 317.2,
+        "source": "https://www.openstreetmap.org/way/204006240",
+        "useEvidence": "https://www.openstreetmap.org/node/3011541127",
+        "rank": 66
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204023787",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8576919,
+            -37.563707
+          ],
+          [
+            143.8577105,
+            -37.5636055
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204023787,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "category": "church",
+        "need": "missing",
+        "score": 58.8,
+        "frontageM": 11.4,
+        "setbackM": 22.2,
+        "visibility": 76.2,
+        "stationM": 69,
+        "camera": [
+          143.8574238,
+          -37.5637941
+        ],
+        "roadHeading": 8,
+        "lookBearing": 57.9,
+        "source": "https://www.openstreetmap.org/way/204023787",
+        "rank": 74
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w202867718",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8578797,
+            -37.5623841
+          ],
+          [
+            143.8579013,
+            -37.5622654
+          ]
+        ]
+      },
+      "properties": {
+        "way": 202867718,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "name": "Commonwealth Bank",
+        "category": "office",
+        "need": "missing",
+        "score": 57.4,
+        "frontageM": 13.4,
+        "setbackM": 23.5,
+        "visibility": 68.3,
+        "stationM": 214,
+        "camera": [
+          143.8576159,
+          -37.5624994
+        ],
+        "roadHeading": 355.8,
+        "lookBearing": 51.3,
+        "source": "https://www.openstreetmap.org/way/202867718",
+        "rank": 78
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204006309",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            143.8570842,
+            -37.5622827
+          ],
+          [
+            143.8570683,
+            -37.5623691
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204006309,
+        "tile": "16/58956/40156",
+        "area": "Ballarat · Lydiard Street South and North",
+        "name": "Nibble on Sturt",
+        "category": "cafe",
+        "need": "missing",
+        "score": 37.6,
+        "frontageM": 9.7,
+        "setbackM": 47.8,
+        "visibility": 54.8,
+        "stationM": 189,
+        "camera": [
+          143.8576142,
+          -37.5627237
+        ],
+        "roadHeading": 8,
+        "lookBearing": 313,
+        "source": "https://www.openstreetmap.org/way/204006309",
+        "rank": 85
+      }
+    }
+  ]
+}

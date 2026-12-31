@@ -1,0 +1,351 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w32863429",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4085037,
+            37.7891436
+          ],
+          [
+            -122.408428,
+            37.7887676
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32863429,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Beacon Grand",
+        "category": "hotel",
+        "need": "missing",
+        "score": 82.3,
+        "frontageM": 42.4,
+        "setbackM": 8.6,
+        "visibility": 79.3,
+        "stationM": 244,
+        "camera": [
+          -122.4085492,
+          37.788886
+        ],
+        "roadHeading": 351.3,
+        "lookBearing": 43.4,
+        "source": "https://www.openstreetmap.org/way/32863429",
+        "rank": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w332238072",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4064264,
+            37.7903721
+          ],
+          [
+            -122.4070371,
+            37.7902921
+          ]
+        ]
+      },
+      "properties": {
+        "way": 332238072,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Sutter Stockton Garage",
+        "category": "public-use-lead",
+        "useHint": "cafe",
+        "need": "missing",
+        "score": 80.6,
+        "frontageM": 54.5,
+        "setbackM": 10.4,
+        "visibility": 76.7,
+        "stationM": 559,
+        "camera": [
+          -122.4068476,
+          37.7904108
+        ],
+        "roadHeading": 81,
+        "lookBearing": 130.7,
+        "source": "https://www.openstreetmap.org/way/332238072",
+        "useEvidence": "https://www.openstreetmap.org/node/3409669041",
+        "rank": 8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w256499427",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4085305,
+            37.7901106
+          ],
+          [
+            -122.4081872,
+            37.7901512
+          ]
+        ]
+      },
+      "properties": {
+        "way": 256499427,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Orchard Hotel",
+        "category": "hotel",
+        "need": "missing",
+        "score": 79.9,
+        "frontageM": 30.5,
+        "setbackM": 9.8,
+        "visibility": 73.4,
+        "stationM": 414,
+        "camera": [
+          -122.4084755,
+          37.7902047
+        ],
+        "roadHeading": 80.8,
+        "lookBearing": 128.7,
+        "source": "https://www.openstreetmap.org/way/256499427",
+        "rank": 12
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32946882",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4087576,
+            37.7893095
+          ],
+          [
+            -122.4088106,
+            37.7895824
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32946882,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "restaurant",
+        "need": "missing",
+        "score": 79.8,
+        "frontageM": 30.7,
+        "setbackM": 14.7,
+        "visibility": 81.8,
+        "stationM": 299,
+        "camera": [
+          -122.4085995,
+          37.7893734
+        ],
+        "roadHeading": 352,
+        "lookBearing": 296.4,
+        "source": "https://www.openstreetmap.org/way/32946882",
+        "useEvidence": "https://www.openstreetmap.org/node/1486061262",
+        "rank": 13
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32863589",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.408428,
+            37.7887676
+          ],
+          [
+            -122.4083781,
+            37.7884916
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32863589,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "Saks Fifth Avenue",
+        "category": "retail",
+        "need": "missing",
+        "score": 77.9,
+        "frontageM": 31,
+        "setbackM": 8.4,
+        "visibility": 64.2,
+        "stationM": 204,
+        "camera": [
+          -122.4084807,
+          37.7885307
+        ],
+        "roadHeading": 351.3,
+        "lookBearing": 31.8,
+        "source": "https://www.openstreetmap.org/way/32863589",
+        "rank": 20
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w260183842",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.406774,
+            37.790501
+          ],
+          [
+            -122.4070864,
+            37.790462
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260183842,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "WorldMark San Francisco",
+        "category": "hotel",
+        "need": "missing",
+        "score": 77.5,
+        "frontageM": 27.8,
+        "setbackM": 8.9,
+        "visibility": 70,
+        "stationM": 544,
+        "camera": [
+          -122.4070161,
+          37.7903899
+        ],
+        "roadHeading": 81,
+        "lookBearing": 36.6,
+        "source": "https://www.openstreetmap.org/way/260183842",
+        "rank": 23
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w135232165",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4057276,
+            37.7904638
+          ],
+          [
+            -122.4059681,
+            37.7904337
+          ]
+        ]
+      },
+      "properties": {
+        "way": 135232165,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "public-use-lead",
+        "useHint": "gallery",
+        "need": "missing",
+        "score": 74.4,
+        "frontageM": 21.4,
+        "setbackM": 10.1,
+        "visibility": 79.4,
+        "stationM": 639,
+        "camera": [
+          -122.4059496,
+          37.7905252
+        ],
+        "roadHeading": 80.9,
+        "lookBearing": 133.6,
+        "source": "https://www.openstreetmap.org/way/135232165",
+        "useEvidence": "https://www.openstreetmap.org/node/9544205106",
+        "rank": 33
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32946774",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4085703,
+            37.7895273
+          ],
+          [
+            -122.4085322,
+            37.7893387
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32946774,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "name": "San Francisco Marriott Union Square",
+        "category": "hotel",
+        "need": "missing",
+        "score": 72.9,
+        "frontageM": 21.3,
+        "setbackM": 5.3,
+        "visibility": 66.5,
+        "stationM": 299,
+        "camera": [
+          -122.4085995,
+          37.7893734
+        ],
+        "roadHeading": 352,
+        "lookBearing": 32.6,
+        "source": "https://www.openstreetmap.org/way/32946774",
+        "rank": 40
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w260175878",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -122.4074749,
+            37.7902416
+          ],
+          [
+            -122.4072607,
+            37.7902672
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260175878,
+        "tile": "16/10484/25327",
+        "area": "San Francisco · Geary to 1st Street",
+        "category": "commercial",
+        "need": "missing",
+        "score": 72.9,
+        "frontageM": 19.1,
+        "setbackM": 10.2,
+        "visibility": 81.1,
+        "stationM": 504,
+        "camera": [
+          -122.4074651,
+          37.7903328
+        ],
+        "roadHeading": 81,
+        "lookBearing": 135.6,
+        "source": "https://www.openstreetmap.org/way/260175878",
+        "rank": 41
+      }
+    }
+  ]
+}
