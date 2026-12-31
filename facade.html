@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#143c32" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <title>Façade viewer · Byway</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/facade-view.css" />
+    <script type="module" src="/src/facade-view.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/mark.svg" alt="" />Byway</a>
+      <span class="label">Field guide</span>
+      <a id="credits" href="/geography/credits.html"><i data-icon="BookOpen"></i>Photo credits</a>
+      <a class="drive" href="/">Back to drive<i data-icon="ArrowRight"></i></a>
+    </header>
+    <main>
+      <section id="viewer" aria-label="Interactive façade">
+        <div id="modes" role="group" aria-label="View mode">
+          <button data-mode="flat" aria-pressed="false"><i data-icon="Image"></i>Flat photo</button>
+          <button data-mode="model" aria-pressed="true"><i data-icon="Box"></i>3D view</button>
+          <button data-mode="clay" aria-pressed="false"><i data-icon="Layers"></i>Clay</button>
+        </div>
+        <canvas
+          tabindex="0"
+          aria-label="Façade. Drag to orbit, shift-drag to pan, scroll to zoom. Arrow keys pan, shift and arrow keys orbit."
+        ></canvas>
+        <div class="toolbar">
+          <div class="lighting">
+            <label for="sun"><i data-icon="Sun"></i>Light</label>
+            <input id="sun" type="range" min="-75" max="75" value="-52" aria-label="Light direction" />
+          </div>
+          <div class="camera">
+            <button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="Minus"></i></button>
+            <button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="Plus"></i></button>
+            <button id="front" title="Straight on" aria-label="Straight on">
+              <i data-icon="Scan"></i>
+            </button>
+            <button id="reset" title="Reset view" aria-label="Reset view">
+              <i data-icon="RotateCcw"></i>
+            </button>
+          </div>
+        </div>
+        <p class="hint">
+          <span>Drag to orbit · Shift-drag to pan · Scroll to zoom</span
+          ><span>Drag to orbit · Two fingers to pan or pinch to zoom</span>
+        </p>
+        <p id="status" role="status">Loading façades…</p>
+        <noscript>Enable JavaScript to inspect this façade.</noscript>
+      </section>
+      <article>
+        <nav aria-label="Browse façades">
+          <button id="prev" aria-label="Previous wall" title="Previous wall">
+            <i data-icon="ChevronLeft"></i>
+          </button>
+          <label class="chooser">
+            <span id="position" class="label">Choose a wall</span><i data-icon="ChevronDown"></i>
+            <select id="walls" aria-label="Choose a wall"></select>
+          </label>
+          <button id="next" aria-label="Next wall" title="Next wall">
+            <i data-icon="ChevronRight"></i>
+          </button>
+        </nav>
+        <div id="record" hidden>
+          <p id="area" class="label"></p>
+          <h1 aria-live="polite"></h1>
+          <p id="address"></p>
+          <p class="description" id="entry"></p>
+          <div class="details">
+            <h2 class="label">Modeled features</h2>
+            <dl id="counts"></dl>
+            <p class="size"><i data-icon="Ruler"></i><span id="dimensions"></span></p>
+          </div>
+          <h2 class="label">Source photograph</h2>
+          <div class="credit">
+            <a id="original" target="_blank" rel="noopener" title="Open original photograph"
+              ><img alt="Open original photograph" /><i data-icon="ArrowUpRight"></i
+            ></a>
+            <div>
+              <a id="author" target="_blank" rel="noopener"></a>
+              <p id="date"></p>
+              <a id="license" target="_blank" rel="noopener"></a>
+            </div>
+          </div>
+          <details>
+            <summary>Model notes and sources</summary>
+            <p id="notes"></p>
+            <p>
+              Byway crops and corrects the photograph’s perspective to fit the mapped wall. Dimensions
+              and depths are estimates.
+            </p>
+            <p id="update"></p>
+          </details>
+          <footer>
+            <a id="osm" target="_blank" rel="noopener"
+              >Mapped footprint<i data-icon="ArrowUpRight"></i
+            ></a>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+              >© OpenStreetMap contributors</a
+            >
+          </footer>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

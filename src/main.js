@@ -1016,7 +1016,7 @@ $('#credit').onclick = () => {
   <p><a href="/furniture/sources.html">Street furniture</a> uses mapped OpenStreetMap locations. Aerial ground cover uses <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USDA and USGS The National Map</a> and <a href="https://maps.eox.at">EOxCloudless by EOX IT Services GmbH</a>, modified Copernicus Sentinel data 2016, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="/survey/sources.html">PLATEAU</a> textured models use open MLIT and municipal surveys. Byway adapts placement and lighting. Photographs on demand from <a href="https://panoramax.xyz">Panoramax</a> show a nearby capture, which may be on another street. Billboard sites use public map data. <a href="/campaigns/sources.html">Brand artwork and advertising</a> are illustrative placements. <a href="/vehicle/credits.html">Touring car</a> by Eric Chadwick and Darmstadt Graphics Group under CC BY 4.0.</p>
   <p>The native Mac drive uses <a href="https://godotengine.org/license/">Godot 4.8</a> with Metal. The browser runs the audio guide. Distance, route geometry and signs follow the same map sources.</p>
-  <p><a href="/geography/credits.html">Building photographs and credits</a>. Some walls use dated images. Shapes and depth are approximations. In Chartres, height records include adapted IGN BD TOPO® data (Licence Ouverte 2.0).</p>
+  <p><a href="/geography/credits.html">Building photographs and credits</a> · <a href="/facade.html">Explore 3D façades</a>. Some walls use dated images. Shapes and depth are approximations. In Chartres, height records include adapted IGN BD TOPO® data (Licence Ouverte 2.0).</p>
   <p>Road regions from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">US Census Bureau</a>. City names and locations adapted from <a href="https://www.geonames.org/">GeoNames</a> under CC BY 4.0. Climate zones adapted from <a href="https://www.gloh2o.org/koppen/">Beck et al. (2023)</a>, CC BY 4.0. Flags by <a href="/flags/LICENSE.txt">Panayiotis Lipiridis, MIT</a>. <a href="/vehicle/plates.html">Simulated license plates and reference designs</a>.</p>
   <p>Sky, asphalt and vegetation textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0). RoadLore cast audio uses synthesized ElevenLabs voices. Other stories can use local Kokoro voices. Select a chapter during a drive for its sources. Custom guides draw on <a href="https://en.wikipedia.org/">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`
   content.querySelectorAll('a').forEach((a) => {
@@ -1389,7 +1389,8 @@ function timeControls() {
 }
 $('#clock').onclick = timeControls
 function sourceLink(text, url) {
-  if (!url?.startsWith('https://')) return
+  const local = url === '/geography/credits.html' || /^\/facade\.html\?wall=[a-z0-9-]+$/.test(url)
+  if (!local && !url?.startsWith('https://')) return
   const link = el('a', text + ' ↗')
   link.href = url
   link.target = '_blank'
@@ -1610,6 +1611,11 @@ $('#elevation').onclick = () => {
     for (const b of atlas) {
       content.append(el('p', b.name + ' · ' + localDistance(b.distance)))
       sourceLink('Building footprint', b.osm)
+      for (const id of b.facades || []) {
+        const label =
+          b.facades.length > 1 ? 'Inspect 3D façade · ' + id.replaceAll('-', ' ') : 'Inspect 3D façade'
+        sourceLink(label, '/facade.html?wall=' + encodeURIComponent(id))
+      }
       for (const photo of b.photos) {
         sourceLink(photo.author + ' · ' + photo.date, photo.url)
         sourceLink(photo.license, photo.licenseUrl)

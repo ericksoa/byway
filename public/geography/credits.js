@@ -101,6 +101,24 @@ function photoCard(source, matches, tile) {
     caption.append(' · ', link(source.record, 'Panoramax record'))
     if (source.updated) caption.append(' · Updated ' + date(source.updated))
   }
+  const walls = observations.filter((o) => o.use === 'texture' && o.relief)
+  if (walls.length) {
+    const views = node('div', '', 'views')
+    for (const wall of walls) {
+      const building = matches.find((m) => m.observations.includes(wall)).building
+      const peers = building.observations.filter((o) => o.use === 'texture' && o.role === wall.role)
+      const role =
+        { front: 'Front', chamfer: 'Corner', south: 'South', east: 'East' }[wall.role] || 'Wall'
+      const suffix = peers.length > 1 ? ' ' + (peers.indexOf(wall) + 1) : ''
+      const subject = matches.length > 1 ? building.name : role + suffix
+      const label = walls.length === 1 ? 'View in 3D' : '3D · ' + subject
+      const view = link('/facade.html?wall=' + encodeURIComponent(wall.id), label, 'inspect')
+      view.id = 'wall-' + wall.id
+      view.setAttribute('aria-label', 'View in 3D · ' + building.name + ' · ' + role + suffix)
+      views.append(view)
+    }
+    caption.append(views)
+  }
   const details = node('details')
   details.append(node('summary', 'Building records'))
   for (const match of matches) details.append(buildingRecord(match, tile))
