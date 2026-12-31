@@ -10,12 +10,12 @@ Filter by city, photo availability, asset need or local decision. Use the arrow 
 
 Decisions and field notes stay in browser storage for the selected wall and candidate. **Export reviews** downloads a JSON file of all marked or annotated records, including those outside the current filter. Export before changing browsers, switching between file and server mode, or clearing browser data. If storage is disabled, export before closing or opening another folder. Review decisions never modify the source data or place artwork in a drive.
 
-The December 31, 2026 snapshot covers six selected public corridors. It contains 85 distinct buildings in 17 tiles. Of these, 81 need an asset, three have reference material awaiting review, and one has an uncertain placement. The 18 unverified links point to 17 different photographs.
+The December 31, 2026 snapshot covers six selected public corridors. It contains 81 distinct buildings in 17 tiles. Of these, 77 need an asset, three have reference material awaiting review, and one has an uncertain placement. The 14 unverified links point to 13 different photographs.
 
 | Public corridor                                                                                                 | Buildings | Unverified Panoramax links |
 | --------------------------------------------------------------------------------------------------------------- | --------: | -------------------------: |
 | [Ballarat, Lydiard Street South and North](../data/building-survey/16/58956/40155.geojson)                      |        11 |                          0 |
-| [Chartres, Avenue Jehan de Beauce to Boulevard Adelphe Chasles](../data/building-survey/16/33038/22659.geojson) |        19 |                         17 |
+| [Chartres, Avenue Jehan de Beauce to Boulevard Adelphe Chasles](../data/building-survey/16/33038/22659.geojson) |        15 |                         13 |
 | [Leadville, US 24](../data/building-survey/16/13418/24988.geojson)                                              |        20 |                          0 |
 | [Puebla, Calle 4 Oriente](../data/building-survey/16/14892/29235.geojson)                                       |        13 |                          0 |
 | [San Francisco, Geary Street to 1st Street](../data/building-survey/16/10484/25327.geojson)                     |        20 |                          0 |

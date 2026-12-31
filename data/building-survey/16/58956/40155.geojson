@@ -76,7 +76,7 @@
         "lookBearing": 58.4,
         "source": "https://www.openstreetmap.org/way/204020086",
         "useEvidence": "https://www.openstreetmap.org/node/12475268862",
-        "rank": 44
+        "rank": 43
       }
     },
     {
@@ -115,7 +115,7 @@
         "lookBearing": 320.9,
         "source": "https://www.openstreetmap.org/way/204018206",
         "useEvidence": "https://www.openstreetmap.org/node/2388108334",
-        "rank": 56
+        "rank": 53
       }
     },
     {
@@ -154,7 +154,7 @@
         "lookBearing": 64.5,
         "source": "https://www.openstreetmap.org/way/204020091",
         "useEvidence": "https://www.openstreetmap.org/node/1594018604",
-        "rank": 68
+        "rank": 64
       }
     }
   ]

@@ -38,7 +38,7 @@
         "lookBearing": 32.1,
         "source": "https://www.openstreetmap.org/way/477130853",
         "useEvidence": "https://www.openstreetmap.org/node/9812351965",
-        "rank": 34
+        "rank": 33
       }
     },
     {
@@ -77,7 +77,7 @@
         "lookBearing": 32.5,
         "source": "https://www.openstreetmap.org/way/477130848",
         "useEvidence": "https://www.openstreetmap.org/node/9812351966",
-        "rank": 54
+        "rank": 51
       }
     }
   ]

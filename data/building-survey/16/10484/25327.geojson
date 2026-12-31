@@ -269,7 +269,7 @@
         "lookBearing": 133.6,
         "source": "https://www.openstreetmap.org/way/135232165",
         "useEvidence": "https://www.openstreetmap.org/node/9544205106",
-        "rank": 33
+        "rank": 32
       }
     },
     {
@@ -307,7 +307,7 @@
         "roadHeading": 352,
         "lookBearing": 32.6,
         "source": "https://www.openstreetmap.org/way/32946774",
-        "rank": 40
+        "rank": 39
       }
     },
     {
@@ -344,7 +344,7 @@
         "roadHeading": 81,
         "lookBearing": 135.6,
         "source": "https://www.openstreetmap.org/way/260175878",
-        "rank": 41
+        "rank": 40
       }
     }
   ]

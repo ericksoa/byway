@@ -51,7 +51,7 @@
       ],
       "buildings": 5,
       "photos": 4,
-      "sha256": "4dc7f1f7a5056b8d9f9d65e10ee85724f61cefda986862a86c684c1f2c3eafe8"
+      "sha256": "16fc23d12d74f8560ecb2db251ee08ff68a0bb04021c20d1fd0e7a1a45c91bcd"
     },
     {
       "key": "16/13418/24988",
@@ -64,7 +64,7 @@
       ],
       "buildings": 7,
       "photos": 8,
-      "sha256": "db077442660bfca974ad25b119ff47b4d259d08bed0d12927075084d321c102f"
+      "sha256": "e9a205a25cd7d8a0cf379b78c4ad1d5eb148d836347e6d6ff0b6aaf1fc8bfc68"
     },
     {
       "key": "16/14892/29235",
@@ -93,17 +93,30 @@
       "sha256": "8d1451335a3b2644e6d89d22564fc5bbc50f806b53491eeaaf75df235152a33f"
     },
     {
+      "key": "16/33037/22659",
+      "area": "Chartres, France",
+      "bbox": [
+        1.4824632,
+        48.4448715,
+        1.483142,
+        48.447176
+      ],
+      "buildings": 3,
+      "photos": 3,
+      "sha256": "d3f77bafcdb4ff29cbde30c0daa1081e50735c1b83dfa9cf499dc31c4a8f058a"
+    },
+    {
       "key": "16/33038/22660",
       "area": "Chartres, France",
       "bbox": [
-        1.485416,
+        1.485188,
         48.442225,
         1.485862,
-        48.442653
+        48.443511
       ],
-      "buildings": 1,
-      "photos": 1,
-      "sha256": "a032a5083d6ecb3332ae82b51ea5086d5f1ff62bcb8b0b14d8dfef9c606f8779"
+      "buildings": 2,
+      "photos": 2,
+      "sha256": "3a153a4fe13d78dc0365118c1c718396af210227bacb4df78a3eb385a8a2f491"
     },
     {
       "key": "16/58956/40155",
@@ -116,7 +129,7 @@
       ],
       "buildings": 6,
       "photos": 7,
-      "sha256": "e51c6638fa07b8b8f48540af21496282e61684e1262bdd2d3c872f802cb7b989"
+      "sha256": "a17f5ff9a7b9f9ef89191ba9bf96d08f902a43571a63c9b2a659aed1fe15330a"
     },
     {
       "key": "16/58956/40156",

@@ -8,7 +8,7 @@ The [credits viewer](credits.html) groups dated photographs by city and links th
 - **Model** guides a separate reconstruction. **Reference** can inform estimates, but the photograph stays off the wall. Byway skips inferred building placements. The [survey queue](../../docs/building-survey.md) contains leads for review.
 - Building height, trim and entrances can be estimates. Photographs preserve the signs, shadows and any foreground objects visible on the capture date. A shop may have changed since then.
 
-The [context index](context.json) covers separate `context.geojson` files for mapped trees and building heights. Each file identifies the source and retrieval time. In Chartres, Byway matches heights from [IGN BD TOPO®](https://www.data.gouv.fr/datasets/bd-topo-r/) to overlapping footprints. This layer supplies no photographs.
+The [context index](context.json) covers separate `context.geojson` files for mapped trees, street objects, building uses, colors and heights. Each file identifies the source and retrieval time. In Chartres, Byway matches heights from [IGN BD TOPO®](https://www.data.gouv.fr/datasets/bd-topo-r/) to overlapping footprints. This layer supplies no photographs.
 
 ## Publishing and reuse
 
@@ -45,3 +45,12 @@ The [SFO facility tile](16/10488/25367/facilities.json) matches five existing Op
 2. Preserve the original media file and its source record. Add confirmed observations using the importer above. For a facility, store a separate `facilities.json` with the linked map IDs, bounding box, observations and source metadata. Keep review coordinates and private route endpoints out of public media and filenames.
 3. To refresh mapped context, run `node scripts/street-context.mjs chartres` or substitute `ballarat`, `leadville` or `puebla`. This contacts Overpass and, for Chartres, IGN. Supply a second argument with a local folder containing the corresponding `<area>-build.json` and optional `chartres-ign.json` to work offline.
 4. Run `node scripts/building-chunks.mjs --index` after reviewed changes, then `node scripts/building-chunks.mjs` to verify footprints, original image dimensions, hashes, license records and tile assignment. Run `npm test` and repeat the same drive. Include the updated index when shipping tiles.
+
+
+## Street observations
+
+The importer accepts an optional `curb` on a verified wall texture. It records the OSM road way, `orientation` of `parallel`, `evidence` of `photo` and a provenance note. A vehicle can appear only along that short wall, on the facing side of the matching road. Parking restrictions and geometric checks take precedence. The photographs in [Leadville](16/13418/24988/sources.json) and [Ballarat](16/58956/40155/sources.json) record past street conditions. They cannot establish current parking permission or occupancy.
+
+Point features in the context layer have `kind` for street objects. Other point features are mapped trees. The simulator uses the same allowlist for fresh roadside data and the stored tiles. It omits unknown hydrant types, underground and restricted objects, and bicycle parking inside buildings. Missing support or insufficient space can also keep a mapped item out of a frame. [Model sources](../furniture/sources.html) describe the approximations.
+
+The June 2026 [Chartres panoramas](16/33037/22659/sources.json) by geovelo via Panoramax show Le Khedive, Babylone and a dental practice. [Mission locale](16/33038/22660/sources.json) retains a foreground tree from the actual capture. The Babylone image covers a partial storefront. Its split along the mapped wall was estimated visually.

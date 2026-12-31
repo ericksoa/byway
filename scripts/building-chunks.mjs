@@ -68,6 +68,12 @@ function validate(b, media) {
     for (const u of [m.sourceURL, m.photoURL, m.licenseURL, ...(f.evidence || [])])
       assert(/^https?:\/\//.test(u), u)
     assert(/^[a-z0-9][a-z0-9-]*\.jpg$/.test(m.file))
+    if (f.curb) {
+      assert.equal(f.use, 'texture')
+      assert.equal(f.curb.evidence, 'photo')
+      assert.equal(f.curb.orientation, 'parallel')
+      assert(Number.isSafeInteger(f.curb.way) && f.curb.way > 0)
+    }
     if (f.use !== 'texture') continue
     assert(
       f.wall?.length === 2 &&
@@ -173,6 +179,7 @@ async function importArea(dir, area) {
             notes,
             evidence,
             shape,
+            curb,
             relief,
             placement,
             wallFraction,
@@ -190,6 +197,7 @@ async function importArea(dir, area) {
             notes,
             evidence,
             shape,
+            curb,
             relief,
           }),
         ),

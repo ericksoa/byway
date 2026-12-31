@@ -4,56 +4,6 @@
   "features": [
     {
       "type": "Feature",
-      "id": "w102882156",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            1.485188,
-            48.443449
-          ],
-          [
-            1.485473,
-            48.443252
-          ]
-        ]
-      },
-      "properties": {
-        "way": 102882156,
-        "tile": "16/33038/22660",
-        "area": "Chartres · Avenue Jehan de Beauce to Boulevard Adelphe Chasles",
-        "name": "Mission locale",
-        "category": "civic",
-        "need": "missing",
-        "score": 76.6,
-        "frontageM": 30.4,
-        "setbackM": 18.6,
-        "visibility": 77.6,
-        "stationM": 664,
-        "camera": [
-          1.4850065,
-          48.4433326
-        ],
-        "roadHeading": 136.2,
-        "lookBearing": 85.3,
-        "source": "https://www.openstreetmap.org/way/102882156",
-        "candidate": {
-          "status": "unverified",
-          "source": "Panoramax",
-          "author": "geovelo",
-          "date": "2026-06-08",
-          "license": "etalab-2.0",
-          "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
-          "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/10063ca8-b86b-4dd1-a688-595f1afd1a97",
-          "url": "https://panoramax.xyz/#focus=pic&pic=10063ca8-b86b-4dd1-a688-595f1afd1a97",
-          "distanceM": 22.1,
-          "lookBearing": 30.4
-        },
-        "rank": 28
-      }
-    },
-    {
-      "type": "Feature",
       "id": "w102798498",
       "geometry": {
         "type": "LineString",
@@ -100,7 +50,7 @@
           "distanceM": 10,
           "lookBearing": 178.2
         },
-        "rank": 45
+        "rank": 44
       }
     },
     {
@@ -151,7 +101,7 @@
           "distanceM": 9.6,
           "lookBearing": 166.5
         },
-        "rank": 52
+        "rank": 50
       }
     },
     {
@@ -202,7 +152,7 @@
           "distanceM": 28.6,
           "lookBearing": 198.3
         },
-        "rank": 65
+        "rank": 61
       }
     },
     {
@@ -253,7 +203,7 @@
           "distanceM": 26.2,
           "lookBearing": 297.9
         },
-        "rank": 73
+        "rank": 69
       }
     }
   ]

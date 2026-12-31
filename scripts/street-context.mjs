@@ -1,5 +1,6 @@
 // Build small independent height / streetscape layers from public data.
 // All network reads are opt-in. No address, parcel or occupant fields are copied.
+import { objectFilters, streetObject } from '../server/street-objects.mjs'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chunkOf } from './building-chunks.mjs'
@@ -88,7 +89,9 @@ if (area === 'chartres') {
 const query =
   '[out:json][timeout:42][bbox:' +
   [s, w, n, e].join(',') +
-  '];(node[natural=tree];way[natural=tree_row];way[building];);out geom;'
+  '];(node[natural=tree];way[building];' +
+  objectFilters.map((t) => 'node' + t + ';').join('') +
+  ');out geom;'
 const osm = await load('build', process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', {
   method: 'POST',
   body: new URLSearchParams({ data: query }),
@@ -102,6 +105,11 @@ sources.osm = {
 }
 for (const obj of osm.elements) {
   const t = obj.tags
+  const item = streetObject(obj)
+  if (item) {
+    add('n' + obj.id, { type: 'Point', coordinates: [obj.lon, obj.lat] }, { source: 'osm', ...item })
+    continue
+  }
   if (t.natural === 'tree' && obj.type === 'node')
     add(
       'n' + obj.id,
@@ -112,13 +120,35 @@ for (const obj of osm.elements) {
     continue
   const levels = Number(t['building:levels']),
     height = Number(t.height)
-  if (area === 'chartres' || !((height >= 2 && height <= 500) || (levels >= 1 && levels <= 120)))
+  const use =
+    /^(retail|commercial|office|public|civic|apartments|house|hotel|garage|school|church|detached|terrace|residential|industrial|warehouse|train_station)$/.test(
+      t.building,
+    )
+      ? t.building
+      : undefined
+  const color = /^#[a-fA-F0-9]{6}$|^(tan|grey|lightgrey|black|white|yellow|red|brown|beige)$/.test(
+    t['building:colour'],
+  )
+    ? t['building:colour']
+    : undefined
+  const material = /^(concrete|glass|brick|wood|stone|plaster|steel|sandstone|metal)$/.test(
+    t['building:material'],
+  )
+    ? t['building:material']
+    : undefined
+  if (
+    area === 'chartres' ||
+    !(use || material || color || (height >= 2 && height <= 500) || (levels >= 1 && levels <= 120))
+  )
     continue
   add(
     'w' + obj.id,
     { type: 'Polygon', coordinates: [obj.geometry.map((p) => [p.lon, p.lat])] },
     {
       source: 'osm',
+      use,
+      color,
+      material,
       height: height >= 2 && height <= 500 ? height : undefined,
       levels: levels >= 1 && levels <= 120 ? levels : undefined,
     },
@@ -142,13 +172,15 @@ for (const file of (await readdir(folder, { recursive: true })).sort()) {
   const points = features.flatMap((f) =>
     f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates[0],
   )
+  const objects = features.filter((f) => f.properties.kind).length
   const buildings = features.filter((f) => f.geometry.type === 'Polygon').length
   chunks.push({
     key: file.split('/').slice(0, 3).join('/'),
     area,
     bbox: bounds(points),
     buildings,
-    trees: features.length - buildings,
+    trees: features.length - buildings - objects,
+    objects,
   })
 }
 await writeFile(join(folder, 'context.json'), JSON.stringify({ version: 1, chunks }, null, 2) + '\n')
@@ -156,7 +188,8 @@ console.log(
   area,
   result.size,
   'chunks;',
-  ...['buildings', 'trees'].map(
-    (field) => chunks.filter((e) => e.area === area).reduce((n, t) => n + t[field], 0) + ' ' + field,
+  ...['buildings', 'trees', 'objects'].map(
+    (field) =>
+      chunks.filter((e) => e.area === area).reduce((n, t) => n + (t[field] || 0), 0) + ' ' + field,
   ),
 )

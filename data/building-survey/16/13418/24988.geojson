@@ -116,7 +116,7 @@
         "lookBearing": 325.9,
         "source": "https://www.openstreetmap.org/way/906471738",
         "useEvidence": "https://www.openstreetmap.org/node/8417506466",
-        "rank": 32
+        "rank": 31
       }
     },
     {
@@ -154,7 +154,7 @@
         "roadHeading": 344.2,
         "lookBearing": 33.4,
         "source": "https://www.openstreetmap.org/way/132158154",
-        "rank": 35
+        "rank": 34
       }
     },
     {
@@ -192,7 +192,7 @@
         "roadHeading": 344.2,
         "lookBearing": 39.6,
         "source": "https://www.openstreetmap.org/way/906471735",
-        "rank": 36
+        "rank": 35
       }
     },
     {
@@ -230,7 +230,7 @@
         "roadHeading": 344.2,
         "lookBearing": 36.2,
         "source": "https://www.openstreetmap.org/way/319511155",
-        "rank": 42
+        "rank": 41
       }
     },
     {
@@ -268,7 +268,7 @@
         "roadHeading": 344.2,
         "lookBearing": 32.7,
         "source": "https://www.openstreetmap.org/way/132158157",
-        "rank": 48
+        "rank": 47
       }
     },
     {
@@ -306,7 +306,7 @@
         "roadHeading": 344.2,
         "lookBearing": 359.2,
         "source": "https://www.openstreetmap.org/way/132158156",
-        "rank": 51
+        "rank": 49
       }
     },
     {
@@ -344,7 +344,7 @@
         "roadHeading": 344.4,
         "lookBearing": 35.4,
         "source": "https://www.openstreetmap.org/way/132158153",
-        "rank": 59
+        "rank": 55
       }
     },
     {
@@ -381,7 +381,7 @@
         "roadHeading": 344.2,
         "lookBearing": 13.2,
         "source": "https://www.openstreetmap.org/way/906466861",
-        "rank": 60
+        "rank": 56
       }
     },
     {
@@ -420,7 +420,7 @@
         "lookBearing": 325.7,
         "source": "https://www.openstreetmap.org/way/836800454",
         "useEvidence": "https://www.openstreetmap.org/node/8417506453",
-        "rank": 70
+        "rank": 66
       }
     },
     {
@@ -459,7 +459,7 @@
         "lookBearing": 299.7,
         "source": "https://www.openstreetmap.org/way/304373440",
         "useEvidence": "https://www.openstreetmap.org/node/12909657345",
-        "rank": 77
+        "rank": 73
       }
     },
     {
@@ -496,7 +496,7 @@
         "roadHeading": 344.2,
         "lookBearing": 34.2,
         "source": "https://www.openstreetmap.org/way/480458659",
-        "rank": 79
+        "rank": 75
       }
     },
     {
@@ -534,7 +534,7 @@
         "roadHeading": 344.3,
         "lookBearing": 297.1,
         "source": "https://www.openstreetmap.org/way/132158144",
-        "rank": 80
+        "rank": 76
       }
     }
   ]

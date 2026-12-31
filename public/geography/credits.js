@@ -37,13 +37,20 @@ function buildingRecord({ building, observations }, tile) {
   if (building.placement === 'inferred')
     record.append(node('p', 'Estimated location. This building is excluded from the photo layer.'))
   record.append(node('p', 'OpenStreetMap · ' + date(building.asOf)))
-  if(building.facility){
-    record.append(node('p',building.notes),link(tile+'/facilities.json','Facility records'))
+  if (building.facility) {
+    record.append(node('p', building.notes), link(tile + '/facilities.json', 'Facility records'))
     return record
   }
   for (const type of ['way', 'relation']) {
     const id = building[type]
     if (id) record.append(link('https://www.openstreetmap.org/' + type + '/' + id, type + ' ' + id))
+  }
+  for (const o of observations) {
+    if (!o.curb) continue
+    record.append(
+      node('p', o.curb.note),
+      link('https://www.openstreetmap.org/way/' + o.curb.way, 'Parallel curb observation'),
+    )
   }
   const evidence = new Set(observations.flatMap((o) => o.evidence || []))
   for (const url of evidence) {
@@ -98,7 +105,10 @@ function photoCard(source, matches, tile) {
   details.append(node('summary', 'Building records'))
   for (const match of matches) details.append(buildingRecord(match, tile))
   const credits = node('div', '', 'record')
-  credits.append(link(tile + (matches[0]?.building.facility ? '/facilities.json' : '/sources.json'), 'Photo credits'), link(source.photoURL, 'Source image'))
+  credits.append(
+    link(tile + (matches[0]?.building.facility ? '/facilities.json' : '/sources.json'), 'Photo credits'),
+    link(source.photoURL, 'Source image'),
+  )
   details.append(credits)
   caption.append(details)
   article.append(photo, caption)
@@ -111,13 +121,22 @@ async function read(path) {
   return response.json()
 }
 
-async function tileCards({ key,facility }) {
+async function tileCards({ key, facility }) {
   if (!/^\d+\/\d+\/\d+$/.test(key)) throw Error('Invalid map tile')
-  if(facility){
-    const {sources,notes,asOf}=await read(key+'/facilities.json')
-    return Object.values(sources).map(source=>photoCard(source,[{
-     building:{name:source.title,facility,notes,asOf},observations:[{use:'model'}]
-    }],key))
+  if (facility) {
+    const { sources, notes, asOf } = await read(key + '/facilities.json')
+    return Object.values(sources).map((source) =>
+      photoCard(
+        source,
+        [
+          {
+            building: { name: source.title, facility, notes, asOf },
+            observations: [{ use: 'model' }],
+          },
+        ],
+        key,
+      ),
+    )
   }
   const [sources, { features }] = await Promise.all([
     read(key + '/sources.json'),
@@ -137,8 +156,8 @@ async function tileCards({ key,facility }) {
 
 async function load() {
   status.textContent = 'Loading credits…'
-  const { chunks,facilities=[] } = await read('./index.json')
-  chunks.push(...facilities.map(f=>({...f,facility:true})))
+  const { chunks, facilities = [] } = await read('./index.json')
+  chunks.push(...facilities.map((f) => ({ ...f, facility: true })))
   const groups = new Map()
   const results = await Promise.allSettled(chunks.map(tileCards))
   const missing = []
