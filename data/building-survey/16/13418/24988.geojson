@@ -82,45 +82,6 @@
     },
     {
       "type": "Feature",
-      "id": "w906471738",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -106.2912152,
-            39.2464865
-          ],
-          [
-            -106.2915087,
-            39.2464239
-          ]
-        ]
-      },
-      "properties": {
-        "way": 906471738,
-        "tile": "16/13418/24988",
-        "area": "Leadville · US 24",
-        "category": "public-use-lead",
-        "useHint": "retail",
-        "need": "missing",
-        "score": 74.9,
-        "frontageM": 26.2,
-        "setbackM": 25.8,
-        "visibility": 94.7,
-        "stationM": 154,
-        "camera": [
-          -106.2908309,
-          39.2458475
-        ],
-        "roadHeading": 344.2,
-        "lookBearing": 325.9,
-        "source": "https://www.openstreetmap.org/way/906471738",
-        "useEvidence": "https://www.openstreetmap.org/node/8417506466",
-        "rank": 31
-      }
-    },
-    {
-      "type": "Feature",
       "id": "w132158154",
       "geometry": {
         "type": "LineString",
@@ -154,45 +115,7 @@
         "roadHeading": 344.2,
         "lookBearing": 33.4,
         "source": "https://www.openstreetmap.org/way/132158154",
-        "rank": 34
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "w906471735",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -106.2914236,
-            39.2479202
-          ],
-          [
-            -106.2913519,
-            39.2477312
-          ]
-        ]
-      },
-      "properties": {
-        "way": 906471735,
-        "tile": "16/13418/24988",
-        "area": "Leadville · US 24",
-        "name": "Quincy Block",
-        "category": "retail",
-        "need": "missing",
-        "score": 74,
-        "frontageM": 21.9,
-        "setbackM": 13.7,
-        "visibility": 82.9,
-        "stationM": 369,
-        "camera": [
-          -106.291511,
-          39.2477105
-        ],
-        "roadHeading": 344.2,
-        "lookBearing": 39.6,
-        "source": "https://www.openstreetmap.org/way/906471735",
-        "rank": 35
+        "rank": 33
       }
     },
     {
@@ -230,7 +153,7 @@
         "roadHeading": 344.2,
         "lookBearing": 36.2,
         "source": "https://www.openstreetmap.org/way/319511155",
-        "rank": 41
+        "rank": 39
       }
     },
     {
@@ -268,7 +191,7 @@
         "roadHeading": 344.2,
         "lookBearing": 32.7,
         "source": "https://www.openstreetmap.org/way/132158157",
-        "rank": 47
+        "rank": 45
       }
     },
     {
@@ -306,7 +229,7 @@
         "roadHeading": 344.2,
         "lookBearing": 359.2,
         "source": "https://www.openstreetmap.org/way/132158156",
-        "rank": 49
+        "rank": 47
       }
     },
     {
@@ -344,7 +267,7 @@
         "roadHeading": 344.4,
         "lookBearing": 35.4,
         "source": "https://www.openstreetmap.org/way/132158153",
-        "rank": 55
+        "rank": 52
       }
     },
     {
@@ -381,7 +304,7 @@
         "roadHeading": 344.2,
         "lookBearing": 13.2,
         "source": "https://www.openstreetmap.org/way/906466861",
-        "rank": 56
+        "rank": 53
       }
     },
     {
@@ -420,46 +343,7 @@
         "lookBearing": 325.7,
         "source": "https://www.openstreetmap.org/way/836800454",
         "useEvidence": "https://www.openstreetmap.org/node/8417506453",
-        "rank": 66
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "w304373440",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            -106.2912735,
-            39.2466503
-          ],
-          [
-            -106.2912516,
-            39.2465887
-          ]
-        ]
-      },
-      "properties": {
-        "way": 304373440,
-        "tile": "16/13418/24988",
-        "area": "Leadville · US 24",
-        "category": "public-use-lead",
-        "useHint": "restaurant",
-        "need": "missing",
-        "score": 58.5,
-        "frontageM": 7.1,
-        "setbackM": 12.6,
-        "visibility": 70.6,
-        "stationM": 234,
-        "camera": [
-          -106.291084,
-          39.2465407
-        ],
-        "roadHeading": 344.2,
-        "lookBearing": 299.7,
-        "source": "https://www.openstreetmap.org/way/304373440",
-        "useEvidence": "https://www.openstreetmap.org/node/12909657345",
-        "rank": 73
+        "rank": 63
       }
     },
     {
@@ -496,7 +380,7 @@
         "roadHeading": 344.2,
         "lookBearing": 34.2,
         "source": "https://www.openstreetmap.org/way/480458659",
-        "rank": 75
+        "rank": 71
       }
     },
     {
@@ -534,7 +418,7 @@
         "roadHeading": 344.3,
         "lookBearing": 297.1,
         "source": "https://www.openstreetmap.org/way/132158144",
-        "rank": 76
+        "rank": 72
       }
     }
   ]

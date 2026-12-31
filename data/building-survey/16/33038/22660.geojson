@@ -50,7 +50,7 @@
           "distanceM": 10,
           "lookBearing": 178.2
         },
-        "rank": 44
+        "rank": 42
       }
     },
     {
@@ -101,7 +101,7 @@
           "distanceM": 9.6,
           "lookBearing": 166.5
         },
-        "rank": 50
+        "rank": 48
       }
     },
     {
@@ -152,7 +152,7 @@
           "distanceM": 28.6,
           "lookBearing": 198.3
         },
-        "rank": 61
+        "rank": 58
       }
     },
     {
@@ -203,7 +203,7 @@
           "distanceM": 26.2,
           "lookBearing": 297.9
         },
-        "rank": 69
+        "rank": 66
       }
     }
   ]

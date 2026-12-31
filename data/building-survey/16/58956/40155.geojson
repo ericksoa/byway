@@ -76,46 +76,7 @@
         "lookBearing": 58.4,
         "source": "https://www.openstreetmap.org/way/204020086",
         "useEvidence": "https://www.openstreetmap.org/node/12475268862",
-        "rank": 43
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "w204018206",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            143.8579572,
-            -37.5598715
-          ],
-          [
-            143.8579336,
-            -37.5600008
-          ]
-        ]
-      },
-      "properties": {
-        "way": 204018206,
-        "tile": "16/58956/40155",
-        "area": "Ballarat · Lydiard Street South and North",
-        "category": "public-use-lead",
-        "useHint": "bar",
-        "need": "missing",
-        "score": 65.9,
-        "frontageM": 14.5,
-        "setbackM": 12.1,
-        "visibility": 73.6,
-        "stationM": 489,
-        "camera": [
-          143.8580617,
-          -37.5600494
-        ],
-        "roadHeading": 8.7,
-        "lookBearing": 320.9,
-        "source": "https://www.openstreetmap.org/way/204018206",
-        "useEvidence": "https://www.openstreetmap.org/node/2388108334",
-        "rank": 53
+        "rank": 41
       }
     },
     {
@@ -154,7 +115,7 @@
         "lookBearing": 64.5,
         "source": "https://www.openstreetmap.org/way/204020091",
         "useEvidence": "https://www.openstreetmap.org/node/1594018604",
-        "rank": 64
+        "rank": 61
       }
     }
   ]

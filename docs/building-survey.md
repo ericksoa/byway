@@ -10,13 +10,13 @@ Filter by city, photo availability, asset need or local decision. Use the arrow 
 
 Decisions and field notes stay in browser storage for the selected wall and candidate. **Export reviews** downloads a JSON file of all marked or annotated records, including those outside the current filter. Export before changing browsers, switching between file and server mode, or clearing browser data. If storage is disabled, export before closing or opening another folder. Review decisions never modify the source data or place artwork in a drive.
 
-The December 31, 2026 snapshot covers six selected public corridors. It contains 81 distinct buildings in 17 tiles. Of these, 77 need an asset, three have reference material awaiting review, and one has an uncertain placement. The 14 unverified links point to 13 different photographs.
+The December 31, 2026 snapshot covers six selected public corridors. It contains 77 distinct buildings in 17 tiles. Of these, 73 need an asset, three have reference material awaiting review, and one has an uncertain placement. The 14 unverified links point to 13 different photographs.
 
 | Public corridor                                                                                                 | Buildings | Unverified Panoramax links |
 | --------------------------------------------------------------------------------------------------------------- | --------: | -------------------------: |
-| [Ballarat, Lydiard Street South and North](../data/building-survey/16/58956/40155.geojson)                      |        11 |                          0 |
+| [Ballarat, Lydiard Street South and North](../data/building-survey/16/58956/40155.geojson)                      |        10 |                          0 |
 | [Chartres, Avenue Jehan de Beauce to Boulevard Adelphe Chasles](../data/building-survey/16/33038/22659.geojson) |        15 |                         13 |
-| [Leadville, US 24](../data/building-survey/16/13418/24988.geojson)                                              |        20 |                          0 |
+| [Leadville, US 24](../data/building-survey/16/13418/24988.geojson)                                              |        17 |                          0 |
 | [Puebla, Calle 4 Oriente](../data/building-survey/16/14892/29235.geojson)                                       |        13 |                          0 |
 | [San Francisco, Geary Street to 1st Street](../data/building-survey/16/10484/25327.geojson)                     |        20 |                          0 |
 | [Seattle, Cherry Street and 6th Avenue](../data/building-survey/16/10498/22888.geojson)                         |         2 |                          1 |
@@ -31,6 +31,16 @@ The links in the table open example tiles. The index lists every tile. A zero me
 4. Before using any image, inspect its linked STAC record, author and license. Keep uncertain alignments as references. The [building importer](../scripts/building-chunks.mjs) takes separately reviewed media, wall endpoints and image corners. Refresh the survey after importing new assets.
 
 For example, in Puebla the possible location of [monument 03879](https://www.openstreetmap.org/way/527070648) remains marked `confirm-placement`. The map outline does not establish the historic building’s identity. Ballarat’s [Provincial Hotel](https://www.openstreetmap.org/way/204027446), Leadville’s [Iron Building](https://www.openstreetmap.org/way/319511155) and [Old Church](https://www.openstreetmap.org/way/480819325) remain `verify-reference`.
+
+## Ballarat review notes
+
+These six buildings remain in the queue after visual review. The links below show the photographs checked separately from the Panoramax search.
+
+- [Provincial Hotel, way 204027446](https://www.openstreetmap.org/way/204027446) stays a reference. A [frontal view](https://commons.wikimedia.org/wiki/File:Ballarat_Provincial_Hotel_002.JPG) shows a sale sign over the entrance. The limits of the arcaded section along the mapped wall are unclear.
+- [Church, way 204023787](https://www.openstreetmap.org/way/204023787) has tall pointed windows extending into a [steep gable](https://commons.wikimedia.org/wiki/File:Ballarat_ChristTheKingCathedral1.JPG). A rectangular crop either includes sky or cuts off the windows. Cars obscure the lower frontage.
+- [Way 204006238](https://www.openstreetmap.org/way/204006238) and [way 204006240](https://www.openstreetmap.org/way/204006240) need clearer wall boundaries. The [view of Craig’s Royal Hotel](https://commons.wikimedia.org/wiki/File:Ballarat_Craig%27s_Hotel_002.JPG) and [neighboring buildings](https://commons.wikimedia.org/wiki/File:Lydiard_Street,_Ballarat.jpg) do not establish where the individual mapped frontages divide.
+- [Way 204020086](https://www.openstreetmap.org/way/204020086) appears only in part beside [Old Colonists’ Hall](https://commons.wikimedia.org/wiki/File:Ballarat_Old_Colonists_Hall_001.JPG). A wider view would help confirm both ends of the verandah.
+- [Commonwealth Bank, way 202867718](https://www.openstreetmap.org/way/202867718) needs a photograph of the correct corner. The [Sturt Street view](https://commons.wikimedia.org/wiki/File:Ballarat_lydiard_sturt.jpg) shows the opposite corner. Another [bank photograph](https://commons.wikimedia.org/wiki/File:Ballarat_National_Bank_of_Australasia.JPG) identifies a different institution.
 
 ## Surveying another route offline
 
