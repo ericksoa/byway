@@ -11,18 +11,20 @@ import { routeBetween } from './routes.mjs'
 import cast from '../data/cast.json' with { type: 'json' }
 
 const speakers = new Map(Object.entries(cast).map(([key, { name }]) => [key, name]))
-// A display name is the entire payload. The server owns both filenames.
-// Rename on transitions so the renderer never sees half a UTF-8 string.
-function publishSpeaker(job) {
-  if (!job.speakerFile || job.controller.signal.aborted || job.displayed === job.speaker) return
-  const staging = job.speakerFile + '.new'
+// The CLI never supplies an answerTitle. Enable Q only for a connected
+// browser, and atomically replace the two display labels on transitions.
+function publishBadge(job) {
+  if (!job.badgeFile || job.controller.signal.aborted) return
+  const badge = JSON.stringify({ speaker: job.speaker, answerTitle: job.answerTitle })
+  if (job.displayed === badge) return
+  const staging = job.badgeFile + '.new'
   try {
-    writeFileSync(staging, job.speaker, { mode: 0o600 })
-    renameSync(staging, job.speakerFile)
-    job.displayed = job.speaker
+    writeFileSync(staging, badge, { mode: 0o600 })
+    renameSync(staging, job.badgeFile)
+    job.displayed = badge
   } catch {
     // A transient badge write must not interrupt driving or expose a path.
-    // The next poll carrying a speaker retries the pending transition.
+    // The next poll retries the pending transition.
   }
 }
 
@@ -30,6 +32,41 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const failed = 'Could not prepare the next stretch of road. Try a different route.'
 const driverError = 'The native drive stopped unexpectedly. Check Godot and Metal support.'
 const valid = (x, min, max) => Number.isFinite(x) && x >= min && x <= max
+const label = (value, max = 180) =>
+  typeof value === 'string' && value.length <= max && !/[\p{Cc}\u2028\u2029]/u.test(value)
+
+// Only forward the measured projection and identifying information.
+export function nativeSight(row) {
+  if (
+    !label(row?.key, 256) ||
+    !row.key ||
+    !label(row.name) ||
+    !row.name ||
+    !['landmark', 'business', 'rail', 'bridge'].includes(row.kind) ||
+    !Array.isArray(row.point) ||
+    row.point.length !== 2 ||
+    !valid(row.point[0], -180, 180) ||
+    !valid(row.point[1], -90, 90) ||
+    !valid(row.x, 0, 1) ||
+    !valid(row.y, 0, 1) ||
+    !valid(row.distanceM, 0, 2500) ||
+    !valid(row.score, 0, 3)
+  )
+    return null
+  const { key, name, kind, point, x, y, distanceM, score, address, category } = row
+  return {
+    key,
+    name,
+    kind,
+    point,
+    x,
+    y,
+    distanceM,
+    score,
+    ...(label(address) && address && { address }),
+    ...(label(category) && category && { category }),
+  }
+}
 
 export function nativeExecutable() {
   if (process.platform !== 'darwin' || process.arch !== 'arm64') return
@@ -111,7 +148,7 @@ function run(file, args, signal, onStatus) {
   })
   child.stdout?.setEncoding('utf8').on('data', (s) => {
     const lines = (pending + s).split('\n')
-    pending = lines.pop().slice(-2048)
+    pending = lines.pop().slice(-32768)
     for (const line of lines) {
       if (!line.startsWith('BYWAY_STATUS ')) continue
       try {
@@ -262,8 +299,8 @@ async function drive(job, config, executable) {
       published = n
     }
     await exportScene(0)
-    job.speakerFile = join(dir, 'speaker.txt')
-    if (job.speaker) publishSpeaker(job)
+    job.badgeFile = join(dir, 'roadlore.json')
+    publishBadge(job)
     function progress(row) {
       if (
         signal.aborted ||
@@ -277,6 +314,15 @@ async function drive(job, config, executable) {
         status.distanceM = Math.min(row.distanceM, route.distance)
       if (valid(row.rate, 0.1, 16)) status.rate = row.rate
       if (Number.isSafeInteger(row.seekSerial) && row.seekSerial >= 0) status.seekSerial = row.seekSerial
+      status.sights = Array.isArray(row.sights)
+        ? row.sights.slice(0, 6).map(nativeSight).filter(Boolean)
+        : []
+      if (Number.isSafeInteger(row.askSerial) && row.askSerial > status.askSerial) {
+        status.askSerial = row.askSerial
+        status.askedAt = valid(row.askedAt, start, route.distance) ? row.askedAt : status.distanceM
+        status.askedSeek = Number.isSafeInteger(row.askedSeek) ? row.askedSeek : status.seekSerial
+        status.askedSight = nativeSight(row.askedSight)
+      }
       if (typeof row.paused === 'boolean') status.paused = row.paused
       status.state = row.state
       if (row.state === 'error') status.message = driverError
@@ -372,19 +418,30 @@ export function nativeSession() {
         speaker: '',
         displayed: '',
         controller: new AbortController(),
-        status: { state: 'preparing', distanceM: config.start, paused: false, rate: 1 },
+        status: {
+          state: 'preparing',
+          distanceM: config.start,
+          paused: false,
+          rate: 1,
+          sights: [],
+          askSerial: 0,
+          askedSight: null,
+        },
       }
       session.done = drive(session, config, exe)
       return { id: session.id }
     },
     status(data) {
       const job = lookup(data)
+      if (Object.hasOwn(data, 'answerTitle') && data.answerTitle !== null && !label(data.answerTitle))
+        reject(400, 'Invalid RoadLore answer title.')
       if (Object.hasOwn(data, 'speaker')) {
         const name = data.speaker === null ? '' : speakers.get(data.speaker)
         if (name === undefined) reject(400, 'Unknown RoadLore speaker.')
         job.speaker = name
-        publishSpeaker(job)
       }
+      if (Object.hasOwn(data, 'answerTitle')) job.answerTitle = data.answerTitle?.trim() || ''
+      publishBadge(job)
       return { ...job.status }
     },
     async stop(data) {

@@ -53,7 +53,9 @@ export class DriveAudio {
   volume(level) {
     this.level = level
     this.gain?.gain.setTargetAtTime(
-      this.muted || this.paused ? 0 : level * (this.current?.source ? 0.00115 : 0.003),
+      this.muted || this.paused
+        ? 0
+        : level * (this.interruption ? 0 : this.current?.source ? 0.00115 : 0.003),
       this.ctx.currentTime,
       0.08,
     )
@@ -61,7 +63,8 @@ export class DriveAudio {
   mute(value) {
     this.muted = value
     this.volume(this.level)
-    if (this.voiceGain) this.voiceGain.gain.value = value ? 0 : (this.current?.gain ?? 1)
+    if (this.voiceGain)
+      this.voiceGain.gain.value = value ? 0 : (this.interruption?.gain ?? this.current?.gain ?? 1)
   }
   pause(value) {
     this.paused = value
@@ -81,12 +84,19 @@ export class DriveAudio {
   }
   playNext() {
     const current = this.current
-    if (!current || this.paused || current.source) return
+    if (!current || this.paused || current.source || this.interruption) return
     while (current.queue.length && current.offset >= current.queue[0].duration) {
       current.queue.shift()
       current.offset = 0
     }
-    if (!current.queue.length) return
+    if (!current.queue.length) {
+      if (current.onEnd) {
+        const done = current.onEnd
+        current.onEnd = null
+        done()
+      }
+      return
+    }
     const node = this.ctx.createBufferSource()
     node.buffer = current.queue[0]
     this.voiceGain.gain.value = this.muted ? 0 : (current.gain ?? 1)
@@ -98,8 +108,7 @@ export class DriveAudio {
       current.queue.shift()
       current.offset = 0
       this.volume(this.level)
-      if (!current.queue.length && current.onEnd) current.onEnd()
-      else this.playNext()
+      this.playNext()
     }
     current.source = node
     this.volume(this.level)
@@ -183,7 +192,56 @@ export class DriveAudio {
       clearTimeout(timer)
     }
   }
+  // Park the main queue at its exact sample offset. Questions use the
+  // same mix and recording destination but can speak over a paused view.
+  interrupt() {
+    this.hold()
+    this.finishAnswer(false)
+    this.interruption = {}
+    this.volume(this.level)
+  }
+  speakAnswer(clips, gain, onEnd) {
+    const turn = this.interruption
+    if (!turn || !this.ctx) return
+    turn.gain = gain
+    let i = 0
+    const play = () => {
+      if (this.interruption !== turn) return
+      if (i === clips.length) {
+        this.finishAnswer()
+        onEnd()
+        return
+      }
+      const node = this.ctx.createBufferSource()
+      turn.node = node
+      node.buffer = clips[i++]
+      this.voiceGain.gain.value = this.muted ? 0 : gain
+      node.connect(this.voiceGain)
+      node.onended = () => {
+        node.disconnect()
+        turn.node = null
+        play()
+      }
+      node.start()
+    }
+    play()
+  }
+  finishAnswer(resume = true) {
+    if (!this.interruption) return
+    const { node } = this.interruption
+    if (node) {
+      node.onended = null
+      node.stop()
+      node.disconnect()
+    }
+    this.interruption = null
+    if (resume) {
+      this.volume(this.level)
+      this.playNext()
+    }
+  }
   stop() {
+    this.finishAnswer(false)
     this.cancel()
     this.pause(true)
     this.ctx?.suspend()

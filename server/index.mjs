@@ -1,4 +1,6 @@
-import goldenInventory from '../data/episodes/future/inventory.json' with {type:'json'}
+import goldenInventory from '../data/episodes/future/inventory.json' with { type: 'json' }
+import { createConversation } from './ask.mjs'
+import { listeningAvailable, transcribeRequest } from './listen.mjs'
 import { createDirector } from './director.mjs'
 import { createEnsemble } from './ensemble.mjs'
 import { nativeSession } from './native.mjs'
@@ -26,6 +28,7 @@ const narration = createVoiceService({
 })
 const ensemble = createEnsemble({ stock: narration })
 const director = createDirector({ ensemble })
+const conversation = createConversation({ ensemble })
 const narratorName = process.env.ELEVENLABS_VOICE_NAME?.slice(0, 45)
 const dist = resolve('dist')
 const mime = {
@@ -75,6 +78,7 @@ const server = http.createServer(async (req, res) => {
     const ok = (body) => res.end(JSON.stringify(body))
     if (req.url === '/api/config')
       return ok({
+        listening: listeningAvailable(),
         castLive: ensemble.live,
         elevenLabs: narration.enabled,
         elevenDefault: narration.enabled && preferEleven,
@@ -82,9 +86,17 @@ const server = http.createServer(async (req, res) => {
         narrator: narration.enabled ? narratorName : undefined,
         nativeMetal: native.available,
       })
+    if (req.url === '/api/listen') {
+      if (req.method !== 'POST' || req.headers.origin !== 'http://' + host)
+        return res.writeHead(403).end()
+      return ok(await transcribeRequest(req))
+    }
     if (
       req.method !== 'POST' ||
-      ((req.url.startsWith('/api/native/') || req.url === '/api/crew' || req.url === '/api/voice') &&
+      ((req.url.startsWith('/api/native/') ||
+        req.url === '/api/ask' ||
+        req.url === '/api/crew' ||
+        req.url === '/api/voice') &&
         req.headers.origin !== 'http://' + host) ||
       req.headers['content-type'] !== 'application/json' ||
       (req.headers.origin && req.headers.origin !== 'http://' + host)
@@ -107,14 +119,14 @@ const server = http.createServer(async (req, res) => {
       case '/api/search':
         return ok(await searchPlaces(data.query))
       case '/api/roadside':
-        if(data.id==='golden-lombard')return ok(goldenInventory.supplemental)
+        if (data.id === 'golden-lombard') return ok(goldenInventory.supplemental)
         return ok(
           data.id
             ? await roadsideFor(data.id, data.reverse)
             : await roadsideWindow(await routeBetween(data.from, data.to), data.at),
         )
       case '/api/signs':
-        if(data.id==='golden-lombard')return ok(goldenInventory.signs)
+        if (data.id === 'golden-lombard') return ok(goldenInventory.signs)
         return ok(
           data.id
             ? await signsFor(data.id, data.reverse)
@@ -125,12 +137,14 @@ const server = http.createServer(async (req, res) => {
         const camera = await matchCamera(route)
         return ok(camera ? { ...route, camera } : route)
       }
+      case '/api/ask':
       case '/api/crew': {
         const controller = new AbortController()
         res.once('close', () => {
           if (!res.writableEnded) controller.abort()
         })
-        return ok(await director.next(data, controller.signal))
+        const answer = req.url === '/api/ask' ? conversation.answer : director.next
+        return ok(await answer(data, controller.signal))
       }
       case '/api/guide': {
         const chapters = await getStories(data)

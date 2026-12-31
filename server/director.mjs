@@ -1,3 +1,4 @@
+import { featured } from './scene-records.mjs'
 import { createHash } from 'node:crypto'
 import { cast, conversation, introductions, interludes as reserve } from './ensemble.mjs'
 import { getStories, localOpening } from './stories.mjs'
@@ -109,6 +110,16 @@ export function createDirector({ ensemble, nearby = corridorFacts, write = write
         if (local && unused(local)) cue = local
       }
       if (cue) return finish(cue, conversation(cue.title, opening), 'cast')
+      // A stable, recently visible landmark takes precedence over a more
+      // distant article. Use neutral phrasing because playback is queued.
+      if (typeof raw.observed === 'string') {
+        const sight = featured(raw.observed, point)
+        if (sight && unused(sight)) {
+          const lines = sight.answers.slice(0, 2)
+          if (opening) lines.unshift({ speaker: 'deez', text: introductions.deez })
+          return finish(sight, lines, 'sight')
+        }
+      }
     }
 
     // The "more" button explores the same place first, then its neighborhood.

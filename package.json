@@ -13,6 +13,7 @@
     "native:scene": "node scripts/native-scene.mjs",
     "native:film": "node scripts/native-film.mjs",
     "compare": "node scripts/compare.mjs",
+    "voice:listen": "node scripts/prepare-listening.mjs",
     "voice:cast": "node scripts/crew-audio.mjs",
     "voice:prepare": "node server/voice-model.mjs",
     "test:drive": "node scripts/continuity.mjs",

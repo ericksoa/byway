@@ -271,6 +271,9 @@ export function photography(renderer, scene, camera, sun, stage) {
   if (stage >= 4) lens.material.defines.ROAD_REFLECTION = 1
   let lastFocusTime = 0
   return {
+    get depthTexture() {
+      return source.depthTexture
+    },
     draw(targetFocus = 26, night = 0) {
       uniforms.darkness.value = night
       uniforms.solarStrength.value = Math.min(1, sun.intensity / 3.5) * (1 - night)

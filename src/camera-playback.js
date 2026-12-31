@@ -35,6 +35,32 @@ export function videoClock({ frames, startM, endM }, distance) {
   }
 }
 
+// Manually checked against the Union Square driver render. Each range is in
+// original video seconds. Interpolate screen position only inside a visible span.
+const cues = [
+  [0, 2.85, 'dewey-monument', 'Dewey Monument', 0.5, 0.83, -122.40752, 37.78794, 'landmark'],
+  [0, 4.2, 'union-square', 'Union Square', 0.45, 0.77, -122.40752, 37.78794, 'landmark'],
+  [4.2, 10.8, 'st-francis', 'The Westin St. Francis', 0.64, 0.08, -122.40864, 37.788, 'landmark'],
+  [5.5, 8.6, 'n12850136757', 'Nintendo San Francisco', 0.75, 0.13, -122.40845, 37.78757, 'business'],
+  [7.6, 29.5, 'cable-track', 'Cable car tracks', 0.72, 0.52, -122.4085, 37.78875, 'rail'],
+  [21, 22.28, 'n4301580389', 'Sears Fine Food', 0.19, 0.02, -122.4086, 37.78877, 'business'],
+  [25.3, 28, 'n1486061262', 'Lori’s Diner', 0.31, 0.04, -122.4088, 37.7893, 'business'],
+]
+export function filmSights(sheet, time) {
+  if (sheet !== 'union-square') return []
+  return cues
+    .filter(([from, to]) => time >= from && time < to)
+    .map(([from, to, key, name, left, right, lon, lat, kind]) => ({
+      key,
+      name,
+      kind,
+      point: [lon, lat],
+      x: left + ((right - left) * (time - from)) / (to - from),
+      y: kind === 'rail' ? 0.82 : 0.46,
+      score: key === 'cable-track' && time >= 8.8 ? 2.1 : 1,
+    }))
+    .sort((a, b) => b.score - a.score)
+}
 export async function openCamera(host, route, onError, useDepth = false) {
   const source = route.camera
   const clock = videoClock(source, route.distance)
@@ -162,6 +188,9 @@ export async function openCamera(host, route, onError, useDepth = false) {
   }
   return {
     clock,
+    sights() {
+      return video.seeking ? [] : filmSights(source.sightSheet, video.currentTime)
+    },
     get onSource() {
       return onSource
     },

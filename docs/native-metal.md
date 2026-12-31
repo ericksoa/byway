@@ -23,6 +23,7 @@ Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=met
 | Control | Action |
 | --- | --- |
 | Space | Pause or resume |
+| Q or **What’s that?** | Ask RoadLore about the sight named on the button. Keep the planner tab open. |
 | C | Switch between driver and chase cameras |
 | L | In driver view, look toward a mapped landmark within 175 m. Surrounding buildings can obscure the view. |
 | Drag, then release | Look around and ease back to center |
@@ -30,6 +31,14 @@ Open [San Francisco to Oakland](http://127.0.0.1:5173/?drive=sf-oakland&view=met
 | Left and right | Seek two seconds within the current section |
 | Up and down | Change playback speed from ¼× to 3× |
 | Escape or End drive in the browser | Close the drive |
+
+### Ask RoadLore on Metal
+
+Point the camera toward a landmark, shop sign or cable car track. The upper-right button shows the leading mapped subject that passes the camera’s depth check. Press **Q** in the native window. The guide pauses for the answer and the car continues driving. Press **Space** to hold the view. Buildings can hide a subject, and some stretches have no mapped targets.
+
+Switch to the planner tab for sources, replay and follow-ups. In that tab, press **?** to type or **V** to speak after [local microphone setup](../README.md#optional-microphone-setup). Pause to send or press **V** again. The limit is 15 seconds. The browser handles microphone access and plays the reply. See [Ask RoadLore](../README.md#ask-roadlore) for coverage, privacy and voice costs.
+
+### Playback
 
 The on-screen time bar covers the current 300 m section. The browser shows progress along the full route and plays narration according to actual road distance. Select History, Food, Economy or Off before launch. The cast prepares new topics while you listen. Replay, more and skip controls are in the browser. Configure an authorized ElevenLabs voice in the local environment and select it in Settings to use that provider. The default uses the RoadLore cast. The native HUD follows speaker changes. The standalone command below launches a silent window.
 

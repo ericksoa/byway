@@ -1,3 +1,32 @@
+export async function decodeLine(audio, line, signal, request, notice) {
+  const post = (body) =>
+    request('/api/voice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    })
+  const decode = async (response) => {
+    if (!response.ok) throw Error('Unable to load speech.')
+    const data = await response.arrayBuffer()
+    signal.throwIfAborted()
+    return audio.ctx.decodeAudioData(data)
+  }
+  if (line.audio) return [await decode(await request(line.audio, { signal }))]
+  if (line.voice) {
+    try {
+      return [await decode(await post({ id: line.voice, speaker: line.speaker }))]
+    } catch {
+      signal.throwIfAborted()
+    }
+  }
+  if (!line.localVoice?.length) throw Error('No voice available')
+  notice?.()
+  const clips = []
+  for (const id of line.localVoice) clips.push(await decode(await post({ id })))
+  return clips
+}
+
 // RoadLore in both players. Distance selects nearby material. The audio end
 // event passes the mic, so a long stretch between map stops never gates speech.
 export class CrewPlayer {
@@ -24,9 +53,6 @@ export class CrewPlayer {
   }
   update(at, paused, rate = 1, velocity) {
     if (this.closed) return
-    const now = this.audio.ctx?.currentTime || 0
-    if (paused && !this.paused) this.pausedAt = now
-    if (!paused && this.paused && this.playing) this.endAt += now - (this.pausedAt ?? now)
     this.at = at
     if (rate !== this.rate) this.noFit = false
     this.rate = rate
@@ -51,39 +77,31 @@ export class CrewPlayer {
     if (!r.ok) throw Error('Narration unavailable')
     return r
   }
-  async decode(line, signal) {
-    const decode = async (response) => {
-      if (!response.ok) throw Error('Unable to load speech.')
-      const data = await response.arrayBuffer()
-      signal.throwIfAborted()
-      return this.audio.ctx.decodeAudioData(data)
-    }
-    if (line.audio) return [await decode(await this.request(line.audio, { signal }))]
-    if (line.voice) {
-      try {
-        return [
-          await decode(await this.post('voice', { id: line.voice, speaker: line.speaker }, signal)),
-        ]
-      } catch {
-        signal.throwIfAborted()
-      }
-    }
-    if (!line.localVoice?.length) throw Error('No voice available')
-    if (!this.localNotice) {
-      this.localNotice = true
-      this.notice('Using local character voices for unsaved stories.')
-    }
-    const clips = []
-    for (const id of line.localVoice) clips.push(await decode(await this.post('voice', { id }, signal)))
-    return clips
-  }
   runway() {
     const clips = this.pending.flatMap((item) => item.clips)
-    const now = this.playing ? Math.max(0, this.endAt - this.audio.ctx.currentTime) : 0
+    const current = this.audio.current
+    const now =
+      this.playing && current
+        ? Math.max(
+            0,
+            current.queue.reduce((n, b) => n + b.duration, 0) -
+              current.offset -
+              (current.source ? this.audio.ctx.currentTime - current.started : 0),
+          )
+        : 0
     return clips.reduce((s, b) => s + b.duration, now)
   }
   async fill() {
-    if (this.closed || this.paused || this.loading || this.retry || this.exhausted || this.noFit) return
+    if (
+      this.closed ||
+      this.paused ||
+      this.audio.interruption ||
+      this.loading ||
+      this.retry ||
+      this.exhausted ||
+      this.noFit
+    )
+      return
     const buffered = this.runway()
     if (buffered > 32 || (this.number > 0 && buffered + 4.0 >= this.secondsLeft)) return
     if (this.pending.length >= 6) return
@@ -109,6 +127,7 @@ export class CrewPlayer {
           last: tail?.line.speaker,
           introduced: [...new Set([...this.introduced, ...this.pending.map((q) => q.line.speaker)])],
           more: this.moreKey,
+          observed: this.observed,
         },
         signal,
       )
@@ -129,7 +148,10 @@ export class CrewPlayer {
       this.recent.push(story.key)
       for (const [index, line] of story.lines.entries()) {
         if (this.runway() + 3.6 >= this.secondsLeft && (this.playing || this.pending.length)) break
-        const clips = await this.decode(line, signal)
+        const clips = await decodeLine(this.audio, line, signal, this.request, () => {
+          if (!this.localNotice) this.notice('Using local character voices for unsaved stories.')
+          this.localNotice = true
+        })
         signal.throwIfAborted()
         if (
           this.clock &&
@@ -157,14 +179,14 @@ export class CrewPlayer {
     }
   }
   advance() {
-    if (this.closed || this.playing || this.paused || !this.pending.length) return
+    if (this.closed || this.playing || this.paused || this.audio.interruption || !this.pending.length)
+      return
     const item = this.pending.shift()
     const { story, line, clips, index } = item
     const prior = this.current
     this.current = item
     this.playing = true
     const gap = prior ? (index === 0 && prior.story !== story ? 1.25 : 0.19) : 0
-    this.endAt = this.audio.ctx.currentTime + gap + clips.reduce((n, c) => n + c.duration, 0)
     this.introduced.add(line.speaker)
     this.onLine(story, line, index)
     this.audio.playCast(clips, line.gain, gap, () => {

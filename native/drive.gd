@@ -26,6 +26,13 @@ var speed := 1.0
 var capture_dir := ""
 var next_report := 0
 var seek_serial := 0
+var ask_serial := 0
+var ask_enabled := false
+var asked_sight = null
+var asked_at := 0.
+var asked_seek := 0
+var sights: Array = []
+var probe
 var orbit := Vector2.ZERO
 var dragging := false
 var focus_time := -10.0
@@ -179,6 +186,12 @@ func _enter_section(section: Dictionary):
 		section_index += 1
 	active = section
 	scene = section.data
+	probe = null
+	camera.compositor = null
+	sights = []
+	if stream and not scene.get("sightTargets", []).is_empty():
+		probe = preload("res://sights.gd").new()
+		probe.install(camera, scene.sightTargets)
 	add_child(section.root)
 	walkers.setup(scene, assets)
 	fps = scene.fps
@@ -202,7 +215,8 @@ func _enter_section(section: Dictionary):
 		hud = Hud.new()
 		add_child(hud)
 		hud.setup(scene, assets)
-		_update_speaker()
+		_update_badge()
+		hud.ask.connect(_ask)
 		hud.toggle_pause.connect(_pause)
 		hud.toggle_camera.connect(_camera)
 		hud.exit_drive.connect(_exit_drive)
@@ -340,12 +354,28 @@ func _pose(t: float):
 		hud.update(t, mode, stopped, speed)
 
 
-func _update_speaker() -> void:
-	if stream.is_empty() or not hud:
+func _update_badge() -> void:
+	if stream.is_empty():
 		return
-	var path := stream.path_join("speaker.txt")
+	var path := stream.path_join("roadlore.json")
 	if FileAccess.file_exists(path):
-		hud.set_speaker(FileAccess.get_file_as_string(path).strip_edges())
+		var badge = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if badge is Dictionary:
+			ask_enabled = badge.has("answerTitle")
+			if hud:
+				hud.set_badge(badge.get("speaker", ""), ask_enabled, badge.get("answerTitle", ""))
+
+
+func _ask():
+	if not ask_enabled or not ready_to_play:
+		return
+	# Preserve the displayed subject while the browser polls and we drive on.
+	ask_serial += 1
+	asked_at = _distance_m()
+	asked_seek = seek_serial
+	var visible: Array = probe.visible(camera) if probe else []
+	asked_sight = null if visible.is_empty() else visible[0]
+	next_report = 0
 
 
 func _next_ready():
@@ -403,7 +433,7 @@ func _process(delta):
 	frame_count += 1
 	var now = Time.get_ticks_msec()
 	if now >= next_report:
-		_update_speaker()
+		_update_badge()
 		_report("buffering" if buffering else "driving")
 		next_report = now + 200
 	if options.has("benchmark"):
@@ -431,12 +461,19 @@ func _process(delta):
 			_exit_drive()
 
 
+func _distance_m() -> float:
+	var f = position_s * fps
+	var k = clampi(int(f), 0, stations.size() - 2)
+	return lerpf(stations[k], stations[k + 1], clampf(f - k, 0., 1.))
+
+
 func _report(state: String):
 	if not stream:
 		return
-	var f = position_s * fps
-	var k = clampi(int(f), 0, stations.size() - 2)
-	var distance = lerpf(stations[k], stations[k + 1], clampf(f - k, 0., 1.))
+	sights = probe.visible(camera) if probe else []
+	if hud:
+		hud.set_target("" if sights.is_empty() else sights[0].name)
+	var distance := _distance_m()
 	print(
 		(
 			"BYWAY_STATUS "
@@ -447,6 +484,11 @@ func _report(state: String):
 					"distanceM": distance,
 					"rate": speed,
 					"seekSerial": seek_serial,
+					"sights": sights,
+					"askSerial": ask_serial,
+					"askedSight": asked_sight,
+					"askedAt": asked_at,
+					"askedSeek": asked_seek,
 					"index": section_index
 				}
 			)
@@ -510,6 +552,9 @@ func _unhandled_key_input(event):
 			_pause()
 		KEY_C:
 			_camera()
+		KEY_Q:
+			if not event.is_command_or_control_pressed() and not event.alt_pressed:
+				_ask()
 		KEY_RIGHT:
 			_seek(position_s + 2.)
 		KEY_LEFT:

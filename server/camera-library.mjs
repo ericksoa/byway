@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, readdir } from 'node:fs/promises'
 import { basename, isAbsolute, join } from 'node:path'
@@ -170,6 +171,22 @@ async function fileInfo(file) {
   const info = await lstat(file).catch(() => null)
   return info?.isFile() && info.size > 0 ? info : null
 }
+// The two approved encodes share a camera timeline. Do not apply these
+// visual annotations to a user's unrelated clip that reuses the same slug.
+const unionEncodes = new Set([
+  '928ef6a1488ffa4708bbf526e16689cc20943d0accec980da4ad9ebd4f1ba891',
+  'f7ed19e8d6bcacc2c8daf18ee7fd0903c89e61726bf5bc8705f3d0883663b346',
+])
+async function knownFilm(dir) {
+  const file = await open(join(dir, 'drive.mp4'), constants.O_RDONLY | constants.O_NOFOLLOW)
+  try {
+    const sum = createHash('sha256')
+    for await (const chunk of file.createReadStream({ autoClose: false })) sum.update(chunk)
+    return unionEncodes.has(sum.digest('hex'))
+  } finally {
+    await file.close()
+  }
+}
 async function load(dir, id) {
   if (!slug.test(id)) return
   const manifest = join(dir, 'drive.json')
@@ -179,13 +196,14 @@ async function load(dir, id) {
     fileInfo(join(dir, 'poster.jpg')),
   ])
   if (!info || !video || info.size > 64 * 1024 * 1024) return
-  const version = [info.ino, info.size, info.mtimeMs].join('/')
+  const version = [info.ino, info.size, info.mtimeMs, video.ino, video.size, video.mtimeMs].join('/')
   let data = cache.get(manifest)
   if (!data || data.version !== version) {
     const handle = await open(manifest, constants.O_RDONLY | constants.O_NOFOLLOW)
     try {
       const parsed = parseDrive(id, JSON.parse(await handle.readFile('utf8')))
       if (!parsed) return
+      if (id === 'union-square' && (await knownFilm(dir))) parsed.summary.sightSheet = 'union-square'
       data = { version, ...parsed }
       if (cache.size >= 32) cache.delete(cache.keys().next().value)
       cache.set(manifest, data)

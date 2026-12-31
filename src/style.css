@@ -1485,3 +1485,253 @@ dialog.lighting::backdrop {
   gap: 5px 12px;
   font-size: 12px;
 }
+
+/* In-drive questions share the existing control column and collapse to
+   three controls while the road is in motion. */
+.askDock {
+  color: var(--cream);
+  border-radius: 17px;
+  width: fit-content;
+  font-size: 14px;
+}
+#driving .askDock {
+  top: calc(clamp(20px, 3.7vh, 44px) + 167px);
+  left: var(--gutter);
+  max-width: min(384px, calc(100vw - 2 * var(--gutter)));
+  z-index: 4;
+  pointer-events: auto;
+}
+#driving .askDock.asking {
+  width: 380px;
+  max-height: calc(100dvh - 310px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #111c1bf2;
+}
+.nativeAsk {
+  margin: 8px 0 16px;
+  background: #ffffff09;
+  border: 1px solid var(--line);
+}
+.nativeAsk.asking {
+  width: 100%;
+}
+.askActions,
+.askDirect,
+.askState,
+.askForm,
+.askReferences,
+.askChoices,
+.askTargets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.askActions {
+  padding: 5px 7px;
+  gap: 2px;
+}
+.askActions button,
+.askForm button {
+  border-radius: 12px;
+  min-width: 36px;
+  height: 35px;
+}
+.askActions .askDirect {
+  font-weight: 600;
+  padding: 0 9px;
+}
+.askActions svg,
+.askForm svg {
+  width: 18px;
+  height: 18px;
+}
+.askDirect svg,
+.askMic svg,
+.askForm button {
+  color: var(--amber);
+}
+.askActions button:hover,
+.askActions button:focus-visible,
+.askForm button:hover {
+  background: #ffffff18;
+}
+.askDirect kbd {
+  color: #dfe7e0;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: 11px;
+  border-radius: 5px;
+  border: 1px solid #ffffff42;
+  padding: 1px 5px;
+}
+.asking .askMic,
+.askClose {
+  margin-left: auto;
+}
+.asking .askMic + .askClose {
+  margin-left: 0;
+}
+.askMic.live {
+  background: #993a31;
+}
+.askMic.live svg {
+  fill: currentColor;
+  color: #fff;
+}
+.askCard {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.askCard > *:empty {
+  display: none;
+}
+.askQuestion {
+  color: #acbbb6;
+  font-size: 13px;
+}
+.askText {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.askState,
+.askChoices,
+.askReferences {
+  flex-wrap: wrap;
+}
+.askState {
+  font-size: 13px;
+  font-weight: 600;
+  gap: 4px;
+}
+.askReferences {
+  font-size: 12px;
+}
+.askReferences button {
+  margin-left: auto;
+  color: var(--muted);
+}
+.askReferences svg {
+  width: 16px;
+}
+.askChoices button,
+.askTargets button {
+  color: var(--amber);
+  font-weight: 550;
+  border-radius: 10px;
+  border: 1px solid #ffb45f48;
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.askTargets {
+  flex-wrap: wrap;
+  padding-bottom: 2px;
+}
+.askTargets button {
+  max-width: 100%;
+  text-align: left;
+  color: var(--cream);
+  border-color: var(--line);
+}
+.askTargets button.selected {
+  color: var(--amber);
+  background: #ffb45f12;
+  border-color: #ffb45f48;
+}
+.askChoices button:hover,
+.askTargets button:hover {
+  background: #ffffff12;
+}
+.askForm {
+  border-radius: 12px;
+  background: #ffffff0d;
+  padding: 4px 5px 4px 12px;
+  border: 1px solid #ffffff26;
+}
+.askForm:focus-within {
+  border-color: var(--amber);
+}
+.askForm input {
+  outline: none;
+  width: 100%;
+  font-size: 15px;
+  user-select: text;
+}
+.askForm input::placeholder {
+  color: #bac2bf;
+}
+@media (max-width: 760px) {
+  #driving .askDock {
+    top: 159px;
+  }
+  #driving .askDock.asking {
+    top: 83px;
+    max-height: calc(100dvh - 195px);
+  }
+  .askForm input {
+    font-size: 16px;
+  }
+}
+@media (max-height: 575px) {
+  #driving .askDock.asking {
+    top: 12px;
+    max-height: calc(100dvh - 26px);
+    z-index: 10;
+  }
+}
+.askCaption {
+  display: grid;
+  text-align: left;
+  line-height: 1.25;
+}
+.askFocus {
+  display: block;
+  max-width: 172px;
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.askFocus:empty {
+  display: none;
+}
+.askScope {
+  flex-basis: 100%;
+  color: #bec9c4;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+#driving.answering #story {
+  opacity: 0.4;
+}
+#driving:has(.askDock.asking) #nearby {
+  visibility: hidden;
+}
+#driving .askDock.asking .askActions {
+  position: sticky;
+  top: 0;
+  background: #172321;
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .askFocus {
+    max-width: 112px;
+  }
+  .askDirect kbd {
+    display: none;
+  }
+  #driving .askDock.asking .askForm {
+    position: sticky;
+    bottom: -14px;
+    background: #22302e;
+  }
+}

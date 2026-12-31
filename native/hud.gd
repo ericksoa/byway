@@ -3,6 +3,7 @@ extends CanvasLayer
 signal seek_seconds(value: float)
 signal toggle_pause
 signal toggle_camera
+signal ask
 signal exit_drive
 
 const INK := Color("111b20eb")
@@ -40,6 +41,10 @@ var _scale := 1.
 var _buttons := {}
 var _mark: ImageTexture
 var _speaker := ""
+var _answer := ""
+var _target := ""
+var _ask_enabled := false
+var _ask_rect := Rect2()
 
 
 func setup(scene_data: Dictionary, public_root: String) -> void:
@@ -103,6 +108,7 @@ func _layout() -> void:
 	_ui.scale = Vector2.ONE * _scale
 	_ui.size = size / _scale
 	_origin = Vector2((_ui.size.x - BAR) * .5, _ui.size.y - 84)
+	_ask_rect = Rect2(_ui.size.x - 294, 29, 264, 57)
 	_strip.position = _origin
 	_strip.size = Vector2(BAR, 54)
 	_buttons = {
@@ -229,6 +235,8 @@ func _input(event: InputEvent) -> void:
 		if _buttons[action].has_point(local):
 			_hover = action
 			break
+	if _ask_enabled and _ask_rect.has_point(event.position / _scale):
+		_hover = "ask"
 	_ui.queue_redraw()
 	_strip.queue_redraw()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -238,6 +246,8 @@ func _input(event: InputEvent) -> void:
 					toggle_pause.emit()
 				"camera":
 					toggle_camera.emit()
+				"ask":
+					ask.emit()
 				"exit":
 					exit_drive.emit()
 				"seek":
@@ -247,7 +257,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	if _seeking:
 		seek_seconds.emit(_duration * clampf((local.x - 113.) / 187., 0., 1.))
-	if _seeking or Rect2(0, 0, BAR, 54).has_point(local):
+	if _seeking or _hover == "ask" or Rect2(0, 0, BAR, 54).has_point(local):
 		get_viewport().set_input_as_handled()
 
 
@@ -413,24 +423,46 @@ func _controls() -> void:
 		)
 
 
-func set_speaker(display_name: String) -> void:
-	if _speaker == display_name or not _ui:
+func set_badge(display_name: String, can_ask: bool, answer: String) -> void:
+	if not _ui or (_speaker == display_name and can_ask == _ask_enabled and answer == _answer):
 		return
 	_speaker = display_name
+	_ask_enabled = can_ask
+	_answer = answer
 	_ui.queue_redraw()
+
+
+func set_target(value: String) -> void:
+	if _target != value and _ui:
+		_target = value
+		_ui.queue_redraw()
+
+
+func _ask_button() -> void:
+	var o := _ask_rect.position
+	var key := o + Vector2(28, 28)
+	_panel(_ui, _ask_rect, 17)
+	_ui.draw_circle(key, 14., WHITE if _hover == "ask" else AMBER)
+	_text("Q", key + Vector2(0, 5), 15, INK, true, true)
+	_text("What’s that?", o + Vector2(52, 24), 15, WHITE, true)
+	var subject := "Ask about this stretch" if _target.is_empty() else _target
+	_text(subject, o + Vector2(52, 43), 14, MUTED, false, false, _ask_rect.size.x - 66.)
 
 
 func _speaker_badge() -> void:
 	var label := "RoadLore  ·  "
 	var x := 68. + _bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x
-	var width := _bold.get_string_size(_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x
+	var message := _speaker
+	if _answer:
+		message += ("  ·  " if message else "") + _answer
+	var width := minf(440., _bold.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x)
 	_panel(_ui, Rect2(30, 107, x + width - 14., 32), 16)
 	for i in 5:
 		var bar := Vector2(45 + i * 4, 123)
 		var reach := Vector2(0, [2, 5, 7, 4, 2][i])
 		_ui.draw_line(bar - reach, bar + reach, AMBER, 2., true)
 	_text(label, Vector2(68, 128), 14, AMBER, true)
-	_text(_speaker, Vector2(x, 128), 14, WHITE, true)
+	_text(message, Vector2(x, 128), 14, WHITE, true, false, width + 1.)
 
 
 func _draw_hud() -> void:
@@ -459,5 +491,7 @@ func _draw_hud() -> void:
 		_ui.draw_texture_rect(_mark, Rect2(46, 47, 40, 30), false)
 	_text(road_name, Vector2(99, 59), 21, WHITE, true, false, w - 83.)
 	_text("To " + destination, Vector2(99, 82), 14, MUTED, false, false, w - 83.)
-	if not _speaker.is_empty():
+	if _ask_enabled:
+		_ask_button()
+	if _speaker or _answer:
 		_speaker_badge()

@@ -25,6 +25,7 @@ import { makeRidges } from './ridges'
 import { enableReflections } from './reflections'
 import { upgradeMaterials } from './pbr'
 import { photography } from './photography'
+import { sightDepth, sightTargets, visibleSights } from './sight.js'
 import { signLayer } from './signs'
 import { createTraffic } from './traffic.js'
 import { vegetationMaterials } from './vegetation.js'
@@ -278,6 +279,18 @@ export function makeWorld(host, route, track, status, stage = 5) {
   const reflections =
     stage >= 3 ? enableReflections({ scene, ground, waterGroup: backdropLand, sun, renderer }) : null
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
+  let targets, frameSights, depth
+  function currentTargets() {
+    return (targets ??= sightTargets({
+      scene,
+      landmarksGroup,
+      urban,
+      road,
+      brick: architecture.materials.kilnRed,
+      frontages: districts.frontages,
+      unproject: city?.unproject ?? projection(anchor[1], anchor[0]).unproject,
+    }))
+  }
   const profile = roadProfile(route, track)
   let lastPoints
   const traffic = createTraffic(scene, track, profile)
@@ -695,6 +708,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
   }
   function render(d, mode = 0) {
     if (!alive) return
+    frameSights = null
     const [lon, lat] = track.point(d)
     if (Math.abs(lastCity - d) > 155 || (d === 0 && lastCity !== 0)) {
       checkCity(d)
@@ -750,6 +764,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       cleanupLights = lights
       lastPoints = points
       streets(center, points)
+      targets = null
       ground.position.set(
         center.x,
         coastal ? -0.22 : city ? Math.min(-350, center.y - 450) : -0.22,
@@ -839,10 +854,16 @@ export function makeWorld(host, route, track, status, stage = 5) {
   }
   return {
     render,
+    sights() {
+      if (!alive || !driver || !anchor) return []
+      depth ??= sightDepth(renderer, scene, camera, cameraFx)
+      return (frameSights ??= visibleSights(currentTargets(), camera, depth.test))
+    },
     // The native exporter snapshots one stable coordinate frame between
     // district rebuilds and extracts the other camera poses in that frame.
     nativeView() {
       return {
+        sightTargets: driver && anchor ? currentTargets() : [],
         scene,
         camera,
         traffic,
@@ -969,6 +990,7 @@ export function makeWorld(host, route, track, status, stage = 5) {
       bay?.()
       signs.dispose()
       cameraFx?.dispose()
+      depth?.dispose()
       window.removeEventListener('resize', resize)
       cleanupLights()
       reflections?.dispose()

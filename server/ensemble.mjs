@@ -7,6 +7,15 @@ import cast from '../data/cast.json' with { type: 'json' }
 import scripts from '../data/crew.json' with { type: 'json' }
 
 import interludes from '../data/interludes.json' with { type: 'json' }
+import sights from '../data/sights.json' with { type: 'json' }
+export const unclear = {
+  speaker: 'amanda',
+  text: 'I can’t make out a particular landmark from this angle. Try pointing the camera at it, or ask me about a place by name.',
+}
+export const missing = {
+  speaker: 'harold',
+  text: 'I don’t have a reliable answer for that one, friend. I can tell you what the map says, or we can keep going.',
+}
 export { cast, scripts, interludes }
 export const castModel = 'eleven_flash_v2_5'
 export const castPath = (speaker, text) =>
@@ -40,7 +49,8 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
       }),
     )
   }
-  function authorize(line) {
+  const live = online && services.size === Object.keys(cast).length
+  function authorize(line, options) {
     const { speaker, text } = line
     if (!Object.hasOwn(cast, speaker) || !text?.trim() || text.length > 1200)
       throw Error('Invalid character line.')
@@ -51,7 +61,9 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     const service = services.get(speaker)
     const clip = service?.authorize({ text })
     const voice = clip?.voice
-    const canPlay = voice && (online || existsSync((cache || '.cache') + '/' + voice + '.mp3'))
+    const canPlay =
+      voice &&
+      ((live && options?.live !== false) || existsSync((cache || '.cache') + '/' + voice + '.mp3'))
     return {
       ...row,
       voice: canPlay ? voice : undefined,
@@ -66,7 +78,7 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     authorize,
     render,
     services,
-    live: online && services.size === Object.keys(cast).length,
+    live,
   }
 }
 
@@ -101,7 +113,12 @@ export function linesToRecord() {
     ...new Map(
       Object.keys(scripts)
         .flatMap((title) => [...conversation(title, true), ...conversation(title, false)])
-        .concat(interludes)
+        .concat(
+          interludes,
+          Object.values(sights).flatMap((site) => site.answers),
+          unclear,
+          missing,
+        )
         .map((line) => [castPath(line.speaker, line.text), line]),
     ).values(),
   ]

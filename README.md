@@ -4,7 +4,7 @@ Take the RoadLore cast for a drive. Deez Nuts follows the food, Amanda Hugginkis
 
 [Watch the narrated preview](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-RoadLore.mp4) · [Download the seven-drive scenery pack](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-Metal-Drives.zip) · [Run locally](#start-a-drive)
 
-On a running installation, try [Union Square with the full cast](http://127.0.0.1:5173/?drive=union-square) or [Golden Gate Bridge to the eight turns on Lombard](http://127.0.0.1:5173/?drive=golden-lombard). [Native setup and performance](docs/native-metal.md) covers the Apple Silicon version.
+On a running installation, try [Union Square with the full cast](http://127.0.0.1:5173/?drive=union-square) or [Golden Gate Bridge to the eight turns on Lombard](http://127.0.0.1:5173/?drive=golden-lombard). Press **Q** to [ask RoadLore](#ask-roadlore) about the view. [Native setup and performance](docs/native-metal.md) covers the Apple Silicon version.
 
 ![The turn from Geary onto Powell Street](docs/powell-street.jpg)
 
@@ -98,7 +98,7 @@ In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%
 - The clock opens time controls. Choose dawn, noon, sunset, night or a specific time. The sun follows an equinox path at the car’s latitude. Choose a fixed time, a real-time clock, or a day every 2, 10 or 30 minutes of playback at 1×. The clock pauses with the car. The default is a 30-minute day starting at 4:45 pm solar time.
 - Click the elevation indicator for grade, coordinates, mapped lane count where available, and a link to the road in OpenStreetMap. Click the name above the map to see nearby businesses, addresses, hours and source records.
 - Space pauses or resumes. The arrow keys move two percent along the route. Use the scrubber to seek precisely. The speed button cycles through 1× to 60×.
-- In Interactive 3D, C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape ends the drive.
+- In Interactive 3D, C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape closes an open conversation first, then ends the drive on a second press.
 - Select a chapter to read its transcript and sources or jump to another chapter. Use the circular arrow to replay it. Choose History, Food, Economy or Off under Audio guide.
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
 - The record button saves the 3D view with map credits, ambience and recorded narration in MP4 or WebM. Click it again to download. The map and player controls stay out of the frame. Recordings buffer in browser memory, so shorter clips work best. Both local and ElevenLabs narration feed the same recorder.
@@ -113,11 +113,43 @@ Advertising sites include 25 distinct mapped billboards. Six [illustrative ad de
 
 ![Bay Bridge after nightfall](docs/night.jpg)
 
+## Ask RoadLore
+
+Start the [Union Square drive](http://127.0.0.1:5173/?drive=union-square) and press **Q** as the Dewey Monument comes into view. Try “Who designed it?” or choose a suggested follow-up. The guide pauses to let the crew answer. The car keeps moving unless you pause it with **Space**.
+
+| Browser control | Action |
+| --- | --- |
+| **Q** or **What’s that?** | Ask about the sight named on the button. |
+| **?** or **Type a question** | Choose a visible place or type up to 500 characters in English. Press **Enter** to send. |
+| **V** or **Ask by voice** | Start the microphone after setup. Pause for one second to send, or press **V** again to finish. Recording stops at 15 seconds. |
+| **Escape** or **Close conversation** | Cancel the question and clear the follow-up context. |
+
+Byway remembers the view when you start typing or speaking. **In view when you asked** identifies a visible subject. **Nearby** uses location alone. **Following up** refers to a previous answer for up to five minutes. You can address a cast member by name or ask about a particular side of the road. Read the answer and sources even when muted, or select **Replay answer** after a spoken reply.
+
+Interactive 3D and [Godot on Metal](docs/native-metal.md) check the camera’s view of mapped landmarks, storefronts and cable car tracks against scene depth. The bundled Union Square film uses manually checked timings. Other footage and reconstructions can lack visible targets. Try asking by name or about the neighborhood. Coverage varies, and a business listing cannot confirm current hours. The crew can decline when the view or evidence is unclear.
+
+### Optional microphone setup
+
+On an Apple Silicon Mac with Homebrew and Chrome, run these commands in the project directory.
+
+```sh
+brew install whisper-cpp
+npm run voice:listen
+```
+
+Setup verifies the 141 MiB English Whisper base model in `.cache/whisper`. Reload the planner and allow microphone access when you first use **V**. Byway transcribes audio locally in memory with `/opt/homebrew/bin/whisper-cli`. Drive recordings can include the spoken answer. The microphone audio stays out of the recording. **Q** and **?** work without microphone access.
+
+### Sources, privacy and credits
+
+The crew draws on [14 featured sites](data/sights.json), OpenStreetMap records and nearby Wikipedia passages. Typed questions, microphone audio and question transcripts stay on this computer. For less common questions, local [Ollama](https://ollama.com/) can select a supplied passage. Run `ollama pull nemotron-mini` and leave Ollama running, or set `BYWAY_ASK_MODEL` to another installed local model. Byway contacts Ollama at `127.0.0.1:11434` and accepts only a source index. A slow or unavailable model can leave a question unanswered.
+
+Nearby lookups can send approximate coordinates to Wikipedia or an OpenStreetMap object ID to Overpass. The optional `BYWAY_BRAIN_*` settings apply only to guide commentary. Bundled and cached answers use no credits. A new answer can use ElevenLabs credits only with all four live cast voices configured, **RoadLore cast** active, the guide on and sound unmuted. ElevenLabs receives the answer text. See [voice setup](#narration) for the local Kokoro option.
+
 ## Narration
 
 **RoadLore cast** is the default. Tap **Audio guide** to meet the crew and choose a narrator. History, Food and Economy guide the choice of nearby topics. The opening exchanges mix all three perspectives. The active speaker appears in the browser and native window. Click their name in the browser for the transcript and sources, replay a line, skip a story, or choose **Tell me more**.
 
-Byway includes [133 character clips](public/crew/README.md) performed with ElevenLabs, 20 scripted conversations and 15 independent stories for stretches with sparse coverage. Playback advances when a line finishes. The player prepares the next voices ahead of time using the route, playback rate and remaining distance. A seek clears pending audio. With no nearby sources the crew draws on general stories. On very long disconnected trips the reserve can repeat after it is exhausted. Network or voice generation delays can still cause pauses.
+Byway includes [169 character clips](public/crew/README.md) performed with ElevenLabs, covering 20 scripted conversations, 15 independent stories and 36 Ask RoadLore responses. Playback advances when a line finishes. The player prepares the next voices ahead of time using the route, playback rate and remaining distance. A seek clears pending audio. With no nearby sources the crew draws on general stories. On very long disconnected trips the reserve can repeat after it is exhausted. Network or voice generation delays can still cause pauses.
 
 **Live stories** use nearby English Wikipedia articles. Byway sends approximate coordinates to Wikipedia, filters for location and topic, and avoids recently used subjects. The server tries local [Ollama](https://ollama.com/) with `nemotron-mini:latest` for character commentary on sourced passages. To enable it, install Ollama, run `ollama pull nemotron-mini` and leave the service running. Alternatively, set `BYWAY_BRAIN_URL`, `BYWAY_BRAIN_MODEL` and an optional `BYWAY_BRAIN_KEY` for a compatible chat endpoint. That endpoint receives character direction and public excerpts. A generated reaction can be mistaken. The guide keeps the source passage when the model is missing, times out, or the response fails validation. Credit [Wikipedia contributors](https://en.wikipedia.org/) and the linked articles under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) when sharing adaptations.
 

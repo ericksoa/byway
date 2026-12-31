@@ -261,6 +261,9 @@ export function districtStream({
     images() {
       return found.filter((r) => r.photo || r.logo)
     },
+    get frontages() {
+      return found
+    },
     nearby(p) {
       const nearby = []
       for (const r of found) {

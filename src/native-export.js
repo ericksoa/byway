@@ -455,6 +455,7 @@ export async function capture({
   await post('scene.bin', new Blob(parts))
   return {
     schema: 'byway.native.v1',
+    sightTargets: view.sightTargets ?? [],
     walkers: sidewalkPaths(view, world.signs, start, end),
     mapRoads: (city?.roads || [])
       .filter((r) =>

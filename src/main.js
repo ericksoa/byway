@@ -40,6 +40,7 @@ import { drawAtlas } from './atlas'
 import { formatDistance, formatTime, mainRoad, trackFor, roadAt } from './trip'
 import { beginClip } from './capture'
 import { DriveAudio } from './audio'
+import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
 import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
 import cast from '../data/cast.json' with { type: 'json' }
@@ -948,7 +949,7 @@ $('#settings').onclick = async () => {
     $('#voiceNote').textContent = crewMode()
       ? 'Deez, Amanda and Harold share the ride, with Chris Peacock as their guest. ' +
         (castLive
-          ? 'New stories use ElevenLabs credits. The recorded conversations replay free.'
+          ? 'New stories and answers use ElevenLabs credits. The recorded conversations replay free.'
           : 'Recorded conversations use ElevenLabs. New stories use local voices when the cast is unavailable.')
       : prefs.eleven && elevenLabs
         ? elevenCached
@@ -1068,6 +1069,7 @@ async function loadGuide() {
   crew?.stop()
   crew = undefined
   narration = null
+  trip?.questions?.reset()
   audio.cancel()
   $('#story').hidden = true
   if (!trip || topic === 'off') return
@@ -1105,6 +1107,7 @@ async function loadGuide() {
   }
 }
 function chapterAt() {
+  trip?.questions?.update()
   if (crew && trip) return crew.update(trip.at, paused, trip.rate, trip.velocity)
   if (!narration) return
   const chapter = narration.chapters.findLast((s) => s.at <= trip.at / route.distance)
@@ -1602,6 +1605,7 @@ function seek(frac) {
   if (!trip) return
   trip.world.lookAt?.(null)
   $('#returnView').hidden = true
+  trip.questions?.reset()
   trip.at = Math.max(0, Math.min(frac, 1)) * route.distance
   crew?.seek(trip.at)
   if (crew) $('#story').hidden = true
@@ -1689,6 +1693,7 @@ function frame(t) {
     trip.world.render(trip.at, camera)
     if (paused) hud()
   }
+  if (paused) trip.questions?.update()
   if (!paused && t - trip.update > 145) {
     hud()
     trip.update = t
@@ -1717,6 +1722,9 @@ async function launchMetal(drive) {
   const transcript = el('p', '')
   const exit = btn('Cancel', () => modal.close(), 'go')
   let radio,
+    lastAsk = 0,
+    currentAt = 0,
+    nativeViews = [],
     seekSerial = 0
   const controls = el('div', '')
   controls.className = 'castControls'
@@ -1758,6 +1766,20 @@ async function launchMetal(drive) {
     })
   }
 
+  const questionTrack = trackFor(drive)
+  const questions = askPanel({
+    parent: content,
+    audio,
+    config,
+    native: true,
+    topic: () => (topic === 'off' ? 'history' : topic),
+    liveCast: () => !!radio,
+    read: () => ({ point: questionTrack.point(currentAt), views: nativeViews }),
+    observe: (key) => {
+      if (radio) radio.observed = key
+    },
+  })
+  content.insertBefore(content.querySelector('.askDock'), story)
   let closed = false,
     id,
     timer,
@@ -1779,6 +1801,7 @@ async function launchMetal(drive) {
     clearTimeout(timer)
     planning = false
     window.removeEventListener('pagehide', close)
+    questions.dispose()
     radio?.stop()
     audio.stop()
     stop()
@@ -1787,6 +1810,7 @@ async function launchMetal(drive) {
   window.addEventListener('pagehide', close)
   function failed(error) {
     if (closed) return
+    questions.dispose()
     radio?.stop()
     audio.stop()
     stop()
@@ -1797,12 +1821,32 @@ async function launchMetal(drive) {
   }
   async function poll() {
     try {
-      const status = await api('native/status', { id, speaker: radio?.current?.line.speaker ?? null })
+      const status = await api('native/status', {
+        id,
+        speaker: questions.answer?.speaker ?? radio?.current?.line.speaker ?? null,
+        answerTitle: questions.answer?.title?.slice(0, 175) ?? null,
+      })
       if (closed) return
       if (status.state === 'error') throw Error(status.message)
       if (status.state === 'done') return modal.close()
       if (status.state !== 'preparing') {
         const at = status.distanceM
+        currentAt = at
+        nativeViews = status.sights || []
+        if (status.seekSerial != null && status.seekSerial !== seekSerial) {
+          seekSerial = status.seekSerial
+          questions.reset()
+          radio?.seek(at)
+        }
+        questions.update()
+        if (status.askSerial > lastAsk) {
+          lastAsk = status.askSerial
+          if (status.askedSeek === seekSerial)
+            questions.quick({
+              point: questionTrack.point(status.askedAt),
+              views: status.askedSight ? [status.askedSight] : [],
+            })
+        }
         const waiting = status.state === 'buffering'
         state.textContent = waiting
           ? 'Loading the next stretch…'
@@ -1813,14 +1857,10 @@ async function launchMetal(drive) {
           roadAt(drive, at) + ' · ' + localDistance(at) + ' of ' + localDistance(drive.distance)
         bar.value = at
         help.textContent =
-          'Press Space to pause and C to switch cameras. In driver view, press L to look at a nearby landmark. Keep this tab open for audio.'
+          'Press Q in the drive window to ask about the view. Space pauses, C switches cameras, and L looks toward a landmark in driver view. Use the microphone here for a follow-up.'
         exit.textContent = 'End drive'
         audio.pause(waiting || status.paused)
         if (radio) {
-          if (status.seekSerial != null && status.seekSerial !== seekSerial) {
-            seekSerial = status.seekSerial
-            radio.seek(at)
-          }
           radio.update(at, waiting || status.paused, status.rate, 12)
         }
         const chapter = chapters?.findLast((c) => c.at <= at / drive.distance)
@@ -1963,6 +2003,17 @@ async function start() {
     window.scrollTo(0, 0)
     audio.volume(prefs.ambient ?? 40)
     world.render(0, camera)
+    trip.questions = askPanel({
+      parent: $('#driving'),
+      audio,
+      config,
+      topic: () => (topic === 'off' ? 'history' : topic),
+      liveCast: () => !!crew,
+      read: () => ({ point: track.point(trip.at), views: world.sights?.() || [] }),
+      observe: (key) => {
+        if (crew) crew.observed = key
+      },
+    })
     pause(false)
     loadGuide()
     trip.last = performance.now()
@@ -1988,6 +2039,7 @@ function end() {
   resetAngle()
   if (recording) saveRecording()
   cancelAnimationFrame(trip.frame)
+  trip.questions?.dispose()
   trip.world.dispose()
   trip = null
   guideId++

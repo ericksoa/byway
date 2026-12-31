@@ -293,15 +293,19 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             const h = Math.min(lobby - ground - 0.13, r.photo?.height || 3.5)
             if (h < 1.5) return
             if (r.name) occupied.push([l - 0.14 / width, rr + 0.14 / width])
-            found.push({
+            const placed = {
               ...r,
               frontX: fx,
               frontZ: fz,
               nx,
               nz,
               location: city.unproject(fx, fz).reverse(),
-            })
+            }
+            found.push(placed)
+            // Record the physical sign only if it is submitted for drawing.
+            // A mapped tenant may miss the atlas limit or be clipped away.
             if (r.photo) {
+              placed.sign = { center: pt(center, ground + h / 2, 0.114), width: span * width, height: h }
               photoFront({
                 batch: realSurface(r.photo),
                 photo: r.photo,
@@ -320,8 +324,14 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               hotel &&
               !r.logo &&
               hotelShop({ r, realSurface, pt, edges, center, width, span, ground, h })
-            )
+            ) {
+              placed.sign = {
+                center: pt(center, ground + h - 0.23, 0.17),
+                width: Math.min(2.36, span * width),
+                height: 0.68,
+              }
               return
+            }
             const canopy =
               r.name && h > 2.78 && (food.test(r.category) ? seed % 3 !== 0 : seed % 5 === 1)
             if (r.name) {
@@ -374,6 +384,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
                 Math.max(0.49, height * (r.logo.width / r.logo.height || 2.4) * 0.5),
               )
               const halfH = Math.min(0.58, sw / (r.logo.width / r.logo.height || 2.4))
+              placed.sign = { center: corner(0, 0), width: 2 * sw, height: 2 * halfH }
               realSurface(r.logo).quad(
                 corner(-sw, -halfH),
                 corner(sw, -halfH),
@@ -382,7 +393,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               )
               return
             }
-            if (dist < 145) queued.push({ r, seed, dist, q, nx, nz, w, height })
+            if (dist < 145) queued.push({ r: placed, seed, dist, q, nx, nz, w, height })
           })
           const garage = mass && /garage|industrial|warehouse|parking|storage/.test(meta?.use || '')
           if ((!mass || garage) && width > 4.8) {
@@ -426,6 +437,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         const col = i % 4,
           row = Math.floor(i / 4)
         drawLegend(g, col * 512, row * 96, r, seed)
+        r.sign = { center: q, width: w, height }
         const corner = (h, y) => [q[0] + nz * h, q[1] + y, q[2] - nx * h]
         placards.quad(
           corner(-w / 2, -height / 2),

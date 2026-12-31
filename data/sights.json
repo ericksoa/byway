@@ -1,0 +1,492 @@
+{
+  "dewey-monument": {
+    "title": "Dewey Monument",
+    "aliases": [
+      "statue",
+      "column",
+      "monument",
+      "Victory"
+    ],
+    "point": [
+      -122.40752,
+      37.78794
+    ],
+    "radius": 350,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Dewey_Monument",
+      "https://www.openstreetmap.org/way/616479962"
+    ],
+    "answers": [
+      {
+        "speaker": "amanda",
+        "question": "What’s that monument?",
+        "text": "That’s the Dewey Monument in Union Square. The figure up top is Victory. All that stone, just to give a bronze woman the best view in the square."
+      },
+      {
+        "speaker": "harold",
+        "question": "Who is it named after?",
+        "text": "Admiral George Dewey. It commemorates his victory at Manila Bay in the Spanish-American War. The admiral got the name. Victory got the pedestal."
+      },
+      {
+        "speaker": "amanda",
+        "question": "When was it built?",
+        "text": "Work began in nineteen oh one. Theodore Roosevelt dedicated the monument in May of nineteen oh three."
+      },
+      {
+        "speaker": "amanda",
+        "question": "Who designed it?",
+        "text": "Newton Tharp designed the column and Robert Ingersoll Aitken sculpted Victory. Look at the silhouette. A wreath in one hand, a trident in the other."
+      },
+      {
+        "speaker": "harold",
+        "question": "How tall is it?",
+        "text": "The column is about eighty-five feet tall. The bronze figure above it adds another nine feet."
+      }
+    ],
+    "names": [
+      "Dewey",
+      "Do we monument"
+    ]
+  },
+  "union-square": {
+    "title": "Union Square",
+    "aliases": [
+      "square",
+      "plaza",
+      "park"
+    ],
+    "point": [
+      -122.40752,
+      37.78794
+    ],
+    "radius": 400,
+    "sources": [
+      "https://ohp.parks.ca.gov/ListedResources/Detail/623",
+      "https://www.openstreetmap.org/relation/8527417"
+    ],
+    "answers": [
+      {
+        "speaker": "deez",
+        "question": "Why is it called Union Square?",
+        "text": "Union Square got its name from public meetings here in eighteen sixty, in support of the Union. The crowd gave the place its name."
+      },
+      {
+        "speaker": "harold",
+        "question": "When did it become a public square?",
+        "text": "January third, eighteen fifty. The land was deeded for public use while John White Geary was mayor. His name is on the street along the south edge."
+      }
+    ]
+  },
+  "st-francis": {
+    "title": "The Westin St. Francis",
+    "aliases": [
+      "hotel",
+      "red awnings"
+    ],
+    "point": [
+      -122.40864,
+      37.788
+    ],
+    "radius": 380,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Westin_St._Francis",
+      "https://www.openstreetmap.org/way/332378158"
+    ],
+    "answers": [
+      {
+        "speaker": "amanda",
+        "question": "What’s that hotel?",
+        "text": "The St. Francis, on the Powell Street side of Union Square. Its original building opened in nineteen oh four. The modern tower came along in nineteen seventy.",
+        "also": [
+          "opening"
+        ]
+      },
+      {
+        "speaker": "harold",
+        "question": "Did it survive the earthquake?",
+        "text": "The St. Francis stood through the nineteen oh six earthquake without structural damage. Then the fire came. There’s a big difference between surviving the quake and surviving that day."
+      },
+      {
+        "speaker": "deez",
+        "question": "What’s the address?",
+        "text": "Three thirty-five Powell Street. The St. Francis faces Union Square. It’s a very good address for someone who likes to watch a city go by."
+      }
+    ],
+    "names": [
+      "Westin",
+      "Saint Francis",
+      "St Francis"
+    ]
+  },
+  "cable-track": {
+    "title": "Cable car tracks",
+    "aliases": [
+      "rails",
+      "tracks",
+      "track",
+      "slot",
+      "cable car",
+      "cable cars",
+      "cables",
+      "railroad",
+      "groove",
+      "tram"
+    ],
+    "point": [
+      -122.414,
+      37.797
+    ],
+    "radius": 3300,
+    "sources": [
+      "https://www.cablecarmuseum.org/mechanical.html",
+      "https://www.cablecarmuseum.org/the-cables.html",
+      "https://en.wikipedia.org/wiki/San_Francisco_cable_car_system"
+    ],
+    "answers": [
+      {
+        "speaker": "harold",
+        "question": "How do the cable cars work?",
+        "text": "Those are cable car tracks. The grip reaches through the slot between the rails and grabs a moving steel cable under the street. To stop, the operator lets go and applies the brakes. The cable keeps going."
+      },
+      {
+        "speaker": "harold",
+        "question": "How fast do they go?",
+        "text": "About nine and a half miles an hour. That’s the speed of the moving cable. Going uphill, downhill, same deal."
+      },
+      {
+        "speaker": "amanda",
+        "question": "How long is the cable?",
+        "text": "The Cable Car Museum puts the Powell cable at ninety-three hundred feet. Imagine stretching out that whole loop across a painting of the hill."
+      },
+      {
+        "speaker": "harold",
+        "question": "When did service begin?",
+        "text": "San Francisco’s first cable car line opened on Clay Street in eighteen seventy-three. Those early cars even had a separate passenger trailer."
+      }
+    ]
+  },
+  "golden-gate": {
+    "title": "Golden Gate Bridge",
+    "aliases": [
+      "bridge",
+      "suspension bridge",
+      "bridge tower"
+    ],
+    "point": [
+      -122.4784,
+      37.8199
+    ],
+    "radius": 5200,
+    "sources": [
+      "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/",
+      "https://www.goldengate.org/bridge/history-research/bridge-features/color-art-deco-styling/",
+      "https://www.goldengate.org/bridge/history-research/bridge-construction/opening-fiesta-week/"
+    ],
+    "answers": [
+      {
+        "speaker": "amanda",
+        "question": "What bridge is that?",
+        "text": "The Golden Gate Bridge. It crosses the strait between San Francisco and Marin County. The water below connects San Francisco Bay to the Pacific."
+      },
+      {
+        "speaker": "amanda",
+        "question": "Why is it orange?",
+        "text": "That shade is called International Orange. Architect Irving Morrow saw the reddish primer on the steel and recognized what that warmth could do against the cool blues and grays of the bay."
+      },
+      {
+        "speaker": "harold",
+        "question": "How tall are the towers?",
+        "text": "Seven hundred and forty-six feet above the water. Five hundred feet above the road. Two useful numbers, depending on whether you’ve got a ship or a truck."
+      },
+      {
+        "speaker": "harold",
+        "question": "How long is the span?",
+        "text": "Forty-two hundred feet between the two towers. Each side span adds another eleven hundred and twenty-five feet."
+      },
+      {
+        "speaker": "deez",
+        "question": "When did the bridge open?",
+        "text": "May of nineteen thirty-seven. Pedestrians got the first day. The bridge district estimates the crowd ate as many as fifty thousand hot dogs. I picked the wrong decade for my food truck."
+      }
+    ],
+    "names": [
+      "Golden Gate"
+    ]
+  },
+  "bay-bridge": {
+    "title": "San Francisco–Oakland Bay Bridge",
+    "aliases": [
+      "bridge"
+    ],
+    "point": [
+      -122.3694,
+      37.807
+    ],
+    "radius": 7100,
+    "sources": [
+      "https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge",
+      "https://www.loc.gov/pictures/item/ca1352/"
+    ],
+    "answers": [
+      {
+        "speaker": "harold",
+        "question": "Which bridge is that?",
+        "text": "That’s the Bay Bridge. A tunnel through Yerba Buena Island connects the San Francisco side to the Oakland side."
+      },
+      {
+        "speaker": "harold",
+        "question": "When did it open?",
+        "text": "November of nineteen thirty-six. The earthquake in nineteen eighty-nine damaged the original eastern span. Its replacement opened in September of twenty thirteen."
+      },
+      {
+        "speaker": "harold",
+        "question": "How much did it cost?",
+        "text": "The original bridge cost seventy-seven million dollars. That figure included the San Francisco transit terminal."
+      }
+    ],
+    "names": [
+      "Bay Bridge",
+      "Oakland Bridge"
+    ]
+  },
+  "lombard": {
+    "title": "Lombard Street",
+    "aliases": [
+      "switchbacks",
+      "crooked street",
+      "turns",
+      "bends",
+      "curves",
+      "zigzag"
+    ],
+    "point": [
+      -122.4188,
+      37.8021
+    ],
+    "radius": 350,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Lombard_Street_(San_Francisco)",
+      "https://www.openstreetmap.org/way/402111597"
+    ],
+    "answers": [
+      {
+        "speaker": "harold",
+        "question": "Why all the turns?",
+        "text": "Eight switchbacks on a single block of Lombard Street. The natural grade was about twenty-seven percent. Bending the road gave cars a longer, gentler way down."
+      },
+      {
+        "speaker": "amanda",
+        "question": "When were the turns built?",
+        "text": "The switchbacks date to nineteen twenty-two. On a map, it looks like someone folded a whole street into a single block of Russian Hill."
+      }
+    ],
+    "names": [
+      "Lombard"
+    ]
+  },
+  "alcatraz": {
+    "title": "Alcatraz Island",
+    "aliases": [
+      "island",
+      "prison",
+      "the rock"
+    ],
+    "point": [
+      -122.423,
+      37.8267
+    ],
+    "radius": 6600,
+    "sources": [
+      "https://www.nps.gov/alca/learn/historyculture/index.htm"
+    ],
+    "answers": [
+      {
+        "speaker": "harold",
+        "question": "What’s that island?",
+        "text": "Alcatraz. It was a military fortress and a military prison before it became a federal penitentiary. A lot of history for a little rock."
+      },
+      {
+        "speaker": "harold",
+        "question": "When did the prison close?",
+        "text": "The federal penitentiary ran from nineteen thirty-four until nineteen sixty-three."
+      }
+    ],
+    "names": [
+      "Alcatraz"
+    ]
+  },
+  "coit-tower": {
+    "title": "Coit Tower",
+    "aliases": [
+      "tower",
+      "telegraph hill"
+    ],
+    "point": [
+      -122.40583,
+      37.8024
+    ],
+    "radius": 3700,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Coit_Tower"
+    ],
+    "answers": [
+      {
+        "speaker": "amanda",
+        "question": "What’s that tower?",
+        "text": "Coit Tower on Telegraph Hill. It was built in nineteen thirty-three with money Lillie Hitchcock Coit left to beautify San Francisco.",
+        "also": [
+          "construction"
+        ]
+      },
+      {
+        "speaker": "amanda",
+        "question": "What’s inside?",
+        "text": "Frescoes. Artists painted scenes of California life on the walls. I’d go up there for the view and end up facing the plaster."
+      }
+    ],
+    "names": [
+      "Coit"
+    ]
+  },
+  "transamerica": {
+    "title": "Transamerica Pyramid",
+    "aliases": [
+      "pyramid",
+      "pointy building"
+    ],
+    "point": [
+      -122.40396,
+      37.7952
+    ],
+    "radius": 3500,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Transamerica_Pyramid"
+    ],
+    "answers": [
+      {
+        "speaker": "harold",
+        "question": "How tall is that pyramid?",
+        "text": "The Transamerica Pyramid. Eight hundred and fifty-three feet tall, completed in nineteen seventy-two. That shape makes it a pretty good compass for a delivery driver.",
+        "also": [
+          "construction"
+        ]
+      }
+    ],
+    "names": [
+      "Transamerica"
+    ]
+  },
+  "ferry-building": {
+    "title": "Ferry Building",
+    "aliases": [
+      "clock tower",
+      "terminal"
+    ],
+    "point": [
+      -122.3936,
+      37.7955
+    ],
+    "radius": 3000,
+    "sources": [
+      "https://www.ferrybuildingmarketplace.com/about/"
+    ],
+    "answers": [
+      {
+        "speaker": "deez",
+        "question": "What’s that clock tower?",
+        "text": "The Ferry Building. Its clock tower stands two hundred and forty-five feet high at the foot of Market Street. The building opened in July of eighteen ninety-eight.",
+        "also": [
+          "tall",
+          "opening"
+        ]
+      }
+    ]
+  },
+  "space-needle": {
+    "title": "Space Needle",
+    "aliases": [
+      "needle",
+      "tower"
+    ],
+    "point": [
+      -122.3493,
+      47.6205
+    ],
+    "radius": 4500,
+    "sources": [
+      "https://www.spaceneedle.com/facts-1"
+    ],
+    "answers": [
+      {
+        "speaker": "amanda",
+        "question": "What’s that tower?",
+        "text": "That’s Seattle’s Space Needle. It opened for the nineteen sixty-two World’s Fair. They gave the skyline a flying saucer and somehow made it look perfectly at home.",
+        "also": [
+          "opening"
+        ]
+      },
+      {
+        "speaker": "harold",
+        "question": "How tall is it?",
+        "text": "Six hundred and five feet from the ground to the red aircraft warning beacon on top."
+      }
+    ]
+  },
+  "n4301580389": {
+    "title": "Sears Fine Food",
+    "aliases": [
+      "pancakes"
+    ],
+    "point": [
+      -122.4086,
+      37.78877
+    ],
+    "radius": 300,
+    "sources": [
+      "https://www.searsfinefood.com/",
+      "https://www.openstreetmap.org/node/4301580389"
+    ],
+    "answers": [
+      {
+        "speaker": "deez",
+        "question": "What should I order?",
+        "text": "Sears Fine Food, at four thirty-nine Powell Street, is famous for a plate of eighteen little Swedish pancakes. Finally, somebody who counts pancakes the way I do.",
+        "also": [
+          "address"
+        ]
+      }
+    ],
+    "names": [
+      "Sears"
+    ]
+  },
+  "n12850136757": {
+    "title": "Nintendo San Francisco",
+    "aliases": [
+      "red sign",
+      "game store"
+    ],
+    "point": [
+      -122.40845,
+      37.78757
+    ],
+    "radius": 180,
+    "sources": [
+      "https://www.openstreetmap.org/node/12850136757",
+      "https://commons.wikimedia.org/wiki/File:Nintendo_San_Francisco_store_facing_Geary_Street_20250515.jpg"
+    ],
+    "answers": [
+      {
+        "speaker": "deez",
+        "question": "What’s that red sign?",
+        "text": "That’s Nintendo San Francisco, at three thirty-one Powell Street. Byway borrowed the sign from a photograph of the Geary Street side of the shop.",
+        "also": [
+          "address"
+        ]
+      }
+    ],
+    "names": [
+      "Nintendo"
+    ]
+  }
+}
