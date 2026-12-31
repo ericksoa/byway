@@ -1,0 +1,93 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w480819325",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -106.2930064,
+              39.2505103
+            ],
+            [
+              -106.2927235,
+              39.2505713
+            ],
+            [
+              -106.2926698,
+              39.2504219
+            ],
+            [
+              -106.2929527,
+              39.2503609
+            ],
+            [
+              -106.2930064,
+              39.2505103
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 480819325,
+        "area": "Leadville, Colorado",
+        "name": "The Old Church",
+        "address": "Northwest corner of Harrison Avenue and West 8th Street",
+        "levels": 1,
+        "height": 6.3,
+        "wallColor": "#8f342b",
+        "trimColor": "#f4e7d3",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:40:29Z",
+        "observations": [
+          {
+            "id": "old-church",
+            "source": "old-church",
+            "use": "reference",
+            "wall": [
+              [
+                -106.2926698,
+                39.2504219
+              ],
+              [
+                -106.2927235,
+                39.2505713
+              ]
+            ],
+            "quad": [
+              [
+                641,
+                1002
+              ],
+              [
+                1212,
+                1011
+              ],
+              [
+                1218,
+                1165
+              ],
+              [
+                635,
+                1190
+              ]
+            ],
+            "role": "front",
+            "cap": "Steep shingled cross-gable, square corner tower with cream open belfry and flared brown spire",
+            "entry": "Double doors at left under a small cream gable. Large pointed Gothic window to right.",
+            "notes": "Geometry reference only. The quad spans the lower wall and is not suitable for a full-height projection. Model the tall spire separately on the near-left corner when viewed from the street. Its 1889 dedication is recorded in the walking tour.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/480819325",
+              "https://leadville.com/historic-leadville-walking-tour/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
