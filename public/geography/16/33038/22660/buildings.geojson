@@ -207,6 +207,103 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "w102882156",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.485559,
+              48.443323
+            ],
+            [
+              1.485284,
+              48.443511
+            ],
+            [
+              1.485241,
+              48.443484
+            ],
+            [
+              1.485188,
+              48.443449
+            ],
+            [
+              1.485473,
+              48.443252
+            ],
+            [
+              1.485541,
+              48.443307
+            ],
+            [
+              1.485559,
+              48.443323
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 102882156,
+        "area": "Chartres, France",
+        "name": "Mission locale",
+        "address": "Boulevard Adelphe Chasles",
+        "levels": 3,
+        "height": 9.8,
+        "wallColor": "#c3b9aa",
+        "trimColor": "#424446",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T18:43:27Z",
+        "observations": [
+          {
+            "id": "mission-locale",
+            "source": "mission-locale",
+            "use": "texture",
+            "wall": [
+              [
+                1.485188,
+                48.443449
+              ],
+              [
+                1.485473,
+                48.443252
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                1226,
+                1534
+              ],
+              [
+                2606,
+                1504
+              ],
+              [
+                2606,
+                1924
+              ],
+              [
+                1222,
+                1942
+              ]
+            ],
+            "role": "front",
+            "entry": "Broad glazed ground floor below vertical windows.",
+            "notes": "The mapped public building has a light stone wall and a recessed top storey. A foreground tree trunk remains visible. The lower crop stops above the parked vehicle. June 2026 view. Estimated scale informed by IGN BD TOPO® BATIMENT0000000335545074 (Licence Ouverte 2.0).",
+            "evidence": [
+              "https://www.openstreetmap.org/way/102882156",
+              "https://panoramax.xyz/#focus=pic&pic=10063ca8-b86b-4dd1-a688-595f1afd1a97",
+              "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/10063ca8-b86b-4dd1-a688-595f1afd1a97",
+              "https://www.data.gouv.fr/datasets/bd-topo-r/"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

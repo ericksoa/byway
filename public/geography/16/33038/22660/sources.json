@@ -20,5 +20,27 @@
     ],
     "sha256": "03d65663a972263743bb0294d9e86fa2a792896593f1d4492055dd63dba73e0d",
     "updated": "2026-07-27T02:19:52.404314+00:00"
+  },
+  "mission-locale": {
+    "file": "mission-locale.jpg",
+    "title": "Boulevard Adelphe Chasles · Mission locale · geovelo via Panoramax",
+    "author": "geovelo",
+    "date": "2026-06-08",
+    "updated": "2026-07-27T02:19:47.553597+00:00",
+    "license": "etalab-2.0",
+    "licenseURL": "https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=10063ca8-b86b-4dd1-a688-595f1afd1a97",
+    "photoURL": "https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/main-pictures/10/06/3c/a8/b86b-4dd1-a688-595f1afd1a97.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/3efe08e2-bc1b-4537-9b3d-a7db92886491/items/10063ca8-b86b-4dd1-a688-595f1afd1a97",
+    "capture": [
+      1.48517898,
+      48.443179408
+    ],
+    "heading": 118,
+    "size": [
+      7680,
+      3840
+    ],
+    "sha256": "7f54ab10ef1bd060eecfeabfe96d88e22764ae85659a10cdcd64358e17b0b7fd"
   }
 }
