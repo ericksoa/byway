@@ -1,0 +1,107 @@
+{
+  "post-office-south": {
+    "file": "post-office-south.jpg",
+    "title": "Ballarat Post Office 2011 001.JPG",
+    "author": "Mattinbgn",
+    "date": "29 December 2011, 12:22:28",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Post_Office_2011_001.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ballarat_Post_Office_2011_001.JPG/1280px-Ballarat_Post_Office_2011_001.JPG",
+    "size": [
+      1280,
+      975
+    ],
+    "sha256": "61fd23f4bdf715d3b3b47156aaef193bb82fa21f653d1ddeb3aba59c145e5cd7"
+  },
+  "post-office": {
+    "file": "post-office.jpg",
+    "title": "Old Ballarat Post Office 4.jpg",
+    "author": "Trischa Mann",
+    "date": "30 September 2018, 14:00:45",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Old_Ballarat_Post_Office_4.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Old_Ballarat_Post_Office_4.jpg/1280px-Old_Ballarat_Post_Office_4.jpg",
+    "size": [
+      1280,
+      720
+    ],
+    "sha256": "1a1cadfd66cd3e49afcb82137f75c373afcbd2dd2c811a384c5d548857cf1095"
+  },
+  "mining-exchange": {
+    "file": "mining-exchange.jpg",
+    "title": "Ballarat 0061.jpg",
+    "author": "Mike Lehmann, Mike Switzerland",
+    "date": "15 February 2007",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_0061.jpg",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Ballarat_0061.jpg/1280px-Ballarat_0061.jpg",
+    "size": [
+      1280,
+      853
+    ],
+    "sha256": "9e71aad73156185f7d0efaa8ceb6ccfcf96f08413b0f77e075613afdfe98ee85"
+  },
+  "colonists-hall": {
+    "file": "colonists-hall.jpg",
+    "title": "Ballarat Old Colonists Hall 002.JPG",
+    "author": "Mattinbgn",
+    "date": "29 December 2011, 12:41:12",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Old_Colonists_Hall_002.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Ballarat_Old_Colonists_Hall_002.JPG/1280px-Ballarat_Old_Colonists_Hall_002.JPG",
+    "size": [
+      1280,
+      933
+    ],
+    "sha256": "3b15cf9907c3165e0b21d25227d75d81b2e8c7a44a2f136953567ad49872ca39"
+  },
+  "art-gallery": {
+    "file": "art-gallery.jpg",
+    "title": "Ballarat Fine Art Gallery.JPG",
+    "author": "Mattinbgn",
+    "date": "29 December 2011, 12:41:26",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Fine_Art_Gallery.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Ballarat_Fine_Art_Gallery.JPG/1280px-Ballarat_Fine_Art_Gallery.JPG",
+    "size": [
+      1280,
+      943
+    ],
+    "sha256": "9463c7bfe9a8445701f927c61f048edf893b74aad629089890809e6e8a19675d"
+  },
+  "regent": {
+    "file": "regent.jpg",
+    "title": "Ballarat Regent Cinemas 002.JPG",
+    "author": "Mattinbgn",
+    "date": "29 December 2011, 12:19:57",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Regent_Cinemas_002.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ballarat_Regent_Cinemas_002.JPG/1280px-Ballarat_Regent_Cinemas_002.JPG",
+    "size": [
+      1280,
+      911
+    ],
+    "sha256": "40d324deb16b52c098dbb4de893e9b3369a8a26b1714f8e443be665a658975fa"
+  },
+  "provincial": {
+    "file": "provincial.jpg",
+    "title": "Ballarat Provincial Hotel 001.JPG",
+    "author": "Mattinbgn",
+    "date": "29 December 2011, 12:11:02",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ballarat_Provincial_Hotel_001.JPG",
+    "photoURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ballarat_Provincial_Hotel_001.JPG/1280px-Ballarat_Provincial_Hotel_001.JPG",
+    "size": [
+      1280,
+      875
+    ],
+    "sha256": "86eb443d568a5118501acb122984c234efafa7c42bd3137df7fe502db42607ff"
+  }
+}

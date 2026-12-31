@@ -1,0 +1,719 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w204018126",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8573631,
+              -37.5600469
+            ],
+            [
+              143.8574389,
+              -37.5600556
+            ],
+            [
+              143.8574316,
+              -37.5600956
+            ],
+            [
+              143.8575366,
+              -37.5601077
+            ],
+            [
+              143.857544,
+              -37.5600676
+            ],
+            [
+              143.8575819,
+              -37.5600719
+            ],
+            [
+              143.8576019,
+              -37.5599627
+            ],
+            [
+              143.8577589,
+              -37.5599807
+            ],
+            [
+              143.8579336,
+              -37.5600008
+            ],
+            [
+              143.8578586,
+              -37.5604108
+            ],
+            [
+              143.8577276,
+              -37.5603957
+            ],
+            [
+              143.8573872,
+              -37.5603566
+            ],
+            [
+              143.8573925,
+              -37.5603277
+            ],
+            [
+              143.8573134,
+              -37.5603186
+            ],
+            [
+              143.8573631,
+              -37.5600469
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204018126,
+        "area": "Ballarat, Australia",
+        "name": "Regent Cinemas",
+        "address": "49 Lydiard Street North",
+        "levels": 2,
+        "height": 14.2,
+        "wallColor": "#918783",
+        "trimColor": "#6f2934",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "regent",
+            "source": "regent",
+            "use": "texture",
+            "wall": [
+              [
+                143.8578586,
+                -37.5604108
+              ],
+              [
+                143.8579336,
+                -37.5600008
+              ]
+            ],
+            "quad": [
+              [
+                530,
+                235
+              ],
+              [
+                1135,
+                441
+              ],
+              [
+                1136,
+                672
+              ],
+              [
+                529,
+                680
+              ]
+            ],
+            "role": "front",
+            "cap": "Stepped grey parapet with red-brick auditorium behind",
+            "entry": "Curved marquee over the theatre entrance, with adjoining foyer to the right.",
+            "notes": "Regent vertical blade and poster cases retained. Cinema and foyer share the mapped wall. Captured before subsequent changes. The lower doorway and parked cars are below the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/204018126",
+              "https://www.openstreetmap.org/node/560607102",
+              "https://commons.wikimedia.org/wiki/Category:Regent_Cinemas,_Ballarat"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204020089",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8580886,
+              -37.5608099
+            ],
+            [
+              143.8584342,
+              -37.5608502
+            ],
+            [
+              143.8584016,
+              -37.5610259
+            ],
+            [
+              143.8581046,
+              -37.5609912
+            ],
+            [
+              143.858056,
+              -37.5609855
+            ],
+            [
+              143.8580607,
+              -37.5609602
+            ],
+            [
+              143.8580886,
+              -37.5608099
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204020089,
+        "area": "Ballarat, Australia",
+        "name": "Old Colonists’ Hall",
+        "address": "20 Lydiard Street North",
+        "levels": 2,
+        "height": 11.5,
+        "wallColor": "#e8cca2",
+        "trimColor": "#692e32",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "colonists-hall",
+            "source": "colonists-hall",
+            "use": "texture",
+            "wall": [
+              [
+                143.8580886,
+                -37.5608099
+              ],
+              [
+                143.858056,
+                -37.5609855
+              ]
+            ],
+            "quad": [
+              [
+                98,
+                177
+              ],
+              [
+                1030,
+                269
+              ],
+              [
+                1060,
+                662
+              ],
+              [
+                93,
+                688
+              ]
+            ],
+            "role": "front",
+            "cap": "Cream stone parapet and a central pediment with crest",
+            "entry": "Central arched door below the cast-iron balcony.",
+            "notes": "The entrance is marked 20 in the alternate photo. This is the frontage immediately north of the Mining Exchange. Two groups of four windows flank the 1888 panel. Cropped above a pedestrian and parked cars.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/204020089",
+              "https://commons.wikimedia.org/wiki/Category:Old_Colonists_Hall,_Ballarat",
+              "https://commons.wikimedia.org/wiki/File:Ballarat_Old_Colonists_Hall_001.JPG",
+              "https://www.openstreetmap.org/node/1594018631"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w204027446",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8577388,
+              -37.5584122
+            ],
+            [
+              143.8579106,
+              -37.5581796
+            ],
+            [
+              143.8582024,
+              -37.5583965
+            ],
+            [
+              143.8581279,
+              -37.5587206
+            ],
+            [
+              143.8579729,
+              -37.5586893
+            ],
+            [
+              143.8579942,
+              -37.5585519
+            ],
+            [
+              143.8577388,
+              -37.5584122
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 204027446,
+        "area": "Ballarat, Australia",
+        "name": "The Provincial Hotel",
+        "address": "121 Lydiard Street North",
+        "levels": 2,
+        "height": 11,
+        "wallColor": "#953c2d",
+        "trimColor": "#f0deba",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "provincial",
+            "source": "provincial",
+            "use": "reference",
+            "wall": [
+              [
+                143.8581279,
+                -37.5587206
+              ],
+              [
+                143.8582024,
+                -37.5583965
+              ]
+            ],
+            "quad": [
+              [
+                95,
+                314
+              ],
+              [
+                595,
+                272
+              ],
+              [
+                592,
+                649
+              ],
+              [
+                93,
+                653
+              ]
+            ],
+            "role": "front",
+            "cap": "Cream onion domes on projecting towers",
+            "entry": "Deep arched loggia and red doors toward the station.",
+            "notes": "The shorter visible face in the 2011 shot. Historic reference only. The sale placard and tower geometry make it unsuitable for a single flat projection.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/204027446",
+              "https://www.openstreetmap.org/node/7357463705",
+              "https://theprovincialballarat.com.au/"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w42180351",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8582397,
+              -37.5611889
+            ],
+            [
+              143.8581575,
+              -37.5616312
+            ],
+            [
+              143.8582469,
+              -37.5616417
+            ],
+            [
+              143.8582649,
+              -37.5615453
+            ],
+            [
+              143.8583299,
+              -37.5615529
+            ],
+            [
+              143.8582832,
+              -37.5618036
+            ],
+            [
+              143.8579605,
+              -37.5617659
+            ],
+            [
+              143.8580714,
+              -37.5611693
+            ],
+            [
+              143.8582397,
+              -37.5611889
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 42180351,
+        "area": "Ballarat, Australia",
+        "name": "Old Post Office",
+        "address": "Corner of Sturt Street and Lydiard Street North",
+        "levels": 2,
+        "height": 13,
+        "wallColor": "#dddbc9",
+        "trimColor": "#f4efde",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "post-office-south",
+            "source": "post-office-south",
+            "use": "texture",
+            "wall": [
+              [
+                143.8579605,
+                -37.5617659
+              ],
+              [
+                143.8582832,
+                -37.5618036
+              ]
+            ],
+            "quad": [
+              [
+                293,
+                367
+              ],
+              [
+                1152,
+                473
+              ],
+              [
+                1170,
+                777
+              ],
+              [
+                302,
+                813
+              ]
+            ],
+            "role": "south",
+            "cap": "Low roof behind a wide projecting bracketed cornice",
+            "entry": "Five rounded openings with central steps and ramps.",
+            "notes": "South elevation visible on the northbound approach across Sturt Street. The canopy cornice, university sign and arched doors are in the photograph. A small signal is visible at left.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/42180351",
+              "https://www.wikidata.org/wiki/Q7233687",
+              "https://commons.wikimedia.org/wiki/Category:Ballarat_Post_Office"
+            ]
+          },
+          {
+            "id": "post-office",
+            "source": "post-office",
+            "use": "reference",
+            "wall": [
+              [
+                143.8580714,
+                -37.5611693
+              ],
+              [
+                143.8579605,
+                -37.5617659
+              ]
+            ],
+            "quad": [
+              [
+                235,
+                469
+              ],
+              [
+                721,
+                319
+              ],
+              [
+                735,
+                606
+              ],
+              [
+                231,
+                574
+              ]
+            ],
+            "role": "front",
+            "cap": "Square white tower with stacked arcades, dark mansard lantern and flagpole",
+            "entry": "Central arched door below the tall tower.",
+            "notes": "Long west facade on Lydiard Street. The 2018 photograph includes a traffic signal arm. The quad deliberately excludes the raised tower above the main roof. Reference only. The tower rises separately from the wall.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/42180351",
+              "https://www.wikidata.org/wiki/Q7233687",
+              "https://commons.wikimedia.org/wiki/Category:Ballarat_Post_Office"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w42180352",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8581046,
+              -37.5609912
+            ],
+            [
+              143.8584016,
+              -37.5610259
+            ],
+            [
+              143.8584929,
+              -37.5610366
+            ],
+            [
+              143.8586865,
+              -37.5610603
+            ],
+            [
+              143.8586517,
+              -37.5612371
+            ],
+            [
+              143.8582397,
+              -37.5611889
+            ],
+            [
+              143.8580714,
+              -37.5611693
+            ],
+            [
+              143.8581046,
+              -37.5609912
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 42180352,
+        "area": "Ballarat, Australia",
+        "name": "Former Mining Exchange",
+        "address": "Lydiard Street North, next to the Old Post Office",
+        "levels": 2,
+        "height": 12.5,
+        "wallColor": "#8e6a60",
+        "trimColor": "#e0d4be",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "mining-exchange",
+            "source": "mining-exchange",
+            "use": "texture",
+            "wall": [
+              [
+                143.8581046,
+                -37.5609912
+              ],
+              [
+                143.8580714,
+                -37.5611693
+              ]
+            ],
+            "quad": [
+              [
+                215,
+                163
+              ],
+              [
+                1118,
+                77
+              ],
+              [
+                1179,
+                703
+              ],
+              [
+                185,
+                683
+              ]
+            ],
+            "role": "front",
+            "cap": "White balustrade over a bracketed cornice with pediment and urns",
+            "entry": "Gold lettering around the arch in a red and white striped awning.",
+            "notes": "Three groups of three upper windows, each behind a shallow balustrade. The mouth of the covered exchange is in the middle. Cropped above the parked car.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/42180352",
+              "https://www.wikidata.org/wiki/Q55745314",
+              "https://commons.wikimedia.org/wiki/Category:Mining_Exchange,_Ballarat"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w42180358",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              143.8581785,
+              -37.5605946
+            ],
+            [
+              143.858209982,
+              -37.560419753
+            ],
+            [
+              143.8582379,
+              -37.5602647
+            ],
+            [
+              143.8584804,
+              -37.5602921
+            ],
+            [
+              143.8586284,
+              -37.5603089
+            ],
+            [
+              143.8585689,
+              -37.5606389
+            ],
+            [
+              143.8581785,
+              -37.5605946
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 42180358,
+        "area": "Ballarat, Australia",
+        "name": "Art Gallery of Ballarat",
+        "address": "40 Lydiard Street North",
+        "levels": 2,
+        "height": 15.2,
+        "wallColor": "#b18357",
+        "trimColor": "#d7b68c",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T19:17:38Z",
+        "observations": [
+          {
+            "id": "art-gallery",
+            "source": "art-gallery",
+            "use": "texture",
+            "wall": [
+              [
+                143.85820998,
+                -37.56041975
+              ],
+              [
+                143.8581785,
+                -37.5605946
+              ]
+            ],
+            "wallFraction": [
+              0.47,
+              1
+            ],
+            "quad": [
+              [
+                353,
+                360
+              ],
+              [
+                803,
+                225
+              ],
+              [
+                806,
+                798
+              ],
+              [
+                340,
+                794
+              ]
+            ],
+            "role": "front",
+            "cap": "Stone pediment and balustrade above three monumental bays",
+            "entry": "Two light pointed canopies flank a central arched door.",
+            "notes": "Restored stone facade in the 2011 view. The OSM way spans the neighboring Bones Buildings too. The extent of this southern part is estimated from the relative widths in the same photograph.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/42180358",
+              "https://www.artgalleryofballarat.com.au/",
+              "https://www.wikidata.org/wiki/Q2881135"
+            ]
+          },
+          {
+            "id": "bones",
+            "source": "art-gallery",
+            "use": "texture",
+            "wall": [
+              [
+                143.8582379,
+                -37.5602647
+              ],
+              [
+                143.85820998,
+                -37.56041975
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.47
+            ],
+            "quad": [
+              [
+                72,
+                550
+              ],
+              [
+                332,
+                477
+              ],
+              [
+                325,
+                794
+              ],
+              [
+                65,
+                797
+              ]
+            ],
+            "role": "front",
+            "cap": "Cream cornice above a continuous verandah",
+            "entry": "Shopfronts below an iron balcony.",
+            "notes": "Northern section of the same broad mapped footprint. The split within the OSM frontage is estimated from the two adjoining facades. The source shows six upper windows and ironwork. The car roofs have been excluded.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/42180358",
+              "https://www.artgalleryofballarat.com.au/",
+              "https://commons.wikimedia.org/wiki/File:BFAG_exterior.JPG"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
