@@ -1,3 +1,4 @@
+import { applyWallPhoto, configureWallMaterial } from './photo-relief.js'
 import { recordChanges } from './district-changes.js'
 import * as T from 'three'
 import { bakeDistrict } from './district-mesh.js'
@@ -21,7 +22,7 @@ export function districtStream({
   renderer,
 }) {
   const retailers = new Map()
-  function store(name) {
+  function store(name, photoWindow) {
     if (!retailers.has(name)) {
       const path = name.slice('store:'.length)
       if (
@@ -36,18 +37,9 @@ export function districtStream({
       map.userData.ready = loaded.promise
       image.onerror = loaded.resolve
       image.onload = () => {
-        const c = document.createElement('canvas')
-        const ratio = Math.min(
-          1,
-          (path.startsWith('/landmarks/') || path.startsWith('/geography/') || path.startsWith('blob:')
-            ? 4096
-            : 1536) / Math.max(image.naturalWidth, image.naturalHeight),
-        )
-        c.width = Math.max(1, Math.round(image.naturalWidth * ratio))
-        c.height = Math.max(1, Math.round(image.naturalHeight * ratio))
-        c.getContext('2d').drawImage(image, 0, 0, c.width, c.height)
-        map.image = c
-        map.needsUpdate = true
+        const fullSize =
+          path.startsWith('/landmarks/') || path.startsWith('/geography/') || path.startsWith('blob:')
+        applyWallPhoto(map, image, photoWindow, fullSize ? 4096 : 1536)
         loaded.resolve()
         refresh()
       }
@@ -64,6 +56,7 @@ export function districtStream({
         side: T.DoubleSide,
         alphaTest: 0.32,
       })
+      if (path.startsWith('/geography/')) configureWallMaterial(material)
       retailers.set(name, material)
     }
     return retailers.get(name)
@@ -151,8 +144,9 @@ export function districtStream({
     active = terrain = currentSource = null
     found = []
   }
-  function read({ parts, lettering }, aerial) {
+  function read({ parts, lettering, photoWalls }, aerial) {
     const batch = new T.Group()
+    batch.userData.photoWalls = photoWalls
     if (lettering) {
       const { width, height, data } = lettering
       const map = new T.DataTexture(new Uint8Array(data.buffer), width, height)
@@ -175,7 +169,9 @@ export function districtStream({
       geo.boundingSphere = new T.Sphere(new T.Vector3(...part.sphere), part.sphere[3])
       const mesh = new T.Mesh(
         geo,
-        part.material.startsWith('store:') ? store(part.material) : materials[part.material],
+        part.material.startsWith('store:')
+          ? store(part.material, part.photoWindow)
+          : materials[part.material],
       )
       mesh.castShadow = !!part.castShadow
       mesh.receiveShadow = true

@@ -36,6 +36,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
       const sphere = [...geometry.boundingSphere.center.toArray(), geometry.boundingSphere.radius]
       parts.push({
         material,
+        photoWindow: city.photoWindows?.[material],
         sphere,
         castShadow,
         position: position.array,
@@ -54,7 +55,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   const clearance = createClearance(points, city)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
-  const { found, lettering } = frontages.build(
+  const { found, lettering, photoWalls } = frontages.build(
     city,
     records,
     skip,
@@ -81,7 +82,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
 
-  return { parts, found, lettering }
+  return { parts, found, lettering, photoWalls }
 }
 
 export function districtRoads(city, p, points, lower = roadbed(points)) {

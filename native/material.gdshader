@@ -11,6 +11,7 @@ uniform bool emit_on=false;
 uniform bool flip_y=false;
 uniform bool clamped=false;
 uniform bool glazing=false;
+uniform bool survey_wall=false;
 uniform bool tower=false;
 uniform float night=0.;
 uniform sampler2D stone_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -40,6 +41,11 @@ void fragment(){
  vec3 data=packed_on?texture(packed,q).rgb:vec3(1.);
  ROUGHNESS=clamp(gloss*data.g,.07,1.);
  METALLIC=metal*(packed_on?data.b:1.);
+ if(survey_wall){
+  // Window backs share the photo texture; blue carries the roughness mask.
+  ALBEDO=photo.rgb*tint*COLOR.r;
+  ROUGHNESS=mix(.18,ROUGHNESS,COLOR.b);
+ }
  AO=mix(1.,data.r,.73);
  EMISSION=emit*(emit_on?texture(emission_map,q).rgb:vec3(1.));
  if(transit_screen){

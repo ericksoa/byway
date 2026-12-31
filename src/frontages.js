@@ -139,7 +139,8 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
     found.length = 0
     const features = detailBatches(Batch, group)
     for (const key of Object.keys(cladding)) features.materials[key] ??= new Batch()
-    const photos = new Map()
+    const photos = new Map(),
+      photoWalls = new Map()
     function realSurface(asset) {
       if (!photos.has(asset.image)) photos.set(asset.image, new Batch())
       return photos.get(asset.image)
@@ -244,7 +245,13 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             meta?.use === 'garage' ||
             /industrial|parking|shed|storage/.test(meta?.use || '')
           const surveyed = retainedWall(original, b, i)
-          if (surveyed && distance < 300 && !b.base && top > Math.max(y1, y2) + 1) {
+          if (surveyed && wallDistance < 300 && !b.base && top > Math.max(y1, y2) + 1) {
+            if (surveyed.relief)
+              photoWalls.set(surveyed.id, {
+                id: surveyed.id,
+                building: b.id,
+                material: 'store:' + surveyed.image,
+              })
             photographedWall({
               face: surveyed,
               pt,
@@ -657,6 +664,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
     if (queued.length) placards.draw(group, 'placards', true)
     return {
       found,
+      photoWalls: [...photoWalls.values()],
       lettering: queued.length ? g.getImageData(0, 0, canvas.width, canvas.height) : null,
     }
   }

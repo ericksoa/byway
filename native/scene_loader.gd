@@ -177,6 +177,7 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 		_lamps[m] = _rgb(spec.emissive) * 5.
 		emission = _lamps[m] * night
 	if role.begins_with("store:/landmarks/") or role.begins_with("store:/geography/"):
+		m.set_shader_parameter("survey_wall",role.begins_with("store:/geography/"))
 		# Photographed stone and windows receive the light of the street.
 		emission = _rgb(spec.emissive) * 0.027
 	elif role in ["placards", "signs", "traffic-sign"] or role.begins_with("store:"):

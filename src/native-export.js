@@ -293,7 +293,11 @@ function textureWriter(post) {
             return null
           ctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0)
         } else ctx.drawImage(img, 0, 0)
-        blob = await new Promise((resolve) => canvas.toBlob(resolve))
+        // The registered photographs are opaque. Keep alpha and exact
+        // channel values on maps, data textures and generated sign atlases.
+        blob = await new Promise((resolve) =>
+          t.userData.facade ? canvas.toBlob(resolve, 'image/jpeg', 0.96) : canvas.toBlob(resolve),
+        )
       }
       const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/jpeg' ? 'jpg' : 'png'
       const path = 'textures/' + images.size + '.' + ext
@@ -611,6 +615,9 @@ export async function capture({
         (o.userData.osmIds || []).map((id) => ({ id, kind: o.name.slice(6) })),
       ),
       buildingObservations: city?.observations || [],
+      photoWalls: urban.children
+        .flatMap((g) => g.userData.photoWalls || [])
+        .filter((f) => meshes.some((m) => m.name === f.material)),
       surveyCredits: world.surveyCredits,
       sources: [
         ...(route.attribution || []),

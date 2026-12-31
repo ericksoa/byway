@@ -1,5 +1,6 @@
 // Spatially bounded public observations. The catalog carries only bounding
 // boxes. No photo or geometry request is sent to an external service.
+import { buildRelief, validRelief } from './photo-relief.js'
 import clipping from 'polygon-clipping'
 import { projector } from './storefronts.js'
 import { Color } from 'three'
@@ -150,6 +151,7 @@ export function wallSpans(outline, wall) {
 }
 export function installBuildings(city, packets) {
   const buildings = [...city.buildings],
+    photoWindows = {},
     observedCurbs = [],
     observations = []
   const geo = (p) => city.project(p[1], p[0])
@@ -163,6 +165,13 @@ export function installBuildings(city, packets) {
       const [x, z] = outline[0]
       const faces = p.observations.map((o) => photo(key, media, o)).filter(Boolean)
       if (!faces.length) continue
+      // Use one stable crop per source image across every building in its
+      // tile, even if a handoff clips out one of the neighboring façades.
+      for (const f of faces) {
+        if (f.use !== 'texture') continue
+        const key = 'store:' + f.image
+        photoWindows[key] = photoWindow(f, photoWindows[key])
+      }
       const record = {
         id,
         key,
@@ -247,9 +256,26 @@ export function installBuildings(city, packets) {
           continue
         observedCurbs.push({ way: curb.way, wall, building: id, source })
       }
-      observations.push({ ...record, walls: Object.keys(walls).length })
+      observations.push({
+        ...record,
+        walls: Object.keys(walls).length,
+        facades: [
+          ...new Set(
+            Object.values(walls)
+              .filter((f) => f.relief)
+              .map((f) => f.id),
+          ),
+        ],
+      })
     }
-  return { ...city, buildings, observations, observedCurbs, baseBuildingCount: city.buildings.length }
+  return {
+    ...city,
+    buildings,
+    observations,
+    observedCurbs,
+    photoWindows,
+    baseBuildingCount: city.buildings.length,
+  }
 }
 
 // For an equirectangular photograph, a straight line on a wall projects to
@@ -270,6 +296,30 @@ export function wallProjector({ uv, projection }) {
   }
 }
 
+// In UV space the image origin is bottom left. A spherical projection's
+// extrema can fall between corners, so trace each edge with a padded guard.
+export function photoWindow(face, previous = [1, 1, 0, 0]) {
+  const project = wallProjector(face)
+  let [left, low, right, high] = previous
+  const pad = 1 / 128
+  const put = (u, v) => {
+    const [x, y] = project(u, v)
+    left = Math.min(left, x - pad)
+    right = Math.max(right, x + pad)
+    low = Math.min(low, y - pad)
+    high = Math.max(high, y + pad)
+  }
+  const count = face.projection === 'panorama' ? 48 : 1
+  for (let i = 0; i <= count; i++) {
+    const t = i / count
+    put(t, 0)
+    put(t, 1)
+    put(0, t)
+    put(1, t)
+  }
+  return [Math.max(0, left), Math.max(0, low), Math.min(1, right), Math.min(1, high)]
+}
+
 const light = [1, 1, 1]
 export function photographedWall({
   face,
@@ -288,6 +338,10 @@ export function photographedWall({
   const mapping = wallProjector(face)
   const depth = face.shape === 'bay' ? 0.44 : face.shape === 'theatre' ? 0.3 : 0.115
   const batch = realSurface(face)
+  if (validRelief(face.relief)) {
+    buildRelief({ face, pt, width, y1, y2, bottom, top, shell, edges, trim, tint }, batch, mapping)
+    return
+  }
   const accent = new Color(trim).toArray()
   const ledge = (t, h, o) => pt(t, h, o)
   const at = (u, v) => {

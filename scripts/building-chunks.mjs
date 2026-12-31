@@ -1,6 +1,7 @@
 // Import a reviewed, local packet. Never publish, geocode or scrape at run time.
 // Input, field meanings and the independent rights of each source are documented
 // in public/geography/README.md. Run with no arguments to audit all stored tiles.
+import { validRelief } from '../src/photo-relief.js'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, readdir, rename, copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -68,6 +69,8 @@ function validate(b, media) {
     for (const u of [m.sourceURL, m.photoURL, m.licenseURL, ...(f.evidence || [])])
       assert(/^https?:\/\//.test(u), u)
     assert(/^[a-z0-9][a-z0-9-]*\.jpg$/.test(m.file))
+    if (f.relief !== undefined)
+      assert(f.use === 'texture' && validRelief(f.relief), 'Invalid relief on ' + f.id)
     if (f.curb) {
       assert.equal(f.use, 'texture')
       assert.equal(f.curb.evidence, 'photo')

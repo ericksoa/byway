@@ -12,7 +12,7 @@
       ],
       "buildings": 1,
       "photos": 1,
-      "sha256": "619c658d61eacd2272eeb7c140703c17513127c7160bdaa303a079517b2fe66f"
+      "sha256": "72c0ba70cdf89dda0dae6a319d6913fc7c845211b96943b9c1b85d077bc442c8"
     },
     {
       "key": "16/10486/25327",
@@ -51,20 +51,20 @@
       ],
       "buildings": 5,
       "photos": 4,
-      "sha256": "16fc23d12d74f8560ecb2db251ee08ff68a0bb04021c20d1fd0e7a1a45c91bcd"
+      "sha256": "632ec8e4b0dfcb8418ed71844cf2f3915b0c3a085c39055b49b9eca741e96e59"
     },
     {
       "key": "16/13418/24988",
       "area": "Leadville, Colorado",
       "bbox": [
         -106.2921194,
-        39.2465837,
+        39.2464239,
         -106.2904176,
         39.248876
       ],
-      "buildings": 7,
-      "photos": 8,
-      "sha256": "e9a205a25cd7d8a0cf379b78c4ad1d5eb148d836347e6d6ff0b6aaf1fc8bfc68"
+      "buildings": 10,
+      "photos": 10,
+      "sha256": "8bcbf7c8e258dc9a72c76611de2987ce7870c275355f5ee4895682b0cdda2772"
     },
     {
       "key": "16/14892/29235",
@@ -77,7 +77,7 @@
       ],
       "buildings": 3,
       "photos": 3,
-      "sha256": "0ccd477729d2db1a7b672e8be03fbbc75d14221afbd87ae9f9b73ee05e439b17"
+      "sha256": "ea40d36ffd0a30d95391b8eccd3399b2a84752b9901b6ae6c4384ee978d50248"
     },
     {
       "key": "16/33037/22658",
@@ -90,7 +90,7 @@
       ],
       "buildings": 1,
       "photos": 1,
-      "sha256": "8d1451335a3b2644e6d89d22564fc5bbc50f806b53491eeaaf75df235152a33f"
+      "sha256": "714ae3762bfd46e0d92fcefcb0a3d0de5adc4d64973d942ebf4026483bde570c"
     },
     {
       "key": "16/33037/22659",
@@ -103,7 +103,7 @@
       ],
       "buildings": 3,
       "photos": 3,
-      "sha256": "d3f77bafcdb4ff29cbde30c0daa1081e50735c1b83dfa9cf499dc31c4a8f058a"
+      "sha256": "644fe962e386002cdaca1aaf378aa5135b37f12af519dfa74f907b2b8f85980c"
     },
     {
       "key": "16/33038/22660",
@@ -116,7 +116,7 @@
       ],
       "buildings": 2,
       "photos": 2,
-      "sha256": "3a153a4fe13d78dc0365118c1c718396af210227bacb4df78a3eb385a8a2f491"
+      "sha256": "082a607894992d895403a30ec02d486a6e207b29b94be1e765a0bfbf14d425b1"
     },
     {
       "key": "16/58956/40155",
@@ -127,9 +127,9 @@
         143.8586865,
         -37.5581796
       ],
-      "buildings": 6,
-      "photos": 7,
-      "sha256": "a17f5ff9a7b9f9ef89191ba9bf96d08f902a43571a63c9b2a659aed1fe15330a"
+      "buildings": 7,
+      "photos": 8,
+      "sha256": "18e1a82e28e8e898adea67bc2180a8d320e3d4b2690588e118a21b8acd4f7243"
     },
     {
       "key": "16/58956/40156",
@@ -142,7 +142,7 @@
       ],
       "buildings": 1,
       "photos": 1,
-      "sha256": "5b7b002a989b7696440be750f9287a89c727f93ee3fe819806647cb1c30a9824"
+      "sha256": "8cb007de682281c4d639c856e2f09567cca275199153021953bcf8b30e4464eb"
     }
   ],
   "facilities": [
