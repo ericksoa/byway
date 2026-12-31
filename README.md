@@ -140,6 +140,12 @@ The [exit records](data/signs/README.md) cover 197 decisions in eight drive dire
 
 ## Drive reviews
 
+- [Read the illustrated field notes](docs/field/README.md) for matched views of median walking paths, hillside roofs, freeway rails and the SFO curb.
+
+- [Inspect the second San Francisco drive](docs/sf-drive/retest.html) beside the original at the same road distances. The review includes 30 paired views and the remaining visible defects.
+- [Replay eight field sections](data/field-drives/README.md) with `npm run review:drives`. The four new routes in Ballarat, Chartres, Leadville and Puebla run outside the OpenCities catalog. Queen Anne and three preset sections test cities where a catalog model exists.
+- [Review buildings that need photographs](docs/building-survey.md) and inspect [accepted imagery and its terms](public/geography/README.md). The survey and renderer share zoom-16 tile keys. Unverified photo links stay in the queue until a reviewer matches the wall and its license.
+
 - Open the [road sign atlas](http://127.0.0.1:5173/sign-study/index.html) to compare 20 examples, or use the [local gallery](public/sign-study/index.html). Each entry links to a source. Read about [freeway sign artwork and limits](docs/freeway-signs.md).
 - Open the [San Francisco review](docs/sf-drive/index.html) from a checkout to inspect ten findings from Union Square to the Bay Bridge. Evidence frames are bundled. The full 83-second recording is local to the capture machine at `previews/review/sf-drive.mp4`. Playback is optional. Decisions stay in browser storage until exported. No changes or jobs are triggered by this review.
 - The [Metal playback guide](docs/native-metal.md#playback-checks) describes the larger 3× buffer and the measured runs.

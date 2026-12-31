@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Byway · San Francisco before and after</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #102824;
+      --paper: #f7f4e8;
+      --muted: #526661;
+      --line: #c6cfc4;
+      --amber: #ffb456;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font:
+        16px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        'Helvetica Neue',
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap {
+      width: min(1510px, 94%);
+      margin: auto;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 16px 0;
+    }
+    .logo {
+      font: bold 33px Georgia;
+      letter-spacing: -2px;
+    }
+    header small {
+      margin-left: 16px;
+      color: var(--amber);
+    }
+    small,
+    .meta {
+      font:
+        650 11px/1.5 -apple-system,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    header a,
+    .tool,
+    .steps button {
+      border-radius: 30px;
+      padding: 9px 15px;
+      font-size: 14px;
+      text-decoration: none;
+      font-weight: 590;
+      white-space: nowrap;
+    }
+    header a {
+      border: 1px solid #a0afa8;
+    }
+    button {
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #d96a22;
+      outline-offset: 2px;
+    }
+    .intro {
+      padding: 23px 0 18px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font: normal clamp(31px, 3vw, 54px)/1.13 Georgia;
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font-size: clamp(26px, 2.55vw, 42px);
+      margin: 0.14em 0 0.37em;
+    }
+    p {
+      margin: 0.35em 0;
+    }
+    .meta,
+    footer {
+      color: var(--muted);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(216px, 20%) 1fr;
+      gap: 30px;
+      padding: 22px 0;
+    }
+    nav {
+      align-self: start;
+      display: grid;
+    }
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      padding: 14px 9px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 590;
+      line-height: 1.24;
+      font-size: 15px;
+    }
+    nav i {
+      font: italic 21px Georgia;
+      color: var(--muted);
+    }
+    nav [aria-current='true'] {
+      background: #173931;
+      color: white;
+      border-radius: 9px;
+    }
+    nav [aria-current='true'] i {
+      color: var(--amber);
+    }
+    nav a:hover:not([aria-current='true']),
+    .steps button:hover:not([aria-pressed='true']) {
+      background: #e5eadd;
+    }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 16px 0 12px;
+    }
+    .steps button {
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+    }
+    .steps [aria-pressed='true'],
+    .tool {
+      background: var(--amber);
+      border-color: transparent;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .pair button {
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .pair img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+    }
+    .pair .flex {
+      font-size: 13px;
+      padding: 9px 13px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pair b {
+      color: var(--amber);
+    }
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 8px 0 16px;
+    }
+    .next {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      align-items: flex-start;
+    }
+    .next p {
+      max-width: 77ch;
+      font-size: 15px;
+    }
+    footer {
+      font-size: 13px;
+      padding: 16px 0 36px;
+      border-top: 1px solid var(--line);
+    }
+    dialog {
+      padding: 16px;
+      border: 1px solid var(--muted);
+      border-radius: 14px;
+      background: var(--ink);
+      color: var(--paper);
+      width: min(96vw, 1632px);
+    }
+    dialog::backdrop {
+      background: #081915e8;
+    }
+    dialog img {
+      display: block;
+      width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      margin-top: 12px;
+    }
+    #close {
+      font-weight: 650;
+    }
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 100%;
+        gap: 17px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      nav a {
+        white-space: nowrap;
+        font-size: 14px;
+        padding: 10px;
+      }
+      header small {
+        display: none;
+      }
+    }
+    @media (max-width: 650px) {
+      .wrap {
+        width: 92%;
+      }
+      header {
+        padding: 9px 0;
+      }
+      .intro {
+        padding: 15px 0 10px;
+        gap: 0;
+      }
+      main {
+        padding: 14px 0;
+      }
+      .pair {
+        grid-template-columns: 100%;
+      }
+      .next {
+        display: block;
+      }
+      .tool {
+        display: inline-block;
+        margin-top: 7px;
+      }
+      .steps button {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+      .hint {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap flex">
+      <div><span class="logo">Byway</span><small>Drive review &nbsp;/&nbsp; 02</small></div>
+      <a id="original" href="index.html">Original review ↗</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="intro flex">
+      <div>
+        <h1>San Francisco · Before &amp; after</h1>
+        <p>Union Square to the Bay Bridge &nbsp;·&nbsp; 2.90 km &nbsp;·&nbsp; Driver view</p>
+      </div>
+      <div class="meta">Metal &nbsp;/&nbsp; 3× playback &nbsp;/&nbsp; 30 matched pairs</div>
+    </div>
+    <main>
+      <nav aria-label="Original findings"></nav>
+      <article>
+        <div id="context" class="meta"></div>
+        <h2 id="heading"></h2>
+        <p id="finding"></p>
+        <div class="steps" role="group" aria-label="Choose a point along this drive"></div>
+        <div class="pair" aria-live="polite"></div>
+        <p class="hint">Choose a frame to enlarge it. Use ← and → to step through pairs.</p>
+        <div class="flex next">
+          <div>
+            <small>Still worth checking</small>
+            <p id="note"></p>
+          </div>
+          <a class="tool" id="next" href="#2">Next finding →</a>
+        </div>
+      </article>
+    </main>
+    <footer>
+      <p>
+        <b>How to read the pairs.</b> Each caption shows distance from departure, frame number and
+        recording time. We matched by road distance, keeping each side of a section boundary together.
+        The largest gap is 1.43 m. The original ran for 83 seconds and the retest for 87 seconds. Both
+        use 24 fps fixed-step recordings. Loading stalls and real-time frame rates require separate
+        tests.
+      </p>
+      <p>
+        Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and
+        <a href="../../public/cities/credits.html">OpenCities</a>. Simulated conditions may differ from
+        the street today. <a href="../../public/businesses/sources.html">Business sources</a>.
+      </p>
+      <p>
+        Adapted <a href="../../public/landmarks/credits.html">Westin St. Francis artwork</a> by Dietmar
+        Rabich and Evan0512. <a href="../../public/geography/credits.html">Building credits</a> include
+        The wub’s
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Heineman_Building,_130_Bush_Street,_San_Francisco_2023-07-18.jpg"
+          >Heineman Building</a
+        >
+        photograph and
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Salesforce_Transit_Center,_San_Francisco_(1)_2023-07-18.jpg"
+          >Salesforce Transit Center</a
+        >
+        reference. Photos and adapted artwork licensed under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+      </p>
+    </footer>
+  </div>
+  <dialog aria-label="Enlarged frame">
+    <div class="flex"><span id="caption"></span><button id="close">Close ×</button></div>
+    <img alt="" />
+  </dialog>
+  <script src="observations.js"></script>
+  <script src="shots.js"></script>
+  <script>
+    const findings = [
+      [
+        'Road speed',
+        'Speed follows the road',
+        'The original gauge reads 27 mph at both locations. The retest shows 20 mph on Geary and 49 mph on I-80, where the mapped limits are 20 and 50 mph.',
+        'The gauge rounds to whole miles per hour. Two readings alone cannot establish speed compliance along the whole drive.',
+      ],
+      [
+        'Signal timing',
+        'The car stops at Sutter',
+        'Post and Folsom are still green in both runs. At Sutter, the retest shows amber, then red at 0 mph. The light turns green before the car pulls away. The recording contains five stationary intervals.',
+        'These are simulated phases. The frames do not establish coordination with crossing traffic or pedestrians.',
+        2,
+      ],
+      [
+        'Cable-car tracks',
+        'The crossing spans both tracks',
+        'On Powell near Sutter, both sets of rails now continue across the junction. The sidewalk stays clear of the tracks and the white stripes reach across the wider street.',
+        'The curb ends still look abrupt, especially on the right. The flat red paint could use the wear visible on the asphalt.',
+      ],
+      [
+        'Pedestrians',
+        'Walkers remain in view',
+        'At 300 m, two nearby walkers disappeared in the original. In the retest, the figures farther along both sidewalks remain visible from frame 306 to 307.',
+        'The pedestrians have different starting positions. A closer pass would make it easier to judge the footfalls and the scale of the figures.',
+      ],
+      [
+        'Van turning',
+        'The turn begins earlier',
+        'Watch the red vehicle near the signal. In the original it swings from rear to side view between frames 263 and 265. In the retest it is already partway through a more gradual turn at the same distance.',
+        'The front wheels are difficult to see from this angle. An overhead view would show how closely the tires follow the corner.',
+        2,
+      ],
+      [
+        'Storefronts',
+        'The Trinity sign stays put',
+        'At 900 m on Bush, the lettering for 34 Trinity Arts & News on the right and the narrow window frames on the left now carry through the boundary.',
+        'Several office windows still repeat the same interior. Look higher on the right facade.',
+      ],
+      [
+        'Playback controls',
+        'The controls stay hidden',
+        'In the original, the strip reappears with 0:00 elapsed. It stays hidden at 1,200 m in the retest and through each of the other eight section changes.',
+        'The hidden strip cannot show whether the elapsed time itself kept advancing. Check with the controls pinned open.',
+        1,
+      ],
+      [
+        'Transit center',
+        'The portal is lit on approach',
+        'At 1,500 m the retest already shows ceiling lights, angled supports and glazed walls. The following frame keeps those features in place. Under the deck, the old tunnel walls have become storefront galleries.',
+        'At dusk the upper screen is still hard to read and the lit windows repeat. The interior is a visual interpretation.',
+      ],
+      [
+        'Elevated roadway',
+        'The span has visible supports',
+        'At the 1st Street approach, columns and underside beams now connect the elevated road to the ground. The lamps overhead become visible as the car gets closer.',
+        'Much of the deck still reads as a black silhouette. The horizon beyond the ramp looks sparse.',
+        1,
+      ],
+      [
+        'Bridge merge',
+        'The mainline arrives from the right',
+        'The retest shows traffic on the adjacent deck before the ramp joins it. The extra lanes are already there when the driver reaches the divider.',
+        'The concrete divider ends bluntly. Strong glare on the wet pavement makes the lane markings difficult to follow.',
+        1,
+      ],
+    ]
+    const $ = (id) => document.getElementById(id)
+    const nav = document.querySelector('nav'),
+      steps = document.querySelector('.steps'),
+      pair = document.querySelector('.pair'),
+      dialog = document.querySelector('dialog')
+    const num = (n) => String(n).padStart(2, '0')
+    let issue = 0,
+      sample = 0
+    const links = findings.map(([label], i) => {
+      const link = document.createElement('a')
+      link.href = '#' + (i + 1)
+      const key = document.createElement('i')
+      key.textContent = num(i + 1)
+      link.append(key, label)
+      nav.append(link)
+      return link
+    })
+    function pick() {
+      const [id, s] = location.hash.slice(1).split('-').map(Number)
+      issue = Number.isInteger(id) && id > 0 && id <= findings.length ? id - 1 : 0
+      const current = findings[issue],
+        rows = window.shots[issue]
+      sample = Number.isInteger(s) && s > 0 && s <= rows.length ? s - 1 : current[4] || 0
+      const [name, old, oldD, retest, newD] = rows[sample]
+      links.forEach((link, i) => link.setAttribute('aria-current', String(i === issue)))
+      if (innerWidth <= 980) links[issue].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      $('context').textContent =
+        num(issue + 1) +
+        ' / 10  ·  ' +
+        window.observations[issue].kind +
+        '  ·  ' +
+        window.observations[issue].place
+      $('heading').textContent = current[1]
+      $('finding').textContent = current[2]
+      $('note').textContent = current[3]
+      $('original').href = 'index.html#' + (issue + 1)
+      $('next').href = '#' + (((issue + 1) % 10) + 1)
+      $('next').textContent = issue === 9 ? 'Back to first →' : 'Next finding →'
+      steps.replaceChildren(
+        ...rows.map(([label], i) => {
+          const button = document.createElement('button')
+          button.textContent = label
+          button.setAttribute('aria-pressed', String(i === sample))
+          button.onclick = () => {
+            location.hash = issue + 1 + '-' + (i + 1)
+          }
+          return button
+        }),
+      )
+      pair.replaceChildren(
+        ...[
+          ['Before', old, oldD, ''],
+          ['After', retest, newD, 'retest-'],
+        ].map(([run, id, m, prefix]) => {
+          const button = document.createElement('button'),
+            img = new Image()
+          img.src = 'frames/' + prefix + id + '.webp'
+          img.alt = run + ' · ' + current[0] + ' · ' + name
+          const text = document.createElement('span')
+          text.className = 'flex'
+          const line = run + ' · ' + m.toFixed(2) + ' m'
+          const tag = document.createElement('b')
+          tag.textContent = line
+          text.append(tag, '#' + id + ' · ' + (id / 24).toFixed(2) + ' s ↗')
+          button.append(img, text)
+          button.onclick = () => {
+            const photo = dialog.querySelector('img')
+            photo.src = img.src
+            photo.alt = img.alt
+            $('caption').textContent = line + ' · Frame ' + id + ' · ' + current[0]
+            dialog.showModal()
+          }
+          return button
+        }),
+      )
+    }
+    $('close').onclick = () => dialog.close()
+    window.addEventListener('hashchange', pick)
+    window.addEventListener('keydown', (e) => {
+      if (dialog.open || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      e.preventDefault()
+      const motion = e.key === 'ArrowRight' ? 1 : -1
+      let i = issue,
+        j = sample + motion
+      if (j < 0) {
+        i = (i + 9) % 10
+        j = window.shots[i].length - 1
+      } else if (j >= window.shots[i].length) {
+        i = (i + 1) % 10
+        j = 0
+      }
+      location.hash = i + 1 + '-' + (j + 1)
+    })
+    pick()
+  </script>
+</html>
