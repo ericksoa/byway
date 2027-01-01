@@ -49,6 +49,7 @@ import { DriveAudio } from './audio'
 import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
 import { castPicker, castRequest, hasCustomCast } from './casting.js'
+import marinRoute from '../data/corridors/us-101-marin.json' with { type: 'json' }
 import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
 import cast from '../data/cast.json' with { type: 'json' }
 
@@ -139,6 +140,16 @@ const presets = [
     to: 'San Francisco, CA',
     picture: 'i-280-north',
     location: 'I-280 · North to San Francisco',
+  },
+  {
+    id: 'us-101-marin',
+    name: 'Marin Headlands loop',
+    from: marinRoute.from.name,
+    to: marinRoute.to.name,
+    endpoints: [marinRoute.from, marinRoute.to],
+    picture: 'us-101-marin',
+    caption: 'San Francisco → Hawk Hill → San Francisco',
+    location: 'US 101 · Marin Headlands',
   },
 ]
 const prefs = JSON.parse(localStorage.byway || '{}')
@@ -988,7 +999,7 @@ $('#explore').onclick = async () => {
     img.src = '/' + p.picture + '.webp'
     img.alt = ''
     const name = el('span', p.name)
-    name.append(el('small', p.from.split(',')[0] + ' → ' + p.to.split(',')[0]))
+    name.append(el('small', p.caption ?? p.from.split(',')[0] + ' → ' + p.to.split(',')[0]))
     card.append(img, name)
     content.append(card)
   })

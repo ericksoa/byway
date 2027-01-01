@@ -1,3 +1,4 @@
+import { tunnelSection } from './headlands.js'
 import { isTransitCenter } from './transit-center.js'
 import { sceneWindows } from './scene-detail.js'
 import { findCity } from './cities.js'
@@ -120,8 +121,10 @@ export function tunnelFixtures(points, start, end, city) {
     if ((!p.row?.tunnel && !canopy) || p.bay || p.row.lit === 'no' || p.d % 10 !== 0) continue
     if (p.d < start - 180 || p.d > end + 180) continue
     if (p.d < p.row.at + 1.5 || p.d > p.row.until - 1.5) continue
+    const vaulted = tunnelSection(p.row)
     fixtures.push({
       at: p.d,
+      ...(vaulted && { mount: vaulted.mount, centered: true }),
       center: [p.x, p.y, p.z],
       forward: [p.dz, p.grade, -p.dx],
       width: p.half * 2,

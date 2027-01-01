@@ -2,6 +2,19 @@
   "version": 1,
   "chunks": [
     {
+      "key": "16/10477/25325",
+      "area": "San Francisco, California",
+      "bbox": [
+        -122.4441844,
+        37.7984083,
+        -122.4436752,
+        37.79871
+      ],
+      "buildings": 1,
+      "photos": 2,
+      "sha256": "0a7004a77233d092b91389a73671f1f103808a8fd99bb205e6ae1add0c7821df"
+    },
+    {
       "key": "16/10481/25323",
       "area": "San Francisco, California",
       "bbox": [

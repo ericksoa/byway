@@ -1,3 +1,11 @@
+import {
+  headlandShoulder,
+  surveyedBoulevard,
+  railSurvey,
+  safetyRail,
+  tunnelSection,
+  vaultedBore,
+} from './headlands.js'
 import { prepareBulbs, drawBulbs } from './turnaround.js'
 import { footway } from './curb-returns.js'
 import { arrivalDeck } from './terminal.js'
@@ -149,7 +157,7 @@ function armLookup(city) {
 
 function atGrade(p, city) {
   return !(
-    p.freeway ||
+    (p.freeway && !surveyedBoulevard(p.row)) ||
     p.bay ||
     p.gate ||
     p.row?.bridge ||
@@ -279,6 +287,7 @@ export function crossingLayout(event, p) {
 
 export function roadRibbon({
   Batch,
+  exporting = false,
   parking,
   records,
   furniture,
@@ -323,6 +332,7 @@ export function roadRibbon({
     : city?.id?.startsWith('us/') || /United States/.test(route.from.detail || '')
   const points = roadPoints(track, sample, d, { events, city, extra, project })
   const clear = shoulderClearance(points)
+  const survey = railSurvey(project)
   const brick = crookedStreet({ Batch, group, materials, points, clear, pos, sample })
   signs.draw(d, sample(d).half)
   // Use the actual offset and station at BOTH ends of each band. A constant
@@ -648,8 +658,16 @@ export function roadRibbon({
       (w) => Math.abs(mid - w.at) < w.half + 0.9 + Math.abs(w.skew) * a.half,
     )
     const stop = stops.some((at) => mid > at - 0.52 && mid < at + 2.5)
-    const hasRail = (b.freeway && !crossing) || bridge || row?.highway?.endsWith('_link')
-    const street = city && !b.freeway && !hasRail && (!city.tiled || city.buildings.length > 15)
+    const boulevard = surveyedBoulevard(row)
+    const hasRail = (b.freeway && !boulevard && !crossing) || bridge || row?.highway?.endsWith('_link')
+    const country = headlandShoulder(row)
+    const street =
+      city &&
+      !country &&
+      !row?.tunnel &&
+      (!b.freeway || boulevard) &&
+      !hasRail &&
+      (!city.tiled || city.buildings.length > 15)
     // The matching landmark owns the full opening, including the soffit.
     const tunnel = row?.tunnel && !bay && !(transit && row.id === 175507524)
     const deck = bay || a.row?.surface === 'concrete' || a.row?.surface === 'concrete:plates'
@@ -694,7 +712,9 @@ export function roadRibbon({
         )
       }
     }
-    if (tunnel) strip(structure, left, right, 6.2, grey(0.14))
+    const section = tunnel && tunnelSection(row)
+    if (section) vaultedBore({ a, b, section, structure, rails, curb, ink, quad, web: !exporting })
+    else if (tunnel) strip(structure, left, right, 6.2, grey(0.14))
     if (street) {
       // Exposed shoulders at intersections otherwise have no thickness
       // between the driving surface and the lower cross-street triangles.
@@ -809,7 +829,9 @@ export function roadRibbon({
           0.019,
           b.oneway && side < 0 && us ? yellow : white,
         )
-      if (bay || b.gate || exit) continue
+      if (bay || b.gate || exit || section) continue
+      if (country && !hasRail && !junction)
+        safetyRail(a, b, side, survey(a, side), survey(b, side), clear, rails, pos)
       if (tunnel) {
         strip(structure, edge, edge, -0.2, grey(0.26), 6.25)
         continue
@@ -865,7 +887,7 @@ export function roadRibbon({
         }
         runs.at(-1).push({ a, b, edge, line, crossing, backA: back(a), backB: back(b) })
       } else strip(walk, edge, line(0.58), 0, grey(0.41), -0.25)
-      if (b.freeway) streetLamp(b, edge, side, crossing)
+      if (b.freeway && !boulevard) streetLamp(b, edge, side, crossing)
     }
   }
   const apronGrade = (at, side, [x, y, z]) => {

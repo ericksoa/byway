@@ -1,3 +1,4 @@
+import { surveyedBoulevard } from './headlands.js'
 // The routed polyline describes only the deck under the driver. Intersect
 // each of its station normals with directed ways from the same corridor.
 // All offsets, grades and clearances below are in metres.
@@ -165,7 +166,7 @@ function match(p, grid, measure = false) {
           separation,
           id: road.id,
           minimum,
-          arterial,
+          arterial: arterial || (surveyedBoulevard(p.row) && surveyedBoulevard(road)),
           bridge: !!road.bridge,
           concrete: road.surface?.startsWith('concrete'),
           lit: road.lit,

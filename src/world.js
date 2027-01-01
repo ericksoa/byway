@@ -2,6 +2,7 @@ import { districtSurvey, installSurvey } from './district-survey.js'
 import { streetLayers, streetMap } from './street-layers.js'
 import { setCorridor, oncoming } from './carriageways.js'
 import { enteringTraffic } from './deck-approaches.js'
+import { batteryRathbone } from './rathbone.js'
 import { addGoldenGate } from './golden-gate.js'
 import { createParking } from './parking.js'
 import { horizon } from './horizon.js'
@@ -710,9 +711,11 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       const center = model.geometry.boundingBox.getCenter(new T.Vector3())
       if (!/bridge|pier/i.test(model.name)) model.position.y = city.ground(center.x, center.z)
     }
+    batteryRathbone(city, detailed.group, detailed.skip, masonry[1].map)
     landmarksGroup.add(detailed.group)
     if (
-      city.id === 'us/san-francisco' &&
+      (city.id === 'us/san-francisco' ||
+        (city.tiled && Math.hypot(...city.project(37.825502555, -122.479233575)) < 4300)) &&
       route.coordinates.some(
         ([lon, lat]) => lon > -122.51 && lon < -122.45 && lat > 37.795 && lat < 37.85,
       )
@@ -940,6 +943,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       clear(road)
       const { points, lights } = roadRibbon({
         Batch,
+        exporting,
         group: road,
         parking,
         records,

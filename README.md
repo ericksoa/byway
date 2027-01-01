@@ -94,7 +94,9 @@ Source images © 2018 comma.ai, [MIT license](data/camera/sf-daly-city/LICENSE).
 
 Take [US 101 south to San José](http://127.0.0.1:5173/?drive=us-101-south) from Union Square. Swap the endpoints to come back on [I-280 north to San Francisco](http://127.0.0.1:5173/?drive=i-280-north). Both are under **Explore drives**. The [Peninsula field notes](docs/field/peninsula.md) include the photo matches, measurements, map requests and steps to repeat a drive.
 
-Try the chase camera in [downtown Troutdale](http://127.0.0.1:5173/?from=45.5407547,-122.3893556&to=45.5407365,-122.3853519&view=3d). [The white Gran Torino](docs/field/torino.md) is a local surprise.
+Take the [Marin Headlands loop](http://127.0.0.1:5173/?drive=us-101-marin) across the Golden Gate Bridge, through the Baker–Barry Tunnel and down Conzelman Road. The [field report](docs/field/marin.md) covers the drive, photographs, telemetry and OpenCities request.
+
+Try the chase camera in [downtown Troutdale](http://127.0.0.1:5173/?from=45.5407547,-122.3893556&to=45.5407365,-122.3853519&view=3d). [The white Gran Torino](docs/field/torino.md) is a local surprise. See the [Sweetbriar drive](docs/field/sweetbriar.md) and [street sign comparisons](docs/field/oregon-signs.md) for Troutdale, Gresham and Portland.
 
 The [Golden Gate to Lombard route](data/episodes/future/README.md) is a one-way scenic drive. **Explore drives** also includes four bundled trips, each with a separate return route. The road traces, sign records, stories and 66 audio clips for these trips are bundled.
 

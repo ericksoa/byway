@@ -8,9 +8,11 @@ The [district index](districts.json) covers terrain, canopy candidates, parks, n
 
 The [Peninsula corridor catalog](corridors.json) stores groups of zoom-16 terrain cells in zoom-12 files. It pairs ground samples from USGS 3DEP with estimated vegetation from USGS imagery, and OSM building, barrier and crossing geometry. [Field notes, licenses and road files](../../docs/field/peninsula.md) explain coverage and the separate photo review.
 
+The [Sweetbriar roof observations](roofs.json) contain estimated roof colors, ridge information and paved approaches. [Field notes](../../docs/field/sweetbriar.md) explain the sources and limitations. See also the [Marin field report](../../docs/field/marin.md).
+
 ## Inspecting projected details
 
-Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 112 documented walls on 71 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
+Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 114 documented walls on 72 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
 
 ## How Byway uses a photograph
 

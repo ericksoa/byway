@@ -1,0 +1,94 @@
+{
+  "route": "us-101-marin",
+  "routeHash": "23f1da12299326124c219ab9e9e5501522e84ca721ef0055d73d973cc0510fbb",
+  "inventoryHash": "3362d52f00be097577e26ddf4f2b2fa5764beb32dfea32ed171a7649a03c4840",
+  "distanceM": 27108,
+  "samples": 679,
+  "views": 391,
+  "clips": 6,
+  "directedWayRuns": 140,
+  "mappedMetres": 27108,
+  "numberedExits": [
+    {
+      "at": 910.8,
+      "exit": "437",
+      "source": "https://www.openstreetmap.org/node/2080819762",
+      "inFrame": true
+    },
+    {
+      "at": 2529.5,
+      "exit": "438",
+      "source": "https://www.openstreetmap.org/node/1792772984",
+      "inFrame": true
+    },
+    {
+      "at": 3342.2,
+      "exit": "439",
+      "source": "https://www.openstreetmap.org/node/295487932",
+      "inFrame": true
+    },
+    {
+      "at": 6357.9,
+      "exit": "441",
+      "source": "https://www.openstreetmap.org/node/302388437",
+      "inFrame": true
+    },
+    {
+      "at": 6589.4,
+      "exit": "442",
+      "source": "https://www.openstreetmap.org/node/110372346",
+      "inFrame": true
+    },
+    {
+      "at": 23690,
+      "exit": "439",
+      "source": "https://www.openstreetmap.org/node/65282382",
+      "inFrame": true
+    },
+    {
+      "at": 24062.8,
+      "exit": "438",
+      "source": "https://www.openstreetmap.org/node/1674476329",
+      "inFrame": true
+    },
+    {
+      "at": 25641.8,
+      "exit": "437",
+      "source": "https://www.openstreetmap.org/node/3685132833",
+      "inFrame": true
+    }
+  ],
+  "dedicatedDeck": 129,
+  "unmatchedOutsideDeck": 0,
+  "largestStepM": 0.206,
+  "largestDeltaAt": 7840,
+  "crossing": [
+    {
+      "way": 595194543,
+      "dir": "forward",
+      "at": 3583.2,
+      "until": 5544.8
+    },
+    {
+      "way": 23781511,
+      "dir": "backward",
+      "at": 7379.9,
+      "until": 8099.7
+    },
+    {
+      "way": 23781511,
+      "dir": "forward",
+      "at": 18867.5,
+      "until": 19587.3
+    },
+    {
+      "way": 537838948,
+      "dir": "forward",
+      "at": 21538.6,
+      "until": 23504.7
+    }
+  ],
+  "flags": {
+    "opposite-unmatched": 129
+  }
+}

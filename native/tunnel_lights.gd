@@ -44,7 +44,7 @@ static func install(root: Node3D, chunk: Dictionary):
 		var base := Vector3(c[0], c[1], c[2])
 		var basis := Basis.looking_at(Vector3(axis[0], axis[1], axis[2]), Vector3.UP)
 		var width: float = row.width
-		for side in [-1., 1.]:
+		for side in ([0.] if row.get("centered", false) else [-1., 1.]):
 			var lens: Vector3 = base + basis.x * side * width * .26 + Vector3.UP * float(row.get("mount",6.07))
 			_fixture(layer, fixture, basis, lens)
 			if not row.has("mount"):
