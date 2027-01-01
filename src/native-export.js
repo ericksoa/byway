@@ -573,6 +573,7 @@ export async function capture({
       schema: 'byway.native.v1',
       ...nativeRoadUnits(track, start, end),
       scenery: world.scenery,
+      privateScenery: city?.streetscape?.some((f) => f.source === 'local') || undefined,
       opposingWays: world.opposingWays,
       sightTargets: view.sightTargets ?? [],
       walkers: sidewalkPaths(view, world.signs, start, end),

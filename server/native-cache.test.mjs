@@ -187,3 +187,15 @@ test('3x has twelve sections of lead and caches the last eligible preset section
   assert.equal((await go({ offset: offset + sectionLength }, long)).status, 'uncached')
   assert.equal((await go({ offset }, { ...long, from: 'private address' })).status, 'uncached')
 })
+
+test('a correction applied while exporting cannot enter the public preset cache', async (t) => {
+  const { go, build } = await fixture(t)
+  const item = await go({}, route, undefined, async (out) => {
+    await build(out)
+    const path = join(out, 'scene.json')
+    const scene = JSON.parse(await readFile(path))
+    await writeFile(path, JSON.stringify({ ...scene, privateScenery: true }))
+  })
+  assert.equal(item.status, 'uncached')
+  assert.equal((await go()).status, 'stored')
+})

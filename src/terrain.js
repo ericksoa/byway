@@ -3,6 +3,7 @@ import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
 import { bulbVerge } from './turnaround.js'
 import { embankOpposite } from './carriageways.js'
+import { clipLine } from './visible-roads.js'
 
 // Approximate the hemisphere of sky blocked by nearby facades. Use the true
 // footprint edges, including secondary building records, rather than a radius
@@ -71,12 +72,47 @@ export function wallShade(city, extra) {
   }
 }
 
+// A tree on a downtown sidewalk need not imply a lawn. Combine several
+// kinds of streetscape evidence before replacing the default hard surface.
+// Keep the mask in map coordinates so opposite approaches see the same verge.
+export function plantedVerge(features, x, z) {
+  if (!features?.length) return
+  const cover = new Map()
+  const key = (x, z) => x * 65536 + z
+  for (const { kind, line } of features) {
+    const bit = { trees: 1, fence: 2, path: 4, hedge: 8 }[kind]
+    if (!bit || !line?.length) continue
+    const span = kind === 'trees' ? 11 : 8
+    function mark(a, b) {
+      for (let u = Math.ceil((a - span) / 2); u <= (a + span) / 2; u++)
+        for (let v = Math.ceil((b - span) / 2); v <= (b + span) / 2; v++) {
+          if ((u * 2 - a) ** 2 + (v * 2 - b) ** 2 > span ** 2) continue
+          const k = key(u, v)
+          cover.set(k, (cover.get(k) || 0) | bit)
+        }
+    }
+    if (line.length === 1 && Math.hypot(line[0][0] - x, line[0][1] - z) < 440) mark(...line[0])
+    for (let i = 1; i < line.length; i++) {
+      const pair = clipLine(line[i - 1], line[i], x, z, 430)
+      if (!pair) continue
+      const [[a, b], [u, v]] = pair,
+        n = Math.max(1, Math.ceil(Math.hypot(u - a, v - b) / 3))
+      for (let j = 0; j <= n; j++) mark(a + ((u - a) * j) / n, b + ((v - b) * j) / n)
+    }
+  }
+  return (a, b) => {
+    const bits = cover.get(key(Math.round(a / 2), Math.round(b / 2))) || 0
+    return (bits & (bits - 1)) !== 0
+  }
+}
+
 // Rasterize land boundaries once per neighborhood. At street level a much
 // denser mesh samples the DEM, including through slopes on either curb.
 export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower, lots = [] }) {
   if (!city) return
   const landscape = landscapePatch(city, x, z)
   const vergeGrade = roadPoints.bulbs && bulbVerge(roadPoints.bulbs)
+  const planted = plantedVerge(city.streetscape, x, z)
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(1024, 1024)
@@ -252,6 +288,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       const u = x + a,
         v = z + b,
         kind = type(u, v)
+      const lawn = kind > 0 && planted?.(u, v) && !blocked(u, v, 0, false)
       const ground = city.ground(u, v)
       let y = ground - 0.32,
         verge = false,
@@ -278,7 +315,27 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
             !blocked(u, v, 0, !cutting)
           if (off < p.half + 13 && Math.abs(along) < 8) {
             const target = p.y + along * p.grade - 0.24
-            if (y > target)
+            // Match paved service courts to the back of the walk as well,
+            // without painting grass onto the hard surface or lifting a side road.
+            const court =
+              kind === 1 &&
+              p.row?.highway === 'service' &&
+              off > p.half + 0.15 &&
+              !blocked(u, v, 0, false)
+            if (
+              (lawn || court) &&
+              !p.freeway &&
+              !p.row?.bridge &&
+              !p.row?.tunnel &&
+              Math.abs(y - target) < 1.6
+            ) {
+              // Grade from just under the back edge of the walk down to
+              // the local DEM. All roots, paths and posts sample this mesh.
+              const back = p.y + along * p.grade + 0.12
+              const s = off - p.half
+              y = back + (y - back) * T.MathUtils.smoothstep(s, 2.65, 12)
+              y = target + (y - target) * T.MathUtils.smoothstep(s, 0.15, 2.15)
+            } else if (y > target)
               y = target + (y - target) * T.MathUtils.smoothstep(off, p.half + 2, p.half + 13)
           }
         }
@@ -290,6 +347,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       // Green excess marks planted land. Only on those vertices, red carries
       // the dry-grass fraction and low blue identifies actual forest polygons.
       if (
+        lawn ||
         (kind !== -1 && verge) ||
         kind >= 2 ||
         (kind === 1 && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))

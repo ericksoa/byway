@@ -886,9 +886,57 @@ export function roadRibbon({
       curbHeight,
       apronGrade,
     })
+  // On a sharp inside bend the two walks can meet behind the corner
+  // while their curbs fold into the lane. The clearance check deliberately
+  // removes those spans. Seal the exposed wedge against the actual road
+  // edges instead of exposing the support skirt and lowered terrain.
+  function bendApron(from, to, side, a, b) {
+    const span = to.d - from.d
+    if (
+      span <= 0 ||
+      span > 20 ||
+      side * (from.dx * to.dz - from.dz * to.dx) < 0.55 ||
+      from.dx * to.dx + from.dz * to.dz < -0.45
+    )
+      return
+    if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 3 || Math.abs(a[1] - b[1]) > 0.55) return
+    const section = points.filter((p) => p.d >= from.d && p.d <= to.d)
+    if (
+      section.length < 3 ||
+      section.some(
+        (p, i) =>
+          !atGrade(p, city) ||
+          p.mouth ||
+          p.omitStroke ||
+          p.paired ||
+          p.rampSeam ||
+          parkingWidth(slots, p.d, side) ||
+          (i > 0 && i < section.length - 1 && clear(p, side * p.half)) ||
+          junctionWindows.some((w) => w.side === side && Math.abs(p.d - w.at) < w.extent),
+      )
+    )
+      return
+    const center = a.map((v, i) => (v + b[i]) * 0.5)
+    const boundary = [a, ...section.map((p) => pos(p, side * p.half)), b]
+    const tone = grey(0.42)
+    for (let i = 1; i < boundary.length; i++) {
+      const u = boundary[i - 1],
+        v = boundary[i]
+      const up = (v[2] - u[2]) * (center[0] - u[0]) - (v[0] - u[0]) * (center[2] - u[2])
+      if (Math.abs(up) < 1e-6) continue
+      for (const vertex of up > 0 ? [u, v, center] : [v, u, center]) {
+        pavement.vertex(vertex, vertex[0] / 6, vertex[2] / 6, tone)
+        asphaltInfo.push(0, 0, 0, 0)
+      }
+    }
+  }
   for (const side of [-1, 1]) {
+    let previous
     for (const run of sidewalks[Number(side > 0)]) {
       const bounds = drawWalk(run, side)
+      if (previous && bounds?.entry)
+        bendApron(previous.point, run[0].a, side, previous.tip, bounds.entry)
+      previous = bounds?.exit && { point: run.at(-1).b, tip: bounds.exit }
       if (!bounds) continue
       for (const { a, b, edge, line, crossing, backB } of run) {
         if (b.d < bounds.lo + 0.024 || b.d > bounds.hi) continue

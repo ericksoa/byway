@@ -388,6 +388,7 @@ export async function loadNeighborhood(lat, lon) {
             if ([p.class, p.subclass, p.amenity].includes('parking')) city.parkingLots.push(outline)
             city.landUses.push({
               type: zoneType(p),
+              use: p.amenity || p.subclass || p.class,
               rings: [outline, ...shape.slice(1).map((h) => h.slice(0, -1).map(xy))],
             })
           } else if (name === 'water') {

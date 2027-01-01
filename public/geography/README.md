@@ -2,9 +2,11 @@
 
 The [credits viewer](credits.html) groups dated photographs by city and links the photographers, licenses and map records. Open `/geography/credits.html` in the running app. The [index](index.json) lists locally bundled tiles at Web Mercator zoom 16. Each tile pairs `buildings.geojson` with `sources.json` and its original downloaded JPEGs.
 
+The separate [street index](streets.json) covers reviewed paths, fences and tree estimates. See [the field notes](../../docs/field/area-guide.md) for the sources, uncertainty and rebuild procedure. Personal corrections stay outside this directory.
+
 ## Inspecting projected details
 
-Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 35 documented walls on 30 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
+Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 39 documented walls on 32 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
 
 ## How Byway uses a photograph
 

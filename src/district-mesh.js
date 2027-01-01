@@ -1,3 +1,4 @@
+import { streetscape } from './streetscape.js'
 import { addYards } from './yards.js'
 import { clipLine } from './visible-roads.js'
 import { districtGrade, roadbed } from './ramps.js'
@@ -70,6 +71,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     kinds.paths = yards.paths.length
     kinds.gardenTrees = yards.trees.length
   }
+  if (surface) surface.streetscape = streetscape(urban, city, p, points, surface, clearance, kinds)
+  if (surface?.streetscape) kinds.streetTrees = surface.streetscape.trees.length
   vegetation(urban, city, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)

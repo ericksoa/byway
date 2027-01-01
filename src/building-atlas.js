@@ -240,7 +240,7 @@ export function installBuildings(city, packets) {
         height: p.height,
         color: p.wallColor,
         roofShape: 'flat',
-        survey: { name: p.name, levels: p.levels, trim: p.trimColor, walls },
+        survey: { name: p.name, levels: p.levels, trim: p.trimColor, walls, shell: p.shell },
       }
       if (!city.tiled && replace.length > 1) continue
       if (replace.length) {

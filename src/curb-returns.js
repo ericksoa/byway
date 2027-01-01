@@ -80,7 +80,7 @@ export function footway(
     const drop = apronGrade(at, side, frameAt(0)(width, 0))
     const tip = Math.min(curbHeight(at), 0.052 + drop)
     const endSection = section((k, h) => frameAt(Math.min(k, lip))(width, h), tip)
-    let previous, base, previousAngle
+    let previous, base, previousAngle, tipPoint
     // Include the exact road vertices in the apron, even on a tight bend.
     const angles = new Set(Array.from({ length: 11 }, (_, i) => (i * Math.PI) / 20))
     for (const { b } of run) {
@@ -101,6 +101,7 @@ export function footway(
       const p = frameAt(along(0))
       const next = [p(0, -0.004), p(r * (1 - s), -0.004 + drop * (1 - s))]
       if (!previous) {
+        tipPoint = next[1]
         connect(endSection, current, width - r, sign, true)
         curb.quad(endSection[0], endSection[1], endSection[2], endSection[3], 1, 1, grey(0.4))
         curb.quad(endSection[0], endSection[3], current[4], current[5], 1, 1, grey(0.4))
@@ -113,9 +114,10 @@ export function footway(
       previous = current
       base = next
     }
+    return tipPoint
   }
-  turn(start, 1)
-  turn(end, -1)
+  const entry = turn(start, 1)
+  const exit = turn(end, -1)
   for (const seg of run) {
     const from = Math.max(seg.a.d, lo),
       to = Math.min(seg.b.d, hi)
@@ -124,5 +126,5 @@ export function footway(
     const endFace = section(frame(seg, to), curbHeight(to), 0.143)
     connect(startFace, endFace, to - from)
   }
-  return { lo, hi }
+  return { lo, hi, entry, exit }
 }

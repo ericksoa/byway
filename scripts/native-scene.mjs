@@ -1,3 +1,4 @@
+import { streetEdits } from '../server/street-store.mjs'
 import { regionalSides } from '../src/traffic-regions.js'
 import { parkAtEnd } from '../src/film-parking.js'
 import { createHash, randomUUID } from 'node:crypto'
@@ -131,8 +132,29 @@ const server = await createServer({
     {
       name: 'native',
       configureServer(s) {
-        s.middlewares.use((req, res, next) => {
+        s.middlewares.use(async (req, res, next) => {
           const decoder = /^\/draco\/(draco_wasm_wrapper\.js|draco_decoder\.(?:js|wasm))$/.exec(req.url)
+          if (req.url === '/api/streets/window') {
+            res.setHeader('Cache-Control', 'no-store')
+            if (
+              req.method !== 'POST' ||
+              req.headers.origin !== 'http://' + req.headers.host ||
+              !/^127\.0\.0\.1:\d+$/.test(req.headers.host) ||
+              req.headers['content-type'] !== 'application/json'
+            )
+              return res.writeHead(403).end()
+            let raw = ''
+            for await (const part of req) {
+              raw += part
+              if (raw.length > 200) return res.writeHead(413).end()
+            }
+            try {
+              const rows = await streetEdits.nearby(JSON.parse(raw)?.point)
+              return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(rows))
+            } catch {
+              return res.writeHead(400).end()
+            }
+          }
           if (req.url === '/favicon.ico') {
             res.writeHead(204).end()
             return

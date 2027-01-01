@@ -298,7 +298,8 @@ export function vegetation(group, city, x, z, clearance, surface) {
   // Keep observed trunks and canopy detections ahead of woodland infill.
   const occupied = new Set()
   const trunkCell = (u, v) => Math.floor(u / 5) * 65536 + Math.floor(v / 5)
-  function tree(u, v, h, shape, seed, mapped, inferred = false, dry = climate.dry) {
+  function tree(u, v, h, shape, seed, mapped, inferred = false, dry = climate.dry, street = false) {
+    if (!street && (!mapped || inferred) && surface.streetscape?.near(u, v)) return
     if (!type(u, v) || blocked(u, v, 0, mapped && !inferred)) return
     if (!Number.isFinite(h) || h <= 0) return
     const height = mapped ? h : clamp(h, 2.6, 30)
@@ -318,10 +319,10 @@ export function vegetation(group, city, x, z, clearance, surface) {
       Math.abs(p.y - terrain) < 1.9
     const y = curb ? p.y + 0.14 : terrain
     if (mapped) {
-      if (city.woods?.length || surface.yards) occupied.add(trunkCell(u, v))
+      if (city.woods?.length || surface.yards || street) occupied.add(trunkCell(u, v))
       // An unknown shape in a city inventory does not imply an evergreen
       // forest. Give street trees a smaller conifer share than woodlands.
-      if (!shape || inferred) {
+      if (!shape || (inferred && !street)) {
         const local = climate.at(u, v, city.ground?.(u, v) ?? terrain)
         const natural = type(u, v) === 3 || p?.freeway || (city.tiled && city.buildings.length < 20)
         const share = local.pine * (natural ? 1 : height > 14 ? 0.46 : 0.16)
@@ -360,6 +361,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
       inferred,
       dry,
     })
+  }
+  for (const { u, v, height, seed, shape } of surface.streetscape?.trees || []) {
+    tree(u, v, height, shape, seed, true, true, climate.dry, true)
   }
   for (const t of city.trees) {
     if ((t.x - x) ** 2 + (t.z - z) ** 2 > 405 ** 2) continue
@@ -462,6 +466,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
       if (gap > 20 || gap < 1.15 || (district < 2 && !verge) || blocked(u, v, 0.48, false)) return
       const y = ground(u, v)
       if (clearance.point(u, v, y, 1.49, 2.5)) return
+      if (surface.streetscape?.near(u, v, 0.4)) return
       const gx = ground(u + 0.5, v) - ground(u - 0.5, v)
       const gz = ground(u, v + 0.5) - ground(u, v - 0.5)
       const grade = Math.hypot(gx, gz)
@@ -545,6 +550,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
         )
       }
     })
+  for (const { foot, tip, size, angle } of surface.streetscape?.sprays || []) {
+    spray(set.leaves, 1, foot, tip, size, angle, [0.64, 0.91, 0.65])
+  }
   set.distant.draw(group, 'canopies', true)
   set.broadleaf.draw(group, 'broadleaf', true)
   set.verge.draw(group, 'verge', true)

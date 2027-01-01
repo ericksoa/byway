@@ -1,3 +1,5 @@
+import { streetEdits } from './street-store.mjs'
+import { trackFor } from '../src/trip.js'
 import { withCitySigns } from './route-cities.mjs'
 import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
@@ -160,6 +162,7 @@ async function prune(base, limit) {
 
 async function validateScene(out, files, signal) {
   const scene = JSON.parse(await readFile(join(out, 'scene.json'), { encoding: 'utf8', signal }))
+  if (scene.privateScenery) throw Error('Private scenery is never cached with public presets.')
   if (scene.schema !== 'byway.native.v1' || scene.byteLength !== files['scene.bin'])
     throw Error('Incomplete scene')
   for (const material of scene.materials)
@@ -232,7 +235,18 @@ export function sectionCache(
       try {
         version ??= identify(signal)
         const digest = await version
-        if (digest) {
+        // A private correction must never be lost to an old shared clip
+        // or copied into a reusable public-preset cache.
+        if (
+          digest &&
+          !(
+            await streetEdits.nearby(
+              trackFor(route)
+                .point(settings.offset + settings.length / 2)
+                .map((n) => +n.toFixed(3)),
+            )
+          ).length
+        ) {
           const key = createHash('sha256')
             .update(JSON.stringify([1, digest, route, settings]))
             .digest('hex')

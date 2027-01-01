@@ -189,13 +189,20 @@ export function districtStream({
   function sync(source) {
     if (
       currentSource?.city === source.city &&
+      currentSource.streetscape === source.city.streetscape &&
+      currentSource.trees === source.city.trees &&
       currentSource.records === source.records &&
       currentSource.skip === source.skip &&
       currentSource.dem === source.city.dem
     )
       return
     const prior = currentSource
-    currentSource = { ...source, dem: source.city.dem, trees: source.city.trees }
+    currentSource = {
+      ...source,
+      streetscape: source.city.streetscape,
+      dem: source.city.dem,
+      trees: source.city.trees,
+    }
     invalidate()
     if (disabled) return
     try {
@@ -215,7 +222,13 @@ export function districtStream({
         }
       }
       const { records, skip } = source
-      if (prior?.city === source.city && prior.dem === source.city.dem && prior.records && records) {
+      if (
+        prior?.city === source.city &&
+        prior.streetscape === source.city.streetscape &&
+        prior.dem === source.city.dem &&
+        prior.records &&
+        records
+      ) {
         // The map itself may hold a hundred thousand trees. Reuse the worker's
         // copy and send just changed tenant/material rows by footprint index.
         const patch = recordChanges(source.city.buildings, prior.records, records)
@@ -277,6 +290,9 @@ export function districtStream({
     },
     images() {
       return found.filter((r) => r.photo || r.logo)
+    },
+    get kinds() {
+      return active?.userData.kinds || {}
     },
     get frontages() {
       return found

@@ -14,6 +14,13 @@ const server = await createServer({
     {
       name: 'drive',
       configureServer(v) {
+        // Load the real public chunks but keep private edits out of repeatable drives.
+        v.middlewares.use((req, res, next) => {
+          if (req.method !== 'POST' || req.url !== '/api/streets/window') return next()
+          req.resume()
+          res.setHeader('Content-Type', 'application/json')
+          res.end('[]')
+        })
         v.middlewares.use('/ride.html', (_, res) => {
           res.setHeader('content-type', 'text/html')
           res.end(

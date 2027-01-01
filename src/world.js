@@ -1,3 +1,4 @@
+import { streetLayers, streetMap } from './street-layers.js'
 import { setCorridor, oncoming } from './carriageways.js'
 import { enteringTraffic } from './deck-approaches.js'
 import { addGoldenGate } from './golden-gate.js'
@@ -372,7 +373,13 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   const windows =
     scenery?.windows ?? (scenery && scenery.onDemand !== false ? sceneWindows(track, 6) : null)
   const photograph = scenery?.photos && facadeSession(windows.signal)
-  let layer, report, refreshRequest
+  let layer,
+    report,
+    refreshRequest,
+    previewStreet,
+    streetRevision = 0,
+    recentEdits
+  const streetWindows = new WeakMap()
   async function detailFor(base, windowTask, current = () => true) {
     if (!windows) return
     const window = await windowTask
@@ -457,6 +464,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       if (
         info &&
         city?.id === info.id &&
+        (!city.streetCenter ||
+          Math.hypot(...city.project(lat, lon).map((v, i) => v - city.streetCenter[i])) < 620) &&
         (!city.roadCenter ||
           Math.hypot(...city.project(lat, lon).map((v, i) => v - city.roadCenter[i])) < 540)
       ) {
@@ -503,14 +512,22 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         // supplemental OSM geometry, never the cached catalog itself.
         const overlay =
           !next.tiled && windows ? supplementCityRoads(next, lat, lon).catch(() => next) : null
-        const [items, shops, images, tramways] = await Promise.all([
+        const streetVersion = streetRevision
+        const [items, shops, images, tramways, streets] = await Promise.all([
           loadFurniture(next).catch(() => []),
           loadBusinesses(next).catch(() => null),
           aerialIndex,
           loadTracks(next, lat, lon).catch(() => null),
+          streetLayers(lat, lon),
         ])
         if (overlay) next = await overlay
-        next.tramways = tramways
+        next = {
+          ...next,
+          streetCenter: next.project(lat, lon),
+          tramways,
+          sources: [...(next.sources || []), ...streets.sources],
+          streetscape: streetMap(next, streets, previewStreet),
+        }
         if (!alive || requested !== key) return
         assets = await retailerPhotos
         if (!alive || requested !== key) return
@@ -567,6 +584,12 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
             stagedAt = d
           } else following.dispose()
         }
+        if (streetVersion !== streetRevision) {
+          if (recentEdits) streets.edits = recentEdits
+          next.streetscape = streetMap(next, streets, previewStreet)
+          prepared = false
+        }
+        streetWindows.set(next, streets)
         const signReady = install(next, prepared, lat, lon)
         layer = base
         report = extra?.report
@@ -1077,6 +1100,23 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
           soil,
         },
       }
+    },
+    sampleRoad: sample,
+    get streetStats() {
+      return districts.kinds
+    },
+    updateStreets(edits, preview) {
+      streetRevision++
+      recentEdits = edits
+      previewStreet = preview
+      const current = streetWindows.get(city)
+      if (!current) return false
+      if (edits) current.edits = edits
+      city.streetscape = streetMap(city, current, preview)
+      dataVersion++
+      districts.invalidate()
+      dirty = true
+      return true
     },
     get scenery() {
       return report

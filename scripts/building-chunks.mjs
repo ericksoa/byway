@@ -58,6 +58,21 @@ function validate(b, media) {
   assert.deepEqual(pts[0], pts.at(-1))
   assert(p.name && p.height > 1 && p.height < 1000 && p.levels >= 1 && p.levels <= 200)
   assert(color.test(p.wallColor) && color.test(p.trimColor))
+  if (p.shell) {
+    const { use, material, dome } = p.shell
+    assert(['school', 'college', 'university', 'sports_hall'].includes(use))
+    assert(['brick', 'concrete'].includes(material))
+    if (dome) {
+      assert(Number.isFinite(dome.radius) && dome.radius > 1 && dome.radius <= 120)
+      assert(
+        Number.isFinite(dome.rise) &&
+          dome.rise > 0 &&
+          dome.rise <= dome.radius &&
+          dome.rise <= p.height - 2.5,
+      )
+      assert(color.test(dome.color) && /^https:\/\//.test(dome.evidence))
+    }
+  }
   assert(p.observations.length && p.asOf)
   for (const f of p.observations) {
     assert(['texture', 'model', 'reference'].includes(f.use))
@@ -155,6 +170,7 @@ async function importArea(dir, area) {
         way,
         relation: main.relation,
         placement: main.placement,
+        shell: main.shell,
         area,
         name,
         address,

@@ -2,6 +2,7 @@ import { neighborhood } from './neighborhood.js'
 import { drawTerrace } from './terraces.js'
 import { drawHouse } from './houses.js'
 import { drawCommercial } from './commercial.js'
+import { campusLookup, campusWall, campusRoof } from './campus.js'
 import { terminalWall } from './terminal.js'
 import { photographedWall, retainedWall } from './building-atlas.js'
 import { cladding, wallFinish } from './cladding.js'
@@ -142,6 +143,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   function build(city, records, skip, x, z, roofs, polygon, clearance, corridor) {
     found.length = 0
     const decide = city.tiled ? neighborhood(city, records, x, z) : null
+    const campusFor = campusLookup(city)
     const lots = [],
       kinds = {}
     const features = detailBatches(Batch, group)
@@ -176,7 +178,9 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
         : b.context
           ? { ...detail, levels: b.context.levels || detail?.levels, height: b.height }
           : detail
-      const plan = decide?.(b, meta, records?.get(b))
+      const campus = campusFor(b, detail)
+      if (campus) meta = { ...meta, use: campus.use, material: campus.material }
+      const plan = campus ? null : decide?.(b, meta, records?.get(b))
       if (plan) meta = { ...meta, use: plan.kind }
       let footprint = gradedFootprint(original, detail)
       // Keep the eave and ridge within the same envelope tested for overpasses.
@@ -241,7 +245,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             continue
           }
         }
-        const { eave: top, removed } = buildingTop({
+        const { eave: top, removed } = (campus?.dome ? campusRoof : buildingTop)({
           design,
           intact: b.outline === original.outline,
           groundMax: Math.max(...grounds),
@@ -379,6 +383,21 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
                 nz,
                 location: city.unproject(r.frontX, r.frontZ).reverse(),
               })
+            continue
+          }
+          if (campus && !recordsOnEdge.some((r) => r.name || r.photo)) {
+            campusWall({
+              campus,
+              pt,
+              width,
+              bottom,
+              top,
+              levels,
+              ground: Math.max(y1, y2),
+              materials: features.materials,
+              near: wallDistance < 165,
+              seed: seed + i,
+            })
             continue
           }
           if (hotel && detailed && i >= 5 && i <= 14) {

@@ -2,6 +2,19 @@
   "version": 1,
   "chunks": [
     {
+      "key": "16/10485/23438",
+      "area": "Troutdale, Oregon",
+      "bbox": [
+        -122.4036019,
+        45.5276068,
+        -122.4005262,
+        45.5297618
+      ],
+      "buildings": 1,
+      "photos": 2,
+      "sha256": "f71a0f91601849ed5a557f1decbfb3db2158cc6e4713cd31a9693e0477f49a95"
+    },
+    {
       "key": "16/10485/25327",
       "area": "San Francisco, California",
       "bbox": [
@@ -13,6 +26,19 @@
       "buildings": 1,
       "photos": 1,
       "sha256": "72c0ba70cdf89dda0dae6a319d6913fc7c845211b96943b9c1b85d077bc442c8"
+    },
+    {
+      "key": "16/10486/23442",
+      "area": "Gresham, Oregon",
+      "bbox": [
+        -122.3962288,
+        45.5118008,
+        -122.3954161,
+        45.5123747
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "92898ce2371b7c4a6cc0ac42f16d210721e933bfcbda20456c4642711ceb44ba"
     },
     {
       "key": "16/10486/25327",
