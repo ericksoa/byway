@@ -1,0 +1,762 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w368808574",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3884869,
+              45.5406625
+            ],
+            [
+              -122.3884888,
+              45.5405486
+            ],
+            [
+              -122.3885796,
+              45.5405492
+            ],
+            [
+              -122.3885783,
+              45.5406636
+            ],
+            [
+              -122.3884869,
+              45.5406625
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368808574,
+        "area": "Troutdale, Oregon",
+        "name": "Law office at Buxton Road",
+        "address": "102 West Historic Columbia River Highway",
+        "levels": 1,
+        "height": 5.2,
+        "wallColor": "#f6da91",
+        "trimColor": "#ab5744",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "buxton-law-office",
+            "source": "buxton-law-office",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3885783,
+                45.5406636
+              ],
+              [
+                -122.3885796,
+                45.5405492
+              ]
+            ],
+            "quad": [
+              [
+                1760,
+                353
+              ],
+              [
+                3637,
+                1079
+              ],
+              [
+                3675,
+                1940
+              ],
+              [
+                1705,
+                2310
+              ]
+            ],
+            "role": "west",
+            "notes": "Painted west elevation at the southwest corner of Buxton. The old bank plaque near the lower return, adjacent window and red base join the two walls. Grass remains at the foot.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808574",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_204.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.059,
+                    0.142,
+                    0.247,
+                    0.204
+                  ],
+                  "depth": 0.06,
+                  "kind": "sign",
+                  "color": "#5d442a"
+                },
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.999,
+                    0.023
+                  ],
+                  "depth": 0.08,
+                  "kind": "cornice",
+                  "color": "#9b5943"
+                }
+              ]
+            }
+          },
+          {
+            "id": "buxton-law-window",
+            "source": "buxton-law-office",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3884869,
+                45.5406625
+              ],
+              [
+                -122.3885783,
+                45.5406636
+              ]
+            ],
+            "quad": [
+              [
+                1256,
+                1033
+              ],
+              [
+                1735,
+                382
+              ],
+              [
+                1693,
+                2302
+              ],
+              [
+                1197,
+                1940
+              ]
+            ],
+            "role": "front",
+            "notes": "The north window and hood face the highway. A narrow angle and bushes obscure the base. The street sign in the foreground is outside the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808574",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_204.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.245,
+                    0.552,
+                    0.379,
+                    0.781
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.432,
+                    0.56,
+                    0.565,
+                    0.778
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.71,
+                    0.521,
+                    0.899,
+                    0.917
+                  ],
+                  "depth": 0.33,
+                  "kind": "door"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.301,
+                    0.942,
+                    0.488
+                  ],
+                  "depth": 0.76,
+                  "style": "slope",
+                  "color": "#203225"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368809252",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3887374,
+              45.5408622
+            ],
+            [
+              -122.3887438,
+              45.540924
+            ],
+            [
+              -122.3885699,
+              45.5410054
+            ],
+            [
+              -122.3884912,
+              45.541005
+            ],
+            [
+              -122.388491,
+              45.5410247
+            ],
+            [
+              -122.3883077,
+              45.5410237
+            ],
+            [
+              -122.3883094,
+              45.5408599
+            ],
+            [
+              -122.388375312,
+              45.5408602542
+            ],
+            [
+              -122.388494724,
+              45.5408608959
+            ],
+            [
+              -122.3887374,
+              45.5408622
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368809252,
+        "area": "Troutdale, Oregon",
+        "name": "West Historic Columbia River Highway shops",
+        "levels": 1,
+        "height": 5.9,
+        "wallColor": "#93563c",
+        "trimColor": "#614839",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "sage-studio-and-flowers",
+            "source": "sage-studio-and-flowers",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3887374,
+                45.5408622
+              ],
+              [
+                -122.388494724,
+                45.5408608959
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.567
+            ],
+            "quad": [
+              [
+                260,
+                1378
+              ],
+              [
+                3339,
+                437
+              ],
+              [
+                3704,
+                2915
+              ],
+              [
+                84,
+                2062
+              ]
+            ],
+            "role": "front",
+            "notes": "The Sage Studio and Grateful Heart Flowers signs occupy the west brick section. The rear roof seam in the 2024 Oregon imagery separates this section from the timber bays. The next photo to the east shows their shared edge. The rightmost street tree remains. The height represents the storefront eaves on this shared footprint.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809252",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/1070705816",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_192.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.368,
+                    0.395,
+                    0.501
+                  ],
+                  "depth": 0.74,
+                  "style": "slope",
+                  "color": "#322c2b"
+                },
+                {
+                  "box": [
+                    0.431,
+                    0.353,
+                    0.889,
+                    0.484
+                  ],
+                  "depth": 0.85,
+                  "style": "slope",
+                  "color": "#322c2b"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.584,
+                    0.077,
+                    0.822,
+                    0.214
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#423632"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.168,
+                    0.531,
+                    0.212,
+                    0.83
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.249,
+                    0.531,
+                    0.29,
+                    0.839
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.326,
+                    0.531,
+                    0.374,
+                    0.837
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.467,
+                    0.552,
+                    0.506,
+                    0.813
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.698,
+                    0.535,
+                    0.848,
+                    0.89
+                  ],
+                  "depth": 0.39,
+                  "kind": "door"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-timber-bays",
+            "source": "troutdale-timber-bays",
+            "use": "texture",
+            "wall": [
+              [
+                -122.388494724,
+                45.5408608959
+              ],
+              [
+                -122.388375312,
+                45.5408602542
+              ]
+            ],
+            "wallFraction": [
+              0.567,
+              0.846
+            ],
+            "quad": [
+              [
+                945,
+                1138
+              ],
+              [
+                3385,
+                25
+              ],
+              [
+                3667,
+                3020
+              ],
+              [
+                718,
+                2314
+              ]
+            ],
+            "role": "front",
+            "notes": "The pair of stone piers and recessed gift entrance connect the red brick shops to the Troutini tower. The sign and projecting trim are visible behind the projecting arch. The division is estimated from the two adjacent views.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809252",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/1070705816",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_191.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_193.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.135,
+                    0.028,
+                    0.304,
+                    0.252
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#392b1b"
+                },
+                {
+                  "box": [
+                    0.402,
+                    0.574,
+                    0.451,
+                    0.976
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#806954"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.053,
+                    0.339,
+                    0.388,
+                    0.87
+                  ],
+                  "depth": 0.34,
+                  "kind": "door",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.579,
+                    0.499,
+                    0.707,
+                    0.881
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.794,
+                    0.479,
+                    0.945,
+                    0.892
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutini",
+            "source": "troutini",
+            "use": "texture",
+            "wall": [
+              [
+                -122.388375312,
+                45.5408602542
+              ],
+              [
+                -122.3883094,
+                45.5408599
+              ]
+            ],
+            "wallFraction": [
+              0.846,
+              1
+            ],
+            "quad": [
+              [
+                1470,
+                970
+              ],
+              [
+                2457,
+                265
+              ],
+              [
+                2680,
+                2827
+              ],
+              [
+                1403,
+                2491
+              ]
+            ],
+            "role": "front",
+            "notes": "The lettered Troutini tower occupies the eastern corner opposite the law office on Buxton. Its lower gable face ends at the corner post overlooking the stair rail. Historic restaurant signage dates to the photograph.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809252",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/1070705816",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_189.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_192.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.107,
+                    0.437,
+                    0.815,
+                    0.942
+                  ],
+                  "depth": 0.52,
+                  "kind": "door",
+                  "arch": 0.15
+                },
+                {
+                  "box": [
+                    0.425,
+                    0.02,
+                    0.585,
+                    0.166
+                  ],
+                  "depth": 0.18,
+                  "kind": "window",
+                  "arch": 0.15
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.039,
+                    0.22,
+                    0.933,
+                    0.392
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#68442d"
+                },
+                {
+                  "box": [
+                    0.012,
+                    0.615,
+                    0.092,
+                    0.988
+                  ],
+                  "depth": 0.25,
+                  "kind": "pier",
+                  "color": "#93745c"
+                },
+                {
+                  "box": [
+                    0.84,
+                    0.621,
+                    0.98,
+                    0.984
+                  ],
+                  "depth": 0.25,
+                  "kind": "pier",
+                  "color": "#93745c"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w640150586",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3895796,
+              45.5406382
+            ],
+            [
+              -122.3895821,
+              45.5405143
+            ],
+            [
+              -122.389436,
+              45.5405129
+            ],
+            [
+              -122.3894336,
+              45.5406368
+            ],
+            [
+              -122.3895796,
+              45.5406382
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 640150586,
+        "area": "Troutdale, Oregon",
+        "name": "Ye Olde Pub",
+        "address": "202 West Historic Columbia River Highway",
+        "levels": 1,
+        "height": 3.55,
+        "wallColor": "#743e2b",
+        "trimColor": "#c7b396",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "ye-olde-pub",
+            "source": "ye-olde-pub",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3894336,
+                45.5406368
+              ],
+              [
+                -122.3895796,
+                45.5406382
+              ]
+            ],
+            "quad": [
+              [
+                659,
+                836
+              ],
+              [
+                2125,
+                643
+              ],
+              [
+                2066,
+                1798
+              ],
+              [
+                659,
+                1399
+              ]
+            ],
+            "role": "front",
+            "notes": "The address 202 and pub sign beside the door match the mapped pub west of Kendall. The second view from across the highway confirms the windows and hip roof. The crop ends at the eave. A foreground ramp and shrubs remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/640150586",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3905%2C45.54021%2C-122.38818%2C45.54129&bboxSR=4326&imageSR=3857&size=1420%2C944&format=jpg&f=image",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_194.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.32,
+                    0.123,
+                    0.401,
+                    0.486
+                  ],
+                  "depth": 0.19,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.612,
+                    0.14,
+                    0.678,
+                    0.559
+                  ],
+                  "depth": 0.11,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.771,
+                    0.143,
+                    0.851,
+                    0.56
+                  ],
+                  "depth": 0.11,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.419,
+                    0.159,
+                    0.513,
+                    0.355
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#785443"
+                },
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.998,
+                    0.046
+                  ],
+                  "depth": 0.22,
+                  "kind": "cornice",
+                  "color": "#35251c"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

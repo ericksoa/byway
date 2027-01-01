@@ -1,0 +1,77 @@
+{
+  "ye-olde-pub": {
+    "file": "ye-olde-pub.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "b93c3ace19f2617b6a5f68fa9a82f4b58b340696995ac467a263208b3f950e6d",
+    "title": "Oregon (August 20, 2022) - 200.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_200.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Oregon_%28August_20%2C_2022%29_-_200.jpg"
+  },
+  "buxton-law-office": {
+    "file": "buxton-law-office.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "022330696e5e941b549920a52a11009b4f1b1b35243586f38c68561edbf73445",
+    "title": "Oregon (August 20, 2022) - 203.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_203.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Oregon_%28August_20%2C_2022%29_-_203.jpg"
+  },
+  "sage-studio-and-flowers": {
+    "file": "sage-studio-and-flowers.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "cc5aa2ceef2babb64e140ff7396706d5d6a1dfd4148464e00034b34e296a751e",
+    "title": "Oregon (August 20, 2022) - 193.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_193.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Oregon_%28August_20%2C_2022%29_-_193.jpg"
+  },
+  "troutdale-timber-bays": {
+    "file": "troutdale-timber-bays.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "15e9c6de61b8033f223903386d1a2cdec8338be26cad05f6dab63f05fbea753b",
+    "title": "Oregon (August 20, 2022) - 192.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_192.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Oregon_%28August_20%2C_2022%29_-_192.jpg"
+  },
+  "troutini": {
+    "file": "troutini.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "ae662331bc7995bb81645182dcc35842adc071ec2537eb65a307220a40a29591",
+    "title": "Oregon (August 20, 2022) - 191.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_191.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/2/20/Oregon_%28August_20%2C_2022%29_-_191.jpg"
+  }
+}
