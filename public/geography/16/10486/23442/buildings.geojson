@@ -1,0 +1,259 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w110161812",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3962253,
+              45.5121163
+            ],
+            [
+              -122.3962288,
+              45.5123693
+            ],
+            [
+              -122.3954239,
+              45.5123747
+            ],
+            [
+              -122.3954161,
+              45.5118063
+            ],
+            [
+              -122.3957396296,
+              45.511804089
+            ],
+            [
+              -122.3958877128,
+              45.511803077
+            ],
+            [
+              -122.3962209,
+              45.5118008
+            ],
+            [
+              -122.3962244,
+              45.512056
+            ],
+            [
+              -122.3962253,
+              45.5121163
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 110161812,
+        "shell": {
+          "use": "sports_hall",
+          "material": "concrete",
+          "dome": {
+            "radius": 27.5,
+            "rise": 8.4,
+            "color": "#e7e8e2",
+            "evidence": "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3965,45.51158,-122.3951,45.51255&bboxSR=4326&imageSR=3857&size=940,929&format=jpg&f=image"
+          }
+        },
+        "area": "Gresham, Oregon",
+        "name": "Yoshida Event Center",
+        "levels": 1,
+        "height": 15.1,
+        "wallColor": "#b9b4ac",
+        "trimColor": "#9a3b32",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T08:27:16Z",
+        "observations": [
+          {
+            "id": "yoshida-event-center",
+            "source": "mhcc-saints",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3958877128,
+                45.511803077
+              ],
+              [
+                -122.3957396296,
+                45.511804089
+              ]
+            ],
+            "wallFraction": [
+              0.414,
+              0.598
+            ],
+            "quad": [
+              [
+                413,
+                983
+              ],
+              [
+                2483,
+                477
+              ],
+              [
+                2553,
+                2350
+              ],
+              [
+                277,
+                2110
+              ]
+            ],
+            "role": "front",
+            "notes": "The Home of the Saints entrance is on the south walk facing the drop-off lane, between two planted beds. The mapped wall is longer than the photographed portal. The central projected bay follows the change of roofline in the 2024 aerial. The adjoining Commons photos place the walk beside the stadium. A white circular roof spans about 55 metres in the 2024 aerial. The wall height (6.7 m) and the dome rise (8.4 m) are estimates. The overall height includes both. The photographed bin remains at lower left.",
+            "evidence": [
+              "https://www.mhcc.edu/about/campus-maps/gresham-campus",
+              "https://www.openstreetmap.org/way/110161812",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.3965,45.51158,-122.3951,45.51255&bboxSR=4326&imageSR=3857&size=940,929&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5510866",
+              "https://commons.wikimedia.org/wiki/File:Gresham,_Oregon_(2021)_-_244.jpg",
+              "https://commons.wikimedia.org/wiki/File:Gresham,_Oregon_(2021)_-_242.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "kind": "door",
+                  "box": [
+                    0.283,
+                    0.653,
+                    0.335,
+                    0.942
+                  ],
+                  "depth": 0.29
+                },
+                {
+                  "kind": "door",
+                  "box": [
+                    0.423,
+                    0.65,
+                    0.536,
+                    0.946
+                  ],
+                  "depth": 0.29
+                },
+                {
+                  "kind": "door",
+                  "box": [
+                    0.752,
+                    0.65,
+                    0.946,
+                    0.957
+                  ],
+                  "depth": 0.29
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.422,
+                    0.399,
+                    0.573,
+                    0.555
+                  ],
+                  "depth": 0.14
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.649,
+                    0.404,
+                    0.946,
+                    0.57
+                  ],
+                  "depth": 0.14
+                }
+              ],
+              "bands": [
+                {
+                  "kind": "cornice",
+                  "box": [
+                    0,
+                    0.002,
+                    1,
+                    0.26
+                  ],
+                  "depth": 0.327,
+                  "color": "#aca69a"
+                },
+                {
+                  "kind": "sign",
+                  "box": [
+                    0.113,
+                    0.018,
+                    0.893,
+                    0.128
+                  ],
+                  "depth": 0.406,
+                  "color": "#d1d8d9"
+                },
+                {
+                  "kind": "sign",
+                  "box": [
+                    0.216,
+                    0.15,
+                    0.767,
+                    0.251
+                  ],
+                  "depth": 0.401,
+                  "color": "#d1d8d9"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.331,
+                    0.262,
+                    0.409,
+                    1
+                  ],
+                  "depth": 0.395,
+                  "color": "#aaa8a2"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.578,
+                    0.262,
+                    0.647,
+                    1
+                  ],
+                  "depth": 0.395,
+                  "color": "#aaa8a2"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.959,
+                    0.264,
+                    0.995,
+                    1
+                  ],
+                  "depth": 0.395,
+                  "color": "#aaa8a2"
+                }
+              ],
+              "awnings": [
+                {
+                  "style": "flat",
+                  "box": [
+                    0,
+                    0.26,
+                    1,
+                    0.305
+                  ],
+                  "color": "#a0998d",
+                  "depth": 0.46
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
