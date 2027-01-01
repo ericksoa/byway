@@ -288,6 +288,7 @@ function building(p, outline) {
     ['roofShape', p.roof_shape],
     ['facadeMaterial', p.facade_material],
     ['subtype', p.subtype],
+    ['buildingClass', p.class],
   ])
     if (typeof value === 'string' && /^[a-z_]{2,48}$/.test(value)) result[key] = value
   for (const [key, value] of [

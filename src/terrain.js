@@ -72,7 +72,7 @@ export function wallShade(city, extra) {
 
 // Rasterize land boundaries once per neighborhood. At street level a much
 // denser mesh samples the DEM, including through slopes on either curb.
-export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower }) {
+export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower, lots = [] }) {
   if (!city) return
   const landscape = landscapePatch(city, x, z)
   const canvas =
@@ -104,6 +104,21 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
     g.fillRect(x - reach, z - reach, 2 * reach, 2 * reach)
   }
   fill(city.land, '#ff0000')
+  // A small garden margin around an inferred home, outside the road mask.
+  // Parking, water and more specific mapped cover take priority below.
+  g.fillStyle = '#ff8800'
+  g.strokeStyle = '#ff8800'
+  g.lineJoin = 'round'
+  for (const lot of lots) {
+    if (lot.kind !== 'house') continue
+    g.lineWidth = lot.style === 'arid' ? 6 : lot.style === 'pacific-northwest' ? 22 : 17
+    g.beginPath()
+    for (const p of lot.outline) g.lineTo(...p)
+    g.closePath()
+    g.fill()
+    g.stroke()
+  }
+  fill(city.parkingLots, '#ff2300')
   fill(city.parks, '#ffff00')
   fill(city.woods, '#ffffff')
   fill(city.water, '#000000')
@@ -114,7 +129,18 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
     const i = Math.floor(((a - x + reach) * size) / (2 * reach)),
       j = Math.floor(((b - z + reach) * size) / (2 * reach))
     const k = (i + j * size) * 4
-    return !bits[k] ? 0 : bits[k + 2] ? 3 : bits[k + 1] ? 2 : 1
+    // A negative code keeps mapped parking outside all planted-cover classes.
+    return !bits[k]
+      ? 0
+      : bits[k + 2]
+        ? 3
+        : bits[k + 1] > 200
+          ? 2
+          : bits[k + 1] > 65
+            ? 4
+            : bits[k + 1] > 15
+              ? -1
+              : 1
   }
   // Use separate 2.5 m cells near the driver to grade the land below the
   // actual roadbed. A broad flyover must not drag the street below it up.
@@ -175,6 +201,22 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       mask.fill()
     }
   const hard = mask.getImageData(0, 0, 1024, 1024).data
+  // Estimate local building cover over roughly one block from the existing
+  // footprint mask. Dense blocks and mapped hard surfaces keep their material.
+  const density = new Uint16Array(16 * 16)
+  for (let j = 0; j < 1024; j += 4)
+    for (let i = 0; i < 1024; i += 4) {
+      if (hard[(j * 1024 + i) * 4] > 88) density[(j >> 6) * 16 + (i >> 6)]++
+    }
+  function openGround(a, b) {
+    const i = Math.floor(a * 1.125 + 512),
+      j = Math.floor(b * 1.125 + 512)
+    if (i < 64 || j < 64 || i >= 960 || j >= 960 || blocked(x + a, z + b, 0, false)) return false
+    const center = (j >> 6) * 16 + (i >> 6)
+    let walls = 0
+    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) walls += density[center + v * 16 + u]
+    return walls < 9 * 256 * 0.16
+  }
   function blocked(a, b, r, mapped) {
     const i = Math.floor((a - x) * 1.125 + 512),
       j = Math.floor((b - z) * 1.125 + 512)
@@ -245,9 +287,9 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       // Green excess marks planted land. Only on those vertices, red carries
       // the dry-grass fraction and low blue identifies actual forest polygons.
       if (
-        verge ||
+        (kind !== -1 && verge) ||
         kind >= 2 ||
-        (kind && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))
+        (kind === 1 && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))
       ) {
         const cover = kind === 3 ? 0.54 : kind === 2 ? 0.71 : 1
         const r = 0.2 + 0.34 * landscape.dry * cover
@@ -256,7 +298,17 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
         const ao = Math.abs(a) < 470 && Math.abs(b) < 470 ? shade(u, v) : 1
         // Below the park threshold, red carries sky visibility and the blue
         // to red ratio blends paved edges back into the orthophoto.
-        colors.push(0.74 * ao, 0.7 * ao, (0.62 + 0.31 * paved) * ao)
+        // Blue/red ~.84 marks only open, unsurveyed ground. A lower ratio
+        // opts water, buildings, mapped roads and dense blocks out of inference.
+        const blue =
+          kind === -1
+            ? 0.93
+            : paved > 0
+              ? 0.62 + 0.31 * paved
+              : kind === 1 && openGround(a, b)
+                ? 0.62
+                : 0.49
+        colors.push(0.74 * ao, 0.7 * ao, blue * ao)
       }
       const k = pos.length / 3 - 1
       if (k >= axis.length && k % axis.length)
@@ -351,12 +403,28 @@ export function applyPhoto(mesh, aerial) {
         float grit=clamp(dot(turf,vec3(1.4,2.2,1.)),.35,1.6);
         vec3 cement=vec3(.16,.153,.147)*(.56+.28*grit+.29*slabTone)*(1.-.67*seam);
         earth=mix(earth,cement,.82*paving);
+        #if defined(USE_MAP) && NUM_DIR_LIGHTS > 0
+          // Low-pass the aerial before borrowing colour. Roads, parked cars
+          // and roof details must not reappear in the foreground texture.
+          float ratio=vColor.b/max(.01,vColor.r);
+          float daylight=smoothstep(.12,.75,directionalLights[0].color.g);
+          float openLand=daylight*smoothstep(.94,.996,ao)*smoothstep(.76,.824,ratio);
+          openLand*=1.-smoothstep(.846,.87,ratio);
+          openLand*=1.-smoothstep(.0,.015,cover);
+          vec3 localPhoto=textureLod(map,vMapUv,1.35).rgb;
+          vec3 area=textureLod(map,vMapUv,2.75).rgb;
+          float green=(localPhoto.g-max(localPhoto.r,localPhoto.b))/max(.035,localPhoto.g);
+          float broad=(area.g-max(area.r,area.b))/max(.035,area.g);
+          float field=openLand*smoothstep(.045,.21,green)*smoothstep(.015,.135,broad);
+          earth=mix(earth,mix(area,localPhoto,.55)*(.64+.52*rough),openLand*nearWeight*.73);
+          cover=max(cover,field);
+        #endif
         earth*=ao*mix(vec3(.86,.93,1.03),vec3(1.),ao);
         diffuseColor.rgb=mix(earth,blades,.74*cover*nearWeight);
       `,
         )
     }
-    m.customProgramCacheKey = () => 'byway-aerial-grass-paving'
+    m.customProgramCacheKey = () => 'byway-aerial-open-land'
     m.needsUpdate = true
   }
   applyRelief(m, mesh.material.userData.relief)

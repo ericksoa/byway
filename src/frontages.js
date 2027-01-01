@@ -1,3 +1,7 @@
+import { neighborhood } from './neighborhood.js'
+import { drawTerrace } from './terraces.js'
+import { drawHouse } from './houses.js'
+import { drawCommercial } from './commercial.js'
 import { terminalWall } from './terminal.js'
 import { photographedWall, retainedWall } from './building-atlas.js'
 import { cladding, wallFinish } from './cladding.js'
@@ -137,6 +141,9 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   const found = []
   function build(city, records, skip, x, z, roofs, polygon, clearance, corridor) {
     found.length = 0
+    const decide = city.tiled ? neighborhood(city, records, x, z) : null
+    const lots = [],
+      kinds = {}
     const features = detailBatches(Batch, group)
     for (const key of Object.keys(cladding)) features.materials[key] ??= new Batch()
     const photos = new Map(),
@@ -164,14 +171,28 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       if (distance > (b.height > 60 ? 2600 : b.height > 18 ? 840 : 470)) continue
       const record = records?.materials?.get(original)
       const detail = original.facadeTags ? { ...original.facadeTags, ...record } : record
-      const meta = b.survey
+      let meta = b.survey
         ? { ...detail, height: b.height, levels: b.survey.levels, use: 'historic' }
         : b.context
           ? { ...detail, levels: b.context.levels || detail?.levels, height: b.height }
           : detail
+      const plan = decide?.(b, meta, records?.get(b))
+      if (plan) meta = { ...meta, use: plan.kind }
+      let footprint = gradedFootprint(original, detail)
+      // Keep the eave and ridge within the same envelope tested for overpasses.
+      // A typical two-level terrace is only inferred on default tile heights.
+      if (
+        plan?.kind === 'terrace' &&
+        b.defaultExtrusion &&
+        !b.context &&
+        !meta?.height &&
+        !meta?.levels &&
+        plan.area > 72
+      )
+        footprint = { ...footprint, height: 7.55 }
       const seed = hash(b.id || [u, v])
       for (const { building: b, entries: all } of clearance.clip(
-        gradedFootprint(original, detail),
+        footprint,
         records?.get(original) || [],
       )) {
         const hotel = b.outline === original.outline && stFrancisWing(city, b)
@@ -189,6 +210,37 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             : grounds.reduce((a, c) => a + c, 0) / grounds.length
         const bottom = b.base > 0 ? base + b.base : Math.min(...grounds) - 1.3
         const fullTop = Math.max(base + b.base + (meta?.height ?? b.height), Math.max(...grounds) + 1)
+        if (plan && !all.some((r) => r.name)) {
+          const render =
+            plan.kind === 'house' ? drawHouse : plan.kind === 'terrace' ? drawTerrace : drawCommercial
+          const spec = {
+            b,
+            meta,
+            seed,
+            grounds,
+            bottom,
+            base,
+            top: fullTop,
+            tint,
+            roofs,
+            polygon,
+            materials: features.materials,
+            edges,
+            corridor,
+            design,
+            distance: corridor.distance(u, v),
+            style: plan.style,
+            front: b.outline === original.outline ? plan.front : undefined,
+            kind: plan.kind,
+          }
+          const built = render(spec)
+          if (built) {
+            kinds[plan.kind] = (kinds[plan.kind] || 0) + 1
+            if (b.outline === original.outline)
+              lots.push({ ...plan, ...built, seed, outline: b.outline })
+            continue
+          }
+        }
         const { eave: top, removed } = buildingTop({
           design,
           intact: b.outline === original.outline,
@@ -665,6 +717,8 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
     return {
       found,
       photoWalls: [...photoWalls.values()],
+      lots,
+      kinds,
       lettering: queued.length ? g.getImageData(0, 0, canvas.width, canvas.height) : null,
     }
   }

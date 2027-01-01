@@ -1,3 +1,5 @@
+import { additionalRoads } from './visible-roads.js'
+import { zoneType } from './neighborhood.js'
 import { withBuildings, localContext } from './building-atlas.js'
 // Fetch just the neighborhood around the car, including locations outside the
 // OpenCities catalog. These public sources use Web Mercator tile coordinates.
@@ -127,6 +129,54 @@ const classes = {
   service: 3,
   track: 3,
   unclassified: 5,
+  residential: 6,
+  living_street: 4,
+  road: 5,
+  busway: 6,
+  bus_guideway: 5,
+  motorway_link: 5,
+  trunk_link: 5,
+  primary_link: 4,
+  secondary_link: 4,
+  tertiary_link: 4,
+  path: 1.6,
+  pedestrian: 3.8,
+  footway: 1.6,
+  cycleway: 2.2,
+  bridleway: 1.9,
+}
+function lineRoads(properties, type, coordinates, xy) {
+  const p = properties,
+    kind = p.class
+  if (!Object.hasOwn(classes, kind) || !type.endsWith('LineString')) return []
+  const path = ['path', 'footway', 'cycleway', 'pedestrian', 'bridleway'].includes(kind)
+  if (['crossing', 'steps'].includes(p.subclass) || p.footway === 'crossing') return []
+  const w = Number(p.width)
+  const width = w >= 0.5 && w <= 42 ? w : path && p.subclass === 'cycleway' ? 2.2 : classes[kind]
+  return (type === 'LineString' ? [coordinates] : coordinates).map((a) => ({
+    ...p,
+    line: a.map(xy),
+    width,
+    path,
+  }))
+}
+export async function supplementCityRoads(city, lat, lon) {
+  const tiles = await grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 1350, vector)
+  const near = [],
+    xy = ([a, b]) => city.project(b, a)
+  for (const { layers, x, y, z } of tiles) {
+    const l = layers.transportation
+    if (!l) continue
+    for (let i = 0; i < l.length; i++) {
+      const f = l.feature(i)
+      if (f.type !== 2 || !Object.hasOwn(classes, f.properties.class)) continue
+      const { type, coordinates } = f.toGeoJSON(x, y, z).geometry
+      near.push(...lineRoads(f.properties, type, coordinates, xy))
+    }
+  }
+  const [cx, cz] = city.project(lat, lon)
+  const additions = additionalRoads(city.roads, near, cx, cz, 1300)
+  return { ...city, roads: city.roads.concat(additions), roadCenter: [cx, cz] }
 }
 const facilities = new Set([
   'shop',
@@ -206,6 +256,8 @@ export async function loadNeighborhood(lat, lon) {
     bridges: [],
     parks: [],
     parkingLots: [],
+    landUses: [],
+    usePoints: [],
     water: [],
     land: [],
     islands: [],
@@ -246,12 +298,17 @@ export async function loadNeighborhood(lat, lon) {
           p = f.properties
         if (
           name === 'landuse' &&
-          (f.type !== 3 ||
-            (p.class !== 'parking' && p.subclass !== 'parking' && p.amenity !== 'parking') ||
-            p.parking === 'underground' ||
-            p.parking === 'multi-storey')
+          (f.type !== 3 || !zoneType(p) || p.parking === 'underground' || p.parking === 'multi-storey')
         )
           continue
+        if (name === 'poi' && f.type === 1) {
+          const type = zoneType(p)
+          if (type) {
+            const [x1, y1] = f.toGeoJSON(x, y, z).geometry.coordinates
+            const [px, pz] = frame.project(y1, x1)
+            if (Math.hypot(px, pz) < 1050) city.usePoints.push({ type, x: px, z: pz })
+          }
+        }
         if (name === 'transportation_name') {
           // A junction point's ref is an exit identifier. Ignore the route
           // numbers carried by line features in this same vector layer.
@@ -296,8 +353,7 @@ export async function loadNeighborhood(lat, lon) {
           })
         }
         if (type.endsWith('LineString') && name === 'transportation') {
-          for (const line of type === 'LineString' ? [coordinates] : coordinates)
-            city.roads.push({ line: line.map(xy), width: classes[p.class], ...p })
+          city.roads.push(...lineRoads(p, type, coordinates, xy))
         }
         if (!type.endsWith('Polygon')) continue
         for (const shape of type === 'MultiPolygon' ? coordinates : [coordinates]) {
@@ -319,6 +375,9 @@ export async function loadNeighborhood(lat, lon) {
               id: 'tile-' + key,
               outline,
               base,
+              use: p.building ?? p.class,
+              color: p.colour ?? p.color,
+              levels: Number(p['building:levels']) || undefined,
               // OpenMapTiles also uses 5 m for untagged buildings. Keep
               // this rendering hint distinct from an explicit measurement.
               defaultExtrusion: p.render_height === 5 && p.height == null,
@@ -326,7 +385,11 @@ export async function loadNeighborhood(lat, lon) {
               height: Math.max(1, (+p.render_height || 6) - base),
             })
           } else if (name === 'landuse') {
-            city.parkingLots.push(outline)
+            if ([p.class, p.subclass, p.amenity].includes('parking')) city.parkingLots.push(outline)
+            city.landUses.push({
+              type: zoneType(p),
+              rings: [outline, ...shape.slice(1).map((h) => h.slice(0, -1).map(xy))],
+            })
           } else if (name === 'water') {
             if (p.class === 'ocean' || p.class === 'sea') city.ocean = true
             city.water.push(outline)

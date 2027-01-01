@@ -615,6 +615,7 @@ export async function capture({
         (o.userData.osmIds || []).map((id) => ({ id, kind: o.name.slice(6) })),
       ),
       buildingObservations: city?.observations || [],
+      buildingModels: urban.children.find((g) => g.userData.kinds)?.userData.kinds || {},
       photoWalls: urban.children
         .flatMap((g) => g.userData.photoWalls || [])
         .filter((f) => meshes.some((m) => m.name === f.material)),

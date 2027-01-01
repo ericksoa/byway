@@ -22,7 +22,14 @@ import { loadBusinesses } from './businesses.js'
 import { loadTracks } from './railways.js'
 import { roadProfile } from './profile.js'
 import { roadRibbon, roadPoints, pos } from './roadway.js'
-import { projection, loadNeighborhood, loadHeights, aerialPatch, warmNeighborhood } from './geography.js'
+import {
+  supplementCityRoads,
+  projection,
+  loadNeighborhood,
+  loadHeights,
+  aerialPatch,
+  warmNeighborhood,
+} from './geography.js'
 import { onBayBridge, addBayBridge } from './bay-bridge.js'
 import { daylight } from './daylight.js'
 import { makeRidges } from './ridges'
@@ -447,7 +454,12 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         return
       }
       if (info && unavailable.has(info.id)) info = null
-      if (info && city?.id === info.id) {
+      if (
+        info &&
+        city?.id === info.id &&
+        (!city.roadCenter ||
+          Math.hypot(...city.project(lat, lon).map((v, i) => v - city.roadCenter[i])) < 540)
+      ) {
         refreshDetail(d)
         requested = info.id
         if (city?.id === info.id && city.aerial?.dynamic) {
@@ -463,7 +475,9 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         return
       }
       refreshRequest = null
-      const key = info?.id || 'tile-' + Math.floor(lon * 230) + '-' + Math.floor(lat * 265)
+      const key =
+        (info?.id && city?.id === info.id ? info.id + '/roads' : info?.id) ||
+        'tile-' + Math.floor(lon * 230) + '-' + Math.floor(lat * 265)
       if (requested === key) return
       requested = key
       if (city && Math.hypot(...city.project(lat, lon)) > (city.reach || 1200) + 250) install(null)
@@ -485,12 +499,17 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
             next.elevated = true
           }
         }
+        // Share the immutable city model. Only this neighborhood gets the
+        // supplemental OSM geometry, never the cached catalog itself.
+        const overlay =
+          !next.tiled && windows ? supplementCityRoads(next, lat, lon).catch(() => next) : null
         const [items, shops, images, tramways] = await Promise.all([
           loadFurniture(next).catch(() => []),
           loadBusinesses(next).catch(() => null),
           aerialIndex,
           loadTracks(next, lat, lon).catch(() => null),
         ])
+        if (overlay) next = await overlay
         next.tramways = tramways
         if (!alive || requested !== key) return
         assets = await retailerPhotos

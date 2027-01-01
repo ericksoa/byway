@@ -62,6 +62,11 @@ func material(role: String, aerial: Texture2D, flip_y: bool) -> Material:
 
 # The central layer of each detailed crown is centred on the surveyed trunk.
 # A sparse world-space field gives the shader an O(1) nearest-trunk lookup.
+func set_night(night: float) -> void:
+	for mat in _surfaces:
+		mat.set_shader_parameter("daylight", 1.0 - night)
+
+
 # Wells shade the underlying terrain only. Roads and sidewalks remain separate.
 func tree_wells(root: Node3D) -> void:
 	var points := PackedVector2Array()

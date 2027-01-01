@@ -14,6 +14,7 @@ uniform sampler2D stone : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D trunks : filter_nearest, repeat_disable;
 uniform bool has_photo;
+uniform float daylight = 1.0;
 uniform bool flip_y;
 uniform bool country;
 uniform bool outcrop;
@@ -65,6 +66,20 @@ void fragment() {
 	float in_photo = has_photo ? 1.0-smoothstep(.465,.5,max(abs(UV.x-.5),abs(UV.y-.5))) : 0.0;
 	vec3 photo = texture(aerial, photo_uv).rgb;
 
+	// Only the unmarked, open-ground band is eligible. Do not paint a road,
+	// a facade shadow, or a mapped field a second time from the aerial.
+	float ratio = COLOR.b/max(.01,COLOR.r);
+	float open_land = daylight*in_photo*smoothstep(.94,.996,contact);
+	open_land *= smoothstep(.76,.824,ratio)*(1.0-smoothstep(.846,.87,ratio));
+	open_land *= 1.0-smoothstep(.0,.015,planted);
+	// Two low-pass footprints suppress parked vehicles and lane markings.
+	vec3 patch_color = textureLod(aerial,photo_uv,1.35).rgb;
+	vec3 area_color = textureLod(aerial,photo_uv,2.75).rgb;
+	float green = (patch_color.g-max(patch_color.r,patch_color.b))/max(.035,patch_color.g);
+	float broad_green = (area_color.g-max(area_color.r,area_color.b))/max(.035,area_color.g);
+	float field_cover = open_land*smoothstep(.045,.21,green)*smoothstep(.015,.135,broad_green);
+	planted = max(planted,field_cover);
+
 	// A continuous aggregate layer with long mottling breaks up short scan
 	// repeats. World coordinates keep joints aligned across mesh boundaries.
 	vec2 slab = m/1.8;
@@ -81,6 +96,8 @@ void fragment() {
 	plaza *= clamp(.62+1.55*wear,vec3(.64),vec3(1.37));
 	plaza *= 1.0 - score*.62 + lip*.16;
 	vec3 surface = mix(plaza, photo, in_photo*(1.0-.87*paved)*mix(.86,.08,near_field));
+	vec3 low_color = mix(area_color,patch_color,.55);
+	surface = mix(surface,low_color*(.81+.84*wear),.66*open_land*near_field);
 	float visibility = (.54+.46*arm.r)*contact;
 	float rough = clamp(.24+.71*arm.g+.08*shade,.55,.94);
 	vec3 delta = vec3(relief.x,0.0,relief.y)*.72;
@@ -95,7 +112,7 @@ void fragment() {
 		vec3 meadow = mix(turf*vec3(.68,.84,.55),floor_cover,.68*woodland);
 		meadow = mix(meadow,field,clamp(.34+.41*(1.0-near_field)+1.1*wear.r,.35,.86));
 		// Planted vertices carry the same climate mix as the browser mesh.
-		float dry_cover = clamp((COLOR.r-.20)/.34,0.,1.);
+		float dry_cover = mix(clamp((COLOR.r-.20)/.34,0.,1.),.16,field_cover);
 		float dry_patch = smoothstep(.06,.97,dry_cover+.21*(field.r-field.g));
 		vec3 grass_tone = mix(vec3(.73,1.06,.78),vec3(1.64,.96,.48),dry_patch);
 		meadow *= grass_tone;

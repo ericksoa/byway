@@ -97,51 +97,165 @@ function marker(batch, p, offset, yellow) {
   batch.quad(d, a, e, h, 1, 1, shell)
 }
 
-// The OpenCities and vector tile street layers provide junction arms even
-// where the route only traverses one of them. Cache line bearings per city.
+// Index segments, including the interior of a long unsplit cross street.
+// A route interval is at most two metres, so its midpoint and the nearest
+// indexed sample of an intersecting road are always in neighbouring cells.
 const roadNodes = new WeakMap()
 const sidewalkSamples = new WeakMap()
 function armLookup(city) {
-  if (!city?.roads) return
   if (roadNodes.has(city)) return roadNodes.get(city)
   const grid = new Map()
-  const key = (x, z) => Math.floor(x / 8) * 65536 + Math.floor(z / 8)
+  const key = (x, z) => Math.floor(x / 24) * 65536 + Math.floor(z / 24)
   for (const road of city.roads) {
-    if (road.brunnel || road.width < 2.5) continue
-    for (let i = 0; i < road.line.length; i++) {
-      const [x, z] = road.line[i],
-        k = key(x, z)
-      if (!grid.has(k)) grid.set(k, [])
-      grid.get(k).push({ road, i })
+    if (road.path || road.brunnel || road.bridge || road.tunnel || road.width < 2.5) continue
+    for (let i = 1; i < road.line.length; i++) {
+      const [x, z] = road.line[i - 1]
+      const dx = road.line[i][0] - x,
+        dz = road.line[i][1] - z
+      const length = Math.hypot(dx, dz)
+      if (length < 0.01) continue
+      const edge = { road, i, x, z, dx, dz, length }
+      const steps = Math.ceil(length / 16)
+      let previous
+      for (let j = 0; j <= steps; j++) {
+        const cell = key(x + (dx * j) / steps, z + (dz * j) / steps)
+        if (cell === previous) continue
+        previous = cell
+        if (!grid.has(cell)) grid.set(cell, [])
+        grid.get(cell).push(edge)
+      }
     }
   }
-  const arms = (p) => {
-    const list = [],
-      center = key(p.x, p.z)
+  // Most successive samples lie in the same cell.
+  let lastCell, result
+  const near = (x, z) => {
+    const cell = key(x, z)
+    if (cell === lastCell) return result
+    lastCell = cell
+    result = new Set()
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
-        const bucket = grid.get(center + i * 65536 + j)
-        if (!bucket) continue
-        for (const { road, i: k } of bucket) {
-          const [x, z] = road.line[k]
-          if (Math.hypot(p.x - x, p.z - z) > 1.7) continue
-          for (const end of [road.line[k - 1], road.line[k + 1]]) {
-            if (!end) continue
-            const dx = end[0] - x,
-              dz = end[1] - z,
-              len = Math.hypot(dx, dz)
-            if (len < 0.25) continue
-            const right = (dx * p.dx + dz * p.dz) / len
-            if (Math.abs(right) < 0.61) continue
-            const side = Math.sign(right)
-            if (list.some((a) => a.side === side)) continue
-            list.push({ side, x: dx / len, z: dz / len, half: Math.min(9, (+road.width || 6) / 2) })
-          }
-        }
+        const edges = grid.get(cell + i * 65536 + j)
+        if (edges) for (const edge of edges) result.add(edge)
       }
-    return list
+    return result
   }
-  roadNodes.set(city, arms)
+  roadNodes.set(city, near)
+  return near
+}
+
+function atGrade(p, city) {
+  return !(
+    p.freeway ||
+    p.bay ||
+    p.gate ||
+    p.row?.bridge ||
+    p.row?.tunnel ||
+    p.row?.highway?.endsWith('_link') ||
+    Math.abs(p.y - city.ground(p.x, p.z)) > 2.25
+  )
+}
+
+// Look along the nearby mapped road even at rounded corners. Keep explicit
+// lane markings and route shields ahead of a low-speed street estimate.
+export function unmarkedStreet(row, point, city) {
+  if (row?.markings) return row.markings === 'no'
+  if (point.freeway || point.lanes > 2 || row?.ref) return false
+  if (row) return ['residential', 'living_street', 'service'].includes(row.highway)
+  if (!city?.tiled || !city.roads?.length) return false
+  let distance = 2.5,
+    local = false
+  for (const s of armLookup(city)(point.x, point.z)) {
+    if (Math.abs(s.dx * point.dz - s.dz * point.dx) < 0.56 * s.length) continue
+    const t = Math.min(
+      1,
+      Math.max(0, ((point.x - s.x) * s.dx + (point.z - s.z) * s.dz) / (s.length * s.length)),
+    )
+    const gap = Math.hypot(point.x - s.x - t * s.dx, point.z - s.z - t * s.dz)
+    if (gap < distance) {
+      distance = gap
+      local = ['minor', 'service', 'residential', 'living_street'].includes(s.road.class)
+    }
+  }
+  return local
+}
+
+export function junctionArms(city, points, sample) {
+  if (!city?.roads?.length) return []
+  const nearby = armLookup(city)
+  const arms = []
+  for (let n = 1; n < points.length; n++) {
+    const a = points[n - 1],
+      b = points[n]
+    const ux = b.x - a.x,
+      uz = b.z - a.z,
+      len = Math.hypot(ux, uz)
+    if (len < 0.01) continue
+    for (const { road, i, x, z, dx, dz, length } of nearby((a.x + b.x) / 2, (a.z + b.z) / 2)) {
+      const det = ux * dz - uz * dx
+      if (Math.abs(det) < 0.3 * len * length) continue
+      const t = ((x - a.x) * dz - (z - a.z) * dx) / det
+      // OSRM rounds the route to six decimal places. A mapped node
+      // can be a few centimetres beyond the vertex at a turn.
+      if (t * len < -0.15 || (t - 1) * len > 0.15) continue
+      const v = ((x - a.x) * uz - (z - a.z) * ux) / det
+      // Permit a small endpoint gap between a quantized tile and OSRM.
+      // Never extend an interior bend or a parallel road toward the route.
+      if (-v * length > (i === 1 ? 1.25 : 0.15)) continue
+      if ((v - 1) * length > (i === road.line.length - 1 ? 1.25 : 0.15)) continue
+      const p = sample(a.d + t * (b.d - a.d))
+      if (!atGrade(p, city) || Number(road.layer || 0) !== Number(p.row?.layer || 0)) continue
+      branch: for (const step of [-1, 1]) {
+        // Follow a split approach past its short final segments. A stub
+        // entirely inside the carriageway cannot interrupt the footway.
+        let j = step === 1 ? i : i - 1
+        let vx, vz, distance
+        while (road.line[j]) {
+          vx = road.line[j][0] - p.x
+          vz = road.line[j][1] - p.z
+          distance = Math.hypot(vx, vz)
+          if (distance >= p.half + 3) break
+          // A chain of short segments may be the bend we are driving.
+          // Check its first real vertex before replacing it with a chord.
+          if (distance > 1)
+            for (const direction of [-1, 1]) {
+              const q = sample(p.d + direction * distance)
+              if (Math.hypot(q.x - p.x - vx, q.z - p.z - vz) < 0.65) continue branch
+            }
+          j += step
+        }
+        const lateral = vx * p.dx + vz * p.dz
+        if (Math.abs(lateral) < p.half + 0.1) continue
+        const side = Math.sign(lateral),
+          across = Math.abs(lateral) / distance
+        if (across < 0.32) continue
+        const xDir = vx / distance,
+          zDir = vz / distance
+        // The route may itself turn sharply at the intersection. Reject
+        // an arm that carries the driver into or out of that turn.
+        const look = Math.min(distance, p.half + 6)
+        const follows = (direction) => {
+          const q = sample(p.d + direction * look)
+          return Math.hypot(q.x - p.x - look * xDir, q.z - p.z - look * zDir) < 1.8
+        }
+        if (follows(-1) || follows(1)) continue
+        const center = p.d + (p.half * (xDir * p.dz - zDir * p.dx)) / across
+        const radius = Math.min(9, (+road.width || 6) / 2) / across
+        // The two map tiles or adjacent route intervals can yield the
+        // same arm. Distinct forks on one side retain separate bearings.
+        if (
+          arms.some(
+            (arm) =>
+              arm.side === side &&
+              Math.abs(arm.center - center) < 1.5 &&
+              arm.x * xDir + arm.z * zDir > 0.96,
+          )
+        )
+          continue
+        arms.push({ p, center, radius, side, across, x: xDir, z: zDir })
+      }
+    }
+  }
   return arms
 }
 
@@ -291,62 +405,60 @@ export function roadRibbon({
   )
   const junctions = signs.junctions?.(first, last) || []
   const controls = junctions.filter((e) => e.type === 'signal' || e.type === 'stop')
-  const arms = armLookup(city)
   const junctionWindows = []
-  function junctionAt(p, sides, signal) {
-    // A coarse map segment on a hairpin can look like a side road cutting
-    // through the next turn. Only Hyde and Leavenworth meet this block.
+  function junctionAt(arm) {
+    const { p, center, radius, across } = arm
+    // Avoid inferring intersecting streets from the Lombard hairpins.
     if (brick?.(p, p)) return
-    if (junctionWindows.some((w) => Math.abs(w.at - p.d) < 3)) return
-    let extent = signal ? 7 : 0
-    for (const arm of sides) {
-      // Begin at the actual shoulder, never span the driving lane with a
-      // second surface. Meet the side street's terrain beyond the sidewalk.
-      const across = Math.abs(arm.x * p.dx + arm.z * p.dz)
-      const slope = (arm.x * p.dz - arm.z * p.dx) / across
-      const center = p.d + p.half * slope
-      const radius = arm.half / across
-      extent = Math.max(extent, Math.abs(center - p.d) + radius + 0.5)
-      function corner(along, dist) {
-        const q = sample(along)
-        const [x, , z] = pos(q, arm.side * q.half)
-        const u = x + dist * arm.x,
-          v = z + dist * arm.z
-        return [u, dist ? city.ground(u, v) - 0.105 : q.y - 0.018, v]
-      }
-      const count = Math.ceil(radius)
-      for (let i = 0; i < count; i++) {
-        const lo = center - radius + (2 * radius * i) / count
-        const hi = lo + (2 * radius) / count
-        const depth = 3.6 / across
-        pavement.quad(
-          corner(lo, 0),
-          corner(hi, 0),
-          corner(hi, depth),
-          corner(lo, depth),
-          (hi - lo) / 6,
-          depth / 6,
-          grey(0.46),
-        )
-        for (let j = 0; j < 6; j++) asphaltInfo.push(0, 0, 0, 0)
-      }
+    const left = Math.max(first, center - radius),
+      right = Math.min(last, center + radius)
+    if (right - left < 0.01) return
+    // The stop line is set back farther at a signal. Keep that setback
+    // on the mapped approach only, including divided boulevards.
+    const signal = controls.some((e) => e.type === 'signal' && Math.abs(e.at - p.d) < 1.7)
+    // The opening moves along the driving direction as it crosses the
+    // 2.65 m walk. Clear both the curb and the far edge on a skew street.
+    const shift = (2.65 * (arm.x * p.dz - arm.z * p.dx)) / across
+    junctionWindows.push({
+      at: center + shift / 2,
+      extent: Math.max(radius + 0.5, signal ? 7 : 0) + Math.abs(shift / 2),
+      side: arm.side,
+    })
+    function corner(along, dist) {
+      const q = sample(along)
+      const [x, , z] = pos(q, arm.side * q.half)
+      const u = x + dist * arm.x,
+        v = z + dist * arm.z
+      return [u, dist ? city.ground(u, v) - 0.105 : q.y - 0.018, v]
     }
-    if (extent) junctionWindows.push({ at: p.d, extent, sides })
+    const count = Math.ceil(radius)
+    for (let i = 0; i < count; i++) {
+      const lo = left + ((right - left) * i) / count
+      const hi = lo + (right - left) / count
+      const depth = 3.6 / across
+      pavement.quad(
+        corner(lo, 0),
+        corner(hi, 0),
+        corner(hi, depth),
+        corner(lo, depth),
+        (hi - lo) / 6,
+        depth / 6,
+        grey(0.46),
+      )
+      for (let j = 0; j < 6; j++) asphaltInfo.push(0, 0, 0, 0)
+    }
   }
+  for (const arm of junctionArms(city, points, sample)) junctionAt(arm)
+  // Prefer the observed sides. With no road inventory, preserve the signal
+  // setback on both sides so a tiny sidewalk island cannot block a junction.
   for (const event of junctions) {
+    if (event.type !== 'signal' || !city) continue
     const p = sample(event.at)
-    if (p.freeway || p.bay || p.row?.bridge || p.row?.tunnel) continue
-    junctionAt(p, arms?.(p) || [], event.type === 'signal')
-  }
-  // Mapped unmarked intersections also interrupt the curb. A T junction
-  // should retain a continuous sidewalk on the side without a street.
-  if (arms)
-    for (const p of points) {
-      if (p.freeway || p.bay || p.row?.bridge || p.row?.tunnel || p.row?.highway?.endsWith('_link'))
-        continue
-      const sides = arms(p)
-      if (sides.length) junctionAt(p, sides, false)
+    if (atGrade(p, city) && !brick?.(p, p)) {
+      if (city.roads?.length) junctionWindows.push({ at: p.d, extent: 7 })
+      else for (const side of [-1, 1]) junctionWindows.push({ at: p.d, extent: 7, side })
     }
+  }
 
   // Coordinates local to the crossing, in meters. The local road frame is
   // used only for the paint, never to smooth the mapped asphalt centerline.
@@ -591,16 +703,23 @@ export function roadRibbon({
           strip(pavement, border, (p) => border(p) + sign * 2.65, -0.01, grey(0.39), -0.035)
       }
     }
-    if (junction && (!street || junction.sides.length !== 1)) continue
+    if (junction && !street) continue
     // Index stripes relative to the driver's lane rather than always
     // recounting from the left edge. At a merge the surviving lane lines
     // stay connected and the extra stripe ends as the shoulder closes.
     const dashed = Math.floor(a.d / 4) % 3 === 0
-    const raised = us && b.lanes > 1 && b.d % 12 === 8
+    const plain =
+      unmarkedStreet(row, b, city) ||
+      (!row &&
+        b.lanes <= 2 &&
+        !b.freeway &&
+        unmarkedStreet(a.row, a, city) &&
+        unmarkedStreet(points[i + 1]?.row, points[i + 1] || b, city))
+    const raised = !plain && us && b.lanes > 1 && b.d % 12 === 8
     const usable = (p) => p.half - 0.58
     const median =
       !b.oneway && b.lanes > 1 && Math.abs(a.divider) < usable(a) && Math.abs(b.divider) < usable(b)
-    if (!junction && median && !crossing && !stop) {
+    if (!plain && !junction && median && !crossing && !stop) {
       const dividerA = cableDivider(a, city?.tramways)
       const dividerB = cableDivider(b, city?.tramways)
       const centerLine = (p) => (p === a ? dividerA : dividerB)
@@ -630,6 +749,7 @@ export function roadRibbon({
       !joined &&
       !junction &&
       Math.abs(b.bedShift || 0) < 0.05 &&
+      !plain &&
       (dashed || dotted || raised) &&
       !crossing &&
       !stop
@@ -662,7 +782,8 @@ export function roadRibbon({
     }
     for (const side of [-1, 1]) {
       if (paired && side === -b.direction) continue
-      if (junction && junction.sides[0].side === side) continue
+      if (junction && junctionWindows.some((w) => w.side === side && Math.abs(mid - w.at) < w.extent))
+        continue
       if (joined?.side === side && joined.gap < 0.1) continue
       const inside = (p) => boundary(p, side)
       const edge = (p) => inside(p) + side * parkingWidth(slots, p.d, side)
@@ -671,6 +792,7 @@ export function roadRibbon({
       const exit = openRamp(mid, side)
       if (
         !junction &&
+        !plain &&
         (hasRail || b.lanes > 1) &&
         !crossing &&
         !stop &&
@@ -744,8 +866,10 @@ export function roadRibbon({
     }
   }
   const apronGrade = (at, side, [x, y, z]) => {
-    const junction = junctionWindows.find((w) => Math.abs(Math.abs(w.at - at) - w.extent) < 2.1)
-    if (!junction?.sides.some((arm) => arm.side === side)) return 0
+    const junction = junctionWindows.find(
+      (w) => w.side === side && Math.abs(Math.abs(w.at - at) - w.extent) < 2.1,
+    )
+    if (!junction || !city.roads?.length) return 0
     return Math.min(0, Math.max(-0.17, city.ground(x, z) - 0.105 - y))
   }
   const drawWalk = (run, side) =>

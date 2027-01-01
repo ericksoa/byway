@@ -128,7 +128,10 @@ function supplementBuildings(city, result, blocks, rows, report) {
     if (!prior?.material && row.facadeMaterial) meta.material = row.facadeMaterial
     if (!prior?.color && row.facadeColor) meta.color = row.facadeColor
     if (!prior?.levels && row.levels) meta.levels = row.levels
-    if (!prior?.use && row.subtype && row.subtype !== 'unknown') meta.use = row.subtype
+    const use = row.buildingClass && row.buildingClass !== 'unknown' ? row.buildingClass : row.subtype
+    if (!prior?.use && !b.facadeTags?.use && use && use !== 'unknown') meta.use = use
+    if (row.roofShape && prior?.roofShape == null) meta.roofShape = row.roofShape
+    if (row.roofColor && !prior?.roofColor) meta.roofColor = row.roofColor
     if (b.estimatedHeight && height) meta.height = height
     if (Object.keys(meta).length) {
       result.materials.set(b, { ...prior, ...meta })

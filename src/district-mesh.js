@@ -1,3 +1,5 @@
+import { addYards } from './yards.js'
+import { clipLine } from './visible-roads.js'
 import { districtGrade, roadbed } from './ramps.js'
 import { vegetation } from './vegetation.js'
 import { createFrontages } from './frontages.js'
@@ -8,23 +10,6 @@ import { Batch, polygon } from './batch.js'
 
 const gray = (n) => [n, n, n]
 const clamped = (v, min, max) => Math.max(min, Math.min(max, v))
-function line(batch, a, b, width, y, color, h, grade) {
-  const [x, z] = a,
-    [u, v] = b
-  const len = Math.hypot(x - u, z - v)
-  if (len < 0.01) return
-  const dz = ((u - x) * width) / len / 2,
-    dx = ((z - v) * width) / len / 2
-  batch.quad(
-    [x + dx, grade(x + dx, z + dz, y), z + dz],
-    [u + dx, grade(u + dx, v + dz, h), v + dz],
-    [u - dx, grade(u - dx, v - dz, h), v - dz],
-    [x - dx, grade(x - dx, z - dz, y), z - dz],
-    len / 6,
-    width / 6,
-    color,
-  )
-}
 // Only numeric buffers, signs and nearby-place records cross the thread
 // boundary. Materials and WebGL resources live on the rendering thread.
 export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
@@ -55,7 +40,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   const clearance = createClearance(points, city)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
-  const { found, lettering, photoWalls } = frontages.build(
+  const { found, lettering, photoWalls, lots, kinds } = frontages.build(
     city,
     records,
     skip,
@@ -67,7 +52,6 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     frontageCorridor(points, p),
   )
   const lower = roadbed(points)
-  const side = districtRoads(city, p, points, lower)
   const surface = terrainPatch({
     lower,
     group: urban,
@@ -77,45 +61,80 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     roadPoints: points,
     coastal,
     extra: records?.additionalBuildings,
+    lots,
   })
+  const side = districtRoads(city, p, points, lower, surface)
+  if (lots.length && surface) {
+    const yards = addYards(urban, lots, surface, points, p.x, p.z, clearance)
+    surface.yards = yards
+    kinds.paths = yards.paths.length
+    kinds.gardenTrees = yards.trees.length
+  }
   vegetation(urban, city, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
+  side.paths.draw(urban, 'concrete')
+  kinds.roadStrips = side.segments
 
-  return { parts, found, lettering, photoWalls }
+  return { parts, found, lettering, photoWalls, kinds }
 }
 
-export function districtRoads(city, p, points, lower = roadbed(points)) {
-  const side = new Batch()
-  const greyRoad = gray(0.49)
-  const grade = districtGrade(points)
-  const height = (x, z) => city.ground(x, z)
-  const near = (x, z, r) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r
+export function districtRoads(city, p, points, lower = roadbed(points), surface) {
+  const roads = new Batch(),
+    paths = new Batch()
+  const grade = districtGrade(points),
+    roadTone = gray(0.37),
+    pathTone = gray(0.73)
+  let segments = 0
+  // Sample the actual rendered terrain at each shoulder. A single elevation
+  // per centerline on a cross-slope buried the uphill half of many streets.
   for (const road of city.roads) {
-    const linePts = road.line
-    if (!linePts.length || road.brunnel === 'tunnel') continue
-    for (let i = 1; i < linePts.length; i++) {
-      const a = linePts[i - 1],
-        b = linePts[i]
-      if (!near(...a, 460) && !near(...b, 460)) continue
-      const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 11))
-      let last = a
-      for (let j = 1; j <= n; j++) {
-        const next = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]
-        line(
-          side,
-          last,
-          next,
-          clamped(Number(road.width) || 5, 2, 18),
-          height(...last) - 0.135,
-          greyRoad,
-          height(...next) - 0.135,
-          grade,
-        )
-        last = next
+    if (road.brunnel === 'tunnel') continue
+    const w = clamped(Number(road.width) || 5, road.path ? 0.8 : 2, 24)
+    const batch = road.path ? paths : roads
+    const tint = road.path ? pathTone : roadTone
+    for (let i = 1; i < road.line.length; i++) {
+      const pair = clipLine(road.line[i - 1], road.line[i], p.x, p.z, road.path ? 410 : 935)
+      if (!pair) continue
+      const [a, b] = pair,
+        dx = b[0] - a[0],
+        dz = b[1] - a[1],
+        len = Math.hypot(dx, dz)
+      if (len < 0.01) continue
+      const u = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (len * len)))
+      const distance = Math.hypot(a[0] + u * dx - p.x, a[1] + u * dz - p.z)
+      const n = Math.max(1, Math.ceil(len / (distance < 115 ? 2.5 : distance < 360 ? 6 : 14)))
+      const cross = distance < 140 && w > 4 ? Math.ceil(w / 3.5) : 1
+      const point = (t, side) => {
+        const x = a[0] + dx * t + (dz / len) * side,
+          z = a[1] + dz * t - (dx / len) * side
+        const land = surface?.ground(x, z)
+        const y =
+          Number.isFinite(land) && !road.brunnel
+            ? land + (road.path ? 0.051 : 0.089)
+            : city.ground(x, z) - 0.135
+        return [x, grade(x, z, y), z]
       }
+      for (let j = 0; j < n; j++)
+        for (let k = 0; k < cross; k++) {
+          const l = w * (k / cross - 0.5),
+            r = l + w / cross
+          batch.quad(
+            point(j / n, r),
+            point(j / n, l),
+            point((j + 1) / n, l),
+            point((j + 1) / n, r),
+            w / (6 * cross),
+            len / (6 * n),
+            tint,
+          )
+        }
+      segments++
     }
   }
-  lower(side.p)
-  return side
+  lower(roads.p)
+  lower(paths.p)
+  roads.paths = paths
+  roads.segments = segments
+  return roads
 }

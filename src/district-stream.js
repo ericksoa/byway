@@ -144,9 +144,10 @@ export function districtStream({
     active = terrain = currentSource = null
     found = []
   }
-  function read({ parts, lettering, photoWalls }, aerial) {
+  function read({ parts, lettering, photoWalls, kinds }, aerial) {
     const batch = new T.Group()
     batch.userData.photoWalls = photoWalls
+    batch.userData.kinds = kinds
     if (lettering) {
       const { width, height, data } = lettering
       const map = new T.DataTexture(new Uint8Array(data.buffer), width, height)

@@ -318,7 +318,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
       Math.abs(p.y - terrain) < 1.9
     const y = curb ? p.y + 0.14 : terrain
     if (mapped) {
-      if (city.woods?.length) occupied.add(trunkCell(u, v))
+      if (city.woods?.length || surface.yards) occupied.add(trunkCell(u, v))
       // An unknown shape in a city inventory does not imply an evergreen
       // forest. Give street trees a smaller conifer share than woodlands.
       if (!shape || inferred) {
@@ -385,6 +385,12 @@ export function vegetation(group, city, x, z, clearance, surface) {
     }
     tree(u, v, t.height, t.shape, s, true, t.inferred)
   }
+  for (const { u, v, height, seed, dry, pine } of surface.yards?.trees || []) {
+    const k = trunkCell(u, v)
+    if (occupied.has(k)) continue
+    tree(u, v, height, fract(seed * 117.2) < pine ? 2 : 1, seed, false, true, dry)
+    occupied.add(k)
+  }
   if (city.woods?.length)
     cells(city, x, z, 430, 6.3, (u, v, s) => {
       if (type(u, v) !== 3) return
@@ -448,7 +454,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
   if (city.parks?.length || city.woods?.length || city.tiled)
     cells(city, x, z, 246, 1.12, (u, v, s) => {
       const district = type(u, v)
-      if (!district || s < 0.075) return
+      if (!district || s < 0.075 || district === 4) return
       const p = closest(u, v)
       if (!p || p.bay || p.row?.bridge || p.row?.tunnel) return
       const gap = Math.hypot(u - p.x, v - p.z) - p.half

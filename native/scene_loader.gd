@@ -60,6 +60,7 @@ func set_night(amount: float) -> void:
 	for mat in _signs:
 		mat.set_shader_parameter("emit", _signs[mat] * (.12 + night * .88))
 	_lamp_layer.set_night(_root, night)
+	landscape.set_night(night)
 
 
 # Never hold the lock during file access, decoding or GPU resource creation.
@@ -330,6 +331,7 @@ func install(
 		if spec.name == "road" and _rgb(spec.emissive).x > 0:
 			_lamp_layer.collect(obj, Color(_rgb(spec.emissive).x, _rgb(spec.emissive).y, _rgb(spec.emissive).z).linear_to_srgb())
 	_lamp_layer.set_night(root, night)
+	landscape.set_night(night)
 	landscape.tree_wells(root)
 	data.clear()
 	return true
