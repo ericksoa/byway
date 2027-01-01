@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { foodNear, resolveTarget } from './scene-records.mjs'
 
-const point = [-122.16148, 37.44605]
+// Outside the bundled area. The former Palo Alto edge fixture now has
+// local results from the Redwood City map, checked below.
+const point = [-122.06148, 37.44605]
 const row = {
   id: '10bf56b8-91c8-4b83-9d22-8db73469b592',
   name: 'Corner café',
@@ -11,7 +13,7 @@ const row = {
   category: 'cafe',
   operatingStatus: 'open',
   confidence: 0.98,
-  url: 'https://explore.overturemaps.org/?feature=places.place.10bf56b8-91c8-4b83-9d22-8db73469b592#18/37.44605/-122.16148',
+  url: 'https://explore.overturemaps.org/?feature=places.place.10bf56b8-91c8-4b83-9d22-8db73469b592#18/37.44605/-122.06148',
 }
 const key = 'overture:' + row.id
 const hint = {
@@ -94,6 +96,7 @@ test('only fall back to mapped food outside local coverage, sorting nearby eater
   }
   const local = await foodNear([-122.40742, 37.78748], undefined, map)
   assert(local.length)
+  assert.ok((await foodNear([-122.16148, 37.44605], undefined, map)).length)
   assert.equal(count, 0)
   const result = await foodNear(point, undefined, map)
   assert.equal(count, 1)

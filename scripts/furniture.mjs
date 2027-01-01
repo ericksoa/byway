@@ -27,7 +27,7 @@ for (const { id, local } of places) {
   )
   if (!layers.length) continue
   catalog[id] = layers
-  if (!local) continue
+  if (!local || (process.env.BYWAY_CITY && id !== process.env.BYWAY_CITY)) continue
   const bundle = { source: 'OpenStreetMap contributors via OpenCities', license: 'ODbL', dates: {} }
   const real = (rows) =>
     rows.filter(

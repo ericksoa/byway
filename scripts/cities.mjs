@@ -11,6 +11,8 @@ const bundled = [
   'us/san-francisco',
   'us/bellevue',
   'us/daly-city',
+  'us/san-mateo',
+  'us/redwood-city',
   'us/santa-cruz',
   'us/oakland',
 ]

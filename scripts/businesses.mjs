@@ -6,6 +6,7 @@ import { fromOpenCities } from '../src/businesses.js'
 import { loadCity } from '../src/cities.js'
 
 const output = 'public/businesses/'
+const only = process.env.BYWAY_CITY
 const cache = process.argv[2]
 await mkdir(output, { recursive: true })
 const { revision, places } = JSON.parse(await readFile('public/cities/catalog.json', 'utf8'))
@@ -176,7 +177,7 @@ async function infill(city, about, facts) {
   return { additionalBuildings, materials }
 }
 
-for (const p of places.filter((p) => p.local)) {
+for (const p of places.filter((p) => p.local && (!only || p.id === only))) {
   const city = await loadCity(...p.center)
   if (city?.id !== p.id) throw Error('City center mismatch for ' + p.id)
   const [street, about, facts, signs] = await Promise.all(
