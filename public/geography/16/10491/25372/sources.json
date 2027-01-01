@@ -1,0 +1,25 @@
+{
+  "burlingame-crown": {
+    "file": "burlingame-crown.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "575558c172078a2248c6b87251c5b6f7edaf9e2642e9206d005a4852be157dfa",
+    "title": "Crown Building · Burlingame · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-18",
+    "captured": "2026-07-19T01:30:48+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=424c5ff3-c5e3-4fce-85e8-993702c46932",
+    "photoURL": "https://pano.locus.sbs/api/pictures/424c5ff3-c5e3-4fce-85e8-993702c46932/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/d73914e0-3281-40ac-a484-0781e80fb3ec/items/424c5ff3-c5e3-4fce-85e8-993702c46932",
+    "updated": "2026-07-24T21:33:03.152875+00:00",
+    "capture": [
+      -122.3689139,
+      37.5952811
+    ],
+    "heading": 303
+  }
+}
