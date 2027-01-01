@@ -1,0 +1,700 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w288388853",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4234511,
+              37.8056922
+            ],
+            [
+              -122.4234122,
+              37.8056973
+            ],
+            [
+              -122.4234042,
+              37.805657
+            ],
+            [
+              -122.4233976,
+              37.8056265
+            ],
+            [
+              -122.4231508,
+              37.8056582
+            ],
+            [
+              -122.4231559,
+              37.8056827
+            ],
+            [
+              -122.4231281,
+              37.8056863
+            ],
+            [
+              -122.4231057,
+              37.8056892
+            ],
+            [
+              -122.4231004,
+              37.8056631
+            ],
+            [
+              -122.4230127,
+              37.8056744
+            ],
+            [
+              -122.423014,
+              37.8056809
+            ],
+            [
+              -122.4229565,
+              37.8056883
+            ],
+            [
+              -122.4229598,
+              37.8057043
+            ],
+            [
+              -122.4229228,
+              37.8057091
+            ],
+            [
+              -122.42292,
+              37.8056953
+            ],
+            [
+              -122.4229104,
+              37.8056488
+            ],
+            [
+              -122.4228784,
+              37.805494
+            ],
+            [
+              -122.4233964,
+              37.8054273
+            ],
+            [
+              -122.4234424,
+              37.8056515
+            ],
+            [
+              -122.4234511,
+              37.8056922
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288388853,
+        "area": "San Francisco, California",
+        "name": "Ghirardelli Square · Cocoa Building",
+        "levels": 5,
+        "height": 22,
+        "wallColor": "#a04d40",
+        "trimColor": "#e4cfb4",
+        "heightSource": "OSM",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "ghirardelli-cocoa",
+            "source": "ghirardelli-chocolate",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4233964,
+                37.8054273
+              ],
+              [
+                -122.4228784,
+                37.805494
+              ]
+            ],
+            "quad": [
+              [
+                1469,
+                270
+              ],
+              [
+                2012,
+                694
+              ],
+              [
+                2009,
+                1207
+              ],
+              [
+                1461,
+                1223
+              ]
+            ],
+            "role": "front",
+            "notes": "The long south elevation joins the Chocolate Building to the west. The centered white stone entrance bay and both projecting fire escapes fall between the vertical trim joints. The distant end is oblique. Tree crowns conceal much of the ground floor. The crop stops above parked vehicles.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288388853",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42378%2C37.80524%2C-122.42215%2C37.8063&bboxSR=4326&imageSR=3857&size=980%2C807&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/225847529",
+              "https://www.openstreetmap.org/way/939539794"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.092,
+                    0.996,
+                    0.119
+                  ],
+                  "depth": 0.26,
+                  "kind": "cornice",
+                  "color": "#e2c5a4"
+                },
+                {
+                  "box": [
+                    0.418,
+                    0.535,
+                    0.583,
+                    0.595
+                  ],
+                  "depth": 0.13,
+                  "kind": "sign",
+                  "color": "#cbb79d"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.418,
+                    0.376,
+                    0.443,
+                    0.504
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.472,
+                    0.375,
+                    0.498,
+                    0.511
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.516,
+                    0.372,
+                    0.548,
+                    0.505
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                }
+              ],
+              "balconies": [
+                {
+                  "box": [
+                    0.122,
+                    0.242,
+                    0.277,
+                    0.302
+                  ],
+                  "depth": 0.72,
+                  "color": "#352724"
+                },
+                {
+                  "box": [
+                    0.726,
+                    0.247,
+                    0.868,
+                    0.311
+                  ],
+                  "depth": 0.72,
+                  "color": "#352724"
+                },
+                {
+                  "box": [
+                    0.125,
+                    0.488,
+                    0.271,
+                    0.551
+                  ],
+                  "depth": 0.72,
+                  "color": "#352724"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w939539794",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4234511,
+              37.8056922
+            ],
+            [
+              -122.4234424,
+              37.8056515
+            ],
+            [
+              -122.4233964,
+              37.8054273
+            ],
+            [
+              -122.4235731,
+              37.8054033
+            ],
+            [
+              -122.42360187599999,
+              37.805551470000005
+            ],
+            [
+              -122.4236167,
+              37.8056278
+            ],
+            [
+              -122.4236359,
+              37.8057055
+            ],
+            [
+              -122.4234603,
+              37.8057282
+            ],
+            [
+              -122.4234511,
+              37.8056922
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 939539794,
+        "area": "San Francisco, California",
+        "name": "Ghirardelli Square · Chocolate Building",
+        "levels": 5,
+        "height": 22,
+        "wallColor": "#984936",
+        "trimColor": "#dac4a4",
+        "heightSource": "OSM",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "ghirardelli-chocolate",
+            "source": "ghirardelli-chocolate",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4235731,
+                37.8054033
+              ],
+              [
+                -122.4233964,
+                37.8054273
+              ]
+            ],
+            "quad": [
+              [
+                937,
+                8
+              ],
+              [
+                1453,
+                397
+              ],
+              [
+                1447,
+                1277
+              ],
+              [
+                875,
+                1337
+              ]
+            ],
+            "role": "front",
+            "notes": "At Polk and North Point, the D. Ghirardelli inscription and Fairmont flags identify the first three paired window bays. The light vertical joint before the first fire escape separates this building from the Cocoa Building. Upper trim, the doorway base and some of the top floor are outside the crop. Flags and a signal remain in view.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/939539794",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42378%2C37.80524%2C-122.42215%2C37.8063&bboxSR=4326&imageSR=3857&size=980%2C807&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/87297165",
+              "https://www.openstreetmap.org/way/225847529",
+              "https://commons.wikimedia.org/wiki/File:Fisherman%27s_Wharf,_San_Francisco,_CA,_USA_-_panoramio_(16).jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.305,
+                    0.416,
+                    0.737,
+                    0.487
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#cbb995"
+                },
+                {
+                  "box": [
+                    0,
+                    0.227,
+                    0.998,
+                    0.245
+                  ],
+                  "depth": 0.26,
+                  "kind": "cornice",
+                  "color": "#c8b698"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.413,
+                    0.74,
+                    0.575,
+                    0.997
+                  ],
+                  "depth": 0.42,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.105,
+                    0.286,
+                    0.17,
+                    0.403
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.196,
+                    0.286,
+                    0.255,
+                    0.403
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.334,
+                    0.269,
+                    0.393,
+                    0.408
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.419,
+                    0.269,
+                    0.483,
+                    0.408
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.731,
+                    0.268,
+                    0.799,
+                    0.395
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.824,
+                    0.268,
+                    0.882,
+                    0.398
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.105,
+                    0.519,
+                    0.168,
+                    0.659
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.192,
+                    0.523,
+                    0.261,
+                    0.661
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.429,
+                    0.519,
+                    0.476,
+                    0.661
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.522,
+                    0.518,
+                    0.568,
+                    0.639
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.613,
+                    0.508,
+                    0.658,
+                    0.629
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.393,
+                    0.826,
+                    0.742,
+                    0.848
+                  ],
+                  "depth": 0.94,
+                  "style": "flat",
+                  "color": "#30261f"
+                }
+              ]
+            }
+          },
+          {
+            "id": "ghirardelli-polk",
+            "source": "ghirardelli-chocolate",
+            "use": "texture",
+            "wall": [
+              [
+                -122.42360187599999,
+                37.805551470000005
+              ],
+              [
+                -122.4235731,
+                37.8054033
+              ]
+            ],
+            "wallFraction": [
+              0.34,
+              1
+            ],
+            "quad": [
+              [
+                3,
+                197
+              ],
+              [
+                907,
+                5
+              ],
+              [
+                861,
+                1358
+              ],
+              [
+                0,
+                1323
+              ]
+            ],
+            "role": "west",
+            "notes": "The return at the southwest corner faces Polk. The matching limestone corner blocks link the repeated red brick window pairs to the signed entrance. The left wall continues outside the photo and the visible span is estimated. The crop leaves most of the parked vehicles out.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/939539794",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42378%2C37.80524%2C-122.42215%2C37.8063&bboxSR=4326&imageSR=3857&size=980%2C807&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/87297165",
+              "https://www.openstreetmap.org/way/225847529",
+              "https://commons.wikimedia.org/wiki/File:Fisherman%27s_Wharf,_San_Francisco,_CA,_USA_-_panoramio_(16).jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.188,
+                    0.234,
+                    0.273,
+                    0.381
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.291,
+                    0.235,
+                    0.372,
+                    0.379
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.466,
+                    0.229,
+                    0.549,
+                    0.369
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.564,
+                    0.226,
+                    0.645,
+                    0.371
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.74,
+                    0.225,
+                    0.811,
+                    0.361
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.834,
+                    0.214,
+                    0.906,
+                    0.361
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.158,
+                    0.472,
+                    0.245,
+                    0.627
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.279,
+                    0.471,
+                    0.348,
+                    0.628
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.437,
+                    0.472,
+                    0.511,
+                    0.629
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.535,
+                    0.471,
+                    0.601,
+                    0.628
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.718,
+                    0.467,
+                    0.786,
+                    0.626
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.822,
+                    0.461,
+                    0.888,
+                    0.618
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.142,
+                    0.997,
+                    0.175
+                  ],
+                  "depth": 0.28,
+                  "kind": "cornice",
+                  "color": "#cfb696"
+                },
+                {
+                  "box": [
+                    0.971,
+                    0,
+                    0.999,
+                    0.999
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#d8c6ad"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
