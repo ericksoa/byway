@@ -1,0 +1,25 @@
+{
+  "genesis-south-glass-1": {
+    "file": "genesis-south-glass-1.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "8ef97c40829578dd8310ed7c72bf9e1d76aa59c6bd05448410c3c26e24a98b9e",
+    "title": "Genesis South Tower · South San Francisco · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-16",
+    "captured": "2026-07-17T02:22:56+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=ef6ca295-bbcc-485d-8b69-8e1f0a736aa9",
+    "photoURL": "https://pano.locus.sbs/api/pictures/ef6ca295-bbcc-485d-8b69-8e1f0a736aa9/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/8c668246-88aa-4b2e-b2d9-896258fa2ced/items/ef6ca295-bbcc-485d-8b69-8e1f0a736aa9",
+    "updated": "2026-07-24T22:37:16.776790+00:00",
+    "capture": [
+      -122.3958789,
+      37.6664947
+    ],
+    "heading": 43
+  }
+}

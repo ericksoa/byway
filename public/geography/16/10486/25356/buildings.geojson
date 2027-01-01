@@ -1,0 +1,619 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w216701885",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3979942,
+              37.6666722
+            ],
+            [
+              -122.3981066,
+              37.6665691
+            ],
+            [
+              -122.3982231,
+              37.6664551
+            ],
+            [
+              -122.3983225,
+              37.6663566
+            ],
+            [
+              -122.3984107,
+              37.6662638
+            ],
+            [
+              -122.3985034,
+              37.6661656
+            ],
+            [
+              -122.3985157,
+              37.6661427
+            ],
+            [
+              -122.3985141,
+              37.6661166
+            ],
+            [
+              -122.3984979,
+              37.6661012
+            ],
+            [
+              -122.3984295,
+              37.6660815
+            ],
+            [
+              -122.3983397,
+              37.6660693
+            ],
+            [
+              -122.3982397,
+              37.6660704
+            ],
+            [
+              -122.3981376,
+              37.6660853
+            ],
+            [
+              -122.3980408,
+              37.6661563
+            ],
+            [
+              -122.3980039,
+              37.6662049
+            ],
+            [
+              -122.3979626,
+              37.6662518
+            ],
+            [
+              -122.3979157,
+              37.6662995
+            ],
+            [
+              -122.3978531,
+              37.6663481
+            ],
+            [
+              -122.3977872,
+              37.6664056
+            ],
+            [
+              -122.3977381,
+              37.6664472
+            ],
+            [
+              -122.3977046,
+              37.6664896
+            ],
+            [
+              -122.39768,
+              37.6665338
+            ],
+            [
+              -122.3976789,
+              37.6665612
+            ],
+            [
+              -122.397699,
+              37.666586
+            ],
+            [
+              -122.3977392,
+              37.666616
+            ],
+            [
+              -122.3978073,
+              37.6666514
+            ],
+            [
+              -122.3978811,
+              37.6666788
+            ],
+            [
+              -122.3979257,
+              37.6666868
+            ],
+            [
+              -122.3979604,
+              37.6666907
+            ],
+            [
+              -122.3979942,
+              37.6666722
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 216701885,
+        "area": "South San Francisco, California",
+        "name": "Genesis South Tower · South San Francisco",
+        "levels": 11,
+        "height": 48,
+        "wallColor": "#253d55",
+        "trimColor": "#557487",
+        "heightSource": "estimate",
+        "levelSource": "OSM",
+        "asOf": "2026-12-31T21:24:20Z",
+        "observations": [
+          {
+            "id": "genesis-south-glass-1",
+            "source": "genesis-south-glass-1",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3981376,
+                37.6660853
+              ],
+              [
+                -122.3980408,
+                37.6661563
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                5092,
+                1001
+              ],
+              [
+                5161,
+                1001
+              ],
+              [
+                5181,
+                1257
+              ],
+              [
+                5119,
+                1266
+              ]
+            ],
+            "role": "southeast",
+            "notes": "The shorter glazed tower stands southwest of the taller north tower. This is the southern panel of the bowed wall facing US 101. The historic sign on the 2017 reference is absent in the July 2026 capture used for the texture. Ground-level landscaping and the highway wall conceal the foot. Height retains the bundled envelope.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/216701885",
+              "https://panoramax.xyz/#focus=pic&pic=385cc76f-4b29-4bd8-8b6e-86cb32e2f10c",
+              "https://commons.wikimedia.org/wiki/File:Sfsf_office.jpg",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.39849%2C37.66266%2C-122.39394%2C37.66923&bboxSR=4326&imageSR=3857&size=1060%2C1933&format=jpg&f=image"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.001,
+                    0.037,
+                    0.999,
+                    0.053
+                  ],
+                  "depth": 0.11,
+                  "kind": "cornice",
+                  "color": "#445c6e"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.12,
+                    0.999,
+                    0.128
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.206,
+                    0.999,
+                    0.214
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.292,
+                    0.999,
+                    0.3
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.378,
+                    0.999,
+                    0.386
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.464,
+                    0.999,
+                    0.472
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.55,
+                    0.999,
+                    0.558
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.636,
+                    0.999,
+                    0.644
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.722,
+                    0.999,
+                    0.73
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.808,
+                    0.999,
+                    0.816
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                }
+              ]
+            }
+          },
+          {
+            "id": "genesis-south-glass-2",
+            "source": "genesis-south-glass-1",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3980408,
+                37.6661563
+              ],
+              [
+                -122.3979157,
+                37.6662995
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                5161,
+                1001
+              ],
+              [
+                5269,
+                989
+              ],
+              [
+                5273,
+                1265
+              ],
+              [
+                5181,
+                1257
+              ]
+            ],
+            "role": "southeast",
+            "notes": "Three nearly parallel edges across the center of the highway elevation share one continuous section of the dark window bands. Vegetation, signal hardware and a lamppost remain in view.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/216701885",
+              "https://panoramax.xyz/#focus=pic&pic=385cc76f-4b29-4bd8-8b6e-86cb32e2f10c",
+              "https://commons.wikimedia.org/wiki/File:Sfsf_office.jpg",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.39849%2C37.66266%2C-122.39394%2C37.66923&bboxSR=4326&imageSR=3857&size=1060%2C1933&format=jpg&f=image"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.001,
+                    0.037,
+                    0.999,
+                    0.053
+                  ],
+                  "depth": 0.11,
+                  "kind": "cornice",
+                  "color": "#445c6e"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.12,
+                    0.999,
+                    0.128
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.206,
+                    0.999,
+                    0.214
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.292,
+                    0.999,
+                    0.3
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.378,
+                    0.999,
+                    0.386
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.464,
+                    0.999,
+                    0.472
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.55,
+                    0.999,
+                    0.558
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.636,
+                    0.999,
+                    0.644
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.722,
+                    0.999,
+                    0.73
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.808,
+                    0.999,
+                    0.816
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                }
+              ]
+            }
+          },
+          {
+            "id": "genesis-south-glass-3",
+            "source": "genesis-south-glass-1",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3979157,
+                37.6662995
+              ],
+              [
+                -122.3977046,
+                37.6664896
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                5269,
+                989
+              ],
+              [
+                5409,
+                998
+              ],
+              [
+                5398,
+                1266
+              ],
+              [
+                5273,
+                1265
+              ]
+            ],
+            "role": "southeast",
+            "notes": "The final photographed panel follows four short edges. The crop ends at the turn toward the north tower. The pale stripe at the roof is the screen above the glass. Joins follow the relative lengths of the mapped edges.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/216701885",
+              "https://panoramax.xyz/#focus=pic&pic=385cc76f-4b29-4bd8-8b6e-86cb32e2f10c",
+              "https://commons.wikimedia.org/wiki/File:Sfsf_office.jpg",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.39849%2C37.66266%2C-122.39394%2C37.66923&bboxSR=4326&imageSR=3857&size=1060%2C1933&format=jpg&f=image"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.001,
+                    0.037,
+                    0.999,
+                    0.053
+                  ],
+                  "depth": 0.11,
+                  "kind": "cornice",
+                  "color": "#445c6e"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.12,
+                    0.999,
+                    0.128
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.206,
+                    0.999,
+                    0.214
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.292,
+                    0.999,
+                    0.3
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.378,
+                    0.999,
+                    0.386
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.464,
+                    0.999,
+                    0.472
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.55,
+                    0.999,
+                    0.558
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.636,
+                    0.999,
+                    0.644
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.722,
+                    0.999,
+                    0.73
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.808,
+                    0.999,
+                    0.816
+                  ],
+                  "depth": 0.07,
+                  "kind": "sill",
+                  "color": "#284365"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
