@@ -1,0 +1,2931 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w368808775",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3880721,
+              45.5410193
+            ],
+            [
+              -122.3878332,
+              45.541018
+            ],
+            [
+              -122.3878331,
+              45.5410288
+            ],
+            [
+              -122.3875941,
+              45.5410275
+            ],
+            [
+              -122.3875939,
+              45.5410489
+            ],
+            [
+              -122.3874465,
+              45.5410481
+            ],
+            [
+              -122.3874468,
+              45.5410231
+            ],
+            [
+              -122.3866533,
+              45.5410189
+            ],
+            [
+              -122.3866529,
+              45.541051
+            ],
+            [
+              -122.3864343,
+              45.5410498
+            ],
+            [
+              -122.3864365,
+              45.5408462
+            ],
+            [
+              -122.3866399,
+              45.5408473
+            ],
+            [
+              -122.38664,
+              45.540833
+            ],
+            [
+              -122.3867315,
+              45.5408335
+            ],
+            [
+              -122.3867313,
+              45.5408514
+            ],
+            [
+              -122.38679310159999,
+              45.5408517038
+            ],
+            [
+              -122.3868737,
+              45.5408521
+            ],
+            [
+              -122.3868739,
+              45.5408343
+            ],
+            [
+              -122.386983131,
+              45.540834889
+            ],
+            [
+              -122.3869992282,
+              45.5408349758
+            ],
+            [
+              -122.3871084592,
+              45.5408355648
+            ],
+            [
+              -122.3872228643,
+              45.5408361817
+            ],
+            [
+              -122.3873079495,
+              45.540836640500004
+            ],
+            [
+              -122.3873269212,
+              45.5408367428
+            ],
+            [
+              -122.3874488,
+              45.5408374
+            ],
+            [
+              -122.3874486,
+              45.5408516
+            ],
+            [
+              -122.387591,
+              45.5408524
+            ],
+            [
+              -122.3875911,
+              45.5408417
+            ],
+            [
+              -122.387717919,
+              45.5408423804
+            ],
+            [
+              -122.387834673,
+              45.5408430068
+            ],
+            [
+              -122.387970215,
+              45.540843734
+            ],
+            [
+              -122.388082272,
+              45.5408443352
+            ],
+            [
+              -122.3882621,
+              45.5408453
+            ],
+            [
+              -122.3882599,
+              45.5410453
+            ],
+            [
+              -122.3880718,
+              45.5410443
+            ],
+            [
+              -122.3880721,
+              45.5410193
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368808775,
+        "area": "Troutdale, Oregon",
+        "name": "East Historic Columbia River Highway · Buxton to Harlow",
+        "address": "191 East Historic Columbia River Highway",
+        "levels": 2,
+        "height": 6.55,
+        "wallColor": "#93523d",
+        "trimColor": "#d0b394",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "troutdale-gorge-building",
+            "source": "troutdale-gorge-building",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3882621,
+                45.5408453
+              ],
+              [
+                -122.388082272,
+                45.5408443352
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.268
+            ],
+            "quad": [
+              [
+                924,
+                815
+              ],
+              [
+                3331,
+                0
+              ],
+              [
+                3948,
+                3016
+              ],
+              [
+                370,
+                2285
+              ]
+            ],
+            "role": "front",
+            "notes": "The Gorge Building occupies the corner across Buxton from Troutini. A tree hides part of the first window. The street name blade is just outside the crop. This mapped row has a single envelope. Storefront divisions follow roof joints in the 2024 Oregon aerial and adjoining doors in the source sequence. Its estimated common height simplifies the different parapets.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_188.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_191.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.051,
+                    0.38,
+                    0.253,
+                    0.494
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.431,
+                    0.336,
+                    0.567,
+                    0.472
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.683,
+                    0.288,
+                    0.933,
+                    0.474
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.09,
+                    0.746,
+                    0.225,
+                    0.989
+                  ],
+                  "depth": 0.28,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.435,
+                    0.747,
+                    0.563,
+                    0.941
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.69,
+                    0.729,
+                    0.89,
+                    0.963
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.476,
+                    0.996,
+                    0.507
+                  ],
+                  "depth": 0.14,
+                  "kind": "cornice",
+                  "color": "#8e5942"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-119",
+            "source": "troutdale-119",
+            "use": "texture",
+            "wall": [
+              [
+                -122.388082272,
+                45.5408443352
+              ],
+              [
+                -122.387970215,
+                45.540843734
+              ]
+            ],
+            "wallFraction": [
+              0.268,
+              0.435
+            ],
+            "quad": [
+              [
+                1226,
+                1403
+              ],
+              [
+                3154,
+                97
+              ],
+              [
+                3406,
+                3003
+              ],
+              [
+                1092,
+                2230
+              ]
+            ],
+            "role": "front",
+            "notes": "The number 119 is on the recessed center bay below a green awning. This brick shop adjoins the same brick return seen to the left of 135. The photograph retains a stone bench and planter.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_187.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_189.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.253,
+                    0.024,
+                    0.721,
+                    0.133
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#704534"
+                },
+                {
+                  "box": [
+                    0.792,
+                    0.905,
+                    0.936,
+                    0.924
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#e6dfce"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.219,
+                    0.751,
+                    0.343
+                  ],
+                  "depth": 0.88,
+                  "style": "slope",
+                  "color": "#154336"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.071,
+                    0.421,
+                    0.173,
+                    0.825
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.24
+                },
+                {
+                  "box": [
+                    0.304,
+                    0.405,
+                    0.706,
+                    0.991
+                  ],
+                  "depth": 0.56,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.807,
+                    0.49,
+                    0.923,
+                    0.899
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.22
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-135",
+            "source": "troutdale-135",
+            "use": "texture",
+            "wall": [
+              [
+                -122.387970215,
+                45.540843734
+              ],
+              [
+                -122.387834673,
+                45.5408430068
+              ]
+            ],
+            "wallFraction": [
+              0.435,
+              0.637
+            ],
+            "quad": [
+              [
+                924,
+                1012
+              ],
+              [
+                3419,
+                25
+              ],
+              [
+                3700,
+                3016
+              ],
+              [
+                798,
+                2079
+              ]
+            ],
+            "role": "front",
+            "notes": "The number 135 is visible over red doors beneath an iron balcony. The neighboring photo shows the matching arched window to the left of the pale brick building at 149. A utility enclosure obscures the bottom of the entrance.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_206.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_188.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.106,
+                    0.507,
+                    0.199,
+                    0.851
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.21
+                },
+                {
+                  "box": [
+                    0.276,
+                    0.409,
+                    0.729,
+                    0.816
+                  ],
+                  "depth": 0.46,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.805,
+                    0.472,
+                    0.922,
+                    0.824
+                  ],
+                  "depth": 0.19,
+                  "kind": "window",
+                  "arch": 0.16
+                }
+              ],
+              "balconies": [
+                {
+                  "box": [
+                    0.046,
+                    0.052,
+                    0.688,
+                    0.26
+                  ],
+                  "depth": 0.81,
+                  "color": "#2b2827"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.789,
+                    0.844,
+                    0.939,
+                    0.869
+                  ],
+                  "depth": 0.12,
+                  "kind": "sill",
+                  "color": "#9b4c33"
+                }
+              ]
+            }
+          },
+          {
+            "id": "evolution-tattoo",
+            "source": "evolution-tattoo",
+            "use": "texture",
+            "wall": [
+              [
+                -122.387834673,
+                45.5408430068
+              ],
+              [
+                -122.387717919,
+                45.5408423804
+              ]
+            ],
+            "wallFraction": [
+              0.637,
+              0.811
+            ],
+            "quad": [
+              [
+                445,
+                584
+              ],
+              [
+                2449,
+                609
+              ],
+              [
+                2423,
+                2226
+              ],
+              [
+                386,
+                2247
+              ]
+            ],
+            "role": "front",
+            "notes": "Number 149 is between the paired upstairs bays and the Evolution Tattoo entrance. Number 165 appears at the next doorway east. Only the tip of the adjacent turquoise umbrella crosses the right display window.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_207.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_187.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0.05,
+                    0.176,
+                    0.434,
+                    0.28
+                  ],
+                  "depth": 0.51,
+                  "style": "slope",
+                  "color": "#9b492c"
+                },
+                {
+                  "box": [
+                    0.563,
+                    0.177,
+                    0.951,
+                    0.281
+                  ],
+                  "depth": 0.51,
+                  "style": "slope",
+                  "color": "#9b492c"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.148,
+                    0.284,
+                    0.292,
+                    0.458
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.677,
+                    0.292,
+                    0.819,
+                    0.471
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.111,
+                    0.736,
+                    0.189,
+                    0.989
+                  ],
+                  "depth": 0.23,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.338,
+                    0.685,
+                    0.647,
+                    0.979
+                  ],
+                  "depth": 0.38,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.725,
+                    0.707,
+                    0.896,
+                    0.928
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.103,
+                    0.49,
+                    0.399,
+                    0.595
+                  ],
+                  "depth": 0.37,
+                  "kind": "sill",
+                  "color": "#636061"
+                },
+                {
+                  "box": [
+                    0.618,
+                    0.492,
+                    0.92,
+                    0.601
+                  ],
+                  "depth": 0.37,
+                  "kind": "sill",
+                  "color": "#636061"
+                }
+              ]
+            }
+          },
+          {
+            "id": "siam-sushi-and-salon",
+            "source": "siam-sushi-and-salon",
+            "use": "texture",
+            "wall": [
+              [
+                -122.387717919,
+                45.5408423804
+              ],
+              [
+                -122.3875911,
+                45.5408417
+              ]
+            ],
+            "wallFraction": [
+              0.811,
+              1
+            ],
+            "quad": [
+              [
+                1252,
+                1000
+              ],
+              [
+                3112,
+                0
+              ],
+              [
+                3280,
+                2827
+              ],
+              [
+                1168,
+                2045
+              ]
+            ],
+            "role": "front",
+            "notes": "Siam Sushi and the salon have adjacent entries under one canopy. The adjoining restaurant umbrellas remain at left. The across-street photograph identifies this location between the projecting bays and the timber restaurant. The top right edge of the sign and right margin were outside the frame.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_207.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_206.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.065,
+                    0.103,
+                    0.36,
+                    0.182
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#1c1c1c"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.007,
+                    0.201,
+                    0.995,
+                    0.312
+                  ],
+                  "depth": 0.99,
+                  "style": "flat",
+                  "color": "#d2d1bf"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.36,
+                    0.508,
+                    0.621,
+                    0.916
+                  ],
+                  "depth": 0.43,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.743,
+                    0.44,
+                    0.984,
+                    0.885
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-dental",
+            "source": "troutdale-dental",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3874488,
+                45.5408374
+              ],
+              [
+                -122.3873269212,
+                45.5408367428
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.212
+            ],
+            "quad": [
+              [
+                735,
+                1000
+              ],
+              [
+                3280,
+                13
+              ],
+              [
+                3717,
+                2940
+              ],
+              [
+                470,
+                2176
+              ]
+            ],
+            "role": "front",
+            "notes": "The 197 address and Troutdale Dental sign identify the white-trimmed brick arch just east of the gabled restaurant. The photograph from across the highway confirms the window count, adjoining salon and parcel order. Planters and original shadows remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_208.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_179.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.303,
+                    0.029,
+                    0.608,
+                    0.226
+                  ],
+                  "depth": 0.17,
+                  "kind": "sign",
+                  "color": "#6a4c3c"
+                },
+                {
+                  "box": [
+                    0.036,
+                    0.889,
+                    0.222,
+                    0.902
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#9b5536"
+                },
+                {
+                  "box": [
+                    0.72,
+                    0.889,
+                    0.933,
+                    0.904
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#9b5536"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.049,
+                    0.495,
+                    0.208,
+                    0.885
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.21
+                },
+                {
+                  "box": [
+                    0.726,
+                    0.459,
+                    0.923,
+                    0.872
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.22
+                },
+                {
+                  "box": [
+                    0.289,
+                    0.348,
+                    0.642,
+                    0.989
+                  ],
+                  "depth": 0.51,
+                  "kind": "door",
+                  "arch": 0.25
+                }
+              ]
+            }
+          },
+          {
+            "id": "columbia-gorge-salon",
+            "source": "columbia-gorge-salon",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3873079495,
+                45.540836640500004
+              ],
+              [
+                -122.3872228643,
+                45.5408361817
+              ]
+            ],
+            "wallFraction": [
+              0.245,
+              0.393
+            ],
+            "quad": [
+              [
+                25,
+                277
+              ],
+              [
+                2222,
+                4
+              ],
+              [
+                2293,
+                2743
+              ],
+              [
+                17,
+                2079
+              ]
+            ],
+            "role": "front",
+            "notes": "The arched windows and dark awning read Columbia Gorge Salon & Spa. This is the lower portion of the two-level building beside the recessed City Hall window seen at right. A bench, planter and bin are in the foreground. The westernmost separate doorway is omitted.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_208.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_182.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.236,
+                    0.089,
+                    0.339,
+                    0.304
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.439,
+                    0.016,
+                    0.548,
+                    0.24
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.668,
+                    0.011,
+                    0.791,
+                    0.164
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.312,
+                    0.569,
+                    0.528,
+                    0.936
+                  ],
+                  "depth": 0.29,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.639,
+                    0.425,
+                    0.77,
+                    0.761
+                  ],
+                  "depth": 0.18,
+                  "kind": "window",
+                  "arch": 0.23
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.051,
+                    0.393,
+                    0.558,
+                    0.511
+                  ],
+                  "depth": 0.72,
+                  "style": "slope",
+                  "color": "#222223"
+                }
+              ]
+            }
+          },
+          {
+            "id": "columbia-gorge-chiropractic",
+            "source": "columbia-gorge-chiropractic",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3871084592,
+                45.5408355648
+              ],
+              [
+                -122.3869992282,
+                45.5408349758
+              ]
+            ],
+            "wallFraction": [
+              0.592,
+              0.782
+            ],
+            "quad": [
+              [
+                932,
+                1117
+              ],
+              [
+                2499,
+                4
+              ],
+              [
+                2558,
+                2894
+              ],
+              [
+                857,
+                2339
+              ]
+            ],
+            "role": "front",
+            "notes": "The 233 doorway sits under a striped canopy. The left edge shows the same City Hall neighbor and the right edge the adjacent brick quilting shop. The right edge and extreme upper trim are outside this crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Shops_in_Troutdale,_Oregon_(August_20,_2022)_-_176.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_179.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0.01,
+                    0.227,
+                    0.994,
+                    0.453
+                  ],
+                  "depth": 0.91,
+                  "style": "barrel",
+                  "color": "#e2decc"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.11,
+                    0.64,
+                    0.158,
+                    0.963
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.222,
+                    0.629,
+                    0.365,
+                    0.967
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.461,
+                    0.615,
+                    0.64,
+                    0.998
+                  ],
+                  "depth": 0.52,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.737,
+                    0.625,
+                    0.911,
+                    0.962
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "my-quilting-loft",
+            "source": "my-quilting-loft",
+            "use": "texture",
+            "wall": [
+              [
+                -122.386983131,
+                45.540834889
+              ],
+              [
+                -122.3868739,
+                45.5408343
+              ]
+            ],
+            "wallFraction": [
+              0.81,
+              1
+            ],
+            "quad": [
+              [
+                420,
+                231
+              ],
+              [
+                3801,
+                17
+              ],
+              [
+                4028,
+                3016
+              ],
+              [
+                4,
+                2898
+              ]
+            ],
+            "role": "front",
+            "notes": "The sign, number 253, patchwork window and striped canopy at the left edge locate this shop immediately west of the recessed barber entrance. The top lintel and extreme right jamb are outside the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_175.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_177.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.169,
+                    0.146,
+                    0.807,
+                    0.278
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#99634a"
+                },
+                {
+                  "box": [
+                    0.01,
+                    0.917,
+                    0.284,
+                    0.941
+                  ],
+                  "depth": 0.12,
+                  "kind": "sill",
+                  "color": "#9b6242"
+                },
+                {
+                  "box": [
+                    0.674,
+                    0.952,
+                    0.965,
+                    0.978
+                  ],
+                  "depth": 0.12,
+                  "kind": "sill",
+                  "color": "#9b6242"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.052,
+                    0.423,
+                    0.28,
+                    0.488
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.673,
+                    0.431,
+                    0.936,
+                    0.505
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.033,
+                    0.589,
+                    0.275,
+                    0.903
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.683,
+                    0.617,
+                    0.945,
+                    0.937
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.392,
+                    0.404,
+                    0.571,
+                    0.999
+                  ],
+                  "depth": 0.43,
+                  "kind": "door"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-barber",
+            "source": "troutdale-barber",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3868737,
+                45.5408521
+              ],
+              [
+                -122.38679310159999,
+                45.5408517038
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.566
+            ],
+            "quad": [
+              [
+                1512,
+                1109
+              ],
+              [
+                3326,
+                424
+              ],
+              [
+                3465,
+                2692
+              ],
+              [
+                1462,
+                2411
+              ]
+            ],
+            "role": "front",
+            "notes": "Only the west part of the recessed court east of My Quilting Loft is included. The name painted on the window, the bronze moose and the lower-level doorway are visible. The canopy post obscures the last address digit.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://commons.wikimedia.org/wiki/File:Shops_in_Troutdale,_Oregon_(August_20,_2022)_-_176.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_208.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.012,
+                    0.994,
+                    0.111
+                  ],
+                  "depth": 0.73,
+                  "style": "flat",
+                  "color": "#c2ae9f"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.227,
+                    0.254,
+                    0.493,
+                    0.371
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.568,
+                    0.261,
+                    0.797,
+                    0.371
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.24,
+                    0.466,
+                    0.473,
+                    0.801
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.572,
+                    0.468,
+                    0.804,
+                    0.802
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.012,
+                    0.564,
+                    0.094,
+                    0.957
+                  ],
+                  "depth": 0.25,
+                  "kind": "door"
+                }
+              ]
+            }
+          },
+          {
+            "id": "harlow-green-bays",
+            "source": "harlow-green-bays",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3864365,
+                45.5408462
+              ],
+              [
+                -122.3864343,
+                45.5410498
+              ]
+            ],
+            "quad": [
+              [
+                1659,
+                920
+              ],
+              [
+                3893,
+                1693
+              ],
+              [
+                4015,
+                2419
+              ],
+              [
+                1600,
+                2873
+              ]
+            ],
+            "role": "east",
+            "notes": "The photographer is southeast of the corner. This green return faces Harlow rather than the highway. Its tower face, three projecting window bays and foreground hedge are visible. The peak is above the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808775",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/5529940",
+              "https://www.openstreetmap.org/way/1070705814"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.263,
+                    0.043,
+                    0.308,
+                    0.304
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.565,
+                    0.038,
+                    0.62,
+                    0.317
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.907,
+                    0.034,
+                    0.966,
+                    0.323
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.441,
+                    0.996,
+                    0.5
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#edece8"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368808843",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3859941,
+              45.5405135
+            ],
+            [
+              -122.3859924,
+              45.5405047
+            ],
+            [
+              -122.3862196,
+              45.5405053
+            ],
+            [
+              -122.386218,
+              45.5406543
+            ],
+            [
+              -122.38600802100001,
+              45.540653166
+            ],
+            [
+              -122.3859958,
+              45.5406531
+            ],
+            [
+              -122.3859973,
+              45.5405135
+            ],
+            [
+              -122.3859941,
+              45.5405135
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368808843,
+        "area": "Troutdale, Oregon",
+        "name": "Former Taste of Village building",
+        "address": "302 East Historic Columbia River Highway",
+        "levels": 2,
+        "height": 9.1,
+        "wallColor": "#afa99c",
+        "trimColor": "#636365",
+        "heightSource": "OSM",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "taste-of-village-2022",
+            "source": "taste-of-village-2022",
+            "use": "texture",
+            "wall": [
+              [
+                -122.38600802100001,
+                45.540653166
+              ],
+              [
+                -122.386218,
+                45.5406543
+              ]
+            ],
+            "wallFraction": [
+              0.055,
+              1
+            ],
+            "quad": [
+              [
+                92,
+                832
+              ],
+              [
+                3356,
+                710
+              ],
+              [
+                3364,
+                2428
+              ],
+              [
+                63,
+                2440
+              ]
+            ],
+            "role": "front",
+            "notes": "Number 302 and the corner entrance match the mapped former restaurant opposite the Harlow crossing. The sign records August 2022. The OSM record labels the restaurant disused. The chamfered doorway is displayed on the rectangular footprint. A tree and lamp remain in front of the windows.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808843",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38642%2C45.54044%2C-122.38518%2C45.54118&bboxSR=4326&imageSR=3857&size=1300%2C1108&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/1070705814"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.285,
+                    0.181,
+                    0.343,
+                    0.348
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.479,
+                    0.165,
+                    0.536,
+                    0.325
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.656,
+                    0.162,
+                    0.709,
+                    0.324
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.866,
+                    0.173,
+                    0.927,
+                    0.343
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.425,
+                    0.7,
+                    0.74,
+                    0.826
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.852,
+                    0.684,
+                    0.949,
+                    0.978
+                  ],
+                  "depth": 0.29,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.802,
+                    0.383,
+                    0.993,
+                    0.492
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#7d7064"
+                },
+                {
+                  "box": [
+                    0.459,
+                    0.841,
+                    0.718,
+                    0.899
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#594d43"
+                },
+                {
+                  "box": [
+                    0,
+                    0.494,
+                    0.995,
+                    0.514
+                  ],
+                  "depth": 0.07,
+                  "kind": "lintel",
+                  "color": "#998a78"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368808845",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3862222,
+              45.5391411
+            ],
+            [
+              -122.3862213,
+              45.5392263
+            ],
+            [
+              -122.3860518,
+              45.5392253
+            ],
+            [
+              -122.3860527,
+              45.5391402
+            ],
+            [
+              -122.3862222,
+              45.5391411
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368808845,
+        "area": "Troutdale, Oregon",
+        "name": "Troutdale Methodist Episcopal Church",
+        "address": "302 Southeast Harlow Avenue",
+        "levels": 2,
+        "height": 8.5,
+        "wallColor": "#dddcd0",
+        "trimColor": "#faf5e6",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "troutdale-methodist",
+            "source": "troutdale-methodist",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3860518,
+                45.5392253
+              ],
+              [
+                -122.3862213,
+                45.5392263
+              ]
+            ],
+            "quad": [
+              [
+                164,
+                566
+              ],
+              [
+                1257,
+                378
+              ],
+              [
+                1286,
+                1232
+              ],
+              [
+                112,
+                1222
+              ]
+            ],
+            "role": "north",
+            "notes": "The historic 302 Harlow building is on the southeast corner. The source location north of the building and the entrance return on the right identify its long north elevation. The crop excludes the high gable. Utility lines and shrubs remain in this 2007 photograph.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808845",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38656%2C45.53898%2C-122.38596%2C45.53937&bboxSR=4326&imageSR=3857&size=640%2C594&format=jpg&f=image",
+              "https://npgallery.nps.gov/AssetDetail/NRIS/93000921"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.118,
+                    0.165,
+                    0.181,
+                    0.485
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.374,
+                    0.157,
+                    0.441,
+                    0.482
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.617,
+                    0.161,
+                    0.684,
+                    0.472
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.848,
+                    0.175,
+                    0.917,
+                    0.478
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.365,
+                    0.765,
+                    0.437,
+                    0.961
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.616,
+                    0.764,
+                    0.684,
+                    0.96
+                  ],
+                  "depth": 0.2,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.003,
+                    0.672,
+                    0.997,
+                    0.697
+                  ],
+                  "depth": 0.14,
+                  "kind": "lintel",
+                  "color": "#ebece6"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368809165",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3857086,
+              45.5410631
+            ],
+            [
+              -122.3857089,
+              45.5410383
+            ],
+            [
+              -122.3854413,
+              45.5410369
+            ],
+            [
+              -122.3854433,
+              45.5408453
+            ],
+            [
+              -122.3855906194,
+              45.5408460824
+            ],
+            [
+              -122.385709921,
+              45.540846716
+            ],
+            [
+              -122.3858391644,
+              45.5408474024
+            ],
+            [
+              -122.3859593698,
+              45.5408480408
+            ],
+            [
+              -122.3863471,
+              45.5408501
+            ],
+            [
+              -122.3863453,
+              45.5410204
+            ],
+            [
+              -122.3862191,
+              45.5410198
+            ],
+            [
+              -122.3862187,
+              45.5410552
+            ],
+            [
+              -122.3859612,
+              45.5410539
+            ],
+            [
+              -122.3859611,
+              45.5410574
+            ],
+            [
+              -122.3858501,
+              45.5410568
+            ],
+            [
+              -122.38585,
+              45.5410639
+            ],
+            [
+              -122.3857086,
+              45.5410631
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368809165,
+        "area": "Troutdale, Oregon",
+        "name": "East Historic Columbia River Highway · Harlow to Kibling",
+        "levels": 2,
+        "height": 5.55,
+        "wallColor": "#bbad9b",
+        "trimColor": "#694a39",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "rustic-with-a-twist",
+            "source": "rustic-with-a-twist",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3859593698,
+                45.5408480408
+              ],
+              [
+                -122.3858391644,
+                45.5408474024
+              ]
+            ],
+            "wallFraction": [
+              0.429,
+              0.562
+            ],
+            "quad": [
+              [
+                710,
+                1205
+              ],
+              [
+                3927,
+                109
+              ],
+              [
+                4028,
+                3011
+              ],
+              [
+                622,
+                2470
+              ]
+            ],
+            "role": "front",
+            "notes": "The stone arcade with 329 painted on the red door is between the 321 facade and the brick bays. The crop follows the projecting upper windows and the lower stonework. The wine sign and door swing are retained. The lower margin is partly out of frame. This mapped row has a single envelope. Storefront divisions follow roof joints in the 2024 Oregon aerial and adjoining doors in the source sequence. Its estimated common height simplifies the different parapets.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809165",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38642%2C45.54044%2C-122.38518%2C45.54118&bboxSR=4326&imageSR=3857&size=1300%2C1108&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/30409622",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_171.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_169.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.076,
+                    0.383,
+                    0.235,
+                    0.995
+                  ],
+                  "depth": 0.41,
+                  "kind": "door",
+                  "arch": 0.19
+                },
+                {
+                  "box": [
+                    0.355,
+                    0.319,
+                    0.621,
+                    0.995
+                  ],
+                  "depth": 0.45,
+                  "kind": "door",
+                  "arch": 0.22
+                },
+                {
+                  "box": [
+                    0.761,
+                    0.34,
+                    0.971,
+                    0.995
+                  ],
+                  "depth": 0.45,
+                  "kind": "door",
+                  "arch": 0.2
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.999,
+                    0.182
+                  ],
+                  "depth": 0.92,
+                  "style": "flat",
+                  "color": "#b49576"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-359",
+            "source": "troutdale-359",
+            "use": "texture",
+            "wall": [
+              [
+                -122.385709921,
+                45.540846716
+              ],
+              [
+                -122.3855906194,
+                45.5408460824
+              ]
+            ],
+            "wallFraction": [
+              0.705,
+              0.837
+            ],
+            "quad": [
+              [
+                223,
+                773
+              ],
+              [
+                3994,
+                147
+              ],
+              [
+                4028,
+                3003
+              ],
+              [
+                34,
+                2360
+              ]
+            ],
+            "role": "front",
+            "notes": "The 359 entrance is flanked by two striped canopies. This is the light siding section east of the red brick and west of the final corner bay. Only the low parapet and shop level are visible.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809165",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38642%2C45.54044%2C-122.38518%2C45.54118&bboxSR=4326&imageSR=3857&size=1300%2C1108&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/30409622",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_168.jpg",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_167.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.297,
+                    0.305,
+                    0.48
+                  ],
+                  "depth": 0.67,
+                  "style": "slope",
+                  "color": "#c7ccbc"
+                },
+                {
+                  "box": [
+                    0.624,
+                    0.246,
+                    0.953,
+                    0.424
+                  ],
+                  "depth": 0.72,
+                  "style": "slope",
+                  "color": "#c7ccbc"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.114,
+                    0.521,
+                    0.284,
+                    0.829
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.352,
+                    0.345,
+                    0.632,
+                    0.993
+                  ],
+                  "depth": 0.49,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.71,
+                    0.499,
+                    0.923,
+                    0.834
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.704,
+                    0.846,
+                    0.929,
+                    0.868
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#c6c9cb"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368809255",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.387074,
+              45.5406655
+            ],
+            [
+              -122.3870743,
+              45.5405076
+            ],
+            [
+              -122.3870759,
+              45.5404888
+            ],
+            [
+              -122.3870744,
+              45.5404735
+            ],
+            [
+              -122.387231,
+              45.5404736
+            ],
+            [
+              -122.3872266,
+              45.5406173
+            ],
+            [
+              -122.387253,
+              45.5406351
+            ],
+            [
+              -122.3872214,
+              45.5406613
+            ],
+            [
+              -122.3871772,
+              45.5406886
+            ],
+            [
+              -122.3871473,
+              45.5406667
+            ],
+            [
+              -122.387074,
+              45.5406655
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368809255,
+        "area": "Troutdale, Oregon",
+        "name": "Timber entrance beside Mayor’s Square",
+        "levels": 2,
+        "height": 8.9,
+        "wallColor": "#996239",
+        "trimColor": "#b5ad9f",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "mayors-square-timber",
+            "source": "mayors-square-timber",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3871772,
+                45.5406886
+              ],
+              [
+                -122.387253,
+                45.5406351
+              ]
+            ],
+            "quad": [
+              [
+                769,
+                1105
+              ],
+              [
+                2957,
+                1067
+              ],
+              [
+                2999,
+                2545
+              ],
+              [
+                546,
+                2642
+              ]
+            ],
+            "role": "front",
+            "notes": "The corner above door 202 turns toward the square. The two nearly collinear map edges align with the central timber truss. The porch rail, one-way sign and historical lease notice remain visible. The roof peak is above the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368809255",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.38837%2C45.54044%2C-122.38635%2C45.54116&bboxSR=4326&imageSR=3857&size=1580%2C804&format=jpg&f=image",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_213.jpg",
+              "https://www.openstreetmap.org/way/141164504"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.249,
+                    0.166,
+                    0.593,
+                    0.388
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.751,
+                    0.104,
+                    0.816,
+                    0.339
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.227,
+                    0.65,
+                    0.597,
+                    0.914
+                  ],
+                  "depth": 0.39,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.028,
+                    0.56,
+                    0.168,
+                    0.997
+                  ],
+                  "depth": 0.37,
+                  "kind": "pier",
+                  "color": "#938476"
+                },
+                {
+                  "box": [
+                    0.638,
+                    0.576,
+                    0.677,
+                    0.982
+                  ],
+                  "depth": 0.35,
+                  "kind": "pier",
+                  "color": "#938476"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368874028",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3820947,
+              45.5378933
+            ],
+            [
+              -122.3823607,
+              45.5377404
+            ],
+            [
+              -122.3824596,
+              45.5378254
+            ],
+            [
+              -122.38235054,
+              45.537888089
+            ],
+            [
+              -122.3821936,
+              45.5379783
+            ],
+            [
+              -122.38218212759999,
+              45.53796844
+            ],
+            [
+              -122.382111513,
+              45.53790775
+            ],
+            [
+              -122.3820947,
+              45.5378933
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368874028,
+        "area": "Troutdale, Oregon",
+        "name": "Barn Exhibit Hall",
+        "address": "732 East Historic Columbia River Highway",
+        "levels": 1,
+        "height": 5.45,
+        "wallColor": "#793332",
+        "trimColor": "#ede9da",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "barn-exhibit-northeast",
+            "source": "barn-exhibit-northeast",
+            "use": "texture",
+            "wall": [
+              [
+                -122.382111513,
+                45.53790775
+              ],
+              [
+                -122.38218212759999,
+                45.53796844
+              ]
+            ],
+            "wallFraction": [
+              0.17,
+              0.884
+            ],
+            "quad": [
+              [
+                454,
+                748
+              ],
+              [
+                1491,
+                25
+              ],
+              [
+                1483,
+                2743
+              ],
+              [
+                323,
+                2398
+              ]
+            ],
+            "role": "front",
+            "notes": "The Barn Store blade, 732 numerals and white sliding door identify the end facing the highway. Only the central portion of the wall and part of its mural are visible under the gambrel. The common height follows the long wall eaves.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368874028",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.383%2C45.53764%2C-122.38197%2C45.53849&bboxSR=4326&imageSR=3857&size=980%2C1155&format=jpg&f=image",
+              "https://www.troutdalehistory.org/barn-exhibit-hall",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_087.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.097,
+                    0.65,
+                    0.55,
+                    0.985
+                  ],
+                  "depth": 0.18,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.585,
+                    0.606,
+                    0.611
+                  ],
+                  "depth": 0.12,
+                  "kind": "lintel",
+                  "color": "#543735"
+                }
+              ]
+            }
+          },
+          {
+            "id": "barn-exhibit-northwest",
+            "source": "barn-exhibit-northeast",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3821936,
+                45.5379783
+              ],
+              [
+                -122.38235054,
+                45.537888089
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.59
+            ],
+            "quad": [
+              [
+                1777,
+                638
+              ],
+              [
+                4003,
+                1621
+              ],
+              [
+                4019,
+                2373
+              ],
+              [
+                1743,
+                2780
+              ]
+            ],
+            "role": "northwest",
+            "notes": "The timber side facing the museum has four small windows before the public entrance. The wider companion image establishes the remaining length and the southwest shed. Only the near portion is used to avoid the parked pickup.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368874028",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.383%2C45.53764%2C-122.38197%2C45.53849&bboxSR=4326&imageSR=3857&size=980%2C1155&format=jpg&f=image",
+              "https://www.troutdalehistory.org/barn-exhibit-hall",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_087.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.082,
+                    0.5,
+                    0.108,
+                    0.712
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.2,
+                    0.501,
+                    0.229,
+                    0.71
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.32,
+                    0.497,
+                    0.342,
+                    0.708
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.433,
+                    0.519,
+                    0.461,
+                    0.717
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.571,
+                    0.538,
+                    0.675,
+                    0.894
+                  ],
+                  "depth": 0.18,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.801,
+                    0.52,
+                    0.828,
+                    0.71
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.897,
+                    0.52,
+                    0.923,
+                    0.719
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.997,
+                    0.045
+                  ],
+                  "depth": 0.15,
+                  "kind": "cornice",
+                  "color": "#693c31"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w368874174",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3824311,
+              45.5381254
+            ],
+            [
+              -122.38254526130001,
+              45.5380965833
+            ],
+            [
+              -122.382586,
+              45.5380863
+            ],
+            [
+              -122.3826423,
+              45.5381961
+            ],
+            [
+              -122.38260417,
+              45.5382057432
+            ],
+            [
+              -122.3824873,
+              45.5382353
+            ],
+            [
+              -122.38247842039999,
+              45.5382179358
+            ],
+            [
+              -122.3824311,
+              45.5381254
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368874174,
+        "area": "Troutdale, Oregon",
+        "name": "Harlow House Museum",
+        "address": "726 East Historic Columbia River Highway",
+        "levels": 2,
+        "height": 7.35,
+        "wallColor": "#ebebe5",
+        "trimColor": "#224434",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "harlow-house-porch",
+            "source": "harlow-house-porch",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3824873,
+                45.5382353
+              ],
+              [
+                -122.38260417,
+                45.5382057432
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.754
+            ],
+            "quad": [
+              [
+                832,
+                622
+              ],
+              [
+                2852,
+                890
+              ],
+              [
+                2927,
+                2306
+              ],
+              [
+                630,
+                2281
+              ]
+            ],
+            "role": "front",
+            "notes": "The numbered museum entry, two shuttered windows and lattice porch face the path to the north. Projection follows the main two-story section only. The low western addition is outside the crop. Porch depth is estimated.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368874174",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.383%2C45.53764%2C-122.38197%2C45.53849&bboxSR=4326&imageSR=3857&size=980%2C1155&format=jpg&f=image",
+              "https://www.troutdalehistory.org/fred-e-harlow-house",
+              "https://npgallery.nps.gov/AssetDetail/NRIS/84003078",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_083.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.208,
+                    0.051,
+                    0.279,
+                    0.284
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.728,
+                    0.059,
+                    0.797,
+                    0.288
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.199,
+                    0.642,
+                    0.284,
+                    0.985
+                  ],
+                  "depth": 0.34,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.592,
+                    0.604,
+                    0.758,
+                    0.837
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0,
+                    0.342,
+                    0.999,
+                    0.404
+                  ],
+                  "depth": 1.1,
+                  "style": "flat",
+                  "color": "#e8ebe1"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.394,
+                    0.431,
+                    0.446,
+                    0.993
+                  ],
+                  "depth": 0.34,
+                  "kind": "pier",
+                  "color": "#d9e0d9"
+                },
+                {
+                  "box": [
+                    0.859,
+                    0.443,
+                    0.892,
+                    0.993
+                  ],
+                  "depth": 0.34,
+                  "kind": "pier",
+                  "color": "#d9e0d9"
+                }
+              ]
+            }
+          },
+          {
+            "id": "harlow-house-east",
+            "source": "harlow-house-east",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3824311,
+                45.5381254
+              ],
+              [
+                -122.38247842039999,
+                45.5382179358
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.842
+            ],
+            "quad": [
+              [
+                2100,
+                353
+              ],
+              [
+                3242,
+                1000
+              ],
+              [
+                3293,
+                2243
+              ],
+              [
+                2029,
+                2524
+              ]
+            ],
+            "role": "east",
+            "notes": "The east wall faces the drive and the highway. The paired windows near the right edge sit just south of the porch. The west addition and chimney are outside this view.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368874174",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.383%2C45.53764%2C-122.38197%2C45.53849&bboxSR=4326&imageSR=3857&size=980%2C1155&format=jpg&f=image",
+              "https://www.troutdalehistory.org/fred-e-harlow-house",
+              "https://npgallery.nps.gov/AssetDetail/NRIS/84003078",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_082.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.344,
+                    0.052,
+                    0.42,
+                    0.3
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.075,
+                    0.584,
+                    0.303,
+                    0.816
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.637,
+                    0.573,
+                    0.707,
+                    0.847
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.734,
+                    0.587,
+                    0.811,
+                    0.857
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.044,
+                    0.835,
+                    0.327,
+                    0.856
+                  ],
+                  "depth": 0.08,
+                  "kind": "sill",
+                  "color": "#eceeea"
+                }
+              ]
+            }
+          },
+          {
+            "id": "harlow-house-south",
+            "source": "harlow-house-east",
+            "use": "texture",
+            "wall": [
+              [
+                -122.38254526130001,
+                45.5380965833
+              ],
+              [
+                -122.3824311,
+                45.5381254
+              ]
+            ],
+            "wallFraction": [
+              0.263,
+              1
+            ],
+            "quad": [
+              [
+                995,
+                1025
+              ],
+              [
+                2050,
+                336
+              ],
+              [
+                1978,
+                2528
+              ],
+              [
+                869,
+                2155
+              ]
+            ],
+            "role": "south",
+            "notes": "The other half of the same view shows two lower window pairs on the south wall of the main house. The right corner joins the east wall and the small low addition is omitted.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368874174",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.383%2C45.53764%2C-122.38197%2C45.53849&bboxSR=4326&imageSR=3857&size=980%2C1155&format=jpg&f=image",
+              "https://www.troutdalehistory.org/fred-e-harlow-house",
+              "https://npgallery.nps.gov/AssetDetail/NRIS/84003078"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.457,
+                    0.02,
+                    0.543,
+                    0.28
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.146,
+                    0.576,
+                    0.227,
+                    0.851
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.651,
+                    0.564,
+                    0.716,
+                    0.826
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.119,
+                    0.872,
+                    0.247,
+                    0.888
+                  ],
+                  "depth": 0.09,
+                  "kind": "sill",
+                  "color": "#e2e3de"
+                },
+                {
+                  "box": [
+                    0.626,
+                    0.854,
+                    0.747,
+                    0.869
+                  ],
+                  "depth": 0.09,
+                  "kind": "sill",
+                  "color": "#e2e3de"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
