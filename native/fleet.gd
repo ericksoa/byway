@@ -14,7 +14,7 @@ const SHAPES := {
 const CAPACITY := 32
 var player := Node3D.new()
 var _standard: Node3D
-var _hardtop: Node3D
+var _sedan: Node3D
 var _torino_path := ""
 var _classic_wheels: Array[Node3D] = []
 var _classic_rims: Array[Node3D] = []
@@ -367,8 +367,8 @@ func setup(public_root: String) -> bool:
 	return true
 
 
-func _load_hardtop() -> void:
-	if _hardtop or _torino_path.is_empty():
+func _load_sedan() -> void:
+	if _sedan or _torino_path.is_empty():
 		return
 	var car := _asset(_torino_path)
 	_torino_path = ""
@@ -378,7 +378,7 @@ func _load_hardtop() -> void:
 		var wheel := car.find_child(label, true, false) as Node3D
 		var rim := car.find_child("Roll" + label, true, false) as Node3D
 		if not wheel or not rim:
-			push_warning("Missing hardtop wheel joint")
+			push_warning("Missing sedan wheel joint")
 			car.free()
 			return
 		_classic_wheels.append(wheel)
@@ -408,14 +408,14 @@ func _load_hardtop() -> void:
 						material.emission = Color("fbcc6c")
 					else:
 						material.emission = Color("ff7703")
-	_hardtop = car
+	_sedan = car
 	car.hide()
 	player.add_child(car)
 
 
 func set_plates(spec: Dictionary, city) -> void:
 	if spec.get("torino", false):
-		_load_hardtop()
+		_load_sedan()
 	_registrations.clear()
 	if _plate_mesh:
 		_plate_mesh.show()
@@ -450,14 +450,14 @@ func _append(kind: String, pose: Transform3D, params: Color) -> void:
 
 
 func _select_car(classic: bool) -> void:
-	if classic and not _hardtop:
-		_load_hardtop()
-	_using_classic = classic and _hardtop != null
+	if classic and not _sedan:
+		_load_sedan()
+	_using_classic = classic and _sedan != null
 	if _standard.visible == (not _using_classic):
 		return
 	_standard.visible = not _using_classic
-	if _hardtop:
-		_hardtop.visible = _using_classic
+	if _sedan:
+		_sedan.visible = _using_classic
 	player.name = "GranTorino1974" if _using_classic else "Strada"
 	for i in _lamps.size():
 		var side := -1. if i == 0 else 1.

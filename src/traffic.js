@@ -1,4 +1,4 @@
-import { hardtop, inTroutdale } from './troutdale.js'
+import { sedan, inTroutdale } from './troutdale.js'
 import { vanSlot } from './traffic-regions.js'
 import * as T from 'three'
 import { createPlates } from './plates.js'
@@ -112,8 +112,8 @@ export function trafficPlan(d, track, profile, flow) {
     const dist = station - d
     const shape = profiles[kind]
     const torino = own && inTroutdale(...track.point(station))
-    const length = torino ? hardtop.length / 2 : shape.length * 2.22,
-      width = torino ? hardtop.width / 2 : shape.width * 1.124
+    const length = torino ? sedan.length / 2 : shape.length * 2.22,
+      width = torino ? sedan.width / 2 : shape.width * 1.124
     let opacity = own
       ? 1
       : Math.min(

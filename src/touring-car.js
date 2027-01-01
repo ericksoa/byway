@@ -1,4 +1,4 @@
-import { inTroutdale, hardtop } from './troutdale.js'
+import { inTroutdale, sedan } from './troutdale.js'
 import { rearTrim } from './coachwork.js'
 // Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0.
 // Model adaptations and original source in /vehicle/credits.html.
@@ -40,7 +40,7 @@ function combine(model, root) {
 
 // Static meshes at full scale, with steering and rolling joints kept separate.
 // The same GLB names drive the native Metal player.
-export function hardtopRig(asset, probe) {
+export function sedanRig(asset, probe) {
   const rims = ['FrontL', 'FrontR', 'RearL', 'RearR'].map((name) => {
     const joint = asset.getObjectByName(name),
       wheel = asset.getObjectByName('Roll' + name)
@@ -60,7 +60,7 @@ export function hardtopRig(asset, probe) {
       m.side = T.FrontSide
       probe.reflect(m, '.92')
     }
-    if (m.name === 'Brightwork') probe.reflect(m, '.81')
+    if (m.name === 'Brightwork' || m.name === 'DoorHandle') probe.reflect(m, '.81')
     if (m.name === 'WimbledonWhite') probe.reflect(m, '.35')
   })
   return (car, night) => {
@@ -70,7 +70,7 @@ export function hardtopRig(asset, probe) {
     materials.get('OregonGold').emissiveIntensity = 0.025 + night * 0.22
     for (const [i, { joint, wheel }] of rims.entries()) {
       if (i < 2) joint.rotation.y = -car.steer
-      wheel.rotation.x = -car.station / hardtop.radius
+      wheel.rotation.x = -car.station / sedan.radius
     }
   }
 }
@@ -102,7 +102,7 @@ export function touringCar(scene, probe, changed, track) {
           })
           return
         }
-        activate = hardtopRig(asset, probe)
+        activate = sedanRig(asset, probe)
         classic = asset
         classic.visible = false
         classic.traverse((m) => {
@@ -112,7 +112,7 @@ export function touringCar(scene, probe, changed, track) {
         changed()
       })
       .catch((error) => {
-        if (!disposed) console.warn('Hardtop model unavailable.', error)
+        if (!disposed) console.warn('Gran Torino sedan model unavailable.', error)
       }))
   }
   const standardLoad = new GLTFLoader()

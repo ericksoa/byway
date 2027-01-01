@@ -15,9 +15,13 @@ export function inTroutdale(lon, lat) {
   return inside
 }
 
-export const hardtop = {
-  length: 5.37,
-  width: 2.014,
-  wheelbase: 2.896,
+// Ford's 1974 four-door Gran Torino specifications. The front and rear
+// treads are slightly different, measured between the wheel centerlines.
+export const sedan = {
+  length: 5.52704,
+  width: 2.01422,
+  height: 1.3589,
+  wheelbase: 2.9972,
+  track: [1.61036, 1.6129],
   radius: 0.351,
 }
