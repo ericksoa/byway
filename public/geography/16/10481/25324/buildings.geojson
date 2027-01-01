@@ -1,0 +1,911 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w288498280",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4240719,
+              37.8013112
+            ],
+            [
+              -122.4240568,
+              37.801313
+            ],
+            [
+              -122.4239932,
+              37.8009837
+            ],
+            [
+              -122.4240053,
+              37.8009823
+            ],
+            [
+              -122.4240032,
+              37.8009713
+            ],
+            [
+              -122.4241084,
+              37.8009586
+            ],
+            [
+              -122.4242368,
+              37.8009432
+            ],
+            [
+              -122.4242391,
+              37.8009549
+            ],
+            [
+              -122.4242541,
+              37.8009531
+            ],
+            [
+              -122.4243169,
+              37.8012796
+            ],
+            [
+              -122.424304,
+              37.8012811
+            ],
+            [
+              -122.4243064,
+              37.8012934
+            ],
+            [
+              -122.4240739,
+              37.8013214
+            ],
+            [
+              -122.4240719,
+              37.8013112
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288498280,
+        "area": "San Francisco, California",
+        "name": "Chase · Van Ness Avenue",
+        "address": "2750 Van Ness Avenue",
+        "levels": 2,
+        "height": 12,
+        "wallColor": "#c8c1b1",
+        "trimColor": "#796043",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "chase-van-ness",
+            "source": "chase-van-ness",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4243169,
+                37.8012796
+              ],
+              [
+                -122.4242541,
+                37.8009531
+              ]
+            ],
+            "quad": [
+              [
+                226,
+                1125
+              ],
+              [
+                5587,
+                1065
+              ],
+              [
+                5670,
+                2386
+              ],
+              [
+                143,
+                2463
+              ]
+            ],
+            "role": "front",
+            "notes": "The Chase wordmark, decorative wall panels and continuous upper edge identify the broad bank facade on Van Ness at Lombard. This crop covers the upper face above the vehicles. A foreground tree, signal mast and transit wires remain. Windows at ground level are mostly below the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288498280",
+              "https://locator.chase.com/ca/san-francisco/2750-van-ness-ave",
+              "https://panoramax.xyz/#focus=pic&pic=9611cd8a-1c8e-4fec-b3b8-8e8d6731b2fc"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.006,
+                    0.143,
+                    0.211,
+                    0.307
+                  ],
+                  "depth": 0.23,
+                  "kind": "sign",
+                  "color": "#3e5167"
+                },
+                {
+                  "box": [
+                    0.013,
+                    0.01,
+                    0.991,
+                    0.068
+                  ],
+                  "depth": 0.17,
+                  "kind": "cornice",
+                  "color": "#b78538"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32839512",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4249664,
+              37.8045043
+            ],
+            [
+              -122.4249202,
+              37.8042764
+            ],
+            [
+              -122.4247017,
+              37.8043041
+            ],
+            [
+              -122.4247044,
+              37.8043174
+            ],
+            [
+              -122.4243562,
+              37.8043615
+            ],
+            [
+              -122.4243576,
+              37.8043685
+            ],
+            [
+              -122.4243837,
+              37.8044892
+            ],
+            [
+              -122.4246004,
+              37.8044626
+            ],
+            [
+              -122.4247298,
+              37.8044478
+            ],
+            [
+              -122.4247451,
+              37.8045261
+            ],
+            [
+              -122.4247463,
+              37.8045322
+            ],
+            [
+              -122.4249664,
+              37.8045043
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32839512,
+        "shell": {
+          "use": "school",
+          "material": "concrete"
+        },
+        "area": "San Francisco, California",
+        "name": "Galileo Gymnasium",
+        "address": "1056 Bay Street",
+        "levels": 2,
+        "height": 12.2,
+        "wallColor": "#e1d7be",
+        "trimColor": "#b1967e",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "galileo-gymnasium",
+            "source": "galileo-gymnasium",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4249202,
+                37.8042764
+              ],
+              [
+                -122.4247017,
+                37.8043041
+              ]
+            ],
+            "quad": [
+              [
+                132,
+                87
+              ],
+              [
+                1382,
+                313
+              ],
+              [
+                1405,
+                855
+              ],
+              [
+                115,
+                882
+              ]
+            ],
+            "role": "front",
+            "notes": "The 1925 inscription faces Bay Street. Van Ness Avenue is to the left, the lower attached wing to the right. The change in setback at the visible corner agrees with the mapped return. The cropped base ends above the parked vehicles. A lamp, shadow and parking sign remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839512",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42525%2C37.80314%2C-122.42321%2C37.80485&bboxSR=4326&imageSR=3857&size=1040%2C1103&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/85644947",
+              "https://commons.wikimedia.org/wiki/File:Intersection_of_Van_Ness_Avenue_and_Bay_Street_with_Galileo_Academy_of_Science_and_Technology_in_background.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.158,
+                    0.093,
+                    0.309,
+                    0.267
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.415,
+                    0.093,
+                    0.579,
+                    0.267
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.69,
+                    0.094,
+                    0.831,
+                    0.267
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.068,
+                    0.037,
+                    0.125,
+                    0.859
+                  ],
+                  "depth": 0.17,
+                  "kind": "pier",
+                  "color": "#d4c6af"
+                },
+                {
+                  "box": [
+                    0.336,
+                    0.037,
+                    0.404,
+                    0.859
+                  ],
+                  "depth": 0.18,
+                  "kind": "pier",
+                  "color": "#d4c6af"
+                },
+                {
+                  "box": [
+                    0.612,
+                    0.037,
+                    0.666,
+                    0.859
+                  ],
+                  "depth": 0.18,
+                  "kind": "pier",
+                  "color": "#d4c6af"
+                },
+                {
+                  "box": [
+                    0.851,
+                    0.037,
+                    0.903,
+                    0.859
+                  ],
+                  "depth": 0.17,
+                  "kind": "pier",
+                  "color": "#d4c6af"
+                },
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.999,
+                    0.046
+                  ],
+                  "depth": 0.24,
+                  "kind": "cornice",
+                  "color": "#a47a4f"
+                },
+                {
+                  "box": [
+                    0,
+                    0.864,
+                    0.999,
+                    0.898
+                  ],
+                  "depth": 0.11,
+                  "kind": "lintel",
+                  "color": "#ba8057"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w33808504",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4241619,
+              37.8022761
+            ],
+            [
+              -122.424535,
+              37.8022318
+            ],
+            [
+              -122.4245179,
+              37.8021419
+            ],
+            [
+              -122.4242362,
+              37.8021754
+            ],
+            [
+              -122.4242161,
+              37.8020701
+            ],
+            [
+              -122.4244906,
+              37.8020375
+            ],
+            [
+              -122.4244754,
+              37.8019571
+            ],
+            [
+              -122.4241095,
+              37.8020005
+            ],
+            [
+              -122.4241109,
+              37.8020106
+            ],
+            [
+              -122.4241282,
+              37.8020957
+            ],
+            [
+              -122.4241435,
+              37.8021825
+            ],
+            [
+              -122.4241612,
+              37.8022693
+            ],
+            [
+              -122.4241619,
+              37.8022761
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 33808504,
+        "area": "San Francisco, California",
+        "name": "Motel courtyard on Van Ness Avenue",
+        "address": "2850 Van Ness Avenue",
+        "levels": 3,
+        "height": 8,
+        "wallColor": "#d4c8ad",
+        "trimColor": "#56514c",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "van-ness-motel",
+            "source": "van-ness-motel",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4242362,
+                37.8021754
+              ],
+              [
+                -122.4242161,
+                37.8020701
+              ]
+            ],
+            "quad": [
+              [
+                1445,
+                1457
+              ],
+              [
+                2776,
+                1470
+              ],
+              [
+                2780,
+                1978
+              ],
+              [
+                1407,
+                1953
+              ]
+            ],
+            "role": "west",
+            "notes": "The 2018 courtyard photograph looks east between parallel galleries toward the short back wall. Only the two upper galleries are projected, ending above parking. The older inn name visible at the photographer’s left is outside the crop. The mapped operator has changed.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/33808504",
+              "https://commons.wikimedia.org/wiki/File:Streets_in_San_Francisco_4_2018-07-06.jpg",
+              "https://www.openstreetmap.org/way/1418441352"
+            ],
+            "relief": {
+              "balconies": [
+                {
+                  "box": [
+                    0.004,
+                    0.251,
+                    0.995,
+                    0.492
+                  ],
+                  "depth": 0.98,
+                  "color": "#414451"
+                },
+                {
+                  "box": [
+                    0.006,
+                    0.809,
+                    0.995,
+                    0.994
+                  ],
+                  "depth": 0.98,
+                  "color": "#414451"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.07,
+                    0.123,
+                    0.126,
+                    0.301
+                  ],
+                  "depth": 0.2,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.159,
+                    0.129,
+                    0.212,
+                    0.298
+                  ],
+                  "depth": 0.2,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.232,
+                    0.132,
+                    0.363,
+                    0.301
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.482,
+                    0.145,
+                    0.613,
+                    0.292
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.752,
+                    0.147,
+                    0.804,
+                    0.303
+                  ],
+                  "depth": 0.18,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.842,
+                    0.144,
+                    0.892,
+                    0.297
+                  ],
+                  "depth": 0.18,
+                  "kind": "door"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w93703766",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4248914,
+              37.8040778
+            ],
+            [
+              -122.4247476,
+              37.803356
+            ],
+            [
+              -122.4245515,
+              37.8033804
+            ],
+            [
+              -122.4245615,
+              37.8034303
+            ],
+            [
+              -122.4245215,
+              37.8034353
+            ],
+            [
+              -122.4245251,
+              37.8034534
+            ],
+            [
+              -122.424242,
+              37.8034887
+            ],
+            [
+              -122.4242295,
+              37.8034258
+            ],
+            [
+              -122.4240866,
+              37.8034436
+            ],
+            [
+              -122.4241007,
+              37.8035144
+            ],
+            [
+              -122.4239672,
+              37.803531
+            ],
+            [
+              -122.4239531,
+              37.8034605
+            ],
+            [
+              -122.4234641,
+              37.8035214
+            ],
+            [
+              -122.4235114,
+              37.8037585
+            ],
+            [
+              -122.4234969,
+              37.8037603
+            ],
+            [
+              -122.4235462,
+              37.8040072
+            ],
+            [
+              -122.4235604,
+              37.8040055
+            ],
+            [
+              -122.423607,
+              37.8042391
+            ],
+            [
+              -122.4241018,
+              37.8041775
+            ],
+            [
+              -122.4240998,
+              37.8041677
+            ],
+            [
+              -122.4241357,
+              37.8041632
+            ],
+            [
+              -122.4241235,
+              37.8041025
+            ],
+            [
+              -122.424207,
+              37.8040921
+            ],
+            [
+              -122.4242209,
+              37.8041624
+            ],
+            [
+              -122.4243713,
+              37.8041437
+            ],
+            [
+              -122.424363,
+              37.8041021
+            ],
+            [
+              -122.4244317,
+              37.8040935
+            ],
+            [
+              -122.4244254,
+              37.804062
+            ],
+            [
+              -122.4246375,
+              37.8040356
+            ],
+            [
+              -122.424642,
+              37.8040581
+            ],
+            [
+              -122.4246951,
+              37.8040514
+            ],
+            [
+              -122.424705,
+              37.804101
+            ],
+            [
+              -122.4248914,
+              37.8040778
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 93703766,
+        "relation": 1361062,
+        "shell": {
+          "use": "school",
+          "material": "concrete"
+        },
+        "area": "San Francisco, California",
+        "name": "Galileo Academy of Science and Technology",
+        "address": "1150 Francisco Street",
+        "levels": 4,
+        "height": 16.6,
+        "wallColor": "#e8e1ce",
+        "trimColor": "#b78f71",
+        "heightSource": "estimate",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "galileo-bay-entrance",
+            "source": "galileo-bay-entrance",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4241235,
+                37.8041025
+              ],
+              [
+                -122.424207,
+                37.8040921
+              ]
+            ],
+            "quad": [
+              [
+                314,
+                1448
+              ],
+              [
+                2240,
+                1448
+              ],
+              [
+                2480,
+                3649
+              ],
+              [
+                101,
+                3649
+              ]
+            ],
+            "role": "front",
+            "notes": "The Bay Street sign and geotag identify the recessed entrance across from the playing field. The opening occupies the short north wall set between two classroom wings, behind the high arcade. The three arches are shallow relief. Sky, railings, silhouettes and a pole remain in the photograph. The crop omits the parked car, lower doors and pergola.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/93703766",
+              "https://www.openstreetmap.org/relation/1361062",
+              "https://www.sfusd.edu/school/galileo-academy-science-technology",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42525%2C37.80314%2C-122.42321%2C37.80485&bboxSR=4326&imageSR=3857&size=1040%2C1103&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/204967524"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.042,
+                    0.997,
+                    0.082
+                  ],
+                  "depth": 0.29,
+                  "kind": "cornice",
+                  "color": "#d6c6b1"
+                },
+                {
+                  "box": [
+                    0,
+                    0.174,
+                    0.997,
+                    0.199
+                  ],
+                  "depth": 0.18,
+                  "kind": "cornice",
+                  "color": "#b4a18c"
+                },
+                {
+                  "box": [
+                    0.05,
+                    0.45,
+                    0.977,
+                    0.482
+                  ],
+                  "depth": 0.22,
+                  "kind": "sill",
+                  "color": "#ad9e88"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.072,
+                    0.241,
+                    0.318,
+                    0.449
+                  ],
+                  "depth": 0.62,
+                  "kind": "window",
+                  "arch": 0.43
+                },
+                {
+                  "box": [
+                    0.39,
+                    0.243,
+                    0.631,
+                    0.45
+                  ],
+                  "depth": 0.62,
+                  "kind": "window",
+                  "arch": 0.43
+                },
+                {
+                  "box": [
+                    0.729,
+                    0.243,
+                    0.958,
+                    0.45
+                  ],
+                  "depth": 0.62,
+                  "kind": "window",
+                  "arch": 0.43
+                },
+                {
+                  "box": [
+                    0.412,
+                    0.553,
+                    0.591,
+                    0.69
+                  ],
+                  "depth": 0.47,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.701,
+                    0.547,
+                    0.919,
+                    0.688
+                  ],
+                  "depth": 0.47,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.413,
+                    0.814,
+                    0.589,
+                    0.988
+                  ],
+                  "depth": 0.35,
+                  "kind": "door",
+                  "arch": 0.1
+                },
+                {
+                  "box": [
+                    0.72,
+                    0.801,
+                    0.916,
+                    0.996
+                  ],
+                  "depth": 0.35,
+                  "kind": "door",
+                  "arch": 0.1
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.351,
+                    0.694,
+                    0.999,
+                    0.743
+                  ],
+                  "depth": 0.84,
+                  "style": "flat",
+                  "color": "#835c4f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

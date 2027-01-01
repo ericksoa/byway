@@ -1,0 +1,62 @@
+{
+  "galileo-bay-entrance": {
+    "file": "galileo-bay-entrance.jpg",
+    "size": [
+      2848,
+      4272
+    ],
+    "sha256": "24ae198d236f5ce964a9e343d56307f5573b072fab8092a8fc5e459e084f62a1",
+    "title": "Galileo Academy of Science and Technology, 1055 Bay Street entrance, SF.jpg",
+    "author": "Patrick Nouhailler's…",
+    "date": "2013-04-08",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Galileo_Academy_of_Science_and_Technology,_1055_Bay_Street_entrance,_SF.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Galileo_Academy_of_Science_and_Technology%2C_1055_Bay_Street_entrance%2C_SF.jpg"
+  },
+  "galileo-gymnasium": {
+    "file": "galileo-gymnasium.jpg",
+    "size": [
+      1600,
+      1200
+    ],
+    "sha256": "96af80364341d89d71a350e133cb32a862db679c8a6d9c02726d923b3156a9ee",
+    "title": "GalileoGymnasium1925AtVanNessAndBayStreet-1.jpg",
+    "author": "Goodshoped35110s",
+    "date": "2007-10-06",
+    "license": "Public domain",
+    "licenseURL": "https://commons.wikimedia.org/wiki/File:GalileoGymnasium1925AtVanNessAndBayStreet-1.jpg#Licensing",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:GalileoGymnasium1925AtVanNessAndBayStreet-1.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/d/d2/GalileoGymnasium1925AtVanNessAndBayStreet-1.jpg"
+  },
+  "chase-van-ness": {
+    "file": "chase-van-ness.jpg",
+    "size": [
+      5712,
+      4284
+    ],
+    "sha256": "5a8799fdfb2384527401ccf1203ad7ecf7fd1b17ea24b6910a540b51ad7a2dac",
+    "title": "Millard Sheets mosaics Cow Hollow San Francisco.jpg",
+    "author": "Jengod",
+    "date": "2025-08-10",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Millard_Sheets_mosaics_Cow_Hollow_San_Francisco.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Millard_Sheets_mosaics_Cow_Hollow_San_Francisco.jpg"
+  },
+  "van-ness-motel": {
+    "file": "van-ness-motel.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "cc1d72c2832bac12dd0eb07f5240b6fba065b07a5ff77d101562aa871f659ee5",
+    "title": "Buildings in San Francisco 6 2018-07-07.jpg",
+    "author": "FASTILY",
+    "date": "2018-06-30",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Buildings_in_San_Francisco_6_2018-07-07.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/0/07/Buildings_in_San_Francisco_6_2018-07-07.jpg"
+  }
+}
