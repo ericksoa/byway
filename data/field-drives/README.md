@@ -1,6 +1,6 @@
 # Regional drive review
 
-Run `npm run review:drives` from the repository root on an Apple Silicon Mac with Chrome, the project dependencies and Godot installed (`npm run native:install`). The script exports thirteen scenes with `scripts/native-scene.mjs`, then renders eight driver-view stills per scene through Godot Forward+ on Metal. It uses the five public routes and inventories in this folder plus the SF–Oakland and Seattle–Rainier presets. It reads no saved trips or recordings. The exporter may still request public map tiles, terrain and scenery.
+Run `npm run review:drives` from the repository root on an Apple Silicon Mac with Chrome, the project dependencies and Godot installed (`npm run native:install`). The script exports seventeen scenes with `scripts/native-scene.mjs`, then renders eight driver-view stills per scene through Godot Forward+ on Metal. It uses the nine public routes and inventories in this folder plus the SF–Oakland and Seattle–Rainier presets. It reads no saved trips or recordings. The exporter may still request public map tiles, terrain and scenery.
 
 The default output is a new folder under ignored `previews/field-drives/`. To compare a later build, choose a fresh directory with `OUTPUT=/tmp/byway-review-02 npm run review:drives`. Existing scene directories cause the command to stop so old images cannot enter the new review. Run `npm run review:drives -- ballarat` to check just one route, or use `npm run review:drives -- sf-oakland-1300` to select a single window.
 
@@ -14,6 +14,10 @@ The default output is a new folder under ignored `previews/field-drives/`. To co
 | Puebla          |                270 m | Calle 4 Oriente paving and museum walls                   |
 | Leadville       |                170 m | Historic Harrison Avenue storefronts                      |
 | Leadville       |                505 m | Seventh Street parking, hotel and shops                   |
+| Calgary         |                 23 m | Brantford Crescent NW houses and Northmount Drive shops   |
+| Alfredton       |                  6 m | Munro Street gardens and the turn onto Arthur Street      |
+| Hamilton        |                 14 m | Wymer Terrace, Herbert Road and Queenwood Village         |
+| Leicester       |                 97 m | St Leonards Road terraces and Clarendon Park Road shops   |
 | Queen Anne      |                  0 m | Northbound Seattle warning signs                          |
 | SF–Oakland      |                905 m | Heineman Building and the narrow projecting bay           |
 | SF–Oakland      |              1,300 m | First Street transit center portal and glazing            |
@@ -23,5 +27,14 @@ The default output is a new folder under ignored `previews/field-drives/`. To co
 Compare the same numbered JPEGs in each `<area>-<start>-shot/` folder. Captures use 1600 × 900, 30 poses per second, 12 m/s cruise, solar hour 12.8, no day cycle and 0.13 dampness. Each shot uses a fixed distance along the route. The script interpolates its time between exported poses and uses the first arrival during a stop. Section length is 300 m or the remaining route length, whichever is shorter.
 
 Each `-sheet.jpg` labels the samples with route metres and scene seconds. `summary.json` records renderer, coordinates, shot times, mapped context, street objects, simulated parking and building assets matched to exported mesh materials. The `photoWalls` list identifies each detailed wall matched to a batched material. Several walls can share one photograph. A material can be behind the camera or occluded. Inspect the images for visibility. Each scene folder retains `scene.json`, geometry and textures, with export and capture logs alongside it. These stills do not measure frame rate or loading pauses.
+
+## Residential streets and nearby shops
+
+Run `npm run review:drives -- calgary alfredton hamilton leicester` to check four public routes between named intersections. Each inventory links to its OpenStreetMap extract. The checks below use building and land-use tags sampled on 31 December 2026. Counts include footprints with at least one vertex within 28 m of the full route, including buildings outside the camera view. Roofs, gardens and façade details are illustrative.
+
+- **Calgary, Canada.** At 135 m, look for separate homes along [Brantford Crescent NW](https://www.openstreetmap.org/way/4814284). The corridor includes 41 mapped houses. At 301 m, check that the turn onto Northmount Drive reaches the [retail area](https://www.openstreetmap.org/way/1036083196) and [commercial building](https://www.openstreetmap.org/way/547830868).
+- **Alfredton, Australia.** Check the gaps between houses at 146 m on [Munro Street](https://www.openstreetmap.org/way/98362231). The route passes 26 mapped houses. [Residential blocks](https://www.openstreetmap.org/way/128228338) continue to Arthur Street. The [retail parcel](https://www.openstreetmap.org/way/150785022) sits farther north, off the driven street.
+- **Hamilton, New Zealand.** The map leaves 33 nearby building types unspecified. Check the [residential land on Herbert Road](https://www.openstreetmap.org/way/354053404) against the distinct [Queenwood Village retail building](https://www.openstreetmap.org/way/354053365) approaching the final junction at 295 m.
+- **Leicester, England.** The route passes 11 mapped terrace footprints. Check for [attached housing along St Leonards Road](https://www.openstreetmap.org/way/304950971) at 248 m. Keep the continuous street frontage and distinguish the [shops on Clarendon Park Road](https://www.openstreetmap.org/node/296997332) after the turn at 346 m.
 
 Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [OSRM](https://project-osrm.org/) supplied the routes. See the [building photo credits](../../public/geography/credits.html), [landmark credits](../../public/landmarks/credits.html) and [sign inventories](../../public/signs/cities/sources.html) before reusing images.

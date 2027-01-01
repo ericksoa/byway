@@ -38,6 +38,21 @@ On an Apple Silicon Mac with Chrome, run `npm run native:install` and optionally
 
 Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` instead. The Node server handles routing and narration and binds to the loopback interface. A static file host alone cannot run the app.
 
+## Describe a drive
+
+Choose **Describe a drive**, type a request in English and press **Preview drive**. The map numbers the stops. Select **View itinerary** to check the order, distances and sources before choosing **Start drive**. **From & to** restores the two-point planner.
+
+| Try typing | What to expect |
+| --- | --- |
+| Drive around Portland, Oregon and tell me about the history, going to all the notable places. | A loop past a selection of local landmarks. RoadLore cues stories as the car approaches places with matching articles. |
+| Take me on a food tour of Montréal with 5 stops. | A loop that favors food and drink destinations. |
+| Drive from Seattle to Tacoma via Renton and tell us about the economy. | A road trip with a named stop and the economy guide. You can name up to six intermediate stops. |
+| Take me on a drive through the Russia/Ukraine border. | A historical simulation on E105 from [January 2021 OpenStreetMap geometry](data/border-archive.json). Scenery is illustrative. The simulation gives no information about current travel in the conflict zone. |
+
+The local parser recognizes common requests for road trips, sightseeing loops and land borders. It supports history, food, economy and scenic preferences. Loops select three to eight distinct places using OpenStreetMap and English Wikipedia, then find connected roads near them. Some stops may be several blocks away or out of sight. The list depends on local coverage. [Natural Earth](https://www.naturalearthdata.com/) supplies potential border roads. Check the preview for historical and generalized atlas routes. A mapped crossing does not establish access or safety.
+
+The local server keeps up to 32 previewed plans in memory. A restart clears them. Online services can receive the location text extracted from the request, route coordinates, and names of nearby places. Leave personal details out of the request. The itinerary links to its sources, including any excerpts adapted from Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Choose a road view
 
 On a browser-only installation the default is Union Square. The longer San Francisco recording starts on Randolph Street in San Francisco and reaches I-280 in Daly City. Choose **Start drive** to watch the whole three-minute route. Use **C** to switch between chase, depth and driver views. Drag on the road to make small viewpoint changes. Pause to hold the view and press **R** to recenter.
@@ -82,6 +97,8 @@ For a custom drive, enter place names, street addresses, landmarks or latitude a
 Select the colored strip above **Start drive** to inspect coverage from origin to destination. Green marks the portions within the OpenCities catalog and amber marks regional mapping. Byway samples the road at intervals of about 20 m, up to 5,000 samples. Coverage is an estimate of the underlying map. In the browser, use the elevation button to see what loaded nearby. The Mac player reports each section in its browser tab. Counts include the surrounding area, even features outside your field of view. Partial coverage means at least one data window was missing or truncated.
 
 - [Overture Maps](https://docs.overturemaps.org/attribution/) supplements building attributes and businesses. Byway preserves detailed city models and fills missing footprints in general map areas. Listings need a high confidence score, an address, a mapped open status and a matching footprint. RoadLore checks the feature ID and location again before speaking. An address identifies a listing. A business may have moved and most signs and entrances are reconstructed.
+- [Neighborhoods](docs/field/neighborhoods.md) use mapped building types, land use and businesses. For footprints without a type, Byway estimates the use from neighboring buildings, shared walls, lot layout and street context. Roofs, gardens, driveways and unphotographed walls are illustrative. Local map coverage varies.
+- Side streets, alleys, footpaths and cycleways can fill gaps in city models. The renderer clips long segments to the local scene and opens curbs at mapped junctions. Missing tiles, visibility limits and grade errors can still hide streets.
 - [WRI and Meta canopy maps](https://registry.opendata.aws/dataforgood-fb-forests/) add estimated tree locations and heights in areas that lack a tree inventory. Byway checks for occupied ground and road clearance. The satellite observations can predate current development. Species and exact trunk positions are estimates.
 - **Network use** varies by location. The server reads portions of public map archives and canopy rasters and keeps a bounded cache in memory. Requests reveal the area of the road to those hosts. An initial canopy lookup can transfer several megabytes. Dense metropolitan areas may need tens of megabytes of additional map data. Use `BYWAY_OVERTURE=false` or `BYWAY_CANOPY=false` in your local environment to disable either source. The map stays usable if an optional provider fails. `BYWAY_OVERTURE_RELEASE` pins an edition. Otherwise Byway consults the Overture release catalog and can fall back to the tested 2026-12-16.0 edition.
 - **Optional Cyclomedia photography** requires a [Panorama Rendering API](https://developer.cyclomedia.com/our-apis/panorama-rendering-api/) account with rights to display facade textures. Set the Cyclomedia variables in [.env.example](.env.example) in your private `.env`, then restart. Select **Interactive 3D**, open the scenery strip and enable photography for that drive. This sends eligible wall coordinates and height to Cyclomedia and can incur charges. The default limit is 24 distinct wall attempts per server launch, each with up to two provider requests. The adapter retains results in memory for up to 15 minutes. Missing coverage, rejected angles or mismatched dimensions leave modeled surfaces in place. The setting starts off, resets after the drive and disables in-app recording while active. Licensed images stay out of native exports and the public repository.
@@ -147,7 +164,7 @@ The [exit records](data/signs/README.md) cover 197 decisions in eight drive dire
 - [Read the illustrated field notes](docs/field/README.md) for matched views of median walking paths, hillside roofs, freeway rails and the SFO curb.
 
 - [Inspect the second San Francisco drive](docs/sf-drive/retest.html) beside the original at the same road distances. The review includes 30 paired views and the remaining visible defects.
-- [Replay thirteen field sections](data/field-drives/README.md) with `npm run review:drives`. The four new routes in Ballarat, Chartres, Leadville and Puebla run outside the OpenCities catalog. Queen Anne and three preset sections test cities where a catalog model exists.
+- [Replay seventeen field sections](data/field-drives/README.md) with `npm run review:drives`. Calgary, Alfredton, Hamilton and Leicester test the transition from housing to shops across four countries.
 - [Review buildings that need photographs](docs/building-survey.md) and inspect [accepted imagery and its terms](public/geography/README.md). The survey and renderer share zoom-16 tile keys. Unverified photo links stay in the queue until a reviewer matches the wall and its license.
 
 - Open the [road sign atlas](http://127.0.0.1:5173/sign-study/index.html) to compare 20 examples, or use the [local gallery](public/sign-study/index.html). Each entry links to a source. Read about [freeway sign artwork and limits](docs/freeway-signs.md).
@@ -163,6 +180,8 @@ The browser and browser-launched Metal player show a flag and an animated decora
 [Boundary coverage](docs/road-regions.md) includes 251 municipal outlines. Other locations can still have a state or country welcome. Locations are approximate, especially near water. The artwork is stylized. Most places use pennants in the local flag colors, with individual designs for selected places.
 
 ## Ask RoadLore
+
+The guide expands common English road abbreviations for speech. For example, “NE Halsey St” becomes “Northeast Halsey Street.” Ordinary business introductions use the place and street. Ask for the address to hear the street number when available.
 
 Start the [Union Square drive](http://127.0.0.1:5173/?drive=union-square) and press **Q** as the Dewey Monument comes into view. Try “Who designed it?” or choose a suggested follow-up. The guide pauses to let the crew answer. The car keeps moving unless you pause it with **Space**.
 

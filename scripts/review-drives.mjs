@@ -37,6 +37,10 @@ const cases = [
   ['puebla', [270, 308, 338, 348, 382, 452, 512, 529]],
   ['leadville', [170, 207, 235, 249, 287, 307, 358, 384]],
   ['leadville', [505, 540, 568, 588, 598, 606, 616, 632]],
+  ['calgary', [23, 67, 102, 135, 201, 253, 283, 301]],
+  ['alfredton', [6, 48, 97, 146, 195, 243, 267, 281]],
+  ['hamilton', [14, 62, 98, 127, 178, 206, 251, 295]],
+  ['leicester', [97, 144, 202, 225, 248, 303, 341, 381]],
   ['queen-anne', [0, 34, 62, 79, 110, 146, 166, 221]],
   ['sf-oakland', [905, 990, 1035, 1090, 1120, 1134, 1144, 1150]],
   ['sf-oakland', [1300, 1395, 1452, 1498.6, 1500.1, 1521, 1540, 1562]],
@@ -116,6 +120,7 @@ async function evidence(scene) {
     roadsideObjects: scene.streetObjects || [],
     parking: scene.curbParking || [],
     meshCount: scene.meshes.length,
+    buildingModels: scene.buildingModels || {},
     context: scene.mappedContext,
     signs: scene.signs.filter(
       (s) =>
