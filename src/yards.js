@@ -1,3 +1,4 @@
+import { bulbConnection } from './turnaround.js'
 import { Batch } from './batch.js'
 import { parkingWidth } from './parking.js'
 
@@ -8,7 +9,7 @@ const random = (seed, n) => (Math.imul(seed ^ (n * 374761393), 0x85ebca6b) >>> 0
 
 // Connect entrances to the existing street. Never change the road profile,
 // extend a driveway to a freeway or route one through another building.
-export function streetConnection(entry, road, surface, points, vehicle) {
+export function streetConnection(entry, road, surface, points, vehicle, clearance) {
   const { x, z, nx, nz, width } = entry
   let along = clamp((x - road.x) * road.dx + (z - road.z) * road.dz, 0, road.len)
   const centerX = road.x + road.dx * along,
@@ -37,35 +38,50 @@ export function streetConnection(entry, road, surface, points, vehicle) {
     return
   const side = active ? Math.sign((x - p.x) * p.dx + (z - p.z) * p.dz) : 1
   const edge = active ? p.half + parkingWidth(points.parking, p.d, side) + 2.5 : road.width / 2 + 0.1
-  const length = distance - edge
+  const half = vehicle ? width * 0.51 : 0.55
+  const offsets = [-half, 0, half]
+  // A centerline can continue far inside the wider pavement at a dead end.
+  // Meet the back of the walk independently at both sides of the driveway.
+  let cuts
+  for (const rows of points.bulbs || []) {
+    const hits = offsets.map((off) => bulbConnection(rows, x + dz * off, z - dx * off, dx, dz, distance))
+    if (!hits.some(Boolean)) continue
+    if (!hits.every((hit) => hit && hit.length >= 1.15)) return
+    cuts = hits
+    break
+  }
+  const length = cuts ? cuts[1].length : distance - edge
   if (length < 1.15) return
   const endGround = surface.ground(x + dx * length, z + dz * length)
-  const endY = active
-    ? p.y + p.grade * ((centerX - p.x) * p.dz - (centerZ - p.z) * p.dx) + 0.15
-    : endGround + 0.085
+  const endY = cuts
+    ? cuts[1].y
+    : active
+      ? p.y + p.grade * ((centerX - p.x) * p.dz - (centerZ - p.z) * p.dx) + 0.15
+      : endGround + 0.085
   if (!Number.isFinite(endY) || Math.abs(endY - entry.ground) > length * 0.27 + 0.22) return
-  const half = vehicle ? width * 0.51 : 0.55
   const vertices = []
   const n = Math.max(2, Math.ceil(length / 1.15))
   for (let i = 0; i <= n; i++) {
-    const u = i / n,
-      d = 0.57 + (length - 0.57) * u
-    const ax = x + d * dx,
-      az = z + d * dz
-    const ramp = (vehicle ? entry.y : entry.ground - 0.03) * (1 - u) + endY * u
+    const u = i / n
     const pair = []
-    for (const offset of [-half, 0, half]) {
+    for (const [j, offset] of offsets.entries()) {
+      const end = cuts?.[j]?.length ?? length
+      const d = 0.57 + (end - 0.57) * u
+      const ax = x + d * dx,
+        az = z + d * dz
+      const ramp = (vehicle ? entry.y : entry.ground - 0.03) * (1 - u) + (cuts?.[j]?.y ?? endY) * u
       const px = ax + dz * offset,
         pz = az - dx * offset
-      if (!surface.type(px, pz) || (d > 1.45 && length - d > 0.3 && surface.blocked(px, pz, 0, false)))
+      if (!surface.type(px, pz) || (d > 1.45 && end - d > 0.3 && surface.blocked(px, pz, 0, false)))
         return
       const y = surface.ground(px, pz)
       if (!Number.isFinite(y) || Math.abs(y - ramp) > 1.35) return
+      if (clearance?.point(px, pz, y, 0.5, 1.7)) return
       const q = surface.closest(px, pz)
       if (q && Math.hypot(q.x - px, q.z - pz) < q.half + 0.45) return
       if (offset) {
         // Sink the apron into the garden between its raised thresholds.
-        const tie = Math.max(0, 1 - Math.min(d - 0.57, length - d) / 2.25)
+        const tie = Math.max(0, 1 - Math.min(d - 0.57, end - d) / 2.25)
         pair.push([px, Math.max(y + 0.048, y + 0.048 + (ramp - y - 0.048) * tie), pz])
       }
     }
@@ -113,7 +129,14 @@ export function addYards(group, lots, surface, points, x, z, clearance) {
     if (lot.kind !== 'house' || !lot.street || Math.hypot(x - lot.x, z - lot.z) > 255) continue
     for (const entry of [lot.door, lot.garage]) {
       if (!entry) continue
-      const p = streetConnection(entry, lot.street.road, surface, points, entry === lot.garage)
+      const p = streetConnection(
+        entry,
+        lot.street.road,
+        surface,
+        points,
+        entry === lot.garage,
+        clearance,
+      )
       if (!p) continue
       paths.push(p)
       layPath(p, concrete)

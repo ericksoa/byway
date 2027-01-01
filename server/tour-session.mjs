@@ -23,8 +23,8 @@ export function tourStore(limit = 32) {
   }
 }
 
-// Neutral descriptions come from a georeferenced article. An itinerary
-// alone says nothing about whether a business is open or a border passable.
+// All narration comes from the saved plan. Cast exchanges carry their
+// own sources and keep their reactions separate from the solo guide.
 export function tourChapters(plan, topic) {
   if (!plan || topic !== plan.topic) return []
   const length = plan.route.distance
@@ -38,7 +38,7 @@ export function tourChapters(plan, topic) {
       at: 0,
     })
   }
-  for (const s of plan.stops) {
+  for (const s of plan.stops || []) {
     if (!s.summary || !/^https:\/\/(?:[a-z-]+\.)?wikipedia\.org\//.test(s.source)) continue
     const previous = chapters.at(-1)
     const at = Math.max(0, s.at - 115) / length
@@ -50,5 +50,6 @@ export function tourChapters(plan, topic) {
       wiki: true,
     })
   }
+  if (plan.localChapters?.length) return [...chapters, ...plan.localChapters].sort((a, b) => a.at - b.at)
   return chapters
 }

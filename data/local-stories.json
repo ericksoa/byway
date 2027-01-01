@@ -1,0 +1,333 @@
+{
+  "attribution": "Public park locations © OpenStreetMap contributors, ODbL 1.0. Original narration based on City of Troutdale and Troutdale Historical Society accounts linked in each entry.",
+  "anchors": {
+    "Sweetbriar Park": {
+      "lon": -122.3802946,
+      "lat": 45.5162511,
+      "source": "https://www.openstreetmap.org/way/142302845"
+    },
+    "Mayor's Square": {
+      "lon": -122.3875848,
+      "lat": 45.540523,
+      "source": "https://www.openstreetmap.org/way/141164504"
+    },
+    "Beaver Creek Greenway": {
+      "lon": -122.3820344,
+      "lat": 45.5257005,
+      "source": "https://www.openstreetmap.org/way/142319551"
+    },
+    "Sandee Palisades Park": {
+      "lon": -122.3770601,
+      "lat": 45.5211354,
+      "source": "https://www.openstreetmap.org/way/141164511"
+    },
+    "Sunrise Park": {
+      "lon": -122.3918057,
+      "lat": 45.5252544,
+      "source": "https://www.openstreetmap.org/way/141164515"
+    }
+  },
+  "stories": [
+    {
+      "title": "Sweetbriar Park and the water well",
+      "topic": "history",
+      "anchor": "Sweetbriar Park",
+      "radiusM": 1150,
+      "sources": ["https://www.troutdaleoregon.gov/442/Sweetbriar-Park"],
+      "speaker": "amanda",
+      "text": "There’s a little triangle of grass beside Sweetbriar Elementary, just off Evans Avenue. If you were a kid, you could be forgiven for thinking it was part of the schoolyard. In June of 1980 the school district gave the city that triangle for two jobs. One was a park. The other was a place to put a water well.",
+      "response": {
+        "speaker": "harold",
+        "text": "New houses, new kitchens, new bathrooms. Somebody had to work out where the water was going to come from. I like a park that pulls its weight."
+      }
+    },
+    {
+      "title": "How Troutdale grew east of Portland",
+      "topic": "economy",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": [
+        "https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale",
+        "https://www.troutdaleoregon.gov/444/Weedin-Park"
+      ],
+      "speaker": "harold",
+      "text": "Troutdale’s first subdivision was the Weedin Addition. That was the sixties, when Portland’s suburbs were spreading east. Here’s how fast the map changed. Under Mayor Glenn Otto, Troutdale went from three hundred and twenty acres to more than two thousand. In 1980 the developers of Weedin Addition dedicated land to the city for a park.",
+      "response": {
+        "speaker": "amanda",
+        "text": "I like the way you can get into Weedin Park. There are houses on every side, and these little walkways leading in. It’s the sort of place you’d draw on a map for a friend."
+      }
+    },
+    {
+      "title": "Beaver Creek beyond the back fences",
+      "topic": "history",
+      "anchor": "Beaver Creek Greenway",
+      "radiusM": 1750,
+      "sources": [
+        "https://www.troutdaleoregon.gov/446/Beaver-Creek-Greenway",
+        "https://www.troutdaleoregon.gov/405/Beaver-Creek-Canyon-and-Bridge-Project"
+      ],
+      "speaker": "amanda",
+      "text": "In Troutdale, try following Beaver Creek on a map instead of following the pavement. There’s a whole wooded canyon tucked in there. The greenway runs south from the Sandy River to Cochrane Drive. One trailhead is over by Evans Loop. The old timber footbridge across the creek took flood damage, and eventually the city had to take it out.",
+      "response": {
+        "speaker": "harold",
+        "text": "Put a bridge on a map and it’s one thin line. Take it away, and suddenly the folks on opposite banks can be a very long walk apart."
+      }
+    },
+    {
+      "title": "Softball in Sandee Palisades",
+      "topic": "history",
+      "anchor": "Sandee Palisades Park",
+      "radiusM": 1250,
+      "sources": ["https://www.troutdaleoregon.gov/438/Sandee-Palisades-Park"],
+      "speaker": "deez",
+      "text": "There’s a softball field at Sandee Palisades Park. The people who developed the subdivision dedicated the park to Troutdale in February of 1981. You can get there off Twenty-sixth Avenue, or take a walkway that comes in through the neighborhood. There are picnic tables, too. I’ve picked my position.",
+      "response": {
+        "speaker": "harold",
+        "text": "He’s playing shortstop between the potato salad and the cooler."
+      }
+    },
+    {
+      "title": "A tree from the 1880s",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/425/College-Nature-Park"],
+      "speaker": "amanda",
+      "text": "If I had to paint a portrait of Troutdale, I’d start with the copper beech in College Nature Park. The city dates its planting to about 1885. Around it, there are sixty-two acres of park by Mount Hood Community College. Maples and cottonwoods along Beaver Creek, and this one tree with a birthday you can almost put your finger on.",
+      "response": {
+        "speaker": "deez",
+        "text": "When I was a kid I thought a landmark had to have a plaque. Then I tried giving somebody directions through an orchard. You need one really peculiar tree."
+      }
+    },
+    {
+      "title": "A neighborhood for butterflies",
+      "topic": "food",
+      "anchor": "Sunrise Park",
+      "radiusM": 2150,
+      "sources": [
+        "https://www.troutdaleoregon.gov/439/Sunrise-Park",
+        "https://www.troutdaleoregon.gov/440/Sunrise-Park-Community-Garden"
+      ],
+      "speaker": "amanda",
+      "text": "Over at Sunrise Park in Troutdale, the gardeners have to plan for two very different appetites. The pollinator gardens grow nectar plants for adult butterflies, and special host plants where monarchs and painted ladies can lay their eggs. There’s also a fenced community garden, where residents can raise flowers and vegetables.",
+      "response": {
+        "speaker": "deez",
+        "text": "A menu for the grown-ups and a separate menu for the kids. That’s a restaurant. I’d put the butterflies in charge of the décor."
+      }
+    },
+    {
+      "title": "A map in the sand",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"],
+      "speaker": "harold",
+      "text": "Here’s a navigation story from the Columbia River. On their way back east, Lewis and Clark learned from Indigenous people near the Sandy River that they’d gone right past the Willamette. Somebody drew a map in the sand. The expedition went back to take a look.",
+      "response": {
+        "speaker": "amanda",
+        "text": "Think of the care it takes to draw a river for somebody. Which bend will they recognize? Where do you put the little mark that means, turn here? And then the water comes up and takes the whole drawing away."
+      }
+    },
+    {
+      "title": "Food in the floodplain",
+      "topic": "food",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"],
+      "speaker": "deez",
+      "text": "The water level set the menu where the Sandy meets the Columbia. When the spring floods went down, they left pools in the wetlands. Chinookan people fished there, hunted birds and gathered camas. That’s one reason I’d want two maps of this place. One at high water, and one after the river settled back down.",
+      "response": {
+        "speaker": "amanda",
+        "text": "I’d paint them on opposite sides of a window. Then you could put the light behind them and see where the two shores meet."
+      }
+    },
+    {
+      "title": "The farm that named Troutdale",
+      "topic": "food",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"],
+      "speaker": "deez",
+      "text": "Troutdale started out as the name of a farm. John Harlow, a sea captain from Maine, bought land along the Sandy in 1872. He raised trout in ponds there. When the railroad came east from Portland he campaigned for a depot so he could get his produce to market. Troutdale got its stop in November of 1882.",
+      "response": {
+        "speaker": "harold",
+        "text": "If you’ve ever sat on a load of fresh produce while the clock runs down, you’ll understand why that man wanted a train."
+      }
+    },
+    {
+      "title": "Celestia Harlow’s street plan",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"],
+      "speaker": "amanda",
+      "text": "The streets in old Troutdale tell you which way the town was looking. After Captain Harlow died in 1883, his widow, Celestia, laid out a town on the hillside. The blocks and streets faced the railroad. People came to call that slope Hungry Hill.",
+      "response": {
+        "speaker": "deez",
+        "text": "The very first issue of the town paper announced a new store and a restaurant. Imagine opening a restaurant on Hungry Hill. I’d save a fortune on advertising."
+      }
+    },
+    {
+      "title": "Delivery by canoe",
+      "topic": "economy",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": [
+        "https://www.troutdaleoregon.gov/577/Historic-Gas-Station",
+        "https://www.troutdaleoregon.gov/430/Glenn-Otto-Community-Park"
+      ],
+      "speaker": "harold",
+      "text": "The building that became Sugarpine Drive-In at Glenn Otto Park used to be a gas station. Ruby and Elliot Staten ran the place and the tourist cabins. During the 1948 flood the station stood above the water, and Ruby still got the newspapers out to the neighbors. She delivered them by canoe.",
+      "response": {
+        "speaker": "deez",
+        "text": "I’ve had customers ask if we deliver in the rain. I’m going to have a hard time saying no after hearing about Ruby."
+      }
+    },
+    {
+      "title": "The celery crown",
+      "topic": "food",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"],
+      "speaker": "deez",
+      "text": "In the twenties, folks here in Troutdale claimed the title of Celery Capital of the World. They grew prizewinning celery in that sandy soil. Trains carried the area’s vegetables all over the country, and later they carried strawberries, too. I love that somebody saw a celery stalk and said, this is the one. Get it a ribbon.",
+      "response": {
+        "speaker": "harold",
+        "text": "Try shipping a strawberry across the country in July. The guy who got it there in one piece deserves a ribbon, too."
+      }
+    },
+    {
+      "title": "A one-dollar train depot",
+      "topic": "economy",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": [
+        "https://www.troutdaleoregon.gov/429/Depot-Park",
+        "https://www.troutdaleoregon.gov/563/A-Brief-History-Of-Troutdale"
+      ],
+      "speaker": "harold",
+      "text": "By 1976 Troutdale’s old railroad depot was facing demolition. The city bought it from Union Pacific for a dollar. They moved the whole building a block and a half. The rail museum got the ticket counter and the office. The visitor center went where they used to load freight.",
+      "response": {
+        "speaker": "amanda",
+        "text": "A dollar for the building. I’d love to see the moving bill."
+      }
+    },
+    {
+      "title": "Gladiolus flowers by rail",
+      "topic": "economy",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/575/Flower-Growing-in-Troutdale"],
+      "speaker": "amanda",
+      "text": "In 1928, Troutdale’s station agent packed his prize gladiolus flowers in a custom box. He put them on a refrigerated railcar bound for a flower show in Toledo, Ohio. Five days later, the flowers arrived in beautiful shape and won a string of awards.",
+      "response": {
+        "speaker": "harold",
+        "text": "I’d shake hands with Clarence Parsons. He’s the guy who made the box. Go ahead and try getting a bouquet home in the back seat of this car."
+      }
+    },
+    {
+      "title": "When smelt changed Troutdale traffic",
+      "topic": "food",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/584/Smelt-Runs-in-the-Sandy-River"],
+      "speaker": "deez",
+      "text": "Troutdale’s historical accounts describe days when as many as five thousand people came to the Sandy River for the smelt run. Folks came with dip nets, or just came to buy fish. The crowds got so big that deputies sent traffic one way into town on the historic highway, and one way out along Stark Street.",
+      "response": {
+        "speaker": "harold",
+        "text": "A little silver fish, four to eight inches long, gets to be traffic commissioner for the day."
+      }
+    },
+    {
+      "title": "Dancing until the train came back",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/572/Dancing-in-Early-Troutdale"],
+      "speaker": "guest_peacock",
+      "text": "My friend, the dancers of early Troutdale understood scheduling. You took a train up the Gorge to Latourell. You danced until midnight, you sat down for supper, and you got back up and danced until breakfast. Then you took the train home.",
+      "response": {
+        "speaker": "deez",
+        "text": "Two meals and a ride home. I’m starting to understand the appeal of ballroom dancing."
+      }
+    },
+    {
+      "title": "What the glass plates saved",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/574/Early-Photographers"],
+      "speaker": "amanda",
+      "text": "When I think of the early photographs around Troutdale, I think of Mary Bourgeois Wright. She started out with glass plates and developed her own pictures. She photographed picnic parties on the Sandy River, and a family making sauerkraut. She worked from 1910 until 1982.",
+      "response": {
+        "speaker": "deez",
+        "text": "That’s the photograph I’d want. The ordinary afternoon everybody was too busy chopping cabbage to think about saving."
+      }
+    },
+    {
+      "title": "The carp that got away",
+      "topic": "food",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/570/Captain-Harlows-Carp"],
+      "speaker": "deez",
+      "text": "John Harlow had another idea for the Portland restaurant trade. In 1880 he brought thirty-five carp up from California to raise at his Troutdale farm. According to the town’s account, a dam broke the next spring, and thousands of little carp got out into the Sandy River.",
+      "response": {
+        "speaker": "harold",
+        "text": "There’s a sentence you don’t want to have to put in a letter to your investors. A few thousand units of inventory have learned to swim downstream."
+      }
+    },
+    {
+      "title": "A detour across the Sandy",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/586/Troutdale-Bridge"],
+      "speaker": "harold",
+      "text": "In 1912, while the Troutdale bridge was going up, drivers could detour to Stark Street or take a small ferry across the Sandy. The town history tells of one chauffeur who misjudged the approach. Car went in the river. The passengers climbed out through the top and yelled for help.",
+      "response": {
+        "speaker": "amanda",
+        "text": "I’m struck by the detail the storyteller kept. The passengers were beautifully dressed. Even a century later, I’m worried about those clothes."
+      }
+    },
+    {
+      "title": "Who kept the dance floor busy",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/571/City-Hall-Functions"],
+      "speaker": "guest_peacock",
+      "text": "In a memoir shared with the historical society, Walter Nasmyth remembered ballroom lessons for young people in Troutdale City Hall in the thirties. Saturday night, the whole community came to dance. A waltz, a foxtrot, and then, my friend, intermission.",
+      "response": {
+        "speaker": "deez",
+        "text": "Walter remembered that a quarter went a long way at the snack counter. That’s what I like in a historian. Tell me what it cost to get fed."
+      }
+    },
+    {
+      "title": "The gravel business",
+      "topic": "economy",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/581/Richard-Knarr-Troutdale-Sand-and-Gravel"],
+      "speaker": "harold",
+      "text": "Richard Knarr hauled sand from the Sandy River by horse and wagon. Then he bought a truck. Still had to load it by hand, one shovelful at a time. In 1922 his outfit had a six-hundred-dollar contract to haul material for a new high school in Corbett. He’d go on to be mayor of Troutdale.",
+      "response": {
+        "speaker": "deez",
+        "text": "I wonder how long it took before someone at a council meeting told him he had no idea what hard work was."
+      }
+    },
+    {
+      "title": "The trail with an eagle’s name",
+      "topic": "history",
+      "anchor": "Mayor's Square",
+      "radiusM": 3800,
+      "sources": ["https://www.troutdaleoregon.gov/424/Chak-Chak-Trail"],
+      "speaker": "amanda",
+      "text": "When Troutdale needed a name for a stretch of trail near the Columbia, the parks committee found a word online. It turned out to come from an entirely different part of the continent. So they asked Greg Archuleta, a language and history expert from the Confederated Tribes of Grand Ronde. The name they chose means bald eagle in Chinuk Wawa.",
+      "response": {
+        "speaker": "harold",
+        "text": "That stretch is three miles long. It opened in October of 2024 as part of the Forty Mile Loop."
+      }
+    }
+  ]
+}

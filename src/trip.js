@@ -22,7 +22,7 @@ export function mainRoad(route) {
 }
 // Convert centerline points to distance along the road, keeping OSRM's total
 // for synchronization with its road-change and duration metadata.
-export function trackFor({ coordinates: p, distance }) {
+export function trackFor({ coordinates: p, distance, turnarounds, driveSchedule }) {
   const at = new Float64Array(p.length)
   for (let i = 1; i < p.length; i++) {
     const [x, y] = p[i],
@@ -74,5 +74,5 @@ export function trackFor({ coordinates: p, distance }) {
     if (end >= distance) values.add(distance)
     return [...values].sort((a, b) => a - b)
   }
-  return { point, bearing, distance, stations, vertexAt: (i) => at[i] }
+  return { point, bearing, distance, stations, vertexAt: (i) => at[i], turnarounds, driveSchedule }
 }

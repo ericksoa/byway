@@ -226,7 +226,7 @@ function validatePlace(place) {
 }
 
 // Only call on explicit submission. Nominatim's public API forbids autocomplete.
-export async function searchPlaces(query, { source = false } = {}) {
+export async function searchPlaces(query, { source = false, boundary = false } = {}) {
   if (typeof query !== 'string' || !query.trim() || query.length > 180) {
     throw new Error('Enter a place name of up to 180 characters.')
   }
@@ -234,7 +234,7 @@ export async function searchPlaces(query, { source = false } = {}) {
   const coordinates = q.match(/^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/)
   if (coordinates) return [validatePlace({ lat: +coordinates[1], lon: +coordinates[2] })]
   const builtIn = places.get(key(q))
-  if (builtIn) return [builtIn]
+  if (builtIn && !boundary) return [builtIn]
 
   const base = (process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org').replace(/\/$/, '')
   const url = new URL(base + '/search')
@@ -242,6 +242,7 @@ export async function searchPlaces(query, { source = false } = {}) {
     q,
     format: 'jsonv2',
     addressdetails: 1,
+    ...(boundary && { polygon_geojson: 1, polygon_threshold: 0.00001 }),
     limit: 5,
     'accept-language': 'en',
   })
@@ -310,6 +311,12 @@ export async function searchPlaces(query, { source = false } = {}) {
         detail: match.display_name,
       })
       if (
+        boundary &&
+        ['place', 'boundary'].includes(match.category ?? match.class) &&
+        ['Polygon', 'MultiPolygon'].includes(match.geojson?.type)
+      )
+        place.boundary = match.geojson
+      if (
         source &&
         ['node', 'way', 'relation'].includes(match.osm_type) &&
         Number.isSafeInteger(match.osm_id) &&
@@ -366,8 +373,9 @@ function markStops(data, legs) {
   }
 }
 
-export async function routeBetween(start, end, via = []) {
-  if (!Array.isArray(via) || via.length > 8) throw Error('Choose up to eight intermediate stops.')
+export async function routeBetween(start, end, via = [], { localLoop = false } = {}) {
+  if (!Array.isArray(via) || via.length > (localLoop ? 64 : 8))
+    throw Error('Choose up to eight intermediate stops.')
   const from = await resolvePlace(start)
   const to = await resolvePlace(end)
   const stops = []
@@ -385,6 +393,13 @@ export async function routeBetween(start, end, via = []) {
   const url = new URL(base + '/route/v1/driving/' + path)
   url.search =
     '?overview=full&geometries=geojson&steps=true&radiuses=' + points.map(() => 5000).join(';')
+  if (localLoop) {
+    url.searchParams.set(
+      'radiuses',
+      points.map((_, i) => (i && i < points.length - 1 ? 18 : 80)).join(';'),
+    )
+    url.searchParams.set('continue_straight', 'true')
+  }
   const result = await directions(url)
   if (result.code === 'NoSegment')
     throw new Error('No connected road route found. Choose points within 5 km of the same road network.')

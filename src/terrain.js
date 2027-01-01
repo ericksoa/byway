@@ -1,6 +1,7 @@
 import { applyRelief } from './relief.js'
 import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
+import { bulbVerge } from './turnaround.js'
 import { embankOpposite } from './carriageways.js'
 
 // Approximate the hemisphere of sky blocked by nearby facades. Use the true
@@ -75,6 +76,7 @@ export function wallShade(city, extra) {
 export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lower, lots = [] }) {
   if (!city) return
   const landscape = landscapePatch(city, x, z)
+  const vergeGrade = roadPoints.bulbs && bulbVerge(roadPoints.bulbs)
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(1024, 1024)
@@ -281,6 +283,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
           }
         }
       }
+      if (vergeGrade && kind) y = vergeGrade(u, v, y)
       pos.push(u, y, v)
       uv.push(u / 6, v / 6)
 

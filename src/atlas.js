@@ -375,8 +375,33 @@ function paint(s) {
     b.textAlign = 'center'
     b.textBaseline = 'middle'
     b.font = 'bold 12px Arial'
+    const markers = []
     for (const [i, stop] of s.stops.entries()) {
-      const [x, y] = s.screen([stop.lon, stop.lat])
+      const [u, v] = s.screen([stop.lon, stop.lat])
+      // A loop ends at its start. Keep the first pin visible, and move
+      // crowded numbers off the road with a short leader at this zoom.
+      if (i && i === s.stops.length - 1 && Math.hypot(u - markers[0][0], v - markers[0][1]) < 1) continue
+      let x = u,
+        y = v
+      const clear = (a, c) => markers.every(([m, n]) => Math.hypot(a - m, c - n) >= 23)
+      if (!clear(x, y)) {
+        for (let j = 0; j < 24; j++) {
+          const r = 17 + 9 * Math.floor(j / 8)
+          const a = u + r * Math.cos((j * Math.PI) / 4)
+          const c = v + r * Math.sin((j * Math.PI) / 4)
+          if (a < 12 || c < 12 || a > w - 12 || c > h - 12 || !clear(a, c)) continue
+          x = a
+          y = c
+          b.strokeStyle = '#15433e'
+          b.lineWidth = 1.5
+          b.beginPath()
+          b.moveTo(u, v)
+          b.lineTo(x, y)
+          b.stroke()
+          break
+        }
+      }
+      markers.push([x, y])
       b.fillStyle = '#15433e'
       b.strokeStyle = '#fff9df'
       b.lineWidth = 2

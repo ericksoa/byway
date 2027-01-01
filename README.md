@@ -42,16 +42,23 @@ Open [Byway](http://127.0.0.1:5173). For live development use `npm run dev` inst
 
 Choose **Describe a drive**, type a request in English and press **Preview drive**. The map numbers the stops. Select **View itinerary** to check the order, distances and sources before choosing **Start drive**. **From & to** restores the two-point planner.
 
+For **Local AI**, [install Ollama](https://ollama.com/download), start it and run `ollama pull qwen3:4b` once (about 2.5 GB). The planner requests structured output from Ollama on this computer. You can set `BYWAY_PLANNER_MODEL` to another installed model with structured output support. Without the model, **Basic matching** handles simple trips and tours. A timed neighborhood request needs the model. The two-point form works independently.
+
 | Try typing | What to expect |
 | --- | --- |
 | Drive around Portland, Oregon and tell me about the history, going to all the notable places. | A loop past a selection of local landmarks. RoadLore cues stories as the car approaches places with matching articles. |
+| I have ten minutes. Take a spin through the Queen Anne neighborhood in Seattle and talk about local industry. | An out-and-back loop on local streets with the economy guide. |
 | Take me on a food tour of Montréal with 5 stops. | A loop that favors food and drink destinations. |
 | Drive from Seattle to Tacoma via Renton and tell us about the economy. | A road trip with a named stop and the economy guide. You can name up to six intermediate stops. |
 | Take me on a drive through the Russia/Ukraine border. | A historical simulation on E105 from [January 2021 OpenStreetMap geometry](data/border-archive.json). Scenery is illustrative. The simulation gives no information about current travel in the conflict zone. |
 
-The local parser recognizes common requests for road trips, sightseeing loops and land borders. It supports history, food, economy and scenic preferences. Loops select three to eight distinct places using OpenStreetMap and English Wikipedia, then find connected roads near them. Some stops may be several blocks away or out of sight. The list depends on local coverage. [Natural Earth](https://www.naturalearthdata.com/) supplies potential border roads. Check the preview for historical and generalized atlas routes. A mapped crossing does not establish access or safety.
+The model identifies the origin, area, named stops, time and narration topic. For sightseeing, it ranks candidates from OpenStreetMap and English Wikipedia. The planner checks the returned IDs and finds connected roads near three to eight distinct sights. Some stops may be several blocks away or out of sight. [Natural Earth](https://www.naturalearthdata.com/) supplies potential border roads. Check the preview for historical and generalized atlas routes. A mapped crossing does not establish access or safety.
 
-The local server keeps up to 32 previewed plans in memory. A restart clears them. Online services can receive the location text extracted from the request, route coordinates, and names of nearby places. Leave personal details out of the request. The itinerary links to its sources, including any excerpts adapted from Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+**Neighborhood loops** can start at a named location or numbered street address. Give a town and region to distinguish similarly named streets. You can ask to circle a cul-de-sac first when the street has a mapped turning circle. The car follows a curved path with an estimated radius where measurements are unavailable. The planner looks for connected streets within the mapped neighborhood, using a radius when boundaries are unavailable. OSRM verifies the route. Where a start or maneuver cannot be matched, try another nearby starting point.
+
+Request 3 to 60 minutes, or use the 15-minute default for a neighborhood. Byway adjusts the cruising speed against turns, mapped controls and speed limits. The preview reports simulated time at 1×. Playback settings, pauses, loading and late map updates can change elapsed time. Local story coverage varies. [The public story collection](data/local-stories.json) links each exchange to its sources. Where coverage is sparse, the cast also uses nearby map observations and general stories.
+
+The local server keeps up to 32 previewed plans in memory. **Reopen this preview** works on the same device until the plan expires or Byway restarts. Common numbered addresses and coordinate pairs are replaced by placeholders for intent inference. The planner resolves them locally before map lookup. Map and routing services can receive place or street names, addresses, route coordinates and names of nearby places. Leave unrelated personal details out of the request. The itinerary links to its sources, including any excerpts adapted from Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Choose a road view
 

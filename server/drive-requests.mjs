@@ -2,6 +2,8 @@ import { borderDrive } from './border-drive.mjs'
 import { routeBetween, searchPlaces } from './routes.mjs'
 import { chooseTour, discoverPlaces, describePlaces, gap } from './tour-places.mjs'
 import { trackFor } from '../src/trip.js'
+import { inferDrive, rankSights } from './drive-inference.mjs'
+import { localLoop } from './local-loop.mjs'
 
 const help = 'Try “Drive around Portland, Oregon” or “Drive from Seattle to Tacoma via Renton”.'
 const clean = (s) =>
@@ -153,11 +155,12 @@ function checked(p, route, i) {
   )
 }
 
-async function planTour(request, { signal, find, discover, describe, route }) {
+async function planTour(request, { signal, find, discover, describe, route, rank }) {
   const center = await find(request.area)
   const candidates = await discover(center, { ...request, signal })
   signal?.throwIfAborted()
-  const choices = await describe(chooseTour(candidates, request.count + 2), signal)
+  const ranked = rank ? await rank(candidates) : candidates
+  const choices = await describe(chooseTour(ranked, request.count + 2), signal)
   let order = chooseTour(choices, request.count)
   if (order.length < 3)
     throw Error(
@@ -244,8 +247,33 @@ async function planTrip(request, { signal, find, discover, describe, route }) {
   }
 }
 
+// The chat box always asks the local model first. Only keep the simple
+// two-city and landmark shortcuts on installations without a planner.
+export async function planChat(instruction, options = {}) {
+  let inferred
+  try {
+    inferred = await inferDrive(instruction, options)
+  } catch (error) {
+    if (
+      error.code !== 'NO_PLANNER' ||
+      /\d|\b(?:start|end|home|minutes?|hours?|neighbou?rhood|cul|around the|talking|discuss|my|avoid)\b/i.test(
+        instruction,
+      )
+    )
+      throw error
+    const plan = await planDrive(instruction, options)
+    return { ...plan, planner: 'Basic matching' }
+  }
+  const plan = await planDrive(instruction, {
+    ...options,
+    intent: inferred.intent,
+    rank: (candidates) => rankSights(candidates, inferred, options),
+  })
+  return { ...plan, planner: 'Local AI · ' + inferred.model }
+}
+
 export async function planDrive(instruction, options = {}) {
-  const request = parseDrive(instruction)
+  const request = options.intent ?? parseDrive(instruction)
   const {
     signal,
     search = searchPlaces,
@@ -260,7 +288,8 @@ export async function planDrive(instruction, options = {}) {
     if (!result) throw Error('No match for “' + name + '”. Include the city, state or country.')
     return result
   }
-  const deps = { signal, find, route, discover, describe }
+  const deps = { signal, find, route, discover, describe, rank: options.rank }
+  if (request.kind === 'local') return localLoop(request, { signal, search, route, map: options.map })
   if (request.kind === 'tour') return planTour(request, deps)
   if (request.kind === 'trip') return planTrip(request, deps)
   const border = options.border || borderDrive

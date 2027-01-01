@@ -211,9 +211,10 @@ function notice(text, ms = 3500) {
   $('#notice').textContent = text
   if (text) timeout = setTimeout(() => ($('#notice').hidden = true), ms)
 }
-async function api(path, body) {
+async function api(path, body, signal) {
   const result = await fetch('/api/' + path, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
@@ -295,7 +296,8 @@ function problem(message = '') {
   $('#error').textContent = message
 }
 let requestMode = false,
-  previousEndpoints
+  previousEndpoints,
+  pendingPlan
 const instruction = $('#instruction')
 function mode(byRequest) {
   requestMode = byRequest
@@ -361,10 +363,49 @@ $('#tourStops').onclick = () => {
     list.append(row)
   }
   content.append(list)
+  if (route.localChapters?.length) {
+    content.append(el('h3', 'RoadLore stories'))
+    const stories = el('ol', '')
+    stories.className = 'tourList'
+    for (const chapter of route.localChapters) {
+      const row = el('li', '')
+      row.append(
+        el('strong', chapter.title),
+        el('small', localDistance(chapter.at * route.distance) + ' from departure'),
+      )
+      for (const url of chapter.sources) {
+        if (!url.startsWith('https://')) continue
+        const link = el('a', 'View source ↗')
+        link.href = url
+        link.target = '_blank'
+        link.rel = 'noopener'
+        row.append(link)
+      }
+      stories.append(row)
+    }
+    content.append(stories)
+  }
+  if (route.planner)
+    content.append(el('p', 'Planned with ' + route.planner + '. Roads from OpenStreetMap and OSRM.'))
+  const link = el('a', 'Reopen this preview on this device ↗')
+  link.href = '/#tour=' + route.tourId
+  link.target = '_blank'
+  link.rel = 'noopener'
+  content.append(
+    link,
+    el('p', 'This link expires when Byway restarts or the plan leaves its recent history.'),
+  )
   if (route.stops.some((s) => s.summary))
     content.append(el('p', 'Article summaries adapted from Wikipedia contributors under CC BY-SA 4.0.'))
 }
 function edit() {
+  pendingPlan?.abort()
+  pendingPlan = undefined
+  $('#plannerType').hidden = true
+  if (requestMode) {
+    instruction.style.height = 'auto'
+    instruction.style.height = instruction.scrollHeight + 2 + 'px'
+  }
   routeId++
   dirty = true
   $('#sceneChoice').hidden = true
@@ -394,9 +435,16 @@ async function plan(
   setField(fields[1], to)
   edit()
   const id = ++routeId
-  action(requestText ? 'Finding places and roads…' : 'Finding roads…', true)
+  if (requestText) pendingPlan = new AbortController()
+  action(requestText ? 'Planning your drive…' : 'Finding roads…', true)
   try {
-    const proposal = requestText ? await api('plan', { instruction: requestText }) : null
+    const proposal = requestText
+      ? await api(
+          'plan',
+          requestText.tourId ? { tourId: requestText.tourId } : { instruction: requestText },
+          pendingPlan.signal,
+        )
+      : null
     const found =
       proposal?.route ??
       (clip
@@ -413,6 +461,8 @@ async function plan(
         tourId: proposal.tourId,
         tourTitle: proposal.title,
         tourNote: proposal.note,
+        planner: proposal.planner,
+        localChapters: proposal.localChapters,
         stops: proposal.stops,
       }
       if (topic !== 'off') {
@@ -421,8 +471,13 @@ async function plan(
       }
       $('#requestPanel .examples').hidden = true
       $('#tourResult').hidden = false
+      $('#plannerType').hidden = !proposal.planner
+      $('#plannerType').textContent = proposal.planner?.split(' · ')[0] || ''
       $('#tourStops span').textContent = proposal.title
-      $('#tourStops small').textContent = proposal.stops.length + ' places · View itinerary'
+      $('#tourStops small').textContent = proposal.loop
+        ? (proposal.localChapters?.length ? proposal.localChapters.length + ' local stories · ' : '') +
+          'View itinerary'
+        : proposal.stops.length + ' places · View itinerary'
       $('#tourNote').textContent = proposal.note || ''
       $('#tourNote').hidden = !proposal.note
     }
@@ -1290,6 +1345,12 @@ const query = new URLSearchParams(location.search)
 const linkedDrive = query.get('drive')
 Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   if (routeId || dirty || trip) return
+  const tourId = new URLSearchParams(location.hash.slice(1)).get('tour')
+  if (/^[a-f0-9-]{36}$/.test(tourId)) {
+    previousEndpoints = fields.map(getField)
+    instruction.placeholder = 'Describe another drive to replace this preview.'
+    return plan(undefined, undefined, null, undefined, { tourId })
+  }
   const pins = [query.get('from'), query.get('to')]
   if (!linkedDrive && pins.every((p) => p && /^-?\d{1,2}(?:\.\d+)?,\s*-?\d{1,3}(?:\.\d+)?$/.test(p)))
     return plan(...pins, null, query.get('view'))
@@ -2101,7 +2162,7 @@ async function launchMetal(drive) {
   const bar = el('progress')
   bar.setAttribute('aria-label', 'Route progress')
   bar.max = drive.distance
-  const road = el('p', drive.from.name + ' → ' + drive.to.name)
+  const road = el('p', drive.tourTitle || drive.from.name + ' → ' + drive.to.name)
   const sceneryNote = el('small', '')
   sceneryNote.hidden = true
   const help = el('p', 'A separate window will open on your Mac. Keep this tab open for audio.')

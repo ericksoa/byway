@@ -181,7 +181,12 @@ export function createClearance(points, city) {
   function station(p, sign) {
     return [p.x + p.dx * sign * p.half, p.z + p.dz * sign * p.half]
   }
-  for (const ribbon of [points, ...(points.opposite || []), ...(points.feeders || [])])
+  for (const ribbon of [
+    points,
+    ...(points.opposite || []),
+    ...(points.feeders || []),
+    ...(points.bulbs || []),
+  ])
     for (let i = 1; i < ribbon.length; i++) {
       const a = ribbon[i - 1],
         b = ribbon[i]

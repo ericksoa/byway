@@ -1,3 +1,4 @@
+import { turningCircles, turningPose } from './turnaround.js'
 import { fitTrackBeds } from './track-reservations.js'
 import { goldenGateHeight } from './golden-gate.js'
 import { roadAt } from './trip.js'
@@ -287,6 +288,7 @@ export function roadProfile(route, track) {
     end,
     samples = [],
     structures = [],
+    circles = [],
     slots = new Map()
   function setMap(map, frame) {
     city = map
@@ -392,6 +394,7 @@ export function roadProfile(route, track) {
       }
       s.y = sum / weight + 0.075
     })
+    circles = turningCircles(track, sample, start, end)
   }
 
   // Cubic Hermite interpolation with centered tangents gives matching first
@@ -448,6 +451,9 @@ export function roadProfile(route, track) {
       ...cs,
     }
   }
+  function lane(d) {
+    return { x: curve(d, 'driveX'), z: curve(d, 'driveZ'), y: height(d) }
+  }
   function pose(d) {
     const p = sample(d),
       m = p.d
@@ -462,7 +468,7 @@ export function roadProfile(route, track) {
     const east = curve(b, 'driveX') - curve(a, 'driveX')
     const north = curve(a, 'driveZ') - curve(b, 'driveZ')
     const dir = Math.hypot(east, north) > 0.01 ? Math.atan2(east, north) : p.dir
-    return {
+    const driver = {
       ...p,
       x: curve(m, 'driveX'),
       z: curve(m, 'driveZ'),
@@ -471,6 +477,8 @@ export function roadProfile(route, track) {
       dz: Math.sin(dir),
       pitch: Math.atan2(height(b) - height(a), b - a),
     }
+    for (const t of circles) if (Math.abs(m - t.at) < t.reach) return turningPose(t, driver, lane)
+    return driver
   }
   return {
     setMap,
@@ -479,6 +487,9 @@ export function roadProfile(route, track) {
     sample,
     pose,
     height,
+    get circles() {
+      return circles
+    },
     get motionEvents() {
       return motionEvents
     },

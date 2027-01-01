@@ -40,6 +40,12 @@ function segment(path, key, target) {
 // Solve past each section boundary to include approaching bends and speed
 // changes outside the current view. Fixed knots make adjacent exports agree.
 export function driveMotion(profile, track, start, end, cruise, events = [], followLimits = true) {
+  // A timed local drive has a cruise target fitted against the actual bends
+  // and controls. A posted maximum may lower that speed, never raise it.
+  if (track.driveSchedule?.cruise > 0) {
+    cruise = track.driveSchedule.cruise
+    followLimits = false
+  }
   const lo = Math.max(0, Math.floor(start - margin))
   const hi = Math.min(track.distance, Math.ceil(end + margin))
   const limits = events.filter(
@@ -71,8 +77,14 @@ export function driveMotion(profile, track, start, end, cruise, events = [], fol
         }
       const target = Number.isFinite(cap) ? Math.min(followLimits ? 36 : cruise, cap * 0.98) : cruise
       const crooked = a.row?.id === crookedWay || b.row?.id === crookedWay
-      const corner = crooked ? 2.2 ** 2 : Math.max(3.2 ** 2, 2.3 / Math.max(0.00001, curvature))
-      return { d, v2: holds.has(d) ? 0 : Math.min(target ** 2, corner) }
+      const corner =
+        a.turning || b.turning
+          ? 3.15 ** 2
+          : crooked
+            ? 2.2 ** 2
+            : Math.max(3.2 ** 2, 2.3 / Math.max(0.00001, curvature))
+      const stretch = Math.max(a.pathScale || 1, b.pathScale || 1)
+      return { d, v2: holds.has(d) ? 0 : Math.min(target ** 2, corner) / stretch ** 2 }
     })
   for (let i = path.length - 2; i >= 0; i--) {
     const a = path[i],

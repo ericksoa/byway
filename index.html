@@ -68,13 +68,17 @@
             </button>
           </div>
           <section id="requestPanel" hidden>
-            <label for="instruction">Where would you like to explore?</label>
+            <div class="requestTop">
+              <label for="instruction">Where would you like to explore?</label>
+              <small id="plannerType" hidden></small>
+            </div>
             <textarea
               id="instruction"
               rows="3"
               maxlength="500"
-              placeholder="Drive around Portland, Oregon and tell me the history of its landmarks."
-              spellcheck="true"
+              placeholder="Take me around Queen Anne in Seattle for 15 minutes and tell me its history."
+              spellcheck="false"
+              autocomplete="off"
             ></textarea>
             <div class="examples" aria-label="Examples">
               <button
@@ -121,7 +125,7 @@
           <button class="map" id="overview" title="Expand route map" aria-label="Expand route map">
             <canvas id="atlas"></canvas><span class="expand"><i data-icon="Expand"></i></span>
           </button>
-          <section id="tourResult" hidden>
+          <section id="tourResult" aria-live="polite" hidden>
             <button id="tourStops" type="button" aria-label="Review itinerary">
               <span></span><small></small><i data-icon="ChevronRight"></i>
             </button>

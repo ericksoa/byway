@@ -1,4 +1,4 @@
-import { planDrive } from './drive-requests.mjs'
+import { planChat } from './drive-requests.mjs'
 import { tourStore, tourChapters } from './tour-session.mjs'
 import { welcomeLine } from './welcome.mjs'
 import goldenInventory from '../data/episodes/future/inventory.json' with { type: 'json' }
@@ -123,11 +123,12 @@ const server = http.createServer(async (req, res) => {
     const resolved = () => tour?.route ?? routeBetween(data.from, data.to)
     switch (req.url) {
       case '/api/plan': {
+        if (tour) return ok({ ...tour, tourId: data.tourId })
         const controller = new AbortController()
         res.once('close', () => {
           if (!res.writableEnded) controller.abort()
         })
-        const plan = await planDrive(data.instruction, { signal: controller.signal })
+        const plan = await planChat(data.instruction, { signal: controller.signal })
         return ok(tours.remember(plan))
       }
       case '/api/native/start':

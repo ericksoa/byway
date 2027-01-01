@@ -1,3 +1,4 @@
+import { prepareBulbs, drawBulbs } from './turnaround.js'
 import { footway } from './curb-returns.js'
 import { arrivalDeck } from './terminal.js'
 import { isTransitCenter } from './transit-center.js'
@@ -18,6 +19,7 @@ export const pos = (p, w, y = 0) => [p.x + p.dx * w, p.y + y, p.z + p.dz * w]
 // The renderer and building-clearance pass must use identical stations.
 export function roadPoints(track, sample, d, options) {
   const points = track.stations(d - 315, d + 890, 2).map(sample)
+  prepareBulbs(points, track, sample)
   // Both the active ribbon and the next district's worker use the same ramp sections.
   if (options) points.ramps = planRamps({ ...options, sample, d })
   if (options?.project) oppositeSections(track, points, options.project, options.city)
@@ -35,6 +37,7 @@ export function shoulderClearance(points) {
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
+    if (a.omitStroke) continue
     const width = Math.max(a.half, b.half) + 1
     const x0 = cell(Math.min(a.x, b.x) - width),
       x1 = cell(Math.max(a.x, b.x) + width)
@@ -383,7 +386,7 @@ export function roadRibbon({
       b = distance < 0 ? at : end
     quad(a, b, pavement, left, right, 0, grey(deck ? 0.61 : 0.4), 0, deck ? 2 : at.freeway ? 0 : 1)
   }
-  if (points[0]?.d === 0) apron(points[0], -5.25)
+  if (points[0]?.d === 0 && !points[0].omitStroke) apron(points[0], -5.25)
   if (points.at(-1)?.d === track.distance) apron(points.at(-1), 3)
   const openRamp = rampGeometry({
     drawn: points.ramps,
@@ -634,7 +637,7 @@ export function roadRibbon({
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i]
-    if (b.d - a.d < 0.00001 || brick?.(a, b)) continue
+    if (a.omitStroke || b.d - a.d < 0.00001 || brick?.(a, b)) continue
     const strip = (batch, near, far, h, color, high) => quad(a, b, batch, near, far, h, color, high)
     const bay = b.bay,
       row = b.row
@@ -873,7 +876,16 @@ export function roadRibbon({
     return Math.min(0, Math.max(-0.17, city.ground(x, z) - 0.105 - y))
   }
   const drawWalk = (run, side) =>
-    footway(run, side, { first, last, walk, curb, pavement, asphaltInfo, curbHeight, apronGrade })
+    footway(run, side, {
+      first: run[0].a.mouth ? run[0].a.d : first,
+      last,
+      walk,
+      curb,
+      pavement,
+      asphaltInfo,
+      curbHeight,
+      apronGrade,
+    })
   for (const side of [-1, 1]) {
     for (const run of sidewalks[Number(side > 0)]) {
       const bounds = drawWalk(run, side)
@@ -901,6 +913,7 @@ export function roadRibbon({
       }
     }
   }
+  if (points.bulbs) drawBulbs(points.bulbs, pavement, asphaltInfo, curb, walk)
   // Shade the existing vertices without adding a second, coplanar surface.
   if (city && walk.p.length) {
     // Overlapping windows share most stations. Retain the footprint queries,

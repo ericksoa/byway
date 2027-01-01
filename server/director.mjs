@@ -104,8 +104,9 @@ export function createDirector({ ensemble, nearby = corridorFacts, write = write
       const selected = tourChapters(tour, topic).findLast((row) => row.at <= at + 0.002)
       if (selected && unused(selected)) {
         const lines = opening ? [{ speaker: 'deez', text: introductions.deez }] : []
-        lines.push({ speaker: opening ? 'amanda' : speaker, text: passage(selected.text) })
-        return finish(selected, lines, 'source')
+        if (selected.lines) lines.push(...selected.lines)
+        else lines.push({ speaker: opening ? 'amanda' : speaker, text: passage(selected.text) })
+        return finish(selected, lines, selected.lines ? 'cast' : 'source')
       }
       if (id) {
         const route = await getStories({ id, topic, reverse })

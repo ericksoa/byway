@@ -120,6 +120,13 @@ export function trafficPlan(d, track, profile, flow) {
           1 - smooth(dist, 111, 158),
           smooth(dist, -48, -20),
         )
+    // No simulated through traffic enters the dead end. Reserve both
+    // directions, including traffic sampled on the future return leg.
+    if (!own && profile.circles?.length)
+      for (const t of profile.circles) {
+        const span = Math.max(35, t.shared)
+        opacity *= smooth(abs(station - t.at), span, span + 45)
+      }
     if (opacity <= 0.003 || cars.length >= limit) return
     const center = profile.sample(station)
     if (!own) {
@@ -156,7 +163,10 @@ export function trafficPlan(d, track, profile, flow) {
     const endX = front.x + front.dx * b,
       endZ = front.z + front.dz * b
     const pose = profile.pose(station)
-    const curve = sin(front.dir - back.dir)
+    const turn = own ? pose.turning || 0 : 0
+    const curve = turn
+      ? sin(profile.pose(station + 1.5).dir - profile.pose(station - 1.5).dir)
+      : sin(front.dir - back.dir)
     // The inner lane contracts around a sharp corner. Leave a small amount
     // of room for the overhang of a long vehicle before testing all axles.
     const offset = laneOffset(center, index)
@@ -172,7 +182,8 @@ export function trafficPlan(d, track, profile, flow) {
     const baseline = own ? 5.8 : 7.25
     const rear = profile.pose(station - baseline)
     const nose = profile.pose(station + baseline)
-    const yaw = Math.atan2(nose.x - rear.x, rear.z - nose.z)
+    let yaw = Math.atan2(nose.x - rear.x, rear.z - nose.z)
+    if (turn) yaw += turn * Math.atan2(sin(pose.dir - yaw), cos(pose.dir - yaw))
     const dx = cos(yaw),
       dz = sin(yaw)
     if (!own) {
@@ -189,7 +200,8 @@ export function trafficPlan(d, track, profile, flow) {
     }
     const sign = against ? -1 : 1
     const slope = Math.atan2(front.y - back.y, Math.max(1, Math.hypot(endX - startX, endZ - startZ)))
-    const y = center.y * 0.55 + (front.y + back.y) * 0.225 + 0.021
+    const average = center.y * 0.55 + (front.y + back.y) * 0.225
+    const y = average + (pose.y - average) * turn + 0.021
     const upcoming = profile.sample(station + sign * 15)
     const change = 1 - center.dx * upcoming.dx - center.dz * upcoming.dz
     const brake = Math.max(
@@ -213,7 +225,7 @@ export function trafficPlan(d, track, profile, flow) {
       dx: sign * dx,
       dz: sign * dz,
       yaw: yaw + (against ? PI : 0),
-      pitch: slope * sign,
+      pitch: (slope + turn * (pose.pitch - slope)) * sign,
       steer: sign * curve * 0.57,
       brake,
       opacity,
