@@ -1,0 +1,32 @@
+{
+  "rhs-front": {
+    "file": "rhs-front.jpg",
+    "title": "Oregon (August 20, 2022) - 026.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_026.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Oregon_%28August_20%2C_2022%29_-_026.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "03ffe48f7318028e9378389b3be794de1f94018a25f824151f596d21b856030c"
+  },
+  "rhs-plaza": {
+    "file": "rhs-plaza.jpg",
+    "title": "Oregon (August 20, 2022) - 024.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_024.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/1/13/Oregon_%28August_20%2C_2022%29_-_024.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "56c7be797b88b1c24d3b904c7af8c3ce1a6364ee850ab3a3599f3c49c47f1be7"
+  }
+}

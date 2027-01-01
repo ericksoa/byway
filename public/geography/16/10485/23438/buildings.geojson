@@ -1,0 +1,623 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w80676489",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4027404,
+              45.5293664
+            ],
+            [
+              -122.4022593,
+              45.5293659
+            ],
+            [
+              -122.4022589,
+              45.5295559
+            ],
+            [
+              -122.4025447,
+              45.5295562
+            ],
+            [
+              -122.4033334,
+              45.5295571
+            ],
+            [
+              -122.403333,
+              45.5297618
+            ],
+            [
+              -122.4031857,
+              45.5297617
+            ],
+            [
+              -122.4029496,
+              45.5297614
+            ],
+            [
+              -122.4025469,
+              45.529761
+            ],
+            [
+              -122.402547,
+              45.529738
+            ],
+            [
+              -122.4022024,
+              45.5297376
+            ],
+            [
+              -122.4022024,
+              45.5297553
+            ],
+            [
+              -122.4020397,
+              45.5297551
+            ],
+            [
+              -122.4020414,
+              45.5289194
+            ],
+            [
+              -122.401959975,
+              45.528919325000004
+            ],
+            [
+              -122.4017157,
+              45.5289191
+            ],
+            [
+              -122.401716,
+              45.5287873
+            ],
+            [
+              -122.4014586,
+              45.528787
+            ],
+            [
+              -122.4014584,
+              45.5288574
+            ],
+            [
+              -122.401270524,
+              45.528857192000004
+            ],
+            [
+              -122.4010971,
+              45.528857
+            ],
+            [
+              -122.4010971,
+              45.5288305
+            ],
+            [
+              -122.4009231,
+              45.5288303
+            ],
+            [
+              -122.400923,
+              45.5288996
+            ],
+            [
+              -122.4005262,
+              45.5288992
+            ],
+            [
+              -122.4005273,
+              45.528354
+            ],
+            [
+              -122.4010869,
+              45.5283546
+            ],
+            [
+              -122.4010871,
+              45.5282284
+            ],
+            [
+              -122.4015218,
+              45.5282289
+            ],
+            [
+              -122.4015212,
+              45.528552
+            ],
+            [
+              -122.4018264,
+              45.5285523
+            ],
+            [
+              -122.4018269,
+              45.5283453
+            ],
+            [
+              -122.4017823,
+              45.5283453
+            ],
+            [
+              -122.4017838,
+              45.527635
+            ],
+            [
+              -122.4019644,
+              45.5276352
+            ],
+            [
+              -122.4019644,
+              45.5276068
+            ],
+            [
+              -122.4020873,
+              45.527607
+            ],
+            [
+              -122.402087,
+              45.5277657
+            ],
+            [
+              -122.4029396,
+              45.5277666
+            ],
+            [
+              -122.4029399,
+              45.527608
+            ],
+            [
+              -122.4030618,
+              45.5276081
+            ],
+            [
+              -122.4030618,
+              45.5276326
+            ],
+            [
+              -122.4032404,
+              45.5276328
+            ],
+            [
+              -122.4032392,
+              45.528197
+            ],
+            [
+              -122.4036019,
+              45.5281973
+            ],
+            [
+              -122.4036013,
+              45.5284555
+            ],
+            [
+              -122.4032379,
+              45.5284551
+            ],
+            [
+              -122.4032378,
+              45.528509
+            ],
+            [
+              -122.4033268,
+              45.5285091
+            ],
+            [
+              -122.4033265,
+              45.5286197
+            ],
+            [
+              -122.4034061,
+              45.5286198
+            ],
+            [
+              -122.403406,
+              45.5286706
+            ],
+            [
+              -122.4035555,
+              45.5286707
+            ],
+            [
+              -122.403555,
+              45.5289197
+            ],
+            [
+              -122.4033547,
+              45.5289195
+            ],
+            [
+              -122.4027396,
+              45.5289189
+            ],
+            [
+              -122.4027396,
+              45.528895
+            ],
+            [
+              -122.402668,
+              45.5288949
+            ],
+            [
+              -122.4026673,
+              45.5292214
+            ],
+            [
+              -122.403262,
+              45.529222
+            ],
+            [
+              -122.4032618,
+              45.5293157
+            ],
+            [
+              -122.4032616,
+              45.5293904
+            ],
+            [
+              -122.4027404,
+              45.5293899
+            ],
+            [
+              -122.4027404,
+              45.5293664
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 80676489,
+        "shell": {
+          "use": "school",
+          "material": "brick"
+        },
+        "area": "Troutdale, Oregon",
+        "name": "Reynolds High School",
+        "levels": 1,
+        "height": 5.7,
+        "wallColor": "#984f37",
+        "trimColor": "#d8dbdc",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T08:27:16Z",
+        "observations": [
+          {
+            "id": "reynolds-high-school",
+            "source": "rhs-front",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4017157,
+                45.5289191
+              ],
+              [
+                -122.401959975,
+                45.528919325000004
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.75
+            ],
+            "quad": [
+              [
+                2836,
+                1045
+              ],
+              [
+                3814,
+                1539
+              ],
+              [
+                3874,
+                2134
+              ],
+              [
+                2930,
+                2231
+              ]
+            ],
+            "role": "front",
+            "notes": "North face of the entry wing at the east parking loop. The EXIF position and viewing direction from the access lane match the lettered canopy above the return to the main doors. Only the eastern part of the edge is visible. The top strip includes sky between the letters. Canopy depth is reduced for clearance.",
+            "evidence": [
+              "https://rhs.reynolds.k12.or.us/",
+              "https://www.openstreetmap.org/way/80676489",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.40214,45.5287,-122.40028,45.52933&bboxSR=4326&imageSR=3857&size=1400,677&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/128545662"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "kind": "window",
+                  "box": [
+                    0.059,
+                    0.47,
+                    0.102,
+                    0.836
+                  ],
+                  "depth": 0.19
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.209,
+                    0.47,
+                    0.233,
+                    0.815
+                  ],
+                  "depth": 0.19
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.322,
+                    0.47,
+                    0.366,
+                    0.823
+                  ],
+                  "depth": 0.19
+                }
+              ],
+              "awnings": [
+                {
+                  "style": "flat",
+                  "box": [
+                    0,
+                    0.107,
+                    1,
+                    0.238
+                  ],
+                  "color": "#ced3d5",
+                  "depth": 1.05
+                }
+              ],
+              "bands": [
+                {
+                  "kind": "sign",
+                  "box": [
+                    0.017,
+                    0.009,
+                    0.556,
+                    0.109
+                  ],
+                  "depth": 0.14,
+                  "color": "#747b7d"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.131,
+                    0.41,
+                    0.153,
+                    1
+                  ],
+                  "depth": 0.33,
+                  "color": "#616268"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.389,
+                    0.413,
+                    0.417,
+                    1
+                  ],
+                  "depth": 0.33,
+                  "color": "#616268"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.629,
+                    0.42,
+                    0.652,
+                    0.99
+                  ],
+                  "depth": 0.33,
+                  "color": "#616268"
+                }
+              ]
+            }
+          },
+          {
+            "id": "reynolds-entry-return",
+            "source": "rhs-front",
+            "use": "texture",
+            "wall": [
+              [
+                -122.401716,
+                45.5287873
+              ],
+              [
+                -122.4017157,
+                45.5289191
+              ]
+            ],
+            "wallFraction": null,
+            "quad": [
+              [
+                793,
+                1509
+              ],
+              [
+                2580,
+                1139
+              ],
+              [
+                2574,
+                2211
+              ],
+              [
+                773,
+                2056
+              ]
+            ],
+            "role": "east",
+            "notes": "The adjoining brick return faces east into the recessed entrance court. The exterior column line wraps around the signed corner. Foreground lamps, planters and railings remain in the photograph.",
+            "evidence": [
+              "https://rhs.reynolds.k12.or.us/",
+              "https://www.openstreetmap.org/way/80676489",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.40214,45.5287,-122.40028,45.52933&bboxSR=4326&imageSR=3857&size=1400,677&format=jpg&f=image"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "kind": "door",
+                  "box": [
+                    0.302,
+                    0.38,
+                    0.422,
+                    0.939
+                  ],
+                  "depth": 0.29
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.509,
+                    0.383,
+                    0.542,
+                    0.868
+                  ],
+                  "depth": 0.19
+                },
+                {
+                  "kind": "window",
+                  "box": [
+                    0.674,
+                    0.368,
+                    0.702,
+                    0.827
+                  ],
+                  "depth": 0.19
+                }
+              ],
+              "awnings": [
+                {
+                  "style": "flat",
+                  "box": [
+                    0,
+                    0.145,
+                    1,
+                    0.236
+                  ],
+                  "color": "#ced3d5",
+                  "depth": 1.05
+                }
+              ],
+              "bands": [
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.097,
+                    0.34,
+                    0.132,
+                    0.85
+                  ],
+                  "depth": 0.3,
+                  "color": "#626368"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.549,
+                    0.33,
+                    0.572,
+                    0.84
+                  ],
+                  "depth": 0.3,
+                  "color": "#626368"
+                },
+                {
+                  "kind": "pier",
+                  "box": [
+                    0.782,
+                    0.326,
+                    0.796,
+                    0.836
+                  ],
+                  "depth": 0.26,
+                  "color": "#626368"
+                }
+              ]
+            }
+          },
+          {
+            "id": "reynolds-raiders-reader-board",
+            "source": "rhs-plaza",
+            "use": "texture",
+            "wall": [
+              [
+                -122.401270524,
+                45.528857192000004
+              ],
+              [
+                -122.4014584,
+                45.5288574
+              ]
+            ],
+            "wallFraction": [
+              0.48,
+              1
+            ],
+            "quad": [
+              [
+                34,
+                595
+              ],
+              [
+                2093,
+                1189
+              ],
+              [
+                2110,
+                1945
+              ],
+              [
+                40,
+                2083
+              ]
+            ],
+            "role": "front",
+            "notes": "Brick wall immediately east of the entrance. The second image looks west along the same lane toward the same canopy and the Class of 1990 monument. The dated display is not a live school announcement. The left edge of this wall leaves the source frame. A pole and the monument remain in the crop.",
+            "evidence": [
+              "https://rhs.reynolds.k12.or.us/",
+              "https://www.openstreetmap.org/way/80676489",
+              "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage?bbox=-122.40214,45.5287,-122.40028,45.52933&bboxSR=4326&imageSR=3857&size=1400,677&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/431591338"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "kind": "sign",
+                  "box": [
+                    0.528,
+                    0.355,
+                    0.735,
+                    0.554
+                  ],
+                  "depth": 0.26,
+                  "color": "#242828"
+                },
+                {
+                  "kind": "cornice",
+                  "box": [
+                    0,
+                    0.003,
+                    1,
+                    0.026
+                  ],
+                  "depth": 0.077,
+                  "color": "#813d34"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
