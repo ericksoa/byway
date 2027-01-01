@@ -1,3 +1,4 @@
+import { oregonCity } from './oregon-blades.js'
 import { signStandard } from './sign-standards.js'
 import { regionAt } from './regions.js'
 // Scene streaming areas overlap and are rectangular. A sign near their edges
@@ -64,6 +65,14 @@ export function locateSign(s, city, track, borders, fallback) {
   if (s.type === 'street') {
     result.style = (country === cityCountry && style) || 'generic'
     if (owner && id === owner.id) result.boundary = owner.source
+    if (region === 'US-OR') {
+      const city = oregonCity(crossing)
+      if (city) {
+        result.style = city
+        result.point = crossing
+        result.boundary = 'U.S. Census Bureau TIGERweb'
+      }
+    }
   }
   return result
 }

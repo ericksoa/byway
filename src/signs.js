@@ -1,3 +1,4 @@
+import { oregonBlade, drawOregonBlade } from './oregon-blades.js'
 import { reflectiveSheet } from './sign-material.js'
 import { liveMotion } from './drive-motion.js'
 import { guideFace, countdownFace } from './freeway-guides.js'
@@ -7,6 +8,7 @@ import { assembly, drawAssembly } from './route-shields.js'
 import { highwayPlan, tileExits } from './guides.js'
 import { roadsideLayer } from './roadside.js'
 import '@fontsource/overpass/latin-700.css'
+import '@fontsource/overpass/latin-500.css'
 import * as T from 'three'
 import { matchSigns } from './sign-match'
 import { cityControls, citySigns, cityBorders } from './city-signs.js'
@@ -97,6 +99,8 @@ function panel(w, h) {
 }
 
 function streetFace(s) {
+  const oregon = s.bladeSpec || oregonBlade(s)
+  if (oregon) return drawOregonBlade(oregon, panel)
   const title = s.legend || (s.evidence === 'inventory' ? s.name : abbreviate(s.name))
   if (sfBlade(s)) {
     // San Francisco's white post-mounted blades commonly omit the suffix.
@@ -352,7 +356,9 @@ function fixtures(group) {
         traffic = s.type === 'signal',
         street = s.type === 'street'
       const blade = street && sfBlade(s)
-      const overhead = blade && s.code?.startsWith('D3-2') && s.support?.includes('MAST ARM')
+      const spec = s.bladeSpec
+      const overhead =
+        spec?.kind === 'mast' || (blade && s.code?.startsWith('D3-2') && s.support?.includes('MAST ARM'))
       const texture = traffic ? null : (previous ?? face(s))
       const mass = traffic || exit
       const number = exit && !s.dest && !s.ref && !s.refTo && !s.name
@@ -382,7 +388,7 @@ function fixtures(group) {
             exit ? 7.5 : 2.65,
             (h * texture.width) / (street ? (blade ? 200 : 180) : texture.height),
           )
-      const tab = blade && s.block ? h * 0.45 : 0
+      const tab = spec ? spec.extra * h : blade && s.block ? h * 0.45 : 0
       const frameY = exit
         ? 5.28 + h / 2
         : traffic
@@ -392,7 +398,9 @@ function fixtures(group) {
               ? 5.32
               : attached
                 ? 4.55
-                : 2.77
+                : spec
+                  ? 2.43 + (s.pairHeight || 0)
+                  : 2.77
             : 2.16 + h / 2
       const side =
         (exit || posted) && s.side ? (s.side === 'left' ? -1 : 1) : (p.left ?? s.left) ? -1 : 1
@@ -401,13 +409,14 @@ function fixtures(group) {
       // Surveyed posts keep their recorded point. Reconstructed street
       // blades sit beyond the current carriageway, even on wide boulevards.
       const inventory = s.evidence === 'inventory'
-      const x = inventory ? s.x : p.x + offset * p.dx,
-        z = inventory ? s.z : p.z + offset * p.dz
+      const x = inventory ? s.x : (s.pole?.[0] ?? p.x + offset * p.dx),
+        z = inventory ? s.z : (s.pole?.[1] ?? p.z + offset * p.dz)
       const bearing = !attached && s.bearing != null ? Math.PI - (s.bearing * Math.PI) / 180 : -p.dir
-      const baseY = p.y ?? 0
-      transform.makeRotationY(bearing).setPosition(x, baseY, z)
+      const baseY = s.pole?.[2] ?? p.y ?? 0
+      const facing = bearing + (s.cross ? Math.PI / 2 : 0)
+      transform.makeRotationY(facing).setPosition(x, baseY, z)
       const reach = exit ? -side * (w / 2 + 1.07) : traffic ? -side * (width - 0.62) : 0
-      const tall = frameY + (traffic ? 0.63 : exit ? 0.4 : street ? 0.13 : 0)
+      const tall = frameY + (s.extension || 0) + (traffic ? 0.63 : exit ? 0.4 : street ? 0.13 : 0)
       const metal = s.support?.includes('POLE') || mass ? 0x757a78 : 0xa0a19d
       const tube = exit
         ? 0.29
@@ -416,13 +425,17 @@ function fixtures(group) {
           : street && s.support?.includes('POLE')
             ? 0.138
             : 0.082
-      if (!attached) {
+      if (spec?.timber && !attached && !s.cross) {
+        box(0, (tall - 0.28) / 2, 0, 0.099, tall + 0.28, 0.099, 0x8a7454)
+        box(0, tall, 0.0, 0.101, 0.017, 0.101, 0x645039)
+        box(0, 0.04, 0, 0.12, 0.08, 0.12, 0x6b6960)
+      } else if (!attached && !s.cross) {
         rod(0, -0.2, 0, tall, tube, 0, metal)
         rod(0, 0, 0, 0.19, tube * 1.53, 0, 0x696f6d)
         rod(0, tall - 0.05, 0, tall + 0.04, tube * 1.15)
         for (const y of [0.07, 0.19, tall - 0.14]) rod(0, y, 0, y + 0.028, tube * 1.68, 0, 0xb7b8b6)
       }
-      const fg = tube / 2 + 0.063
+      const fg = spec?.timber ? 0.09 : tube / 2 + 0.063
       if (traffic) {
         // Each mapped signal has a pair of heads sharing a staged aspect.
         // The illuminated lens starts on green. Its vertical displacement
@@ -471,7 +484,15 @@ function fixtures(group) {
         (s.type === 'speed' && ['us', 'pr', 'maximum', 'quebec', 'mx'].includes(signStandard(s).speed))
       ) {
         const pane = exit && s.exit && !number ? (h * (texture.height - 94)) / texture.height : h
-        box(mount, frameY - (h - pane) / 2, fg - 0.026, w * 0.998, pane * 0.99, 0.043, 0x777d7b)
+        box(
+          mount,
+          frameY - (h - pane) / 2,
+          fg - 0.026,
+          w * 0.998,
+          pane * 0.99,
+          0.043,
+          spec?.timber ? 0x8c694b : 0x777d7b,
+        )
         if (blade && tab) box(mount, frameY + (h + tab) / 2, fg - 0.026, w * 0.326, tab, 0.042, 0x797e7c)
         if (pane !== h)
           box(
@@ -483,7 +504,11 @@ function fixtures(group) {
             0.042,
             0x797e7c,
           )
-        if (!exit)
+        if (spec && !attached && !overhead) {
+          box(mount, frameY, -fg + 0.026, w * 0.998, h * 0.99, 0.042, spec.timber ? 0x8c694b : 0x777d7b)
+          box(mount, frameY, 0, 0.082, h * 0.86, 2 * fg - 0.012, spec.timber ? 0x896847 : 0x8d918c)
+        }
+        if (!exit && !spec)
           for (const dy of [-h * 0.32, h * 0.32]) {
             rod(0, frameY + dy - 0.018, 0, frameY + dy + 0.018, tube + 0.023, 0, 0xcbd0cb)
             box(mount / 2, frameY + dy, fg - 0.082, Math.abs(mount) + 0.085, 0.033, 0.099, 0x8d918c)
@@ -494,7 +519,11 @@ function fixtures(group) {
         w,
         h: h + tab,
         position: new T.Vector3(mount, frameY + tab / 2, fg).applyMatrix4(transform),
-        bearing,
+        bearing: facing,
+        reverse:
+          spec && !attached && !overhead
+            ? new T.Vector3(mount, frameY + tab / 2, -fg).applyMatrix4(transform)
+            : null,
       }
     },
     flush() {
@@ -540,7 +569,10 @@ export function signLayer(scene, route, track, sample, changed, profile) {
     localCity,
     active = [],
     live = true
-  const pending = document.fonts.load('700 50px Overpass')
+  const pending = Promise.all([
+    document.fonts.load('700 50px Overpass'),
+    document.fonts.load('500 50px Overpass'),
+  ])
   pending.then(() => {
     fontReady = true
     if (live) changed()
@@ -577,6 +609,59 @@ export function signLayer(scene, route, track, sample, changed, profile) {
       (exit && events.some((e) => e.type === 'road' && e.tunnel && e.at <= at && e.until > at))
     )
       return
+    let mate
+    if (s.type === 'street' && !s.bladeSpec) {
+      const spec = oregonBlade({ ...s, signalMount: !!attached })
+      if (spec) {
+        const name = p.row?.name
+        if (
+          !attached &&
+          !['mast', 'span'].includes(spec.kind) &&
+          name &&
+          name !== s.name &&
+          !/^(Local road|Ramp)$/.test(name)
+        ) {
+          const cross = { ...s, name, legend: undefined, cross: true }
+          const other = oregonBlade(cross)
+          if (other && other.kind === spec.kind && other.label !== spec.label) {
+            mate = { ...cross, bladeSpec: other, width: other.width, height: other.height }
+          }
+        }
+        const separation = mate
+          ? (mate.height + spec.height) / 2 + (spec.kind === 'gresham' ? 0.009 : 0.028)
+          : 0
+        const upperMate =
+          mate &&
+          !spec.extra &&
+          (mate.bladeSpec.extra ||
+            mate.bladeSpec.body === 'Powell' ||
+            (mate.bladeSpec.body === 'Sweetbriar' && mate.bladeSpec.end === 'Rd'))
+        if (upperMate) mate.pairHeight = separation
+        // A county support can be across the approach from the inferred
+        // curb. Use the surveyed side only if it clears the rendered lane.
+        if (spec.position && localCity && !attached && s.evidence !== 'inventory') {
+          const [x, z] = localCity.project(spec.position[1], spec.position[0])
+          let gap = Infinity
+          for (let d = at - 22; d < at + 32; d++) {
+            const q = sample(d)
+            gap = Math.min(gap, Math.hypot(x - q.x, z - q.z) - (q.half ?? wide))
+          }
+          const ground = localCity.ground(x, z)
+          if (gap > 0.9 && Math.abs(ground - p.y) < 1.7) {
+            s = { ...s, pole: [x, z, ground] }
+            if (mate) mate.pole = s.pole
+          }
+        }
+        s = {
+          ...s,
+          bladeSpec: spec,
+          extension: upperMate ? separation : 0,
+          width: spec.width,
+          height: spec.height,
+          pairHeight: upperMate ? 0 : separation,
+        }
+      }
+    }
     const key = JSON.stringify([fontReady, s])
     let plate = plates.get(key)
     const mount = hardware.mount(s, p, wide, attached, plate?.material.map.image)
@@ -605,6 +690,13 @@ export function signLayer(scene, route, track, sample, changed, profile) {
     plate.position.copy(mount.position)
     plate.castShadow = true
     layer.add(plate)
+    if (mount.reverse) {
+      const back = plate.clone()
+      back.rotation.y = mount.bearing + Math.PI
+      back.position.copy(mount.reverse)
+      layer.add(back)
+    }
+    if (mate) place(mate, wide)
   }
   return {
     motion,
