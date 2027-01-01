@@ -10,6 +10,7 @@ All scans are from [Poly Haven](https://polyhaven.com/) under [CC0](https://crea
 - [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007) by Dario Barresi, Rico Cilliers, Charlotte Baglioni (2.16 m repeat)
 - [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) by Rob Tuytel (1.5 m repeat)
 - [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) by Dario Barresi, Rico Cilliers, Charlotte Baglioni (2 m repeat)
+- [Roof Slates 03](https://polyhaven.com/a/roof_slates_03) by Rob Tuytel (3 m repeat, used to approximate overlapping courses on untagged Northwest house roofs)
 - [Sandstone Blocks 04](https://polyhaven.com/a/sandstone_blocks_04) by Rob Tuytel (3 m repeat)
 
 Run `node scripts/architecture.mjs` with Sharp installed to generate the colour, OpenGL normal, and combined ambient occlusion, roughness and metalness maps. Sources are 2K JPEGs. Runtime files use WebP at 1K or 2K depending on the scan width and channel.

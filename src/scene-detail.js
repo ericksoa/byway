@@ -1,3 +1,4 @@
+import { retiredTenant } from './retired-tenants.js'
 import clip from 'polygon-clipping'
 import { roadAt } from './trip.js'
 import { matchBusinesses, streetAddress, sameTenant } from './businesses.js'
@@ -173,22 +174,24 @@ export function mergeDetail(city, base, window, route, track) {
   if (!window.buildings.length && !window.places.length) return { records: base || result, report }
   const blocks = blocksAround(city, base, window.point)
   supplementBuildings(city, result, blocks, window.buildings, report)
-  const pois = window.places.map((row) => {
-    const [x, z] = city.project(row.point[1], row.point[0])
-    return {
-      id: 'overture:' + row.id,
-      x,
-      z,
-      name: row.name,
-      address: row.address,
-      addressSource: 'business',
-      category: row.category,
-      source: 'Overture Maps · ' + row.source,
-      sourceDate: window.release?.split('.')[0],
-      license: row.license,
-      url: row.url,
-    }
-  })
+  const pois = window.places
+    .filter((row) => !retiredTenant({ ...row, sourceDate: window.release?.slice(0, 10) }))
+    .map((row) => {
+      const [x, z] = city.project(row.point[1], row.point[0])
+      return {
+        id: 'overture:' + row.id,
+        x,
+        z,
+        name: row.name,
+        address: row.address,
+        addressSource: 'business',
+        category: row.category,
+        source: 'Overture Maps · ' + row.source,
+        sourceDate: window.release?.split('.')[0],
+        license: row.license,
+        url: row.url,
+      }
+    })
   const dataset = matchBusinesses(
     { ...city, buildings: blocks.buildings, roads: namedRoads(city, window, route, track) },
     pois,

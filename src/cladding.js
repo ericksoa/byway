@@ -10,6 +10,7 @@ export const cladding = {
   concreteWall: ['concrete_wall_007', 2.16],
   timber: ['wood_planks_grey', 1.5],
   shutter: ['painted_metal_shutter', 2],
+  roofSlates: ['roof_slates_03', 3],
   sandstone: ['sandstone_blocks_04', 3],
 }
 

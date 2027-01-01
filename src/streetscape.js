@@ -201,6 +201,7 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
     wire = new Batch(),
     foliage = new Batch(),
     paving = new Batch(),
+    masonry = new Batch(),
     trail = new Batch()
   const { ground, blocked, type, closest } = surface
   for (const tree of city.trees)
@@ -330,7 +331,41 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
           }
           if (!valid) continue
           const seed = key ^ (Math.floor((n + j) / 10) * 3793)
-          if (boundary) {
+          if (boundary && material === 'masonry') {
+            // The centerline is mapped. Estimate exposed wall height from
+            // relief on opposite sides, keeping the cap above both toes.
+            const section = (d) => {
+              const toe = point(d, 0, 0)[1]
+              const upslope = Math.max(point(d, 0, -1.7)[1], point(d, 0, 1.7)[1]) - toe
+              const top =
+                toe + clamp(feature.height, 0.32, 3, Math.min(2.4, Math.max(0.5, upslope + 0.33)))
+              const vertex = (side, y) => {
+                const [a, , b] = point(d, 0, side)
+                return [a, y, b]
+              }
+              return [
+                vertex(-0.17, toe - 0.55),
+                vertex(-0.17, top),
+                vertex(0.17, top),
+                vertex(0.17, toe - 0.55),
+              ]
+            }
+            const a = section(0),
+              b = section(step)
+            for (let i = 0; i < 3; i++)
+              masonry.quad(
+                a[i],
+                b[i],
+                b[i + 1],
+                a[i + 1],
+                step / 3,
+                (a[1][1] - a[0][1]) / 3,
+                i === 1 ? [0.82, 0.76, 0.72] : [0.56, 0.53, 0.5],
+              )
+            masonry.quad(...a, 0.12, 0.5, [0.45, 0.44, 0.42])
+            masonry.quad(...b.toReversed(), 0.12, 0.5, [0.45, 0.44, 0.42])
+            kinds.retainingPanels = (kinds.retainingPanels || 0) + 1
+          } else if (boundary) {
             const metal = material === 'chain_link'
             fence(metal ? wire : wood, point, step, height, seed, metal, range < 175, j === count - 1)
             kinds.fencePanels = (kinds.fencePanels || 0) + 1
@@ -353,6 +388,7 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
     }
     close?.()
   }
+  masonry.draw(group, 'concreteWall', true)
   wood.draw(group, 'stucco', true)
   wire.draw(group, 'aluminum', true)
   foliage.draw(group, 'solid', true)

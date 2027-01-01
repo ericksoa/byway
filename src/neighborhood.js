@@ -227,9 +227,10 @@ export function neighborhood(city, records, cx, cz) {
       return
     const { x, z, area, narrow, long } = m
     const use = value(meta?.use || b.use)
-    const zone = zones.find(
-      (o) => contains(o.rings[0], x, z) && !o.rings.slice(1).some((h) => contains(h, x, z)),
-    )?.type
+    const zone =
+      b.zone ||
+      zones.find((o) => contains(o.rings[0], x, z) && !o.rings.slice(1).some((h) => contains(h, x, z)))
+        ?.type
     const height = meta?.height || b.height,
       levels = meta?.levels || b.levels
     if (height > 16 || levels > 4 || area < 7) return
@@ -273,6 +274,33 @@ export function neighborhood(city, records, cx, cz) {
       reason = residential ? 'building' : 'landuse'
     }
     const street = roadFront(b.outline, m, roads.near(x, z, 60))
+    const sf = b.district && city.id === 'us/san-francisco'
+    // A row with narrow lots and party walls is common on San Francisco
+    // hillsides. Respect mapped uses, storefronts and separate apartment blocks.
+    if (
+      sf &&
+      !kind &&
+      street &&
+      !named.length &&
+      !shop &&
+      !zone &&
+      area >= 55 &&
+      area < 410 &&
+      narrow >= 4 &&
+      narrow <= 12.6 &&
+      long < 36 &&
+      height >= 5 &&
+      height <= 15.8 &&
+      street.dist < 27
+    ) {
+      const joined = [...homes.near(x, z, 36)].some(
+        ({ b: other }) => other !== b && touching(b.outline, other.outline),
+      )
+      if (joined || (narrow < 9.6 && long > 1.45 * narrow)) {
+        kind = 'terrace'
+        reason = joined ? 'party wall' : 'lot proportions'
+      }
+    }
     if (!kind && small) {
       let similar = 0,
         attached = false
@@ -302,7 +330,17 @@ export function neighborhood(city, records, cx, cz) {
     if (kind === 'house' && (area > 560 || height > 13.6 || long > 48)) return
     const key = Math.floor(x / 200) * 65536 + Math.floor(z / 200)
     if (!profile.has(key)) profile.set(key, houseStyle(...city.unproject(x, z).reverse()))
-    return { kind, reason, zone, style: profile.get(key), street, front: street?.edge, x, z, area }
+    return {
+      kind,
+      reason,
+      zone,
+      style: sf ? 'san-francisco' : profile.get(key),
+      street,
+      front: street?.edge,
+      x,
+      z,
+      area,
+    }
   }
   return decide
 }

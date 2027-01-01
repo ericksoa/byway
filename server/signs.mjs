@@ -1,3 +1,4 @@
+import { districtRoads } from './district-roads.mjs'
 import { normalizeRefs as ref } from '../src/route-shields.js'
 import { warningFromTags } from '../src/road-warnings.js'
 import { parkingFlags } from './parking.mjs'
@@ -603,9 +604,27 @@ export async function signsAlong(route) {
   distances(route)
   const key = JSON.stringify(route.coordinates)
   if (cache.has(key)) return cache.get(key)
-  if (Date.now() < next) throw Error('Please wait a moment before requesting more road signs.')
-  next = Date.now() + 5000
-  const job = querySigns(route).then((osm) => extractSigns(route, osm))
+  const local = await districtRoads(route)
+  if (cache.has(key)) return cache.get(key)
+  const job = (async () => {
+    const mapped = local && extractSigns(route, local.osm)
+    // Only a matched directed way gives the local packet priority. A
+    // long route can leave the district and still needs a network lookup.
+    const hasRoad = mapped?.some((r) => r.type === 'road')
+    if (local?.complete && hasRoad) return mapped
+    try {
+      if (Date.now() < next) throw Error('Please wait a moment before requesting more road signs.')
+      next = Date.now() + 5000
+      return extractSigns(route, await querySigns(route))
+    } catch (e) {
+      if (hasRoad) {
+        await Promise.resolve()
+        cache.delete(key)
+        return mapped
+      }
+      throw e
+    }
+  })()
   if (cache.size >= 12) cache.delete(cache.keys().next().value)
   cache.set(key, job)
   try {

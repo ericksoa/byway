@@ -1,5 +1,6 @@
 import { Color, ShapeUtils, Vector2 } from 'three'
 import { roofline } from './roofs.js'
+import { garageDoor } from './garage.js'
 
 // Inferred details are tied to the footprint, never to the current window.
 // Wall treatments, typical rise/run, eave width and roof palettes.
@@ -8,6 +9,7 @@ const clay = [0xa55839, 0x995241, 0xad6751, 0x855547]
 const light = [0x879297, 0x716c5a, 0x888273, 0x637379]
 const profiles = {
   'pacific-northwest': [['lap', 'lap', 'shingle', 'lap', 'stucco'], 0.46, 0.46, slate],
+  'san-francisco': [['lap', 'stucco', 'shingle', 'stucco'], 0.31, 0.23, slate],
   temperate: [['kilnRed', 'stucco', 'lap', 'kiln'], 0.52, 0.31, slate],
   warm: [['stucco', 'stucco', 'kilnRed'], 0.28, 0.52, clay],
   arid: [['stucco', 'sandstone', 'stucco'], 0.21, 0.22, light],
@@ -137,6 +139,7 @@ function residentialRoof({
   top,
   seed,
   roofs,
+  courses,
   roofTone,
   complex,
 }) {
@@ -188,13 +191,43 @@ function residentialRoof({
       Math.min(...slopes.map((f) => f(p))),
       wing.length ? Math.min(...wing.map((f) => f(p))) : -Infinity,
     )
+  // Project one UV frame per plane, including the independent slopes of
+  // a projecting wing. Equal heights stay on the same horizontal course
+  // across all triangle splits. The measured repeat runs up the rafter.
+  const frames = new Map()
+  if (courses) {
+    const [x, z] = ring[0]
+    for (const plane of slopes.concat(wing)) {
+      const h = plane([x, z]),
+        gx = plane([x + 1, z]) - h,
+        gz = plane([x, z + 1]) - h
+      const slope = Math.hypot(gx, gz)
+      if (slope > 1e-6)
+        frames.set(plane, {
+          ux: -gz / (3 * slope),
+          uz: gx / (3 * slope),
+          vy: Math.hypot(1, slope) / (3 * slope),
+        })
+    }
+  }
   const emit = (poly, plane) => {
+    const frame = frames.get(plane)
     for (let i = 2; i < poly.length; i++) {
       const a = poly[0],
         b = poly[i - 1],
         c = poly[i]
       if (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-8) continue
-      for (const p of [a, c, b]) roofs.vertex([p[0], plane(p), p[1]], p[0] / 3, p[1] / 3, roofTone)
+      for (const p of [a, c, b]) {
+        const y = plane(p)
+        if (frame)
+          courses.vertex(
+            [p[0], y, p[1]],
+            (p[0] - ring[0][0]) * frame.ux + (p[1] - ring[0][1]) * frame.uz,
+            (y - low) * frame.vy,
+            roofTone,
+          )
+        else roofs.vertex([p[0], y, p[1]], p[0] / 3, p[1] / 3, roofTone)
+      }
     }
   }
   for (const tri of ShapeUtils.triangulateShape(
@@ -261,6 +294,7 @@ export function drawHouse({
   distance = 0,
   style = 'temperate',
   front,
+  street,
 }) {
   const ring = b.outline
   if (
@@ -320,6 +354,9 @@ export function drawHouse({
   // carry a full gable only on approximately square footprints.
   const turn =
     b.turn ?? (roofShape === 3 && short.length / long.length > 0.78 && (seed >>> 7) % 3 === 2 ? 1 : 0)
+  const northwest = style === 'pacific-northwest'
+  // Allow space for a header, soffit and landing below a low ranch roof.
+  const wallHeight = northwest && floors === 1 ? 3.03 + ((seed >>> 7) % 3) * 0.075 : floors * 2.73
   const rise =
     roofShape === 0
       ? 0
@@ -328,7 +365,7 @@ export function drawHouse({
             Math.min(
               3.45,
               short.length * pitch * (0.397 + 0.032 * ((seed >>> 13) % 6)),
-              height - floors * 2.73,
+              height - wallHeight,
             ),
           0,
           Math.max(0, top - Math.max(...grounds) - 2.39),
@@ -353,6 +390,10 @@ export function drawHouse({
         top,
         seed,
         roofs,
+        courses:
+          northwest && distance < 324 && !b.roofMaterial && !meta?.roofMaterial
+            ? materials.roofSlates
+            : null,
         roofTone,
         complex: area < 0.952 * short.length * long.length,
       })
@@ -372,6 +413,23 @@ export function drawHouse({
   const dark = materials.shadow || structure
   const room = design?.glass || [0.184, 0.24, 0.26]
   const result = {}
+  const garages = ['pacific-northwest', 'temperate', 'cold', 'oceania', 'san-francisco'].includes(style)
+  // On split footprints the garage often occupies its own short wing. Use
+  // an actual forward wall, keeping the front door on the address frontage.
+  let garageFace = face
+  if (northwest && street?.road && !street.road.major && area >= 76) {
+    const projection = (w) => (w.x - face.x) * face.nx + (w.z - face.z) * face.nz
+    const candidates = walls.filter(
+      (w) =>
+        w !== face &&
+        w.width >= 3.85 &&
+        w.width <= 7.85 &&
+        w.nx * face.nx + w.nz * face.nz > 0.974 &&
+        projection(w) >= (face.width < 6.4 ? -3.5 : 0.63) &&
+        projection(w) < street.dist - street.road.width / 2 - 1.5,
+    )
+    garageFace = candidates.sort((a, b) => projection(b) - projection(a))[0] || face
+  }
   let chimney = false
   const allowStack =
     ['cold', 'temperate', 'pacific-northwest'].includes(style) && seed % 3 !== 1 && gable && rise > 1.11
@@ -382,7 +440,7 @@ export function drawHouse({
     const facing = w === face
     const view = corridor?.wall?.(ring[i], ring[j], nx, nz, width)
     const range = view?.distance ?? distance
-    const detailed = range < 205 && (facing || !view || view.facing < 24)
+    const detailed = range < 205 && (facing || w === garageFace || !view || view.facing < 24)
     const near = detailed && range < 134
     const at = (u, y, d = 0) => [x + dx * u + nx * d, y, z + dz * u + nz * d]
     const grade = (u) => grounds[i] + ((grounds[j] - grounds[i]) * u) / width
@@ -517,6 +575,60 @@ export function drawHouse({
         )
       }
     }
+    // Keep the gutter on the level eave. A rectangular downspout with a
+    // short offset under the soffit breaks up the broad end of a ranch.
+    if (
+      near &&
+      northwest &&
+      pitched &&
+      width >= 3.5 &&
+      values.length === 2 &&
+      Math.abs(wallTop(0) - wallTop(1)) < 0.04 &&
+      wallTop(0) < eave + 0.08
+    ) {
+      const left = edge(0, 0.084),
+        right = edge(1, 0.084)
+      const lip = ([x, y, z], h) => [x + nx * 0.085, y + h, z + nz * 0.085]
+      const zinc = shade(trim, 0.69)
+      aluminum.quad(
+        lip(left, 0.035),
+        lip(right, 0.035),
+        lip(right, -0.059),
+        lip(left, -0.059),
+        1,
+        1,
+        zinc,
+      )
+      aluminum.quad(left, right, lip(right, -0.059), lip(left, -0.059), 1, 1, shade(zinc, 0.74))
+      const s = (seed + i) % 2 ? 0.126 : width - 0.126
+      const over = edge(s / width, 0.13)
+      const elbow = over[1] - 0.27
+      const foot = Math.max(bottom + 0.12, grade(s) - 0.085)
+      solid(aluminum, s - 0.046, s + 0.046, foot, elbow, 0.146, zinc, 0.048)
+      const side = (d, h) => [over[0] + dx * d, over[1] + h, over[2] + dz * d]
+      aluminum.quad(
+        at(s - 0.046, elbow, 0.146),
+        at(s + 0.046, elbow, 0.146),
+        side(0.046, 0),
+        side(-0.046, 0),
+        1,
+        1,
+        zinc,
+      )
+      for (const k of [-0.046, 0.046]) {
+        aluminum.quad(
+          at(s + k, elbow, 0.048),
+          at(s + k, elbow, 0.146),
+          side(k, 0),
+          side(k, 0.084),
+          1,
+          1,
+          shade(zinc, 0.77),
+        )
+      }
+      for (const y of [foot + 0.41, elbow - 0.31])
+        plane(aluminum, s - 0.071, s + 0.071, y, y + 0.032, 0.16, shade(zinc, 0.61))
+    }
     // A low external stack is recessed against the eave rather than rising
     // above the map height. Limit it to intact, near-rectangular side walls.
     if (
@@ -589,58 +701,54 @@ export function drawHouse({
       const [x, y, z] = at(center, threshold)
       return { x, y, z, nx, nz, width, edge: i, ground: grade(center) }
     }
-    if (facing && width >= 2.15) {
+    if (
+      w === garageFace &&
+      garages &&
+      !street?.road?.major &&
+      width >= (facing ? 6.25 : 3.85) &&
+      (seed % 4 !== 0 || !facing)
+    ) {
       const first = (seed >>> 10) % 2 === 0
-      const garageAllowed = ['pacific-northwest', 'temperate', 'cold', 'oceania'].includes(style)
-      const garageWidth = width >= 13.8 && seed % 3 === 1 ? 4.86 : 2.95
-      const center = first ? width - 0.48 - garageWidth / 2 : 0.48 + garageWidth / 2
-      const h = grade(center) + 0.082
-      if (
-        garageAllowed &&
-        width >= 8.6 &&
-        seed % 4 !== 0 &&
-        h + 2.34 < eave &&
-        (Math.abs(grounds[i] - grounds[j]) * garageWidth) / width < 0.48
-      ) {
-        const l = center - garageWidth / 2,
-          r = center + garageWidth / 2
+      const double =
+        width >= (facing ? 9.6 : 5.74) && (!facing || (northwest ? seed % 3 !== 0 : seed % 3 === 1))
+      const garageWidth = double ? 4.86 : 2.95
+      const center = !facing
+        ? width / 2
+        : first
+          ? width - 0.48 - garageWidth / 2
+          : 0.48 + garageWidth / 2
+      const l = center - garageWidth / 2,
+        r = center + garageWidth / 2
+      const h = Math.max(grade(l), grade(r)) + 0.066
+      if (h + 2.34 < eave && Math.abs(grade(l) - grade(r)) < 0.455) {
         result.garage = entry(center, garageWidth, h)
-        frame(l, r, h, h + 2.17, true)
-        plane(structure, l, r, h, h + 2.17, 0.049, shade(trim, 0.75))
-        for (let k = 1; k < 5; k++)
-          plane(dark, l, r, h + 0.434 * k, h + 0.434 * k + 0.024, 0.067, shade(trim, 0.29))
-        const n = garageWidth > 4 ? 7 : 4
-        for (let k = 0; k < n; k++) {
-          const x = l + ((k + 0.5) * garageWidth) / n
-          if (detailed) glass(x - 0.24, x + 0.24, h + 1.83, h + 2.065, 0.077, 150 + k, 2)
-          if (near)
-            for (let row = 0; row < 4; row++) {
-              const y = h + 0.434 * row + 0.084
-              const half = (0.404 * garageWidth) / n
-              plane(structure, x - half, x + half, y, y + 0.274, 0.063, shade(trim, 0.591))
-              plane(
-                structure,
-                x - half + 0.025,
-                x + half - 0.025,
-                y + 0.023,
-                y + 0.251,
-                0.071,
-                shade(trim, 0.78),
-              )
-            }
-        }
-        if (detailed) {
-          for (const a of [l - 0.22, r + 0.063])
-            solid(structure, a, a + 0.156, h - 0.31, h + 2.32, 0.209, trim)
-          solid(structure, l - 0.22, r + 0.22, h + 2.17, h + 2.307, 0.231, trim)
-          solid(edges, l - 0.075, r + 0.075, h - 0.12, h, 0.85, stone)
-        }
-        if (first) zones[0][1] = l - 0.39
+        garageDoor({
+          at,
+          plane,
+          solid,
+          materials,
+          edges,
+          l,
+          r,
+          h,
+          bottom,
+          seed,
+          coastal: style === 'san-francisco',
+          trim,
+          wood,
+          glass: room,
+          near,
+          detailed,
+        })
+        if (!facing) zones.length = 0
+        else if (first) zones[0][1] = l - 0.39
         else zones[0][0] = r + 0.39
       }
+    }
+    if (facing && width >= 2.15) {
       const [a, b] = zones.shift()
       const doorX = a + (b - a) * [0.29, 0.5, 0.71][(seed >>> 14) % 3]
-      const l = clamp(doorX - 0.47, 0.23, width - 1.17),
+      const l = clamp(doorX - 0.47, a, b - 0.94),
         r = l + 0.94,
         mid = (l + r) / 2
       const step = grade(mid) + Math.min(0.38, Math.max(0.14, eave - grade(mid) - 2.51))
@@ -653,15 +761,16 @@ export function drawHouse({
           plane(structure, l + 0.13, r - 0.13, step + 0.21, step + 0.88, 0.085, shade(wood, 1.35))
           solid(aluminum, l + 0.077, l + 0.12, step + 0.92, step + 1.02, 0.142, [0.42, 0.26, 0.09])
         }
-        const porch = Math.min(0.53, l - 0.025, width - r - 0.025)
+        const porch = Math.min(northwest ? 0.77 : 0.53, l - a + 0.19, b - r + 0.19)
         if (detailed) {
           const stairs = Math.ceil((step - grade(mid)) / 0.16)
+          const foot = Math.max(bottom, Math.min(grade(l - porch), grade(r + porch)) - 0.85)
           for (let k = 0; k < stairs; k++)
             solid(
               edges,
               l - porch,
               r + porch,
-              grade(mid) - 0.28,
+              foot,
               step - (k * (step - grade(mid))) / stairs,
               1.02 - (stairs - 1 - k) * 0.246,
               shade(stone, 1 - k * 0.1),
@@ -671,14 +780,26 @@ export function drawHouse({
             const left = l - porch,
               right = r + porch
             solid(structure, left, right, step + 2.26, step + 2.41, 1.012, trim)
-            if (near && porch > 0.34)
-              for (const side of [left + 0.055, right - 0.165])
-                solid(structure, side, side + 0.11, grade(mid) - 0.05, step + 2.27, 0.784, trim, 0.674)
+            if (porch > 0.34) {
+              for (const side of [left + 0.17, right - 0.17]) {
+                // Return all four sides of each free-standing porch post.
+                const post = (w, low, high, color) => {
+                  solid(structure, side - w, side + w, low, high, 0.733 + w, color, 0.733 - w)
+                  plane(structure, side - w, side + w, low, high, 0.733 - w, shade(color, 0.72))
+                }
+                post(0.07, foot, step + 2.27, trim)
+                if (near) {
+                  post(0.119, foot, step + 0.56, shade(body, 0.83))
+                  post(0.145, step + 0.56, step + 0.64, trim)
+                  post(0.112, step + 2.13, step + 2.26, trim)
+                }
+              }
+            }
             const ceiling = step + 2.41
             const peak = Math.min(eave - 0.12, ceiling + 0.44)
             if (
               pitched &&
-              peak > ceiling + 0.21 &&
+              peak > ceiling + 0.11 &&
               !['arid', 'warm', 'tropical'].includes(style) &&
               seed % 3 !== 0
             ) {
@@ -706,6 +827,19 @@ export function drawHouse({
               }
               for (const p of [at(left, ceiling, 1), at(right, ceiling, 1), at(mid, peak, 1)])
                 structure.vertex(p, 0, 0, shade(body, 0.8))
+            } else if (pitched) {
+              roofs.quad(
+                at(left, peak),
+                at(right, peak),
+                at(right, ceiling, 1.045),
+                at(left, ceiling, 1.045),
+                1,
+                0.5,
+                roofTone,
+              )
+              for (const end of [left, right])
+                for (const p of [at(end, ceiling), at(end, peak), at(end, ceiling, 1.045)])
+                  structure.vertex(p, 0, 0, shade(trim, 0.76))
             }
             dark.quad(
               at(left, step + 2.25, 0.01),
@@ -741,30 +875,46 @@ export function drawHouse({
     for (let level = 0; level < count; level++) {
       for (const [lo, hi] of level ? [[0.36, width - 0.36]] : zones) {
         if (hi - lo < 1.13) continue
-        const n = clamp(Math.round((hi - lo) / (2.83 + (seed % 6) * 0.17)), 1, 10)
+        const side = northwest && !facing
+        const wallSeed = Math.imul(seed + 29 * i + 43 * level, 0x9e3779b1) >>> 0
+        const spacing = side ? 3.37 + (wallSeed % 5) * 0.22 : 2.83 + (seed % 6) * 0.17
+        const n = clamp(Math.round((hi - lo) / spacing), 1, 10)
+        const unit = (hi - lo) / n
+        const utility = side && n > 1 ? (wallSeed >>> 8) % n : -1
+        const back = side && nx * face.nx + nz * face.nz < -0.92
         for (let k = 0; k < n; k++) {
-          const center = lo + ((hi - lo) * (k + 0.5)) / n
-          const double = facing && n <= 2 && hi - lo > 2.65 * n
-          const half = Math.min(double ? 1.09 : 0.686, ((hi - lo) / n) * 0.5 - 0.157)
+          const center = lo + unit * (k + 0.5)
+          const small = k === utility
+          const picture = side && !small && !level && ((k + wallSeed) % 3 === 0 || back) && unit > 2.84
+          const double = (facing && n <= 2 && unit > 2.65) || picture
+          const half = Math.min(
+            small ? 0.486 : picture ? 1.24 : double ? 1.09 : 0.686,
+            unit * 0.5 - 0.157,
+          )
           const l = center - half,
             r = center + half
           const floorY = base + floor * level
-          const sill = Math.max(floorY + 0.832, grade(center) + 0.55)
-          const head = Math.min(eave - 0.286, floorY + 2.28, sill + 1.406)
-          if (head - sill < 0.66) continue
+          const sill = Math.max(floorY + (small ? 1.46 : picture ? 0.6 : 0.832), grade(center) + 0.54)
+          const head = Math.min(eave - 0.286, floorY + 2.28, sill + (picture ? 1.66 : 1.406))
+          if (head - sill < 0.61) continue
           if (detailed) frame(l, r, sill, head)
-          glass(l, r, sill, head, 0.056, level * 37 + k + Math.floor(lo * 5))
+          glass(l, r, sill, head, 0.056, level * 37 + k + Math.floor(lo * 5), small ? 2 : 0)
           if (detailed) {
-            if (double) plane(structure, center - 0.037, center + 0.037, sill, head, 0.1, trim)
-            plane(
-              structure,
-              l,
-              r,
-              sill + 0.63 * (head - sill),
-              sill + 0.63 * (head - sill) + 0.043,
-              0.095,
-              trim,
-            )
+            if (picture) {
+              for (const s of [center - half * 0.55, center + half * 0.55])
+                plane(structure, s - 0.034, s + 0.034, sill, head, 0.111, trim)
+            } else if (double || small)
+              plane(structure, center - 0.037, center + 0.037, sill, head, 0.1, trim)
+            if (!small && !picture && (!northwest || (wallSeed + k) % 4 !== 0))
+              plane(
+                structure,
+                l,
+                r,
+                sill + 0.63 * (head - sill),
+                sill + 0.63 * (head - sill) + 0.043,
+                0.095,
+                trim,
+              )
             if (style === 'mediterranean' && hi - lo > 2.8 * n)
               for (const left of [l - 0.317, r + 0.118])
                 plane(structure, left, left + 0.2, sill, head, 0.105, wood)

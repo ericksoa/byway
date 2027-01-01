@@ -43,6 +43,16 @@ function supported(city, p, side) {
   const mapped = flags?.[side * (row.dir === 'backward' ? -1 : 1) > 0 ? 1 : 0]
   if (mapped) return mapped > 0
   if (observedParking(city, p, side)) return true
+  // An observed row of parallel bays covers only one side of one way.
+  for (const { way, a, b } of city.parallel || []) {
+    if (row.id !== way) continue
+    const across = side * ((a[0] - p.x) * p.dx + (a[1] - p.z) * p.dz)
+    if (across < p.half - 0.6 || across > p.half + 5.5) continue
+    const along = ([x, z]) => (x - p.x) * p.dz - (z - p.z) * p.dx
+    const from = along(a),
+      to = along(b)
+    if (Math.min(from, to) < -2.8 && Math.max(from, to) > 2.8) return true
+  }
   // A meter identifies a local curb only. Never extend that evidence to the
   // opposite side of a way or to another block with the same name.
   if (!city.project) return false

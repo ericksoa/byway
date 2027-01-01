@@ -1,3 +1,5 @@
+import { districtDining } from './district-roads.mjs'
+import { retiredTenant } from '../src/retired-tenants.js'
 import { overtureWindow } from './overture.mjs'
 import { gap } from './tour-places.mjs'
 import { safeEvidence } from './evidence.mjs'
@@ -121,7 +123,7 @@ async function openMap(query, request, env, signal) {
       area +
       'nwr["disused:amenity"~"^(' +
       food +
-      ')$"]["name"]' +
+      ')$"]' +
       area +
       ');out center tags ' +
       limit +
@@ -148,7 +150,7 @@ function merged(osm, other, checkedAt, partial) {
     if (!e) continue
     const t = e.tags,
       p = e.center || e
-    const name = clean(t?.name)
+    const name = clean(t?.name || t?.['disused:name'])
     if (
       !name ||
       !normalize(name) ||
@@ -247,7 +249,7 @@ function merged(osm, other, checkedAt, partial) {
   const groups = new Map(),
     aliases = new Map()
   for (const item of rows) {
-    if (closed.some((e) => samePlace(e, item))) continue
+    if (retiredTenant(item) || closed.some((e) => samePlace(e, item))) continue
     const key = placeKey(item.name)
     if (!groups.has(key)) groups.set(key, [])
     const matches = groups.get(key)
@@ -300,12 +302,13 @@ export function createRestaurants({
     const signal = AbortSignal.timeout(9000)
     const enabled = env.BYWAY_OVERTURE !== 'false'
     const [osm, other] = await Promise.all([
-      openMap(center, request, env, signal).catch(() => null),
+      openMap(center, request, env, signal).catch(() => districtDining(center)),
       enabled ? overture({ point: [center.lon, center.lat], radiusM, signal }).catch(() => null) : null,
     ])
     const partial =
       !osm ||
       !!osm.remark ||
+      !!osm.offline ||
       osm.elements.length >= limit ||
       (enabled && (!stamp(other?.release) || !Array.isArray(other?.places) || other.partial === true))
     return merged(osm, other, new Date(now()).toISOString(), partial)

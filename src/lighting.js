@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Model in meters with +X pointing from the sidewalk toward the traffic lane.
-function makeLamp() {
+function makeLamp(lantern = false) {
   const body = []
   const steel = 0x9b9e9e,
     zinc = 0x858888,
@@ -20,6 +20,33 @@ function makeLamp() {
   const box = (w, h, d) => new T.BoxGeometry(w, h, d)
   const oval = (x, y, z) => new T.SphereGeometry(1, 16, 6).scale(x, y, z)
 
+  if (lantern) {
+    // Historic downtown lantern photographed beside the gateway. The
+    // stepped cast foot and tapered octagonal head share the street light pool.
+    const dark = 0x292e2d
+    for (const [r, h, y] of [
+      [0.24, 0.14, 0.05],
+      [0.193, 0.16, 0.2],
+      [0.139, 0.69, 0.58],
+      [0.157, 0.072, 0.964],
+      [0.128, 0.073, 1.03],
+      [0.077, 3.38, 2.74],
+      [0.118, 0.11, 4.42],
+      [0.18, 0.08, 4.5],
+      [0.359, 0.048, 5.15],
+      [0.082, 0.16, 5.41],
+    ])
+      part(cylinder(r, h), dark, 0, y)
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4
+      const strut = new T.CylinderGeometry(0.018, 0.018, 0.68, 6).rotateZ(-0.193).rotateY(a)
+      part(strut, dark, 0.24 * Math.cos(a), 4.83, -0.24 * Math.sin(a))
+    }
+    part(new T.CylinderGeometry(0.07, 0.36, 0.196, 8), dark, 0, 5.27)
+    part(oval(0.07, 0.11, 0.07), dark, 0, 5.53)
+    const lens = new T.CylinderGeometry(0.297, 0.162, 0.59, 8).translate(0, 4.83, 0)
+    return [mergeGeometries(body), lens, new T.PlaneGeometry(2.1, 2.1)]
+  }
   // Concrete pier, anchor flange, hex nuts and maintenance hatch.
   part(cylinder(0.248, 0.39), 0x8e8b81, 0, 0.004)
   part(box(0.368, 0.034, 0.368), seam, 0, 0.212)
@@ -100,6 +127,7 @@ function glowMaterial() {
 // Significance of pole proportions is documented in docs/road-regions.md.
 // Individual fixtures are approximations unless a lamp node is available.
 const profiles = {
+  lantern: { kind: 'lantern', height: 4.83, arm: 0, tint: 0xffd697 },
   cobra: { kind: 'cobra', height: 7.69, arm: 3.19, tint: 0xffcf91 },
   caltrans: { kind: 'truss', height: 12.19, arm: 3.66, tint: 0xffdaa9 },
   californiaRamp: { kind: 'truss', height: 10.36, arm: 4.57, tint: 0xffdaa9 },
@@ -124,7 +152,7 @@ export function lampProfile(region, p) {
 }
 
 function highwayLamp({ height: h, arm: a, kind }) {
-  if (kind === 'cobra') return makeLamp()
+  if (kind === 'cobra' || kind === 'lantern') return makeLamp(kind === 'lantern')
   const parts = []
   const steel = 0xaeb4b6,
     edge = 0x52585c,
@@ -198,7 +226,7 @@ const lampSets = new WeakMap(),
   luminaires = new WeakMap()
 export function planLights(sites, track, city, points = []) {
   const chosen = []
-  const nodes = points.lamps || []
+  const nodes = [...(points.lamps || []), ...(city?.districtLamps || [])]
   // Do not wrap a remote rural freeway in a continuous row of lights.
   const development = new Map()
   function built(p) {
@@ -219,7 +247,7 @@ export function planLights(sites, track, city, points = []) {
       side = s.side
     if (p.row?.lit === 'no' || p.row?.tunnel || p.gate || p.bay) continue
     const region = track ? regionAt(...track.point(p.d)) : ''
-    const type = lampProfile(region, p)
+    const type = city?.gateway?.lanternWays.includes(p.row?.id) ? 'lantern' : lampProfile(region, p)
     let node,
       best = 18
     for (const n of nodes) {

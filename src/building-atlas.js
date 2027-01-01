@@ -114,7 +114,7 @@ function photo(key, media, obs) {
 }
 // A wall can consist of several nearly collinear OSM edges. Preserve the
 // photographed left-to-right order, including on reversed winding rings.
-export function wallSpans(outline, wall) {
+export function wallSpans(outline, wall, bay = false) {
   const [[x, z], [u, v]] = wall,
     dx = u - x,
     dz = v - z,
@@ -134,7 +134,8 @@ export function wallSpans(outline, wall) {
       if (
         t <= last ||
         t > 1.01 ||
-        Math.abs((a - x) * dz - (b - z) * dx) / length > Math.min(1.1, 0.09 * length)
+        Math.abs((a - x) * dz - (b - z) * dx) / length >
+          (bay ? Math.min(1.2, 0.18 * length) : Math.min(1.1, 0.09 * length))
       )
         break
       result.push({
@@ -218,7 +219,8 @@ export function installBuildings(city, packets) {
             ambiguous = true
             break
           }
-        } else if ((b.id === id || city.tiled) && same) replace.push(i)
+        } else if ((b.id === id || (p.relation && b.id === 'r' + p.relation) || city.tiled) && same)
+          replace.push(i)
         else if (overlap > Math.min(original, area) * 0.13) {
           ambiguous = true
           break
@@ -229,7 +231,7 @@ export function installBuildings(city, packets) {
       for (const o of faces) {
         if (o.use !== 'texture') continue
         const wall = o.wall.map(geo)
-        const spans = wallSpans(outline, wall)
+        const spans = wallSpans(outline, wall, o.shape === 'bay')
         for (const segment of spans) walls[segment.edge] = { ...o, ...segment, wall }
       }
       if (!Object.keys(walls).length && !faces.some((o) => o.use === 'reference')) continue
@@ -244,6 +246,9 @@ export function installBuildings(city, packets) {
       }
       if (!city.tiled && replace.length > 1) continue
       if (replace.length) {
+        // A verified multipolygon outer way may replace its parent in the
+        // city catalog. Retain the exact original key for indexed tenants.
+        if (!city.tiled) candidate.survey.catalogId = buildings[replace[0]].id
         buildings[replace[0]] = candidate
         for (const index of replace.slice(1).reverse()) buildings.splice(index, 1)
       } else buildings.push(candidate)

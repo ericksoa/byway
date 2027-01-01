@@ -550,6 +550,10 @@ export function vegetation(group, city, x, z, clearance, surface) {
         )
       }
     })
+  for (const { foot, tip, size, angle, tint } of surface.yards?.sprays || []) {
+    if (!surface.streetscape?.near(foot[0], foot[2], 0.75))
+      spray(set.leaves, 1, foot, tip, size, angle, tint)
+  }
   for (const { foot, tip, size, angle } of surface.streetscape?.sprays || []) {
     spray(set.leaves, 1, foot, tip, size, angle, [0.64, 0.91, 0.65])
   }

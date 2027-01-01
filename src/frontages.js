@@ -142,12 +142,13 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   const found = []
   function build(city, records, skip, x, z, roofs, polygon, clearance, corridor) {
     found.length = 0
-    const decide = city.tiled ? neighborhood(city, records, x, z) : null
+    const decide = city.tiled || city.districtStats?.buildings ? neighborhood(city, records, x, z) : null
     const campusFor = campusLookup(city)
     const lots = [],
       kinds = {}
     const features = detailBatches(Batch, group)
     for (const key of Object.keys(cladding)) features.materials[key] ??= new Batch()
+    features.materials.paintedPlaster = new Batch()
     const photos = new Map(),
       photoWalls = new Map()
     function realSurface(asset) {
@@ -180,9 +181,24 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           : detail
       const campus = campusFor(b, detail)
       if (campus) meta = { ...meta, use: campus.use, material: campus.material }
-      const plan = campus ? null : decide?.(b, meta, records?.get(b))
+      const plan = campus || (!city.tiled && !b.district) ? null : decide?.(b, meta, records?.get(b))
       if (plan) meta = { ...meta, use: plan.kind }
       let footprint = gradedFootprint(original, detail)
+      // A steep lot can bury most of a short, photographed street facade
+      // when the roof is referenced to the mean elevation of the entire lot.
+      // Move the roof datum before the clearance test so it sees the same top.
+      if (b.survey && !b.base && !b.tapers && Object.keys(b.survey.walls || {}).length) {
+        const samples = b.outline.map(([x, z]) => city.ground(x, z))
+        const mean = samples.reduce((a, b) => a + b, 0) / samples.length
+        const lip = Math.max(
+          ...Object.keys(b.survey.walls).flatMap((k) => [
+            samples[+k],
+            samples[(+k + 1) % samples.length],
+          ]),
+        )
+        if (mean + b.height - lip < Math.min(3.8, b.height * 0.65))
+          footprint = { ...footprint, highSideGrade: true }
+      }
       // Keep the eave and ridge within the same envelope tested for overpasses.
       // A typical two-level terrace is only inferred on default tile heights.
       if (
@@ -234,6 +250,8 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             design,
             distance: corridor.distance(u, v),
             style: plan.style,
+            street: plan.street,
+            clearance,
             front: b.outline === original.outline ? plan.front : undefined,
             kind: plan.kind,
           }

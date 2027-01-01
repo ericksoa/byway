@@ -219,6 +219,9 @@ export function finishes(map, walls, stage, retail) {
       return texture
     }
     const props = { map: channel('albedo'), roughness: 0.94 }
+    // Divide out the mean linear albedo of this scan so the roof colour
+    // sampled from imagery survives multiplication on both renderers.
+    if (name === 'roof_slates_03') props.color = new T.Color(1 / 0.17, 1 / 0.164, 1 / 0.144)
     if (stage >= 2) {
       const arm = channel('arm')
       Object.assign(props, {
@@ -247,6 +250,10 @@ export function finishes(map, walls, stage, retail) {
     shadow: make(0.89, 0.05),
     glazing: glazing(darkness, walls[0].map, rooms, retail),
   }
+  // Reuse the plaster scan's texture and relief for painted homes. Correct
+  // its natural ochre bias with the measured mean linear colour of the scan.
+  materials.paintedPlaster = materials.stucco.clone()
+  materials.paintedPlaster.color.setRGB(1 / 0.325, 1 / 0.25, 1 / 0.165)
   return {
     materials,
     clad: (mesh) => {

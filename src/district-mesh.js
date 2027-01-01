@@ -1,3 +1,4 @@
+import { gateway } from './gateway.js'
 import { streetscape } from './streetscape.js'
 import { addYards } from './yards.js'
 import { clipLine } from './visible-roads.js'
@@ -52,6 +53,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (gateway(urban, city, p, points, clearance)) kinds.gateway = 1
   const lower = roadbed(points)
   const surface = terrainPatch({
     lower,

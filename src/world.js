@@ -1,3 +1,4 @@
+import { districtSurvey, installSurvey } from './district-survey.js'
 import { streetLayers, streetMap } from './street-layers.js'
 import { setCorridor, oncoming } from './carriageways.js'
 import { enteringTraffic } from './deck-approaches.js'
@@ -513,14 +514,19 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         const overlay =
           !next.tiled && windows ? supplementCityRoads(next, lat, lon).catch(() => next) : null
         const streetVersion = streetRevision
-        const [items, shops, images, tramways, streets] = await Promise.all([
+        const [catalogItems, catalogShops, images, tramways, streets, survey] = await Promise.all([
           loadFurniture(next).catch(() => []),
           loadBusinesses(next).catch(() => null),
           aerialIndex,
           loadTracks(next, lat, lon).catch(() => null),
           streetLayers(lat, lon),
+          districtSurvey(lat, lon),
         ])
         if (overlay) next = await overlay
+        const district = installSurvey(next, catalogShops, survey, lat, lon, streets)
+        next = district.city
+        const shops = district.shops
+        const items = combineFurniture(next, catalogItems, next.streetObjects)
         next = {
           ...next,
           streetCenter: next.project(lat, lon),
@@ -1102,6 +1108,9 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       }
     },
     sampleRoad: sample,
+    get surveyStats() {
+      return city?.districtStats
+    },
     get streetStats() {
       return districts.kinds
     },

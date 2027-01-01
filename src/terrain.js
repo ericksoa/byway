@@ -113,6 +113,14 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
   const landscape = landscapePatch(city, x, z)
   const vergeGrade = roadPoints.bulbs && bulbVerge(roadPoints.bulbs)
   const planted = plantedVerge(city.streetscape, x, z)
+  const gridCover = city.districtGrid
+  function covering(u, v) {
+    if (!gridCover?.cover) return 0
+    const { step, size, x0, z0, cover } = gridCover
+    const i = Math.round((u - x0) / step),
+      j = Math.round((v - z0) / step)
+    return i >= 0 && j >= 0 && i < size && j < size ? cover[i + j * size] : 0
+  }
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(1024, 1024)
@@ -288,7 +296,8 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       const u = x + a,
         v = z + b,
         kind = type(u, v)
-      const lawn = kind > 0 && planted?.(u, v) && !blocked(u, v, 0, false)
+      const mapped = kind === 1 ? covering(u, v) : 0
+      const lawn = kind > 0 && (mapped || planted?.(u, v)) && !blocked(u, v, 0, false)
       const ground = city.ground(u, v)
       let y = ground - 0.32,
         verge = false,
@@ -353,7 +362,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
         (kind === 1 && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))
       ) {
         const cover = kind === 3 ? 0.54 : kind === 2 ? 0.71 : 1
-        const r = 0.2 + 0.34 * landscape.dry * cover
+        const r = 0.2 + 0.34 * (mapped === 2 ? 0.86 : landscape.dry) * cover
         colors.push(r, r + 0.42, kind === 3 ? 0.08 : 0.33)
       } else {
         const ao = Math.abs(a) < 470 && Math.abs(b) < 470 ? shade(u, v) : 1

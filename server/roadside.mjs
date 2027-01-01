@@ -1,3 +1,4 @@
+import { districtRoads } from './district-roads.mjs'
 import { objectFilters, streetObjects } from './street-objects.mjs'
 import { corridorRoads } from './corridor-roads.mjs'
 import { postedSpeed } from './signs.mjs'
@@ -509,7 +510,7 @@ export function extractRestaurants(osm) {
       address,
       hours: t.opening_hours,
       url: link(e),
-      sourceDate: osm.osm3s.timestamp_osm_base.slice(0, 10),
+      sourceDate: (osm.placesDate || osm.osm3s.timestamp_osm_base).slice(0, 10),
       brandId: /^Q[1-9]\d*$/.test(t['brand:wikidata']) ? t['brand:wikidata'] : undefined,
       photoUrl: /^File:[^/\\?#<>]+\.(jpe?g|png|webp)$/i.test(commons)
         ? 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(commons)
@@ -553,9 +554,21 @@ export async function roadsideWindow(route, at = 0) {
     }
   }
   if (cache.has(key)) return windowData(await cache.get(key))
-  if (Date.now() < nextLookup) throw Error('Please wait before requesting more roadside data.')
-  nextLookup = Date.now() + 6000
-  const job = queryRoadside(local).then((osm) => ({
+  const district = await districtRoads(local)
+  if (cache.has(key)) return windowData(await cache.get(key))
+  const job = (async () => {
+    if (district?.complete) return district.osm
+    try {
+      if (Date.now() < nextLookup) throw Error('Please wait before requesting more roadside data.')
+      nextLookup = Date.now() + 6000
+      return await queryRoadside(local)
+    } catch (e) {
+      if (!district) throw e
+      await Promise.resolve()
+      cache.delete(key)
+      return district.osm
+    }
+  })().then((osm) => ({
     rows: extractRoadside(local, osm),
     restaurants: extractRestaurants(osm),
     objects: streetObjects(osm),

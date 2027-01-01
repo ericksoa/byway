@@ -125,6 +125,9 @@ let upload
 let prior = new Map()
 const plugins = scenery ? [(await import('../server/scenery.mjs')).sceneryPlugin()] : []
 const server = await createServer({
+  // Keep the exporter isolated from a running development or field review
+  // server. A shared optimizer cache can invalidate an in-flight module URL.
+  cacheDir: '.cache/vite-native',
   configFile: false,
   envFile: false,
   plugins: [

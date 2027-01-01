@@ -1,3 +1,4 @@
+import { districtGround } from './district-survey.js'
 import { applyChanges } from './district-changes.js'
 import { bakeDistrict } from './district-mesh.js'
 import { projection, heightSampler } from './geography.js'
@@ -10,7 +11,10 @@ self.onmessage = ({ data: job }) => {
     // Structured cloning omits methods and custom properties on Map.
     Object.assign(city, projection(...city.center))
     const dem = city.dem && heightSampler(city.dem.tiles, city.dem.n)
-    city.ground = dem ? (x, z) => dem(...city.unproject(x, z)) : terrain(city.hills)
+    city.ground = districtGround(
+      city.districtGrid,
+      dem ? (x, z) => dem(...city.unproject(x, z)) : terrain(city.hills),
+    )
     if (records) Object.assign(records, { materials, additionalBuildings })
     data = job.source
   }

@@ -148,7 +148,7 @@ function frontage(building, poi, roads, axes) {
   )
   let best
   const addressStreet = street(poi.address)
-  const lookFor = poi.id?.startsWith('overture:') ? streetAddress(addressStreet) : ''
+  const lookFor = poi.id?.startsWith('overture:') || poi.point ? streetAddress(addressStreet) : ''
   const named = axes.get(addressStreet) || []
   for (let i = 0; i < outline.length; i++) {
     const [x, z] = outline[i],
@@ -394,12 +394,38 @@ async function load(city) {
     map.additionalBuildings = map.additionalBuildings.filter((b) => !surveyed.has(b.id))
     for (const [index, id, material] of data.materials || []) {
       const b = buildings[index]
-      if (b?.id === id) map.materials.set(b, { ...material, url: osm(id) })
+      if (b && (b.id === id || b.survey?.catalogId === id))
+        map.materials.set(b, { ...material, url: osm(id) })
     }
     for (const [i, id, items] of data.rows) {
       const b = buildings[i]
-      if (!b || b.id !== id) continue
-      map.set(b, items)
+      if (!b || (b.id !== id && b.survey?.catalogId !== id)) continue
+      if (!b.survey) map.set(b, items)
+      else {
+        // Importing a photograph can split a long facade into shorter
+        // edges and reverse the winding. Re-anchor by the original wall
+        // position. Never let an obsolete index move a shop around a corner.
+        const fitted = []
+        for (const item of items) {
+          let best,
+            gap = 2.5
+          for (let edge = 0; edge < b.outline.length; edge++) {
+            const [frontX, frontZ] = project(
+              item.frontX,
+              item.frontZ,
+              b.outline[edge],
+              b.outline[(edge + 1) % b.outline.length],
+            )
+            const d = Math.hypot(frontX - item.frontX, frontZ - item.frontZ)
+            if (d < gap) {
+              best = { ...item, frontX, frontZ, edge }
+              gap = d
+            }
+          }
+          if (best) fitted.push(best)
+        }
+        if (fitted.length) map.set(b, fitted)
+      }
     }
     return map
   }
