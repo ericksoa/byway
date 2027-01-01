@@ -1,0 +1,1343 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w206662291",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4221978,
+              37.798579
+            ],
+            [
+              -122.4222234,
+              37.798708
+            ],
+            [
+              -122.4219903,
+              37.7987369
+            ],
+            [
+              -122.4219647,
+              37.7986079
+            ],
+            [
+              -122.4220196,
+              37.7986011
+            ],
+            [
+              -122.4221978,
+              37.798579
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 206662291,
+        "area": "San Francisco, California",
+        "name": "Polk and Union · Southeast corner",
+        "address": "2356-2360 Polk Street",
+        "levels": 4,
+        "height": 13,
+        "wallColor": "#465f49",
+        "trimColor": "#2c402f",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "polk-green-bays",
+            "source": "polk-green-bays",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4222234,
+                37.798708
+              ],
+              [
+                -122.4221978,
+                37.798579
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                1974,
+                906
+              ],
+              [
+                2412,
+                1116
+              ],
+              [
+                2448,
+                1620
+              ],
+              [
+                1944,
+                1656
+              ]
+            ],
+            "role": "front",
+            "notes": "The green projecting bays and pink shop level face west on Polk. The Union Street return is visible to the left. A second view confirms the change in paint at the corner entry. Traffic equipment, a palm and pedestrians remain. No current occupancy is assumed.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/206662291",
+              "https://www.openstreetmap.org/node/412087372",
+              "https://panoramax.xyz/#focus=pic&pic=21f58762-bdee-47ca-b5c6-5258a1e43339"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.046,
+                    0.154,
+                    0.171,
+                    0.272
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.38,
+                    0.163,
+                    0.49,
+                    0.269
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.664,
+                    0.147,
+                    0.768,
+                    0.264
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.056,
+                    0.403,
+                    0.17,
+                    0.495
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.392,
+                    0.398,
+                    0.496,
+                    0.493
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.685,
+                    0.394,
+                    0.788,
+                    0.493
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.105,
+                    0.876,
+                    0.177,
+                    0.989
+                  ],
+                  "depth": 0.25,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.01,
+                    0.318,
+                    0.247,
+                    0.352
+                  ],
+                  "depth": 0.18,
+                  "kind": "sill",
+                  "color": "#455248"
+                },
+                {
+                  "box": [
+                    0.316,
+                    0.306,
+                    0.539,
+                    0.342
+                  ],
+                  "depth": 0.18,
+                  "kind": "sill",
+                  "color": "#455248"
+                },
+                {
+                  "box": [
+                    0.605,
+                    0.295,
+                    0.832,
+                    0.329
+                  ],
+                  "depth": 0.18,
+                  "kind": "sill",
+                  "color": "#455248"
+                },
+                {
+                  "box": [
+                    0.005,
+                    0.023,
+                    0.993,
+                    0.064
+                  ],
+                  "depth": 0.23,
+                  "kind": "cornice",
+                  "color": "#344738"
+                }
+              ]
+            }
+          },
+          {
+            "id": "union-green-bays",
+            "source": "union-green-bays",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4219903,
+                37.7987369
+              ],
+              [
+                -122.4222234,
+                37.798708
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2970,
+                732
+              ],
+              [
+                3984,
+                930
+              ],
+              [
+                4068,
+                1386
+              ],
+              [
+                3138,
+                1590
+              ]
+            ],
+            "role": "north",
+            "notes": "The Union Street return has an entry between green projecting bays. The close view starts east of the ornate arched entry and ends just before the pink shop on Polk. A parked vehicle and a utility box obscure portions of the lowest level.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/206662291",
+              "https://www.openstreetmap.org/node/412087372",
+              "https://panoramax.xyz/#focus=pic&pic=21f58762-bdee-47ca-b5c6-5258a1e43339",
+              "https://panoramax.xyz/#focus=pic&pic=53e65865-daad-46c4-ad40-54e2e10d7785"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.058,
+                    0.191,
+                    0.147,
+                    0.364
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.301,
+                    0.199,
+                    0.366,
+                    0.367
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.507,
+                    0.196,
+                    0.566,
+                    0.363
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.725,
+                    0.197,
+                    0.788,
+                    0.36
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.043,
+                    0.525,
+                    0.154,
+                    0.691
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.349,
+                    0.786,
+                    0.416,
+                    0.987
+                  ],
+                  "depth": 0.28,
+                  "kind": "door",
+                  "arch": 0.29
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.024,
+                    0.125,
+                    0.184,
+                    0.742
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#59604c"
+                },
+                {
+                  "box": [
+                    0.287,
+                    0.691,
+                    0.481,
+                    0.74
+                  ],
+                  "depth": 0.31,
+                  "kind": "lintel",
+                  "color": "#9d7954"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w206673325",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4227428,
+              37.7984148
+            ],
+            [
+              -122.4227469,
+              37.7984355
+            ],
+            [
+              -122.4227841,
+              37.7986228
+            ],
+            [
+              -122.42244,
+              37.7986654
+            ],
+            [
+              -122.4223987,
+              37.7984575
+            ],
+            [
+              -122.4227428,
+              37.7984148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 206673325,
+        "area": "San Francisco, California",
+        "name": "Union and Polk · Southwest corner",
+        "levels": 6,
+        "height": 23.5,
+        "wallColor": "#ded8bf",
+        "trimColor": "#bba882",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "union-polk-balconies",
+            "source": "polk-yellow-awnings",
+            "use": "texture",
+            "wall": [
+              [
+                -122.42244,
+                37.7986654
+              ],
+              [
+                -122.4227841,
+                37.7986228
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2052,
+                666
+              ],
+              [
+                3798,
+                636
+              ],
+              [
+                3954,
+                1422
+              ],
+              [
+                2136,
+                1638
+              ]
+            ],
+            "role": "north",
+            "notes": "The cream building on the southwest corner has stacked galleries over the Union Street bus shelter. The shelter and a few pedestrians remain below the balconies. The corner street sign is outside this crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/206673325",
+              "https://panoramax.xyz/#focus=pic&pic=53e65865-daad-46c4-ad40-54e2e10d7785",
+              "https://panoramax.xyz/#focus=pic&pic=21f58762-bdee-47ca-b5c6-5258a1e43339"
+            ],
+            "relief": {
+              "balconies": [
+                {
+                  "box": [
+                    0.396,
+                    0.08,
+                    0.787,
+                    0.128
+                  ],
+                  "depth": 0.73,
+                  "color": "#e1d9cc"
+                },
+                {
+                  "box": [
+                    0.392,
+                    0.274,
+                    0.791,
+                    0.325
+                  ],
+                  "depth": 0.72,
+                  "color": "#e1d9cc"
+                },
+                {
+                  "box": [
+                    0.393,
+                    0.454,
+                    0.787,
+                    0.518
+                  ],
+                  "depth": 0.74,
+                  "color": "#e1d9cc"
+                },
+                {
+                  "box": [
+                    0.408,
+                    0.631,
+                    0.785,
+                    0.71
+                  ],
+                  "depth": 0.72,
+                  "color": "#e1d9cc"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.085,
+                    0.284,
+                    0.118,
+                    0.375
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.295,
+                    0.288,
+                    0.328,
+                    0.367
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.085,
+                    0.47,
+                    0.118,
+                    0.556
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.296,
+                    0.47,
+                    0.325,
+                    0.561
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w243577293",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4246912,
+              37.79837
+            ],
+            [
+              -122.4246187,
+              37.7979978
+            ],
+            [
+              -122.4244435,
+              37.7980191
+            ],
+            [
+              -122.4244542,
+              37.798074
+            ],
+            [
+              -122.4244966,
+              37.7982918
+            ],
+            [
+              -122.4245159,
+              37.7983913
+            ],
+            [
+              -122.4246912,
+              37.79837
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 243577293,
+        "area": "San Francisco, California",
+        "name": "Motoring Coffee · Union Street",
+        "address": "1525 Union Street",
+        "levels": 1,
+        "height": 7,
+        "wallColor": "#dbc8a9",
+        "trimColor": "#96866f",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "motoring-coffee",
+            "source": "motoring-coffee",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4245159,
+                37.7983913
+              ],
+              [
+                -122.4246912,
+                37.79837
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2178,
+                1140
+              ],
+              [
+                3306,
+                924
+              ],
+              [
+                3390,
+                1596
+              ],
+              [
+                2190,
+                1644
+              ]
+            ],
+            "role": "front",
+            "notes": "The building number is painted at the top right of the north facade. Three arches and the closed garage door extend west from the adjoining taller bay. The image shows grilles, planters and part of the bins at the west end.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/243577293",
+              "https://panoramax.xyz/#focus=pic&pic=79821525-b0e5-4f7a-aa99-92df2cad0ff9"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.029,
+                    0.273,
+                    0.577,
+                    0.365
+                  ],
+                  "depth": 0.07,
+                  "kind": "sign",
+                  "color": "#31562e"
+                },
+                {
+                  "box": [
+                    0,
+                    0.165,
+                    0.996,
+                    0.201
+                  ],
+                  "depth": 0.17,
+                  "kind": "cornice",
+                  "color": "#c4ac85"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.045,
+                    0.43,
+                    0.214,
+                    0.563
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.29
+                },
+                {
+                  "box": [
+                    0.275,
+                    0.432,
+                    0.455,
+                    0.562
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.27
+                },
+                {
+                  "box": [
+                    0.504,
+                    0.428,
+                    0.675,
+                    0.558
+                  ],
+                  "depth": 0.17,
+                  "kind": "window",
+                  "arch": 0.28
+                },
+                {
+                  "box": [
+                    0.052,
+                    0.67,
+                    0.221,
+                    0.895
+                  ],
+                  "depth": 0.23,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.266,
+                    0.665,
+                    0.451,
+                    0.982
+                  ],
+                  "depth": 0.37,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.505,
+                    0.673,
+                    0.668,
+                    0.901
+                  ],
+                  "depth": 0.23,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w252830027",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4225789,
+              37.7988294
+            ],
+            [
+              -122.4224799,
+              37.7988418
+            ],
+            [
+              -122.4225034755,
+              37.7989594915
+            ],
+            [
+              -122.4225306,
+              37.7990949
+            ],
+            [
+              -122.4225464,
+              37.7990929
+            ],
+            [
+              -122.4226297,
+              37.7990825
+            ],
+            [
+              -122.4225789,
+              37.7988294
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 252830027,
+        "area": "San Francisco, California",
+        "name": "Polk and Union · Northwest corner",
+        "address": "2401;2415;2417 Polk Street",
+        "levels": 2,
+        "height": 8.15,
+        "wallColor": "#a27d63",
+        "trimColor": "#eccb82",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "polk-yellow-awnings",
+            "source": "polk-yellow-awnings",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4225789,
+                37.7988294
+              ],
+              [
+                -122.4224799,
+                37.7988418
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                378,
+                936
+              ],
+              [
+                810,
+                1104
+              ],
+              [
+                684,
+                1590
+              ],
+              [
+                204,
+                1572
+              ]
+            ],
+            "role": "south",
+            "notes": "The yellow window awning and rounded upper corner face Union Street, opposite the white apartment building. A utility box appears on the lower right. The actual curb entrance turns toward the adjacent elevation.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/252830027",
+              "https://www.openstreetmap.org/node/412086707",
+              "https://panoramax.xyz/#focus=pic&pic=21f58762-bdee-47ca-b5c6-5258a1e43339"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.115,
+                    0.149,
+                    0.259,
+                    0.332
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.828,
+                    0.217,
+                    0.962,
+                    0.384
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.068,
+                    0.661,
+                    0.272,
+                    0.983
+                  ],
+                  "depth": 0.27,
+                  "kind": "door",
+                  "arch": 0.09
+                },
+                {
+                  "box": [
+                    0.615,
+                    0.686,
+                    0.904,
+                    0.793
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.565,
+                    0.531,
+                    0.956,
+                    0.671
+                  ],
+                  "depth": 0.67,
+                  "style": "slope",
+                  "color": "#d19922"
+                }
+              ]
+            }
+          },
+          {
+            "id": "polk-restaurant-return",
+            "source": "polk-restaurant-return",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4224799,
+                37.7988418
+              ],
+              [
+                -122.4225034755,
+                37.7989594915
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.465
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4764,
+                1062
+              ],
+              [
+                5142,
+                1110
+              ],
+              [
+                5124,
+                1320
+              ],
+              [
+                4740,
+                1314
+              ]
+            ],
+            "role": "front",
+            "notes": "The orange restaurant and yellow awnings face Polk. The lower extension toward the next shop and the residential bays to the north are omitted. A signal and shelter post remain. The corner photograph from the east shows the adjacent restaurant bay.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/252830027",
+              "https://www.openstreetmap.org/node/412086707",
+              "https://panoramax.xyz/#focus=pic&pic=21f58762-bdee-47ca-b5c6-5258a1e43339",
+              "https://panoramax.xyz/#focus=pic&pic=53e65865-daad-46c4-ad40-54e2e10d7785"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0.018,
+                    0.594,
+                    0.152,
+                    0.704
+                  ],
+                  "depth": 0.61,
+                  "style": "slope",
+                  "color": "#d39422"
+                },
+                {
+                  "box": [
+                    0.265,
+                    0.633,
+                    0.862,
+                    0.723
+                  ],
+                  "depth": 0.71,
+                  "style": "slope",
+                  "color": "#d39422"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.32,
+                    0.201,
+                    0.414,
+                    0.41
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.566,
+                    0.205,
+                    0.619,
+                    0.412
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.718,
+                    0.209,
+                    0.801,
+                    0.411
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w288517654",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4245098,
+              37.7985883
+            ],
+            [
+              -122.4245151,
+              37.7986126
+            ],
+            [
+              -122.424484,
+              37.7986171
+            ],
+            [
+              -122.424489,
+              37.7986459
+            ],
+            [
+              -122.424509,
+              37.798644
+            ],
+            [
+              -122.4245106,
+              37.7986536
+            ],
+            [
+              -122.4245134,
+              37.7986738
+            ],
+            [
+              -122.4244934,
+              37.7986759
+            ],
+            [
+              -122.4244914,
+              37.7986632
+            ],
+            [
+              -122.4244656,
+              37.7986661
+            ],
+            [
+              -122.424468,
+              37.7986792
+            ],
+            [
+              -122.4244208,
+              37.7986846
+            ],
+            [
+              -122.4244186,
+              37.7986743
+            ],
+            [
+              -122.4244055,
+              37.7986759
+            ],
+            [
+              -122.4244077,
+              37.7986863
+            ],
+            [
+              -122.4243741,
+              37.7986905
+            ],
+            [
+              -122.4243737,
+              37.79869
+            ],
+            [
+              -122.4243688,
+              37.7986661
+            ],
+            [
+              -122.4243538,
+              37.798668
+            ],
+            [
+              -122.4243586,
+              37.7986925
+            ],
+            [
+              -122.4243457,
+              37.7986944
+            ],
+            [
+              -122.4242555,
+              37.7987053
+            ],
+            [
+              -122.4242394,
+              37.7986238
+            ],
+            [
+              -122.4245098,
+              37.7985883
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288517654,
+        "area": "San Francisco, California",
+        "name": "Corner Market & Liquor · Union and Van Ness",
+        "levels": 3,
+        "height": 11.9,
+        "wallColor": "#c2b7a7",
+        "trimColor": "#754a3d",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "van-ness-market",
+            "source": "van-ness-market",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4245098,
+                37.7985883
+              ],
+              [
+                -122.4242394,
+                37.7986238
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                4698,
+                1026
+              ],
+              [
+                5340,
+                756
+              ],
+              [
+                5304,
+                1482
+              ],
+              [
+                4692,
+                1428
+              ]
+            ],
+            "role": "front",
+            "notes": "The liquor shop faces the east side of this northwest corner, with a matching window sign on this long Union Street elevation. The traffic light pole and shelter remain. The lettering dates to this photograph. The grocery is identified by its shop window and mapped location.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288517654",
+              "https://www.openstreetmap.org/node/10303706847",
+              "https://panoramax.xyz/#focus=pic&pic=bc5c08f2-c342-4ed5-ad4c-6812221e5cbf"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.132,
+                    0.154,
+                    0.165,
+                    0.239
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.306,
+                    0.133,
+                    0.369,
+                    0.259
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.433,
+                    0.125,
+                    0.465,
+                    0.246
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.699,
+                    0.133,
+                    0.781,
+                    0.238
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.83,
+                    0.115,
+                    0.901,
+                    0.237
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.185,
+                    0.465,
+                    0.257,
+                    0.559
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.387,
+                    0.456,
+                    0.478,
+                    0.555
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.543,
+                    0.46,
+                    0.617,
+                    0.56
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.849,
+                    0.464,
+                    0.923,
+                    0.555
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.846,
+                    0.738,
+                    0.991,
+                    0.794
+                  ],
+                  "depth": 0.15,
+                  "kind": "sign",
+                  "color": "#7e4946"
+                }
+              ]
+            }
+          },
+          {
+            "id": "van-ness-market-east",
+            "source": "van-ness-market",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4242394,
+                37.7986238
+              ],
+              [
+                -122.4242555,
+                37.7987053
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                5346,
+                804
+              ],
+              [
+                5526,
+                954
+              ],
+              [
+                5484,
+                1452
+              ],
+              [
+                5310,
+                1488
+              ]
+            ],
+            "role": "east",
+            "notes": "The adjoining Van Ness Avenue shop entrance and corner sign are on the short return immediately west of the crossing. The photo is oblique at the north end.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288517654",
+              "https://www.openstreetmap.org/node/10303706847",
+              "https://panoramax.xyz/#focus=pic&pic=bc5c08f2-c342-4ed5-ad4c-6812221e5cbf"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.16,
+                    0.083,
+                    0.263,
+                    0.193
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.64,
+                    0.126,
+                    0.746,
+                    0.241
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.184,
+                    0.423,
+                    0.305,
+                    0.542
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.692,
+                    0.469,
+                    0.809,
+                    0.578
+                  ],
+                  "depth": 0.15,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.355,
+                    0.836,
+                    0.581,
+                    0.988
+                  ],
+                  "depth": 0.26,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.132,
+                    0.725,
+                    0.927,
+                    0.792
+                  ],
+                  "depth": 0.21,
+                  "kind": "sign",
+                  "color": "#8a4b43"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

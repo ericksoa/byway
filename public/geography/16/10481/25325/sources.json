@@ -1,0 +1,140 @@
+{
+  "motoring-coffee": {
+    "file": "motoring-coffee.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "3511deb3ed99cce5183665400900603b9981f3adba1cf1e65952b4bf5502800f",
+    "title": "Motoring Coffee · Union Street · front · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:39:51+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=bfab5843-1e53-4f0e-92ca-7578cf93cb6a",
+    "photoURL": "https://pano.locus.sbs/api/pictures/bfab5843-1e53-4f0e-92ca-7578cf93cb6a/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/bfab5843-1e53-4f0e-92ca-7578cf93cb6a",
+    "updated": "2026-07-24T22:23:54.729364+00:00",
+    "capture": [
+      -122.4245853,
+      37.7984937
+    ],
+    "heading": 83
+  },
+  "van-ness-market": {
+    "file": "van-ness-market.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "23c7907701529c4d303e823f8108b096c1cbcabd74a2bc15a3eebc21a623d841",
+    "title": "Corner Market & Liquor · Union and Van Ness · front · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:40:11+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=6cce31fe-a13b-4cb8-a343-98916079af26",
+    "photoURL": "https://pano.locus.sbs/api/pictures/6cce31fe-a13b-4cb8-a343-98916079af26/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/6cce31fe-a13b-4cb8-a343-98916079af26",
+    "updated": "2026-07-25T02:54:55.313274+00:00",
+    "capture": [
+      -122.4240456,
+      37.7985605
+    ],
+    "heading": 83
+  },
+  "polk-green-bays": {
+    "file": "polk-green-bays.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "87f353d47d66a4ad0deacfc2fe2a0aeac7f4309ad2c6bf952d5f5c305e1ad6dc",
+    "title": "Polk and Union · Southeast corner · front · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:40:44+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=53e65865-daad-46c4-ad40-54e2e10d7785",
+    "photoURL": "https://pano.locus.sbs/api/pictures/53e65865-daad-46c4-ad40-54e2e10d7785/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/53e65865-daad-46c4-ad40-54e2e10d7785",
+    "updated": "2026-07-25T02:57:34.834019+00:00",
+    "capture": [
+      -122.4222822,
+      37.7987811
+    ],
+    "heading": 82
+  },
+  "union-green-bays": {
+    "file": "union-green-bays.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "55d4278fa76e3ff401fafc350cd357e9546865eee542b645d5980da3d4b70330",
+    "title": "Polk and Union · Southeast corner · north · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:40:47+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=2c9dad03-bbba-421d-84e7-690f59d602de",
+    "photoURL": "https://pano.locus.sbs/api/pictures/2c9dad03-bbba-421d-84e7-690f59d602de/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/2c9dad03-bbba-421d-84e7-690f59d602de",
+    "updated": "2026-07-25T02:57:49.552724+00:00",
+    "capture": [
+      -122.421859,
+      37.7988343
+    ],
+    "heading": 82
+  },
+  "polk-yellow-awnings": {
+    "file": "polk-yellow-awnings.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "c19b77c88f069688526030f411f2e2a72a87369b2d40c7a9e2f1e1e92a8628bd",
+    "title": "Union Street at Polk Street · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:40:39+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=4956471d-8585-4b85-836a-d22694513992",
+    "photoURL": "https://pano.locus.sbs/api/pictures/4956471d-8585-4b85-836a-d22694513992/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/4956471d-8585-4b85-836a-d22694513992",
+    "updated": "2026-07-25T02:57:16.957779+00:00",
+    "capture": [
+      -122.4225757,
+      37.7987496
+    ],
+    "heading": 82
+  },
+  "polk-restaurant-return": {
+    "file": "polk-restaurant-return.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "fa13f1f455c772967a8de36f73f1be9f997c92f77166809c8607fddb43d12482",
+    "title": "Polk and Union · Northwest corner · front · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-18T02:40:45+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=63e38b42-9acc-4a0a-bf46-43c6e31a581b",
+    "photoURL": "https://pano.locus.sbs/api/pictures/63e38b42-9acc-4a0a-bf46-43c6e31a581b/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/fe92f0ed-6a4b-44ca-9c1d-8b84de34813d/items/63e38b42-9acc-4a0a-bf46-43c6e31a581b",
+    "updated": "2026-07-24T22:24:41.751485+00:00",
+    "capture": [
+      -122.4220805,
+      37.798808
+    ],
+    "heading": 83
+  }
+}
