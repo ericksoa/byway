@@ -337,6 +337,8 @@ export function drawHouse({
   const tile = b.roofColor || meta?.roofColor
   const roofColor = valid(tile) ? new Color(tile).getHex() : palette[(seed >>> 2) % palette.length]
   const roofTone = rgb(roofColor)
+  // A clipped ring may no longer have the surveyed edge ordering.
+  const observed = front != null && b.roofSurvey?.vertices === ring.length ? b.roofSurvey : null
   const explicit = b.roofShape ?? meta?.roofShape
   const floors = clamp(
     Math.floor(Number(meta?.levels || b.levels) || Math.max(1, (height - 0.96) / 3.09)),
@@ -345,15 +347,19 @@ export function drawHouse({
   )
   const roofShape =
     (typeof explicit === 'string' ? roofCodes[explicit] : explicit) ??
-    (style === 'arid' && seed % 4 !== 0
-      ? 0
-      : style === 'tropical' || style === 'oceania' || seed % 5 === 0
-        ? 1
-        : 3)
+    (observed?.turn != null
+      ? 3
+      : style === 'arid' && seed % 4 !== 0
+        ? 0
+        : style === 'tropical' || style === 'oceania' || seed % 5 === 0
+          ? 1
+          : 3)
   // Keep long buildings under a parallel ridge. A shorter axis can
   // carry a full gable only on approximately square footprints.
   const turn =
-    b.turn ?? (roofShape === 3 && short.length / long.length > 0.78 && (seed >>> 7) % 3 === 2 ? 1 : 0)
+    b.turn ??
+    (explicit == null ? observed?.turn : undefined) ??
+    (roofShape === 3 && short.length / long.length > 0.78 && (seed >>> 7) % 3 === 2 ? 1 : 0)
   const northwest = style === 'pacific-northwest'
   // Allow space for a header, soffit and landing below a low ranch roof.
   const wallHeight = northwest && floors === 1 ? 3.03 + ((seed >>> 7) % 3) * 0.075 : floors * 2.73
@@ -361,7 +367,13 @@ export function drawHouse({
     roofShape === 0
       ? 0
       : clamp(
-          Number(b.rise || meta?.roofHeight) ||
+          Number(
+            b.rise ||
+              meta?.roofHeight ||
+              (explicit == null &&
+                observed?.rise &&
+                Math.max(0, Math.min(observed.rise, height - wallHeight))),
+          ) ||
             Math.min(
               3.45,
               short.length * pitch * (0.397 + 0.032 * ((seed >>> 13) % 6)),
@@ -430,6 +442,17 @@ export function drawHouse({
     )
     garageFace = candidates.sort((a, b) => projection(b) - projection(a))[0] || face
   }
+  const [edgeIndex, fraction, strip] = observed?.approach || []
+  const edgeFromPhoto = walls[edgeIndex]
+  const surveyedDrive = !!(
+    edgeFromPhoto &&
+    fraction > 0 &&
+    fraction < 1 &&
+    strip >= 2.8 &&
+    edgeFromPhoto.width >= (edgeFromPhoto === face ? 6.25 : 3.85) &&
+    edgeFromPhoto.nx * face.nx + edgeFromPhoto.nz * face.nz > 0.94
+  )
+  if (surveyedDrive) garageFace = edgeFromPhoto
   let chimney = false
   const allowStack =
     ['cold', 'temperate', 'pacific-northwest'].includes(style) && seed % 3 !== 1 && gable && rise > 1.11
@@ -706,17 +729,24 @@ export function drawHouse({
       garages &&
       !street?.road?.major &&
       width >= (facing ? 6.25 : 3.85) &&
-      (seed % 4 !== 0 || !facing)
+      (surveyedDrive || seed % 4 !== 0 || !facing)
     ) {
-      const first = (seed >>> 10) % 2 === 0
+      const first = surveyedDrive ? fraction > 0.5 : (seed >>> 10) % 2 === 0
       const double =
-        width >= (facing ? 9.6 : 5.74) && (!facing || (northwest ? seed % 3 !== 0 : seed % 3 === 1))
+        width >= (facing ? 9.6 : 5.74) &&
+        (surveyedDrive ? strip >= 4.5 : !facing || (northwest ? seed % 3 !== 0 : seed % 3 === 1))
       const garageWidth = double ? 4.86 : 2.95
-      const center = !facing
-        ? width / 2
-        : first
-          ? width - 0.48 - garageWidth / 2
-          : 0.48 + garageWidth / 2
+      const center = surveyedDrive
+        ? clamp(
+            width * fraction,
+            garageWidth / 2 + (facing && first ? 2.38 : 0.31),
+            width - garageWidth / 2 - (facing && !first ? 2.38 : 0.31),
+          )
+        : !facing
+          ? width / 2
+          : first
+            ? width - 0.48 - garageWidth / 2
+            : 0.48 + garageWidth / 2
       const l = center - garageWidth / 2,
         r = center + garageWidth / 2
       const h = Math.max(grade(l), grade(r)) + 0.066

@@ -1,0 +1,91 @@
+{
+  "source": "Oregon Statewide Imagery Program 2024",
+  "url": "https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2024/OSIP_2024_WM/ImageServer/exportImage",
+  "photos": [
+    {
+      "query": {
+        "bbox": "-122.3882,45.5092,-122.38205,45.51365",
+        "bboxSR": 4326,
+        "imageSR": 3857,
+        "adjustAspectRatio": "false",
+        "size": "3150,3252",
+        "format": "jpg",
+        "f": "image"
+      },
+      "sha256": "1b704095499dfb8100525387fb3b91a2da6c939d8c38ff143ca6af524b022108"
+    },
+    {
+      "query": {
+        "bbox": "-122.38205,45.5092,-122.3759,45.51365",
+        "bboxSR": 4326,
+        "imageSR": 3857,
+        "adjustAspectRatio": "false",
+        "size": "3150,3252",
+        "format": "jpg",
+        "f": "image"
+      },
+      "sha256": "7481c24dead65e2fa09b90aaed20080b871b2c9ea7d8b573ba4610a62dc1ce9b"
+    },
+    {
+      "query": {
+        "bbox": "-122.3882,45.51365,-122.38205,45.5181",
+        "bboxSR": 4326,
+        "imageSR": 3857,
+        "adjustAspectRatio": "false",
+        "size": "3150,3253",
+        "format": "jpg",
+        "f": "image"
+      },
+      "sha256": "d9ef9d172927aefb0edab256471bba2d46cf9722b472cf01585f8bb5a7a9955e"
+    },
+    {
+      "query": {
+        "bbox": "-122.38205,45.51365,-122.3759,45.5181",
+        "bboxSR": 4326,
+        "imageSR": 3857,
+        "adjustAspectRatio": "false",
+        "size": "3150,3253",
+        "format": "jpg",
+        "f": "image"
+      },
+      "sha256": "43a81d6cc703c3c934c18c2172a54a273b2b5cc15d96166aabef87c15c78386c"
+    }
+  ],
+  "relief": "Oregon DOGAMI canopy height mosaic, feet",
+  "heightSha256": "5c55b8439ecb71e87c16fbc15cf5fc44a8bb2dd159743aff2d20f4b10838f84d",
+  "license": "© OpenStreetMap contributors, ODbL 1.0",
+  "tiles": {
+    "16/10488/23441": {
+      "count": 134,
+      "sha256": "385e2b368449dd40bf4e300d82cdfc735b120427ff6f8094b849aa1d549a3746"
+    },
+    "16/10488/23442": {
+      "count": 117,
+      "sha256": "9b1effd47929d962a9ee4d27b586faa6e3d1e5b090f2584cde13613b7aec607a"
+    },
+    "16/10488/23443": {
+      "count": 4,
+      "sha256": "b79b8a5361889710890edfb4f00df80d88d55e368d7dd1c97bd602c14eea6be7"
+    },
+    "16/10489/23441": {
+      "count": 130,
+      "sha256": "337d5d960ae429acc206820b1d416168da92f7477f12da4f91051c91bf04448a"
+    },
+    "16/10489/23442": {
+      "count": 150,
+      "sha256": "31008b0862dce3b101e96439cfcdde2ab6638454f133217a27ed5db9fe078067"
+    },
+    "16/10489/23443": {
+      "count": 23,
+      "sha256": "b4bb217380ba31666631e25abcdafe7397504b6b59b6338d7564a16617175139"
+    },
+    "16/10490/23441": {
+      "count": 11,
+      "sha256": "84417973017be2cb9ccbd61411de010bf359d5bc0334f5aeddc8e1314f76025c"
+    },
+    "16/10490/23442": {
+      "count": 11,
+      "sha256": "ea0e08529578659e9eeff741353d64e90413aaff02d4bdabb979f8f4dbd2d4f7"
+    }
+  }
+}

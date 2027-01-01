@@ -1,3 +1,4 @@
+import roofs from '../public/geography/roofs.json' with { type: 'json' }
 import { corridorSurvey } from './corridor-survey.js'
 import { retiredTenant } from './retired-tenants.js'
 // Public, spatially indexed field surveys. Load only the driver’s vicinity,
@@ -39,8 +40,9 @@ async function localSurvey(lat, lon) {
             Promise.all([
               read(key + '/district.json'),
               hasGateway ? read(key + '/gateway.json').catch(() => null) : null,
+              roofs.tiles[key] ? read(key + '/roofs.json').catch(() => null) : null,
             ])
-              .then(([row, gateway]) => ({ ...row, gateway }))
+              .then(([row, gateway, homes]) => ({ ...row, gateway, homes }))
               .then((row) => {
                 if (row.key !== key || row.version !== 1) throw Error('Invalid district')
                 return row
@@ -261,6 +263,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
   const sources = new Set()
   for (const row of layers) {
     sources.add(row.sources.terrain)
+    if (row.homes) sources.add('OSIP 2024 · Oregon DOGAMI')
     for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
     for (const [, line] of row.parks || []) parks.push(line.map(project))
     for (const [id, line, p] of row.buildings) {
@@ -268,6 +271,11 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
       const outline = line.map(project)
       if (!metrics(outline)) continue
       const height = p.height || p.levels * 3.35 || p.surfaceHeight
+      const candidate = row.homes?.[id]
+      const fitted =
+        candidate?.vertices === line.length && candidate.anchor?.every((v, i) => v === line[0][i])
+          ? candidate
+          : undefined
       atlas.set(id, {
         id,
         outline,
@@ -277,7 +285,8 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
         defaultExtrusion: !height,
         levels: p.levels,
         use: p.use,
-        roofColor: p.roofColor,
+        roofColor: fitted?.tone || p.roofColor,
+        ...(fitted && { roofSurvey: fitted }),
         district: row.area,
         zone: p.zone,
       })
