@@ -264,7 +264,7 @@ function annotate(ctx, { w, h, points, from, to, picking }, labels) {
     [last, to, true],
   ]) {
     const name = (place?.name || place || '').split(',')[0]
-    if (!name || x < 0 || x > w || y < 0 || y > h) continue
+    if (!name || names.has(name) || x < 0 || x > w || y < 0 || y > h) continue
     ctx.font = `bold ${14 * factor}px Georgia, serif`
     const width = ctx.measureText(name).width + 8
     if (width >= w) continue
@@ -370,6 +370,25 @@ function paint(s) {
       ? labels.filter((l) => !l.ref && l.rank < 3 && l.x < w * 0.8 && l.y > h * 0.15 && l.y < h * 0.72)
       : labels,
   )
+  if (!s.picking && s.stops?.length) {
+    b.save()
+    b.textAlign = 'center'
+    b.textBaseline = 'middle'
+    b.font = 'bold 12px Arial'
+    for (const [i, stop] of s.stops.entries()) {
+      const [x, y] = s.screen([stop.lon, stop.lat])
+      b.fillStyle = '#15433e'
+      b.strokeStyle = '#fff9df'
+      b.lineWidth = 2
+      b.beginPath()
+      b.arc(x, y, 10, 0, Math.PI * 2)
+      b.fill()
+      b.stroke()
+      b.fillStyle = '#ffffff'
+      b.fillText(String(i + 1), x, y + 0.4)
+    }
+    b.restore()
+  }
   if (s.picking)
     for (const [i, pin] of s.pins.entries()) {
       if (!pin) continue
@@ -466,7 +485,18 @@ async function loadTiles(canvas, s) {
  */
 export function drawAtlas(
   canvas,
-  { coordinates, from, to, zoom = 1, center, progress, heading = 0, pins = [], picking = false },
+  {
+    coordinates,
+    from,
+    to,
+    zoom = 1,
+    center,
+    progress,
+    heading = 0,
+    pins = [],
+    picking = false,
+    stops = [],
+  },
 ) {
   const width = canvas.clientWidth,
     height = canvas.clientHeight,
@@ -545,6 +575,7 @@ export function drawAtlas(
     points: route.map(view),
     cover: canvas.id === 'routePaper',
     pins,
+    stops,
     picking,
     from,
     to,

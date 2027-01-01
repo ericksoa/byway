@@ -140,6 +140,22 @@ const priority = { city: 1, state: 2, country: 3 }
 // municipality between updates. A brief incursion into an adjacent polygon
 // must not become an announcement every time the road follows a boundary.
 export async function createCrossings(route, track) {
+  // An archived drive supplies its own boundary station. The contemporary
+  // country polygons may differ substantially from the historical map.
+  if (route.border?.mode === 'historical') {
+    const { at, toCode: country } = route.border
+    let previous
+    return {
+      update(d, seek = false) {
+        if (!Number.isFinite(d)) return null
+        const crossed = !seek && previous < at && d >= at
+        previous = d
+        if (!crossed || !Number.isFinite(at)) return null
+        const name = welcomeName(country, 'country')
+        return name ? { kind: 'country', name, country, region: country, at } : null
+      },
+    }
+  }
   const [details, borders, labels] = await Promise.all([
     extraRegions(route, track),
     cityBorders(),

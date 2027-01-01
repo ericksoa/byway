@@ -173,6 +173,7 @@ function road(edge) {
     bridge: flag(t.bridge),
     tunnel: flag(t.tunnel),
     surface: t.surface,
+    markings: ['yes', 'no'].includes(t.lane_markings) ? t.lane_markings : undefined,
     dir,
     evidence: 'way',
     sources: [url(w)],
@@ -620,6 +621,7 @@ export async function signsAlong(route) {
 const measures = new WeakMap()
 export async function signsWindow(route, at = 0) {
   if (!Number.isFinite(at)) throw Error('Invalid road position.')
+  if (route?.border?.mode === 'historical') return { start: 0, end: route.distance, rows: [] }
   if (route?.coordinates?.length <= 6500 && route.distance <= 47000) {
     return { start: 0, end: route.distance, rows: await signsAlong(route) }
   }

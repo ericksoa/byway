@@ -294,6 +294,76 @@ function problem(message = '') {
   $('#error').hidden = !message
   $('#error').textContent = message
 }
+let requestMode = false,
+  previousEndpoints
+const instruction = $('#instruction')
+function mode(byRequest) {
+  requestMode = byRequest
+  $('#places').hidden = byRequest
+  $('#pinPicker').hidden = byRequest
+  $('#requestPanel').hidden = !byRequest
+  $('#pointMode').setAttribute('aria-pressed', String(!byRequest))
+  $('#requestMode').setAttribute('aria-pressed', String(byRequest))
+  closeSearch()
+}
+$('#requestMode').onclick = () => {
+  if (!requestMode) {
+    previousEndpoints = fields.map(getField)
+    mode(true)
+    edit()
+  }
+  instruction.focus()
+}
+$('#pointMode').onclick = () => {
+  if (!requestMode) return
+  mode(false)
+  if (previousEndpoints?.every((p) => p)) plan(...previousEndpoints)
+  else edit()
+}
+function previewRequest() {
+  if (!instruction.value.trim()) {
+    problem('Describe a place, a loop or a route first.')
+    instruction.focus()
+    return
+  }
+  return plan(undefined, undefined, null, undefined, instruction.value.trim())
+}
+instruction.oninput = edit
+instruction.onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault()
+    if (!$('#start').disabled) previewRequest()
+  }
+}
+for (const button of document.querySelectorAll('#requestPanel .examples button'))
+  button.onclick = () => {
+    instruction.value = button.dataset.example
+    edit()
+    instruction.focus()
+  }
+$('#tourStops').onclick = () => {
+  if (!route?.tourId) return
+  popup(route.tourTitle)
+  if (route.tourNote) content.append(el('p', route.tourNote))
+  const list = document.createElement('ol')
+  list.className = 'tourList'
+  for (const stop of route.stops) {
+    const row = document.createElement('li')
+    row.append(el('strong', stop.name), el('small', localDistance(stop.at) + ' from departure'))
+    if (stop.summary) row.append(el('p', stop.summary))
+    if (stop.source?.startsWith('https://')) {
+      const a = el('a', 'View source ↗')
+      a.href = stop.source
+      a.target = '_blank'
+      a.rel = 'noopener'
+      row.append(a)
+    }
+    list.append(row)
+  }
+  content.append(list)
+  if (route.stops.some((s) => s.summary))
+    content.append(el('p', 'Article summaries adapted from Wikipedia contributors under CC BY-SA 4.0.'))
+}
 function edit() {
   routeId++
   dirty = true
@@ -304,38 +374,75 @@ function edit() {
   $('#overview').disabled = true
   $('#stats').style.opacity = '.4'
   $('#snapNote').hidden = true
-  action('Find route')
+  $('#tourResult').hidden = true
+  $('#requestPanel .examples').hidden = false
+  $('#overview').hidden = requestMode
+  $('#stats').hidden = requestMode
+  action(requestMode ? 'Preview drive' : 'Find route')
   problem()
 }
-async function plan(from = getField(fields[0]), to = getField(fields[1]), clip = null, preferredView) {
+async function plan(
+  from = getField(fields[0]),
+  to = getField(fields[1]),
+  clip = null,
+  preferredView,
+  requestText,
+) {
+  mode(!!requestText)
   closeSearch()
   setField(fields[0], from)
   setField(fields[1], to)
   edit()
   const id = ++routeId
-  action('Finding roads…', true)
+  action(requestText ? 'Finding places and roads…' : 'Finding roads…', true)
   try {
-    const found = clip
-      ? await fetch(clip.routeUrl).then((r) => {
-          if (!r.ok) throw Error('Drive unavailable.')
-          return r.json()
-        })
-      : await api('route', { from, to })
+    const proposal = requestText ? await api('plan', { instruction: requestText }) : null
+    const found =
+      proposal?.route ??
+      (clip
+        ? await fetch(clip.routeUrl).then((r) => {
+            if (!r.ok) throw Error('Drive unavailable.')
+            return r.json()
+          })
+        : await api('route', { from, to }))
     if (id !== routeId) return
     route = clip?.scan ? scanRoute(found, clip.scan) : found
+    if (proposal) {
+      route = {
+        ...route,
+        tourId: proposal.tourId,
+        tourTitle: proposal.title,
+        tourNote: proposal.note,
+        stops: proposal.stops,
+      }
+      if (topic !== 'off') {
+        $('#topic').value = topic = proposal.topic
+        config.then(guideLabel)
+      }
+      $('#requestPanel .examples').hidden = true
+      $('#tourResult').hidden = false
+      $('#tourStops span').textContent = proposal.title
+      $('#tourStops small').textContent = proposal.stops.length + ' places · View itinerary'
+      $('#tourNote').textContent = proposal.note || ''
+      $('#tourNote').hidden = !proposal.note
+    }
+    $('#overview').hidden = false
+    $('#stats').hidden = false
     const snaps =
-      found.snaps?.flatMap((snap, i) =>
-        snap.meters > 20
-          ? [
-              (i ? 'End' : 'Start') +
-                ' on ' +
-                (snap.name || 'a drivable road') +
-                ' · ' +
-                Math.round(snap.meters) +
-                ' m from pin',
-            ]
-          : [],
-      ) || []
+      (!proposal &&
+        found.snaps?.flatMap((snap, i) =>
+          snap.meters > 20
+            ? [
+                (i ? 'End' : 'Start') +
+                  ' on ' +
+                  (snap.name || 'a drivable road') +
+                  ' · ' +
+                  Math.round(snap.meters) +
+                  ' m from pin',
+              ]
+            : [],
+        )) ||
+      []
     $('#snapNote').textContent = snaps.join('   /   ')
     $('#snapNote').hidden = !snaps.length
     setField(fields[0], route.from)
@@ -390,7 +497,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
       'nativeSF',
       canLaunch && route.preset === 'sf-oakland' && !route.reverse,
     )
-    const title = route.camera?.title || scene?.location || mainRoad(route)
+    const title = route.tourTitle || route.camera?.title || scene?.location || mainRoad(route)
     $('#sceneName').textContent = title
     $('#sceneName').title = title
     if (!clip && !route.preset && !route.episode) {
@@ -420,7 +527,7 @@ async function plan(from = getField(fields[0]), to = getField(fields[1]), clip =
   } catch (e) {
     if (id !== routeId) return
     problem(e.message)
-    action('Find route')
+    action(requestText ? 'Preview drive' : 'Find route')
   }
 }
 let coverage,
@@ -1203,7 +1310,13 @@ function guideFor(route, track, topic) {
     const at = (i / (n - 1)) * 0.92
     return { at, point: track.point(route.distance * at) }
   })
-  return api('guide', { id: preset?.id, reverse: preset?.from === route.to.name, topic, points })
+  return api('guide', {
+    tourId: route.tourId,
+    id: preset?.id,
+    reverse: preset?.from === route.to.name,
+    topic,
+    points,
+  })
 }
 
 async function loadGuide() {
@@ -1690,6 +1803,7 @@ $('#elevation').onclick = () => {
   }
 }
 async function roadsideData(t) {
+  if (route?.border?.mode === 'historical') return
   if (!t || t.roadsidePending || performance.now() < (t.nextRoadside || 0)) return
   const { at } = t,
     current = t.roadside
@@ -1703,6 +1817,7 @@ async function roadsideData(t) {
   t.roadsidePending = true
   try {
     const response = await api('roadside', {
+      tourId: route.tourId,
       corridor: true,
       id: route.preset ?? route.episode,
       reverse: route.reverse,
@@ -1725,6 +1840,7 @@ async function roadsideData(t) {
   }
 }
 async function roadData(t = trip) {
+  if (route?.border?.mode === 'historical') return
   if (!t || t.pending || performance.now() < (t.retry ?? 0)) return
   const { at } = t
   const edge = t.coverage?.end
@@ -1737,6 +1853,7 @@ async function roadData(t = trip) {
   t.pending = true
   try {
     const reply = await api('signs', {
+      tourId: route.tourId,
       id: route.preset ?? route.episode,
       reverse: route.reverse,
       from: route.from,
@@ -2176,6 +2293,7 @@ async function launchMetal(drive) {
   }
   try {
     const job = await api('native/start', {
+      tourId: drive.tourId,
       from: drive.from,
       to: drive.to,
       hour: prefs.hour ?? 16.45,
@@ -2204,7 +2322,7 @@ async function launchMetal(drive) {
 
 let signFace
 async function start() {
-  if (dirty) return plan()
+  if (dirty) return requestMode ? previewRequest() : plan()
   if (!route || planning || trip) return
   if ($('#scenery').value === 'metal') return launchMetal(route)
   planning = true
@@ -2377,7 +2495,7 @@ document.addEventListener('visibilitychange', () => {
   if (trip && document.hidden) pause(true)
 })
 document.addEventListener('keydown', (e) => {
-  if (!trip || modal.open || e.target.matches('input,select')) return
+  if (!trip || modal.open || e.target.matches('input,textarea,select')) return
   switch (e.key.toLowerCase()) {
     case ' ':
       e.preventDefault()

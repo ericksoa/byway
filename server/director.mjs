@@ -1,3 +1,5 @@
+import { tourChapters } from './tour-session.mjs'
+import { sourceSentences } from './spoken-location.mjs'
 import { featured } from './scene-records.mjs'
 import { createHash } from 'node:crypto'
 import { cast, conversation, introductions, interludes as reserve } from './ensemble.mjs'
@@ -20,7 +22,6 @@ const validPoint = (p) =>
   p.every(Number.isFinite) &&
   Math.abs(p[0]) <= 180 &&
   Math.abs(p[1]) <= 90
-const turns = new Intl.Segmenter('en', { granularity: 'sentence' })
 
 function context(raw) {
   const {
@@ -67,7 +68,7 @@ function lead(speaker, seq) {
 
 function passage(text, limit = 460) {
   let out = ''
-  for (const { segment } of turns.segment(text)) {
+  for (const segment of sourceSentences(text)) {
     if (out.length + segment.length > limit) break
     out += segment
   }
@@ -78,7 +79,7 @@ function passage(text, limit = 460) {
 // supply a paid script, prompt, speaker ID or URL. References come from here.
 export function createDirector({ ensemble, nearby = corridorFacts, write = writeTurn, interludes }) {
   const archive = new Map()
-  async function next(raw, signal) {
+  async function next(raw, signal, tour) {
     const { id, reverse, topic, point, at, seq, seen, last, more, introduced } = context(raw)
     const opening = seq === 0
     const speaker = lead(last, seq)
@@ -99,6 +100,13 @@ export function createDirector({ ensemble, nearby = corridorFacts, write = write
     const focus = archive.get(more)
     let cue
     if (!focus) {
+      // Only use facts retained server-side for this specific tour.
+      const selected = tourChapters(tour, topic).findLast((row) => row.at <= at + 0.002)
+      if (selected && unused(selected)) {
+        const lines = opening ? [{ speaker: 'deez', text: introductions.deez }] : []
+        lines.push({ speaker: opening ? 'amanda' : speaker, text: passage(selected.text) })
+        return finish(selected, lines, 'source')
+      }
       if (id) {
         const route = await getStories({ id, topic, reverse })
         const current = route.findLast((row) => row.at <= at + 0.002)
@@ -168,7 +176,7 @@ export function createDirector({ ensemble, nearby = corridorFacts, write = write
         lines.unshift({ speaker, text: introductions[speaker] })
       }
       const spoken = composed || passage(fact.text)
-      const parts = Array.from(turns.segment(fact.text), (p) => p.segment.trim())
+      const parts = sourceSentences(fact.text).map((s) => s.trim())
       let offset = 0
       while (offset < parts.length && spoken.includes(parts[offset])) offset++
       const rest = offset ? parts.slice(offset).join(' ') : ''

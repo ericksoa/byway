@@ -1,3 +1,4 @@
+import { trackFor } from '../src/trip.js'
 import { regionalSides } from '../src/traffic-regions.js'
 import { normalizeRefs } from '../src/route-shields.js'
 import { withCitySigns } from './route-cities.mjs'
@@ -108,8 +109,19 @@ function routeData(from, to, route) {
         /\b(?:freeway|motorway|autobahn|autostrada|autoroute|autopista)\b/i.test(step.name || '') ||
         step.intersections?.[0]?.classes?.includes('motorway') ||
         false
-      if (step.distance > 0 && (roads.at(-1)?.name !== name || !!roads.at(-1)?.freeway !== freeway)) {
-        roads.push({ at: +meters.toFixed(1), name, ...(freeway && { freeway }) })
+      const ferry = step.mode === 'ferry'
+      if (
+        step.distance > 0 &&
+        (roads.at(-1)?.name !== name ||
+          !!roads.at(-1)?.freeway !== freeway ||
+          !!roads.at(-1)?.ferry !== ferry)
+      ) {
+        roads.push({
+          at: +meters.toFixed(1),
+          name,
+          ...(freeway && { freeway }),
+          ...(ferry && { ferry }),
+        })
       }
       meters += step.distance
     }
@@ -161,7 +173,7 @@ for (const { from } of featured) {
 
 // Serialize each public service's requests separately, deduplicate concurrent searches,
 // and retain a bounded cache in memory. No trip history is written to disk.
-function service(label, maxEntries) {
+export function mapService(label, maxEntries, timeout = 15000) {
   let queue = Promise.resolve()
   let nextRequest = 0
   const cache = new Map()
@@ -176,7 +188,7 @@ function service(label, maxEntries) {
           headers: {
             'User-Agent': process.env.ROUTING_USER_AGENT || 'Byway-local/1.0 (personal route planner)',
           },
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(timeout),
         })
         if (response.ok || response.status === 400) return await response.json()
       } catch {
@@ -191,8 +203,8 @@ function service(label, maxEntries) {
   }
 }
 
-const geocode = service('Place search', 256)
-const directions = service('Road routing', 12)
+const geocode = mapService('Place search', 256)
+const directions = mapService('Road routing', 12)
 
 function validatePlace(place) {
   if (
@@ -214,7 +226,7 @@ function validatePlace(place) {
 }
 
 // Only call on explicit submission. Nominatim's public API forbids autocomplete.
-export async function searchPlaces(query) {
+export async function searchPlaces(query, { source = false } = {}) {
   if (typeof query !== 'string' || !query.trim() || query.length > 180) {
     throw new Error('Enter a place name of up to 180 characters.')
   }
@@ -291,12 +303,20 @@ export async function searchPlaces(query) {
           ? [street, address.city || address.town || address.village].filter(Boolean).join(', ')
           : match.display_name.split(',')[0])
       const region = state || address.country
-      return validatePlace({
+      const place = validatePlace({
         name: region && region !== label ? label + ', ' + region : label,
         lat: +match.lat,
         lon: +match.lon,
         detail: match.display_name,
       })
+      if (
+        source &&
+        ['node', 'way', 'relation'].includes(match.osm_type) &&
+        Number.isSafeInteger(match.osm_id) &&
+        match.osm_id > 0
+      )
+        place.source = 'https://www.openstreetmap.org/' + match.osm_type + '/' + match.osm_id
+      return place
     })
 }
 
@@ -310,17 +330,61 @@ async function resolvePlace(input) {
 
 const sameLocation = (a, b) => a.lat === b.lat && a.lon === b.lon
 
-export async function routeBetween(start, end) {
+// OSRM can collapse a short segment at arrival, putting the nearest full
+// overview vertex a few metres off the snapped point. On repeated streets
+// prefer the occurrence matching that leg on the playback distance clock.
+function markStops(data, legs) {
+  const invalid = () => new Error('The road route did not reach every requested stop.')
+  if (data.snaps?.length !== data.via.length + 2 || legs.length !== data.snaps.length - 1)
+    throw invalid()
+  const track = trackFor(data)
+  let expected = 0
+  data.snaps[0].at = 0
+  for (let i = 1; i < data.snaps.length; i++) {
+    const snap = data.snaps[i]
+    const previous = data.snaps[i - 1].at
+    const leg = legs[i - 1]
+    expected += leg.distance ?? leg.steps.reduce((d, step) => d + step.distance, 0)
+    if (i === data.snaps.length - 1) snap.at = data.distance
+    else {
+      const [lon, lat] = snap.point ?? []
+      const east = 111320 * Math.cos((lat * Math.PI) / 180)
+      let best = Infinity
+      for (let j = 1; j < data.coordinates.length - 1; j++) {
+        const [x, y] = data.coordinates[j]
+        const gap = Math.hypot((lon - x) * east, (lat - y) * 111320)
+        if (!(gap <= 6)) continue
+        const at = track.vertexAt(j)
+        const offset = Math.abs(at - expected) + gap * 3
+        if (at > previous && offset < best) {
+          snap.at = at
+          best = offset
+        }
+      }
+    }
+    if (!(snap.at > previous && expected > 0)) throw invalid()
+  }
+}
+
+export async function routeBetween(start, end, via = []) {
+  if (!Array.isArray(via) || via.length > 8) throw Error('Choose up to eight intermediate stops.')
   const from = await resolvePlace(start)
   const to = await resolvePlace(end)
-  if (sameLocation(from, to)) throw new Error('Choose two different places.')
-  const preset = featured.find((route) => sameLocation(route.from, from) && sameLocation(route.to, to))
-  if (preset) return withCitySigns(preset)
+  const stops = []
+  for (const point of via) stops.push(await resolvePlace(point))
+  const points = [from, ...stops, to]
+  if (points.some((point, i) => i > 0 && sameLocation(points[i - 1], point)))
+    throw new Error('Choose two different places.')
+  if (!stops.length) {
+    const preset = featured.find((route) => sameLocation(route.from, from) && sameLocation(route.to, to))
+    if (preset) return withCitySigns(preset)
+  }
 
-  const path = [from, to].map((p) => p.lon.toFixed(7) + ',' + p.lat.toFixed(7)).join(';')
+  const path = points.map((p) => p.lon.toFixed(7) + ',' + p.lat.toFixed(7)).join(';')
   const base = (process.env.OSRM_URL || 'https://router.project-osrm.org').replace(/\/$/, '')
   const url = new URL(base + '/route/v1/driving/' + path)
-  url.search = '?overview=full&geometries=geojson&steps=true&radiuses=5000;5000'
+  url.search =
+    '?overview=full&geometries=geojson&steps=true&radiuses=' + points.map(() => 5000).join(';')
   const result = await directions(url)
   if (result.code === 'NoSegment')
     throw new Error('No connected road route found. Choose points within 5 km of the same road network.')
@@ -329,6 +393,10 @@ export async function routeBetween(start, end) {
   const data = routeData(from, to, result.routes[0])
   if (result.waypoints)
     data.snaps = result.waypoints.map((w) => ({ name: w.name, meters: w.distance, point: w.location }))
+  if (stops.length) {
+    data.via = stops
+    markStops(data, result.routes[0].legs)
+  }
   data.drivingSides = regionalSides(data)
   return withCitySigns(data)
 }

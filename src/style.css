@@ -2007,3 +2007,126 @@ dialog.lighting::backdrop {
     animation: none;
   }
 }
+
+.planMode {
+  display: grid;
+  grid-template-columns: 0.83fr 1.17fr;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 13px;
+  margin-bottom: 13px;
+  background: #050c0d57;
+}
+.planMode button {
+  min-height: 34px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.planMode svg {
+  width: 16px;
+  height: 16px;
+}
+.planMode button[aria-pressed='true'] {
+  background: #ffffff21;
+  color: var(--cream);
+  box-shadow: 0 1px 5px #0407063d;
+}
+.planMode button:hover,
+.examples button:hover {
+  color: var(--amber);
+}
+#requestPanel label {
+  font-size: 13px;
+  color: var(--muted);
+}
+#instruction {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 90px;
+  max-height: 160px;
+  padding: 11px 14px;
+  background: #ffffff0d;
+  color: var(--cream);
+  border: 1px solid #ffffff38;
+  border-radius: 14px;
+}
+#instruction::placeholder {
+  color: #bbc2ba;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 18px;
+}
+.examples button {
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 6px 10px;
+}
+#tourStops {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  width: 100%;
+  text-align: left;
+  margin-top: 14px;
+}
+#tourStops span {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#tourStops small {
+  margin-top: 3px;
+  color: var(--amber);
+}
+#tourStops svg {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--amber);
+}
+#tourNote {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.tourList {
+  padding-left: 24px;
+}
+.tourList li {
+  padding: 12px 0 16px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.tourList li::marker {
+  color: var(--amber);
+  font-weight: 600;
+}
+.tourList li small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.tourList li a {
+  font-size: 13px;
+}
+@media (max-width: 410px) {
+  .planMode button {
+    font-size: 13px;
+  }
+  .examples button {
+    padding: 5px 8px;
+  }
+}

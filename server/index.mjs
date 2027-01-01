@@ -1,3 +1,5 @@
+import { planDrive } from './drive-requests.mjs'
+import { tourStore, tourChapters } from './tour-session.mjs'
 import { welcomeLine } from './welcome.mjs'
 import goldenInventory from '../data/episodes/future/inventory.json' with { type: 'json' }
 import { createScenery } from './scenery.mjs'
@@ -17,6 +19,7 @@ import { routeBetween, searchPlaces } from './routes.mjs'
 import { getStories } from './stories.mjs'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
+const tours = tourStore()
 const native = nativeSession()
 const scenery = createScenery()
 const port = Number(process.env.PORT || 5173)
@@ -100,6 +103,7 @@ const server = http.createServer(async (req, res) => {
       req.method !== 'POST' ||
       ((req.url.startsWith('/api/native/') ||
         req.url === '/api/ask' ||
+        req.url === '/api/plan' ||
         req.url === '/api/welcome' ||
         req.url === '/api/crew' ||
         req.url === '/api/voice') &&
@@ -115,8 +119,22 @@ const server = http.createServer(async (req, res) => {
       if (body.length > 12000) return res.writeHead(413).end()
     }
     const data = JSON.parse(body)
+    const tour = tours.lookup(data?.tourId)
+    const resolved = () => tour?.route ?? routeBetween(data.from, data.to)
     switch (req.url) {
+      case '/api/plan': {
+        const controller = new AbortController()
+        res.once('close', () => {
+          if (!res.writableEnded) controller.abort()
+        })
+        const plan = await planDrive(data.instruction, { signal: controller.signal })
+        return ok(tours.remember(plan))
+      }
       case '/api/native/start':
+        if (tour) {
+          const { tourId, ...settings } = data
+          return ok(native.start({ ...settings, from: tour.route.from, to: tour.route.to }, tour.route))
+        }
         return ok(native.start(data))
       case '/api/native/status':
         return ok(native.status(data))
@@ -131,14 +149,12 @@ const server = http.createServer(async (req, res) => {
             ? data.corridor
               ? await presetRoadside(data.id, data.reverse)
               : await roadsideFor(data.id, data.reverse)
-            : await roadsideWindow(await routeBetween(data.from, data.to), data.at),
+            : await roadsideWindow(await resolved(), data.at),
         )
       case '/api/signs':
         if (data.id === 'golden-lombard') return ok(goldenInventory.signs)
         return ok(
-          data.id
-            ? await signsFor(data.id, data.reverse)
-            : await signsWindow(await routeBetween(data.from, data.to), data.at),
+          data.id ? await signsFor(data.id, data.reverse) : await signsWindow(await resolved(), data.at),
         )
       case '/api/route': {
         const route = await routeBetween(data.from, data.to)
@@ -154,10 +170,11 @@ const server = http.createServer(async (req, res) => {
           if (!res.writableEnded) controller.abort()
         })
         const answer = req.url === '/api/ask' ? conversation.answer : director.next
-        return ok(await answer(data, controller.signal))
+        return ok(await answer(data, controller.signal, req.url === '/api/crew' ? tour : undefined))
       }
       case '/api/guide': {
-        const chapters = await getStories(data)
+        const stops = tourChapters(tour, data.topic)
+        const chapters = stops.length ? stops : await getStories(data)
         return ok(chapters.map(narration.authorize))
       }
       case '/api/voice': {

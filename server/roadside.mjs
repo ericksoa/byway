@@ -523,6 +523,7 @@ const cache = new Map()
 let nextLookup = 0
 export async function roadsideWindow(route, at = 0) {
   if (!Number.isFinite(at)) throw Error('Invalid road position.')
+  if (route?.border?.mode === 'historical') return { start: 0, end: route.distance, rows: [] }
   const marks = measure(route).at
   const position = Math.max(0, Math.min(route.distance, at))
   function index(m) {

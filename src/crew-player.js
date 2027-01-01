@@ -183,6 +183,7 @@ export class CrewPlayer {
         'crew',
         {
           id: this.route.preset,
+          tourId: this.route.tourId,
           reverse: !!this.route.reverse,
           at: projected / this.route.distance,
           point: this.track.point(projected),

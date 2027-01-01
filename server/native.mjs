@@ -335,7 +335,7 @@ async function drive(job, config, executable) {
     // Route resolution can outlive a cancelled start. A late reply must
     // never create files or launch a window belonging to a newer session.
     route = await Promise.race([
-      routeBetween(from, to),
+      job.plannedRoute ?? routeBetween(from, to),
       new Promise((_, reject) => {
         signal.addEventListener('abort', () => reject(signal.reason), { once: true })
       }),
@@ -475,13 +475,14 @@ export function nativeSession() {
     get available() {
       return !!nativeExecutable()
     },
-    start(data) {
+    start(data, plannedRoute) {
       const config = options(data)
       const exe = nativeExecutable()
       if (!exe) reject(503, 'Native Metal playback is unavailable on this machine.')
       if (session && !session.finished)
         reject(409, 'End the current native drive before starting another.')
       session = {
+        plannedRoute,
         id: randomUUID(),
         speaker: '',
         displayed: '',

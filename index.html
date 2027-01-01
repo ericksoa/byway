@@ -61,6 +61,35 @@
               <i data-icon="MapPin"></i>Pick on map
             </button>
           </div>
+          <div class="planMode" role="group" aria-label="How to plan a drive">
+            <button id="pointMode" aria-pressed="true">From &amp; to</button>
+            <button id="requestMode" aria-pressed="false">
+              <i data-icon="Route"></i>Describe a drive
+            </button>
+          </div>
+          <section id="requestPanel" hidden>
+            <label for="instruction">Where would you like to explore?</label>
+            <textarea
+              id="instruction"
+              rows="3"
+              maxlength="500"
+              placeholder="Drive around Portland, Oregon and tell me the history of its landmarks."
+              spellcheck="true"
+            ></textarea>
+            <div class="examples" aria-label="Examples">
+              <button
+                data-example="Drive around Portland, Oregon and tell me about the history, going to all the notable places"
+              >
+                History tour
+              </button>
+              <button data-example="Drive around San Francisco and show me food markets">
+                Food tour
+              </button>
+              <button data-example="Take me on a drive across the US / Canada border">
+                Border drive
+              </button>
+            </div>
+          </section>
           <div id="places">
             <div class="place">
               <label for="from"><span class="origin"></span><span>From</span></label>
@@ -92,6 +121,12 @@
           <button class="map" id="overview" title="Expand route map" aria-label="Expand route map">
             <canvas id="atlas"></canvas><span class="expand"><i data-icon="Expand"></i></span>
           </button>
+          <section id="tourResult" hidden>
+            <button id="tourStops" type="button" aria-label="Review itinerary">
+              <span></span><small></small><i data-icon="ChevronRight"></i>
+            </button>
+            <p id="tourNote" hidden></p>
+          </section>
           <div id="stats">
             <span><i data-icon="Route"></i><span id="dist"></span></span>
             <span><i data-icon="Clock3"></i><span id="time"></span></span>
