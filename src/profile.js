@@ -1,3 +1,4 @@
+import { bixbyStation, bixbyHeight, bixbyWay } from './big-sur.js'
 import { fitMotorways } from './carriageways.js'
 import { turningCircles, turningPose } from './turnaround.js'
 import { fitTrackBeds } from './track-reservations.js'
@@ -92,11 +93,14 @@ export function section(route, at, row, bay, gate = false) {
           1,
           10,
         )
-  const half = gate
-    ? 4.7
-    : bay
-      ? 9.45
-      : clamp((row?.width || lanes * (freeway ? 3.63 : 3.17) + 0.64) / 2, 1.43, 25)
+  const half =
+    row?.id === bixbyWay
+      ? 3.65
+      : gate
+        ? 4.7
+        : bay
+          ? 9.45
+          : clamp((row?.width || lanes * (freeway ? 3.63 : 3.17) + 0.64) / 2, 1.43, 25)
   const lane = (half * 2 - 0.48) / lanes
   const forward = oneway
     ? lanes
@@ -281,6 +285,69 @@ function shapeRoad(samples, joins, track, project) {
   }
 }
 
+// A bare-earth DEM can miss the narrow bench carrying a highway. A short
+// excursion onto the cliff or into a cut has a steep local grade unsupported
+// by the road farther ahead and behind. Steady hills, explicit grades,
+// surveyed decks and city streets keep their own profiles.
+function throughRoad(row) {
+  return (row?.highway === 'primary' || row?.highway === 'trunk') && row.incline == null
+}
+
+function fitHighway(samples) {
+  const last = samples.length - 1
+  const grade = (i, r) => {
+    const a = samples[Math.max(0, i - r)],
+      b = samples[Math.min(last, i + r)]
+    return (b.y - a.y) / (b.d - a.d || 1)
+  }
+  // A single break affects neighbouring stations. Fade into the ordinary
+  // profile over the outer 68 metres, independently of the travel direction.
+  const mask = new Float32Array(samples.length)
+  const eligible = (s) => throughRoad(s.row) && s.crossing == null && !s.row.tunnel
+  let any = false
+  for (let i = 0; i <= last; i++) {
+    if (!eligible(samples[i])) continue
+    const short = grade(i, 3)
+    if (Math.abs(short) < 0.107 || Math.abs(short - grade(i, 50)) < 0.037) continue
+    any = true
+    for (let j = Math.max(0, i - 76); j <= Math.min(last, i + 76); j++) {
+      mask[j] = Math.max(mask[j], smooth(clamp((76 - Math.abs(j - i)) / 34, 0, 1)))
+    }
+  }
+  if (!any) return
+  const y = samples.map((s) => s.y)
+  for (let i = 0; i <= last; i++) {
+    const s = samples[i]
+    if (!mask[i] || !eligible(s)) continue
+    // Symmetric triangular weights preserve a continuous linear grade.
+    // Shrink the support on both sides at the boundary of a road class.
+    let sum = 25 * y[i],
+      weight = 25
+    for (let k = 1; k < 25 && i >= k && i + k <= last; k++) {
+      if (!eligible(samples[i - k]) || !eligible(samples[i + k])) break
+      sum += (25 - k) * (y[i - k] + y[i + k])
+      weight += 2 * (25 - k)
+    }
+    s.y = mix(s.y, sum / weight, mask[i])
+    s.highwayFit = mask[i]
+  }
+  // Bound the steepest unsupported changes symmetrically. A forward-only
+  // rate limit drags an uphill outlier downhill for tens of metres, putting
+  // passing cars on different elevations when the route is reversed.
+  const low = samples.map((s) => s.y)
+  const high = low.slice()
+  for (const direction of [1, -1]) {
+    for (let i = direction > 0 ? 1 : last - 1; i >= 0 && i <= last; i += direction) {
+      const j = i - direction
+      if (!samples[i].highwayFit || !samples[j].highwayFit) continue
+      const limit = mix(0.55, 0.208, Math.max(mask[i], mask[j]))
+      low[i] = Math.min(low[i], low[j] + limit)
+      high[i] = Math.max(high[i], high[j] - limit)
+    }
+  }
+  for (let i = 0; i <= last; i++) if (samples[i].highwayFit) samples[i].y = (low[i] + high[i]) * 0.5
+}
+
 export function roadProfile(route, track) {
   let city,
     project,
@@ -310,7 +377,7 @@ export function roadProfile(route, track) {
       if (!type) continue
       const last = structures.at(-1)
       if (last && last.type === type && row.at - last.end < 0.5) last.end = row.until
-      else structures.push({ start: row.at, end: row.until, type })
+      else structures.push({ start: row.at, end: row.until, type, highway: throughRoad(row) })
     }
     samples = []
   }
@@ -324,7 +391,11 @@ export function roadProfile(route, track) {
     const ground = city?.ground(x, z) ?? 0
     const bay = onBayBridge(lon, lat, angle, name)
     const gate = goldenGateHeight(lon, lat, angle, name)
-    const specialized = gate ?? bayHeight(lon, lat, angle, name, city ? ground : undefined)
+    const bixby = bixbyStation(lon, lat, angle, row, name)
+    const specialized =
+      bixby != null
+        ? bixbyHeight(bixby)
+        : (gate ?? bayHeight(lon, lat, angle, name, city ? ground : undefined))
     const crossing = specialized ?? (!row?.tunnel ? deck(x, z, dir) : null)
     const cs = section(route, d, row, bay, gate != null)
     const through = !bay && !cs.gate && slots.get(row)
@@ -335,12 +406,36 @@ export function roadProfile(route, track) {
       z,
       dir,
       bay,
+      bixby,
       row,
       crossing,
       y: crossing ?? ground,
       through,
       cs,
     }
+  }
+  // Infer an abutment from the approach itself. The first DEM pixel past
+  // a bridge tag often still straddles the ravine. Use the median projected
+  // road grade from 12–44 m back, with no dependence on the camera window.
+  function abutment(at, sign, fit) {
+    const end = raw(clamp(at + sign * 0.5, 0, track.distance))
+    if (!fit || end.crossing != null || !throughRoad(end.row)) return end.y
+    const points = []
+    for (let d = 12; d <= 44; d += 8) {
+      const m = at + sign * d
+      if (m < 0 || m > track.distance) break
+      const s = raw(m)
+      if (!throughRoad(s.row) || s.row.bridge || s.row.tunnel || s.crossing != null) break
+      points.push({ d, y: s.y })
+    }
+    if (points.length < 3) return end.y
+    const median = (v) => v.sort((a, b) => a - b)[Math.floor(v.length / 2)]
+    const slopes = []
+    for (const [i, a] of points.entries())
+      for (const b of points.slice(i + 1)) slopes.push((b.y - a.y) / (b.d - a.d))
+    const grade = clamp(median(slopes), -0.105, 0.105)
+    const y = median(points.map((p) => p.y - grade * p.d))
+    return Math.abs(y - end.y) > 0.56 ? y : end.y
   }
   function build(d) {
     start = Math.max(0, Math.floor((d - 660) / 2) * 2)
@@ -354,18 +449,20 @@ export function roadProfile(route, track) {
     // move the grade or generate a new crest in front of the driver.
     for (const span of structures) {
       if (span.start > end || span.end < start || span.end <= span.start) continue
-      const a = raw(Math.max(0, span.start - 0.5)),
-        b = raw(Math.min(track.distance, span.end + 0.5))
+      const fit = city?.tiled && span.highway && span.type === 'bridge'
+      const a = abutment(span.start, -1, fit),
+        b = abutment(span.end, 1, fit)
       const i = Math.max(0, Math.ceil((span.start - start) / 2))
       for (let k = i; k < samples.length && samples[k].d <= span.end; k++) {
         const s = samples[k]
         if (s.crossing != null) continue
         const t = (s.d - span.start) / (span.end - span.start)
-        s.y = a.y + (b.y - a.y) * t
+        s.y = a + (b - a) * t
         if (span.type === 'bridge')
           s.y += Math.sin(Math.PI * t) * Math.min(4, (span.end - span.start) * 0.012)
       }
     }
+    if (city?.tiled) fitHighway(samples)
     const slopeLimit = (s) =>
       s.row?.highway === 'motorway' ? 0.18 : s.row?.highway?.endsWith('_link') ? 0.27 : 0.55
     // Remove isolated DEM spikes without flattening a continuous street
@@ -373,12 +470,12 @@ export function roadProfile(route, track) {
     for (let i = 1; i < samples.length; i++) {
       const prev = samples[i - 1].y,
         s = samples[i]
-      if (!s.bay) s.y = clamp(s.y, prev - slopeLimit(s), prev + slopeLimit(s))
+      if (!s.bay && s.bixby == null) s.y = clamp(s.y, prev - slopeLimit(s), prev + slopeLimit(s))
     }
     for (let i = samples.length - 2; i >= 0; i--) {
       const next = samples[i + 1].y,
         s = samples[i]
-      if (!s.bay) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
+      if (!s.bay && s.bixby == null) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
     }
     joins = city ? deckJoins(track, rows, project, start, end) : []
     shapeRoad(samples, joins, track, project)
@@ -426,6 +523,7 @@ export function roadProfile(route, track) {
       bay = onBayBridge(lon, lat, angle, roadAt(route, m))
     const gate = goldenGateHeight(lon, lat, angle, roadAt(route, m))
     const cs = section(route, m, row, bay, gate != null)
+    const bixby = bixbyStation(lon, lat, angle, row, roadAt(route, m))
     let dir = angle * radians
     if (samples.length) {
       dir = Math.atan2(curve(m, 'dz'), curve(m, 'dx'))
@@ -447,6 +545,10 @@ export function roadProfile(route, track) {
     return {
       d: m,
       bedShift: shift,
+      ...(bixby != null && { bixby }),
+      ...(samples[clamp(Math.round((m - start) / 2), 0, samples.length - 1)]?.highwayFit &&
+        !row?.bridge &&
+        !row?.tunnel && { highwayFit: true }),
       x: x + Math.cos(dir) * shift,
       z: z + Math.sin(dir) * shift,
       y: height(m),

@@ -1,6 +1,7 @@
 // A Terrarium mosaic with the camera near its centre. Keep the native loader
 // independent of network access. Existing scene exports without it still load.
-import { writeFile } from 'node:fs/promises'
+import { coastalRelief, reliefPath } from '../src/regional-relief.js'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const degrees = Math.PI / 180
@@ -16,12 +17,17 @@ async function tile(path, sharp) {
     terrain.set(path, cached)
     return Buffer.from(cached)
   }
-  const response = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + path, {
-    signal: AbortSignal.timeout(12000),
-    redirect: 'error',
-  })
-  if (!response.ok) throw Error('Terrain tile ' + path + ' returned ' + response.status)
-  const bytes = Buffer.from(await response.arrayBuffer())
+  let bytes
+  if (path.startsWith('geography/')) {
+    bytes = await readFile(new URL('../public/' + path, import.meta.url))
+  } else {
+    const response = await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + path, {
+      signal: AbortSignal.timeout(12000),
+      redirect: 'error',
+    })
+    if (!response.ok) throw Error('Terrain tile ' + path + ' returned ' + response.status)
+    bytes = Buffer.from(await response.arrayBuffer())
+  }
   if (bytes.length > 1024 * 1024) throw Error('Unexpected terrain tile size')
   const { data, info } = await sharp(bytes, { limitInputPixels: 256 * 256 })
     .removeAlpha()
@@ -49,6 +55,7 @@ export async function exportHorizon(centerLat, centerLon, folder, position = [0,
     const west = Math.floor(xt) - 1,
       north = Math.floor(yt) - 1
     if (n < 4 || north < 0 || north + 2 >= n) return null
+    const regional = coastalRelief(latitude, longitude)
     const layers = []
     let water = false
     const queue = Array.from({ length: 9 }, (_, i) => i)
@@ -57,7 +64,9 @@ export async function exportHorizon(centerLat, centerLon, folder, position = [0,
         const i = queue.shift(),
           dx = i % 3,
           dy = Math.floor(i / 3)
-        const path = zoom + '/' + wrap(west + dx, n) + '/' + (north + dy) + '.png'
+        const path =
+          (regional && reliefPath(zoom, west + dx, north + dy)) ||
+          zoom + '/' + wrap(west + dx, n) + '/' + (north + dy) + '.png'
         const data = await tile(path, sharp)
         for (let j = 0; j < data.length; j += 3) {
           const h = data[j] * 256 + data[j + 1] + data[j + 2] / 256 - 32768
@@ -90,8 +99,10 @@ export async function exportHorizon(centerLat, centerLon, folder, position = [0,
       format: 'byway.horizon.v1',
       zoom,
       water,
-      source: 'Mapzen Terrain Tiles',
-      url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+      source: regional ? 'USGS 3DEP · bare earth' : 'Mapzen Terrain Tiles',
+      url: regional
+        ? 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer'
+        : 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
       origin: [position[0], position[2]],
       tile: [xt - west, yt - north],
       tileMetres: (40075016.7 * Math.cos(latitude * degrees)) / n,

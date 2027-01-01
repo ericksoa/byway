@@ -49,6 +49,10 @@ import { DriveAudio } from './audio'
 import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
 import { castPicker, castRequest, hasCustomCast } from './casting.js'
+import { overlookAt, stopId } from './overlooks.js'
+import pebbleRoute from '../data/corridors/pebble-beach.json' with { type: 'json' }
+import carmelRoute from '../data/corridors/carmel.json' with { type: 'json' }
+import coastRoute from '../data/corridors/highway-1-south.json' with { type: 'json' }
 import gorgeRoute from '../data/corridors/columbia-gorge.json' with { type: 'json' }
 import marinRoute from '../data/corridors/us-101-marin.json' with { type: 'json' }
 import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
@@ -163,6 +167,23 @@ const presets = [
     location: 'Historic Columbia River Highway',
   },
 ]
+const coastDrives = [
+  ['pebble-beach', '17-Mile Drive', pebbleRoute, 'Monterey → Pebble Beach → Carmel'],
+  ['carmel', 'Carmel-by-the-Sea', carmelRoute, 'Ocean Avenue → Scenic Road → Village'],
+  ['highway-1-south', 'Highway 1 through Big Sur', coastRoute, 'Carmel → Los Osos → San Luis Obispo'],
+]
+for (const [id, name, drive, caption] of coastDrives) {
+  presets.push({
+    id,
+    name,
+    from: drive.from.name,
+    to: drive.to.name,
+    endpoints: [drive.from, drive.to],
+    picture: id,
+    caption,
+    location: name,
+  })
+}
 const prefs = JSON.parse(localStorage.byway || '{}')
 const save = () => (localStorage.byway = JSON.stringify(prefs))
 let route,
@@ -279,9 +300,33 @@ const localDistance = (meters, metric = useMetric()) =>
       ? Math.round(meters) + ' m'
       : Math.round(meters * 3.28084) + ' ft'
     : formatDistance(meters, metric)
+function departure() {
+  return overlookAt(route, Number($('#beginAt').value))
+}
+function configureDeparture() {
+  const list = $('#beginAt')
+  const stops = route.corridor ? (route.overlooks ?? []) : []
+  $('#departure').hidden = !stops.length
+  list.replaceChildren(new Option('Beginning of drive', '0'))
+  for (const s of stops) {
+    const option = new Option(s.name, String(s.at))
+    list.add(option)
+    if (linkedDrive === route.corridor && query.get('stop') === stopId(s)) option.selected = true
+  }
+  const note = $('#entryNote')
+  note.hidden = !route.access?.toll && route.corridor !== 'highway-1-south'
+  note.textContent = route.access?.toll
+    ? 'Pebble Beach has a paid gate. Visitor access is from sunrise to sunset.'
+    : 'Includes a detour through Los Osos to Montaña de Oro. Check Caltrans for current closures.'
+}
+$('#beginAt').onchange = () => {
+  stats()
+  draw()
+}
 function stats() {
   if (!route) return
-  $('#dist').textContent = localDistance(route.distance)
+  const remaining = route.distance - (departure()?.at ?? 0)
+  $('#dist').textContent = localDistance(remaining)
   const film = route.camera && !['simulation', 'metal'].includes($('#scenery').value)
   if (film) {
     const clock = videoClock(route.camera, route.distance)
@@ -292,17 +337,18 @@ function stats() {
     ]
       .filter(Boolean)
       .join(' ')
-  } else $('#time').textContent = formatTime(route.duration)
+  } else $('#time').textContent = formatTime((route.duration * remaining) / route.distance)
   $('#road').textContent = 'via ' + mainRoad(route)
   $('#road').title = $('#road').textContent
 }
 function draw() {
   if (!route) return
-  const progress = trip?.track.point(trip.at),
-    heading = trip?.track.bearing(trip.at)
+  const stop = trip ? null : departure()
+  const progress = trip?.track.point(trip.at) ?? stop?.point,
+    heading = trip?.track.bearing(trip.at) ?? (stop ? trackFor(route).bearing(stop.at) : 0)
   if (trip) drawAtlas($('#mini canvas'), { ...route, progress, heading })
   else {
-    drawAtlas($('#atlas'), route)
+    drawAtlas($('#atlas'), stop ? { ...route, progress, heading } : route)
     if (!$('#routePaper').hidden) {
       const mobile = innerWidth < 810
       const label = (place) => (mobile || /^-?\d+\.\d+,/.test(place.name) ? null : place)
@@ -550,6 +596,7 @@ async function plan(
     $('#snapNote').hidden = !snaps.length
     setField(fields[0], route.from)
     setField(fields[1], route.to)
+    configureDeparture()
     active = presets.findIndex((p) => p.id === (route.preset ?? route.episode ?? route.corridor))
     const scene = presets[active]
     if (route.corridor) {
@@ -2501,7 +2548,8 @@ async function launchMetal(drive) {
       cycle: prefs.cycle ?? 48,
       damp: prefs.moisture ?? 0.8,
       weather,
-      camera: camera === 0 ? 'driver' : 'chase',
+      start: departure()?.at ?? 0,
+      camera: camera === 0 || departure()?.lookAt ? 'driver' : 'chase',
       quality: prefs.stage ?? 6,
       metric: prefs.metric,
     })
@@ -2537,7 +2585,8 @@ async function start() {
   try {
     const track = trackFor(route)
     $('#source').textContent = ''
-    const preparing = { id, preparing: true, at: 0, track }
+    const origin = departure()
+    const preparing = { id, preparing: true, at: origin?.at ?? 0, track }
     let world
     if (useFilm) {
       world = scan
@@ -2583,7 +2632,7 @@ async function start() {
       const roads = roadData(preparing)
       const panels = roadsideData(preparing)
       await Promise.all([
-        world.prepare(),
+        world.prepare(preparing.at),
         Promise.race([
           Promise.all([roads, panels]),
           new Promise((resolve) => setTimeout(resolve, 9000)),
@@ -2638,9 +2687,11 @@ async function start() {
     $('#explore').hidden = true
     window.scrollTo(0, 0)
     audio.volume(prefs.ambient ?? 40)
-    world.render(0, camera)
+    if (origin?.lookAt) camera = 0
+    world.render(trip.at, camera)
     if (!useFilm) trip.revealCar = torinoCue(track)
     trip.arrivals = arrivals(route, track, { parent: $('#driving'), announce: (e) => crew?.welcome(e) })
+    if (origin) trip.arrivals?.update(trip.at, true)
     trip.questions = askPanel({
       tourId: route.tourId,
       parent: $('#driving'),
@@ -2682,6 +2733,7 @@ function end() {
   trip.questions?.dispose()
   trip.area?.dispose()
   trip.world.dispose()
+  camera = Number(prefs.camera ?? 1)
   trip = null
   usePhotos = false
   showCoverage()

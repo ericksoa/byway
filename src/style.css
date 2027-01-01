@@ -1377,6 +1377,7 @@ dialog.lighting::backdrop {
   }
 }
 
+#departure:not([hidden]),
 #sceneChoice:not([hidden]) {
   display: flex;
   align-items: center;
@@ -1385,6 +1386,32 @@ dialog.lighting::backdrop {
   font-size: 14px;
   gap: 12px;
 }
+@media (min-width: 761px) and (max-height: 960px) {
+  .planner:has(#departure:not([hidden])) {
+    padding: 20px 24px;
+  }
+  .planner:has(#departure:not([hidden])) #overview {
+    height: clamp(90px, calc(100svh - 725px), 158px);
+    margin-top: 12px;
+  }
+  .planner:has(#departure:not([hidden])) :is(#guide, #stats) {
+    padding: 10px 0;
+  }
+  .planner:has(#departure:not([hidden])) .place {
+    height: 54px;
+  }
+}
+#entryNote:not([hidden]) {
+  display: block;
+  line-height: 1.4;
+  font-size: 12px;
+  padding: 4px 0;
+  color: #fff9e4ce;
+}
+#departure select {
+  max-width: 72%;
+}
+#departure select,
 #sceneChoice select {
   color: var(--amber);
   background: #1a2425;

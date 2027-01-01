@@ -1,3 +1,4 @@
+import { treeForm, understory } from './coastal-plants.js'
 import { reliefMaps, terrainOrigin, applyRelief, outcrop } from './relief.js'
 import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
@@ -107,11 +108,11 @@ function deciduous(set, tree, form, radius, close) {
   }
   const shade = fract(seed * 43.127)
   const tint = hue(
-    mix([0.49, 0.78, 0.59], [1.04, 0.87, 0.48], shade * 0.54 + tree.dry * 0.46),
+    tree.stand?.tint ?? mix([0.49, 0.78, 0.59], [1.04, 0.87, 0.48], shade * 0.54 + tree.dry * 0.46),
     0.84 + 0.34 * fract(seed * 13.8),
   )
   if (close) {
-    const wood = hue([1.07, 0.99, 0.88], 0.93 + 0.35 * shade)
+    const wood = hue(tree.stand?.gum ? [1.8, 1.86, 1.68] : [1.07, 0.99, 0.88], 0.93 + 0.35 * shade)
     const positions = []
     for (let i = 0; i < vertices.length; i += 3) {
       const h = vertices[i + 1] / 10000
@@ -164,11 +165,17 @@ function deciduous(set, tree, form, radius, close) {
 // Three disjoint depth slices preserve the relative position of overhanging
 // foliage and interior branches. A second orientation fills the side view.
 // These remain fixed in the world when the camera turns.
-export function crown(batch, x, y, z, h, r, broad, seed, close) {
-  const species = broad ? 3 : Math.min(2, Math.floor(fract(seed * 19.11) * 2.71))
+export function crown(batch, x, y, z, h, r, broad, seed, close, redwood = false) {
+  const species = redwood ? 0 : broad ? 3 : Math.min(2, Math.floor(fract(seed * 19.11) * 2.71))
   const shift = fract(seed * 31.52)
   const tint = hue(
-    broad ? [0.71, 0.95, 0.77] : species === 2 ? [0.89, 1.19, 1.04] : [0.83, 1.11, 0.95],
+    redwood
+      ? [0.43, 0.7, 0.59]
+      : broad
+        ? [0.71, 0.95, 0.77]
+        : species === 2
+          ? [0.89, 1.19, 1.04]
+          : [0.83, 1.11, 0.95],
     0.75 + 0.48 * shift,
   )
   const angle = seed * 2 * PI
@@ -280,6 +287,48 @@ function contact(batch, x, y, z, r, ground, curb) {
   batch.quad(point(-r, -r), point(r, -r), point(r, r), point(-r, r), 1, 1, [0.05, 0.043, 0.032])
 }
 
+// A redwood stand has a darker crown high over a relatively clear trunk.
+// Keep the measured top even when only the distant layers are drawn.
+function redwood(set, tree, close) {
+  const { u, v, y, height: h, radius: r, seed, gap } = tree
+  const bole = Math.min(Math.max(0.19, h * (0.011 + 0.006 * seed)), Math.max(0.15, gap - 0.24))
+  const foot = [u, y - 0.34, v],
+    knee = [u, y + h * 0.09, v]
+  const wood = hue([1.18, 0.69, 0.49], 0.7 + seed * 0.37)
+  const p = (t) => [
+    u + r * t * t * (seed - 0.5) * 0.31,
+    y + h * t,
+    v + r * t * t * (fract(seed * 3.21) - 0.5) * 0.32,
+  ]
+  if (close) {
+    limb(set.bark, foot, knee, bole * 1.46, bole, 9, seed, wood)
+    limb(set.bark, knee, p(0.86), bole, bole * 0.29, 8, seed, wood)
+  } else limb(set.bark, foot, p(0.67), bole, bole * 0.42, 4, seed, wood)
+  const bottom = 0.27 + 0.17 * seed
+  crown(set.distant, u, y + bottom * h, v, h * (1 - bottom), r, false, seed, close, true)
+  if (!close) return
+  for (let j = 0; j < 29; j++) {
+    const t = j / 29,
+      s = fract(seed * 17.11 + j * 0.7568)
+    const angle = seed * 6.28 + 2.39996 * j + s * 0.4,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle)
+    const joint = p(bottom + t * (0.96 - bottom))
+    const len = r * (0.65 + 0.49 * s) * (1 - 0.63 * t)
+    const tip = [joint[0] + dx * len, joint[1] + (0.5 - s) * len * 0.25, joint[2] + dz * len]
+    limb(set.bark, joint, tip, 0.065, 0.013, 3, s, wood)
+    for (let k = -1; k <= 1; k++) {
+      const a = mix(joint, tip, 0.52 + 0.19 * k)
+      const b = [
+        a[0] + len * (0.27 * dx - 0.24 * k * dz),
+        a[1] + len * (0.12 + 0.25 * s),
+        a[2] + len * (0.27 * dz + 0.24 * k * dx),
+      ]
+      spray(set.leaves, 0, a, b, len * 0.69, angle + PI / 2, hue([0.36, 0.64, 0.55], 0.73 + t * 0.57))
+    }
+  }
+}
+
 export function vegetation(group, city, x, z, clearance, surface) {
   const set = {
     bark: new Batch(),
@@ -298,11 +347,26 @@ export function vegetation(group, city, x, z, clearance, surface) {
   // Keep observed trunks and canopy detections ahead of woodland infill.
   const occupied = new Set()
   const trunkCell = (u, v) => Math.floor(u / 5) * 65536 + Math.floor(v / 5)
-  function tree(u, v, h, shape, seed, mapped, inferred = false, dry = climate.dry, street = false) {
+  function tree(
+    u,
+    v,
+    h,
+    shape,
+    seed,
+    mapped,
+    inferred = false,
+    dry = climate.dry,
+    street = false,
+    observed,
+  ) {
     if (!street && (!mapped || inferred) && surface.streetscape?.near(u, v)) return
     if (!type(u, v) || blocked(u, v, 0, mapped && !inferred)) return
     if (!Number.isFinite(h) || h <= 0) return
     const height = mapped ? h : clamp(h, 2.6, 30)
+    const stand =
+      observed && (observed.canopy || observed.standShape)
+        ? treeForm(observed.community, height, seed, observed.standShape)
+        : undefined
     const terrain = ground(u, v)
     if (clearance.point(u, v, terrain, 0.78, height)) return
     const p = closest(u, v)
@@ -319,10 +383,12 @@ export function vegetation(group, city, x, z, clearance, surface) {
       Math.abs(p.y - terrain) < 1.9
     const y = curb ? p.y + 0.14 : terrain
     if (mapped) {
-      if (city.woods?.length || surface.yards || street) occupied.add(trunkCell(u, v))
+      if (city.districtGrid?.canopy || city.woods?.length || surface.yards || street)
+        occupied.add(trunkCell(u, v))
       // An unknown shape in a city inventory does not imply an evergreen
       // forest. Give street trees a smaller conifer share than woodlands.
-      if (!shape || (inferred && !street)) {
+      if (stand) shape = stand.shape
+      else if (!shape || (inferred && !street)) {
         const local = climate.at(u, v, city.ground?.(u, v) ?? terrain)
         const natural = type(u, v) === 3 || p?.freeway || (city.tiled && city.buildings.length < 20)
         const share = local.pine * (natural ? 1 : height > 14 ? 0.46 : 0.16)
@@ -353,7 +419,8 @@ export function vegetation(group, city, x, z, clearance, surface) {
       shape,
       seed,
       mapped,
-      radius,
+      radius: stand?.radius ?? radius,
+      stand,
       distance,
       gap,
       curb,
@@ -387,7 +454,38 @@ export function vegetation(group, city, x, z, clearance, surface) {
         }
       }
     }
-    tree(u, v, t.height, t.shape, s, true, t.inferred)
+    tree(u, v, t.height, t.shape, s, true, t.inferred, climate.dry, false, t)
+  }
+  // Closely interlocking crowns in a grove have few distinct peaks.
+  // Fill only where the height raster supports canopy, never by
+  // extrapolating from a neighboring stand across a dune or clearing.
+  const raster = city.districtGrid
+  if (raster?.canopy && surface.habitat) {
+    const { size, step, x0, z0, canopy: heights } = raster
+    cells(city, x, z, 385, 7.65, (u, v, s) => {
+      const i = Math.round((u - x0) / step),
+        j = Math.round((v - z0) / step)
+      if (i < 0 || j < 0 || i >= size || j >= size) return
+      const h = heights[i + j * size]
+      if (h < 5) return
+      const pixel = surface.habitat(u, v),
+        community = pixel & 15
+      if (pixel === 255 || pixel >> 4 < 4 || [5, 8, 10].includes(community)) return
+      const key = trunkCell(u, v)
+      if (occupied.has(key)) return
+      for (let a = -1; a <= 1; a++)
+        for (let b = -1; b <= 1; b++) if (occupied.has(key + a * 65536 + b)) return
+      const p = closest(u, v)
+      if (p && Math.hypot(p.x - u, p.z - v) < p.half + 2.7) return
+      if (type(u, v) === -1 || blocked(u, v, 0.62, false)) return
+      const [lat, lon] = city.unproject(u, v)
+      const pine = lat > 36.54 && lat < 36.627 && lon < -121.918 && lon > -121.99
+      tree(u, v, Math.min(64, h), 0, s, true, true, climate.dry, false, {
+        canopy: true,
+        community,
+        standShape: pine ? 2 : undefined,
+      })
+    })
   }
   for (const { u, v, height, seed, dry, pine } of surface.yards?.trees || []) {
     const k = trunkCell(u, v)
@@ -398,6 +496,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
   if (city.woods?.length)
     cells(city, x, z, 430, 6.3, (u, v, s) => {
       if (type(u, v) !== 3) return
+      // Preserve grass openings and gaps in the observed crowns. A coarse
+      // woodland boundary alone cannot establish that a tree is present.
+      if (surface.habitat && surface.habitat(u, v) !== 255) return
       if (occupied.size) {
         const cell = trunkCell(u, v)
         for (let i = -1; i <= 1; i++)
@@ -425,9 +526,21 @@ export function vegetation(group, city, x, z, clearance, surface) {
     const close = distance < 275 && gap < 18 && count < 190
     // Use the same form across both detail levels. Keep the distinct palm,
     // conifer and flowering profiles. Woodland gets more low, spreading trees.
+    if (tree.stand?.redwood) {
+      redwood(set, tree, close)
+      if (close) count++
+      continue
+    }
     const pick = fract(seed * 19.11)
-    if (!conifer && shape !== 3 && shape !== 10 && (pick < 0.83 || (tree.inferred && close))) {
-      const form = pick < 0.29 ? 0 : pick < 0.55 ? 1 : pick < 0.65 && (!mapped || height < 6) ? 2 : 3
+    if (
+      !conifer &&
+      shape !== 3 &&
+      shape !== 10 &&
+      (tree.stand || pick < 0.83 || (tree.inferred && close))
+    ) {
+      const form =
+        tree.stand?.form ??
+        (pick < 0.29 ? 0 : pick < 0.55 ? 1 : pick < 0.65 && (!mapped || height < 6) ? 2 : 3)
       const spread = radius * (form === 1 || form === 3 ? 1.23 : 1)
       const r = tree.inferred ? spread : Math.min(spread, Math.max(0.32, (gap - 0.08) * 0.69))
       deciduous(set, tree, form, r, close)
@@ -453,6 +566,46 @@ export function vegetation(group, city, x, z, clearance, surface) {
     canopy(set, u, y, v, height, shape, seed, r, skirt, (a, b) => !blocked(a, b, 0.35, mapped))
     contact(set.shade, u, y, v, Math.min(gap - 0.11, curb ? 0.85 : r * 0.7), ground, curb)
   }
+  if (surface.habitat) {
+    // Broken groups of coyote brush, waxy manzanita, dune cover and
+    // understory. Phase stays fixed in map coordinates at every rebuild.
+    cells(city, x, z, 335, 2.75, (u, v, s) => {
+      const datum = surface.habitat(u, v)
+      const kind = datum & 15
+      const plant = understory[kind]
+      if (!plant || !type(u, v) || type(u, v) < 0 || type(u, v) === 4) return
+      const [height, width, tint, density] = plant
+      const coverage = (datum >> 4) / 15
+      if (s > density * (1 - 0.46 * coverage)) return
+      const p = closest(u, v)
+      const gap = p ? Math.hypot(u - p.x, v - p.z) - p.half : Infinity
+      if (gap < 2.15 || gap > 85 || blocked(u, v, 0.75, false)) return
+      const Y = ground(u, v)
+      if (Y < 0.45 || clearance.point(u, v, Y, 1.1, height * 2)) return
+      const a = fract(s * 751.03)
+      const h = height * (0.55 + 1.16 * a)
+      const w = width * h
+      const close = gap < 25 && Math.hypot(u - x, v - z) < 175
+      for (let i = 0; i < (close ? 5 : 2); i++) {
+        const theta = i * 2.38 + a * 6.28,
+          dx = Math.cos(theta),
+          dz = Math.sin(theta)
+        const d = i > 1 ? w * 0.21 : 0
+        const root = [u + dx * d, Y - 0.065, v + dz * d]
+        const tip = [u + dx * d * 1.6, Y + h * (i > 1 ? 0.71 : 1), v + dz * d * 1.6]
+        spray(
+          set.verge,
+          3,
+          root,
+          tip,
+          w * (i > 1 ? 0.67 : 1.1),
+          theta + 0.55,
+          hue(tint, 0.7 + 0.46 * fract(a * 5.7)),
+          true,
+        )
+      }
+    })
+  }
   // Woodland, park and rural-verge ground cover. Projected road clearance, building
   // footprint masks and the water mask exclude hard surfaces.
   if (city.parks?.length || city.woods?.length || city.tiled || surface.covering)
@@ -462,7 +615,11 @@ export function vegetation(group, city, x, z, clearance, surface) {
       const p = closest(u, v)
       if (!p || p.bay || p.row?.bridge || p.row?.tunnel) return
       const gap = Math.hypot(u - p.x, v - p.z) - p.half
-      const surveyed = p.freeway && district === 1 && surface.covering?.(u, v)
+      const habitat = surface.habitat?.(u, v) ?? 255
+      const surveyed =
+        (p.freeway || (habitat !== 255 && (habitat & 15) !== 0)) &&
+        district === 1 &&
+        surface.covering?.(u, v)
       const verge =
         surveyed || (city.tiled && gap < 11 && gap > 1.3 && (p.freeway || city.buildings.length < 20))
       if (gap > 20 || gap < 1.15 || (district < 2 && !verge) || blocked(u, v, 0.48, false)) return

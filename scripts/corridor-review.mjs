@@ -12,11 +12,14 @@ import { stations } from './corridor-review/measure.mjs'
 import { gallery } from './corridor-review/gallery.mjs'
 
 const { values: v } = parseArgs({
-  options: Object.fromEntries(
-    ['route', 'inventory', 'out', 'start', 'end', 'step', 'stage', 'hour', 'motion', 'width'].map(
-      (key) => [key, { type: 'string' }],
+  options: {
+    offline: { type: 'boolean' },
+    ...Object.fromEntries(
+      ['route', 'inventory', 'out', 'start', 'end', 'step', 'stage', 'hour', 'motion', 'width'].map(
+        (key) => [key, { type: 'string' }],
+      ),
     ),
-  ),
+  },
 })
 if (!v.route || !v.out)
   throw Error('Use --route FILE --inventory FILE --out DIR [--step 40] [--motion 1500,5580]')
@@ -53,7 +56,17 @@ const root = resolve(v.out)
 await mkdir(join(root, 'shots'), { recursive: true })
 await mkdir(join(root, 'sections'), { recursive: true })
 const save = (file, obj) => writeFile(join(root, file + '.json'), JSON.stringify(obj) + '\n')
-const settings = { start, end, step, stage, hour, width, height: (width * 9) / 16, speed: 25 }
+const settings = {
+  start,
+  end,
+  step,
+  stage,
+  hour,
+  width,
+  height: (width * 9) / 16,
+  speed: 25,
+  offline: !!v.offline,
+}
 const coverage = {
   settings,
   distance: route.distance,
@@ -97,6 +110,14 @@ const frames = [],
 async function launch() {
   await page?.close().catch(() => {})
   page = await browser.newPage({ viewport: { width, height: settings.height } })
+  if (v.offline) {
+    const local = new URL(server.resolvedUrls.local[0]).origin
+    await page.route(/^https?:/, (request) =>
+      new URL(request.request().url()).origin === local
+        ? request.continue()
+        : request.abort('internetdisconnected'),
+    )
+  }
   page.on('pageerror', (e) => coverage.errors.push(e.message.slice(0, 180)))
   page.on('response', (r) => {
     if (r.status() >= 400)

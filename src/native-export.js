@@ -1,3 +1,4 @@
+import { openingView } from './overlooks.js'
 import { tunnelSection } from './headlands.js'
 import { isTransitCenter } from './transit-center.js'
 import { sceneWindows } from './scene-detail.js'
@@ -579,6 +580,7 @@ export async function capture({
       scenery: world.scenery,
       privateScenery: city?.streetscape?.some((f) => f.source === 'local') || undefined,
       opposingWays: world.opposingWays,
+      openingView: openingView(route, start, city),
       sightTargets: view.sightTargets ?? [],
       walkers: sidewalkPaths(view, world.signs, start, end),
       tunnelFixtures: tunnelFixtures(view.points, start, end, city),

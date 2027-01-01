@@ -1,3 +1,5 @@
+import { coastalRelief, reliefPath } from './regional-relief.js'
+import { coastPhoto } from './coast-photo.js'
 import { additionalRoads } from './visible-roads.js'
 import { zoneType } from './neighborhood.js'
 import { withBuildings, localContext } from './building-atlas.js'
@@ -49,10 +51,13 @@ async function grid(lat, lon, zoom, reach, loader) {
   return (await Promise.allSettled(pending)).flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
 }
 
-function elevation(z, x, y) {
-  return cached(heightCache, [z, x, y].join('/'), async () => {
+function elevation(z, x, y, local = false) {
+  const regional = local && reliefPath(z, x, y)
+  return cached(heightCache, regional || [z, x, y].join('/'), async () => {
     const r = await get(
-      'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + z + '/' + x + '/' + y + '.png',
+      regional
+        ? '/' + regional
+        : 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + z + '/' + x + '/' + y + '.png',
     )
     const img = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })
     const canvas = document.createElement('canvas')
@@ -236,12 +241,19 @@ function junctionText(value) {
 export function warmNeighborhood(lat, lon) {
   return Promise.all([grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 870, vector), loadHeights(lat, lon)])
 }
-export async function loadNeighborhood(lat, lon) {
+export async function loadNeighborhood(lat, lon, localSurvey) {
   const frame = projection(lat, lon)
-  const [tiles, dem] = await Promise.all([
-    grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 870, vector),
-    loadHeights(lat, lon),
-  ])
+  const nearby = grid(lat, lon, Math.abs(lat) > 65 ? 13 : 14, 870, vector)
+  const relief = localSurvey
+    ? [...new Set((await localSurvey).map((cell) => cell.relief).filter(Boolean))]
+    : []
+  // A network outage shouldn't discard the survey. Use local surveyed
+  // relief instead of a flat base and allow cached vectors to enrich it.
+  const dem = relief.length ? heightSampler(relief, 4096) : await loadHeights(lat, lon)
+  const tiles =
+    dem && relief.length
+      ? await Promise.race([nearby, new Promise((resolve) => setTimeout(() => resolve([]), 1300))])
+      : await nearby
   if (!tiles.length && !dem) throw Error('No map data')
   const city = {
     ...frame,
@@ -259,6 +271,7 @@ export async function loadNeighborhood(lat, lon) {
     landUses: [],
     usePoints: [],
     water: [],
+    seas: new Set(),
     land: [],
     islands: [],
     piers: [],
@@ -268,7 +281,12 @@ export async function loadNeighborhood(lat, lon) {
     ground: (x, z) => dem?.(...frame.unproject(x, z)) ?? 0,
     elevated: !!dem,
     dem: dem?.grid,
-    sources: [{ name: 'OpenFreeMap · OpenMapTiles' }, { name: 'Terrain Tiles · Mapzen' }],
+    sources: [
+      ...(tiles.length ? [{ name: 'OpenFreeMap · OpenMapTiles' }] : []),
+      ...(dem
+        ? [{ name: relief.length ? 'USGS 3DEP · regional terrain' : 'Terrain Tiles · Mapzen' }]
+        : []),
+    ],
   }
   let sliceStart = performance.now()
   const seen = new Set()
@@ -392,7 +410,12 @@ export async function loadNeighborhood(lat, lon) {
               rings: [outline, ...shape.slice(1).map((h) => h.slice(0, -1).map(xy))],
             })
           } else if (name === 'water') {
-            if (p.class === 'ocean' || p.class === 'sea') city.ocean = true
+            if (p.class === 'ocean' || p.class === 'sea') {
+              city.ocean = true
+              city.seas.add(outline)
+              for (const hole of shape.slice(1))
+                if (hole.length > 3) city.islands.push(hole.slice(0, -1).map(xy))
+            }
             city.water.push(outline)
           } else if (p.class === 'wood' || p.subclass === 'forest') city.woods.push(outline)
           else if (name === 'park' || ['grass', 'grassland', 'farmland'].includes(p.class))
@@ -409,6 +432,8 @@ export async function loadNeighborhood(lat, lon) {
 // Cache only the small working set around the driver's current neighborhood.
 const images = new Map()
 export async function aerialPatch(lat, lon, city) {
+  const local = await coastPhoto(city, lat, lon)
+  if (local) return local
   const usa =
     city.id.startsWith('us/') || (city.tiled && lat >= 24.5 && lat < 49 && lon >= -124.9 && lon <= -66.9)
   const radius = city.tiled ? 1650 : 3100
@@ -473,7 +498,9 @@ export async function horizonHeights(lat, lon) {
     y0 = Math.round(yTile(lat, n)) - 1
   if (n < 2 || y0 < 0 || y0 + 1 >= n) return null
   const tiles = await Promise.all(
-    [0, 1, 2, 3].map((i) => elevation(Math.log2(n), wrap(x0 + (i % 2), n), y0 + (i >> 1))),
+    [0, 1, 2, 3].map((i) =>
+      elevation(Math.log2(n), wrap(x0 + (i % 2), n), y0 + (i >> 1), coastalRelief(lat, lon)),
+    ),
   )
   return {
     tiles,

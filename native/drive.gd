@@ -45,6 +45,7 @@ var dragging := false
 var focus_time := -10.0
 var focus_position := Vector3.ZERO
 var focus_opening := false
+var focus_fov := 44.
 var wetness := .45
 var pending_label: Label
 var frame_count := 0
@@ -222,6 +223,11 @@ func _enter_section(section: Dictionary):
 		if not _sight(origin, at, options.landmark):
 			_fail("The requested landmark is unavailable from this camera.")
 			return
+	elif section_index == 0 and mode == "driver" and scene.get("openingView") and not options.has("at"):
+		focus_position = _vec(scene.openingView.position)
+		focus_fov = clampf(scene.openingView.fov, 14., 60.)
+		focus_time = 0.
+		focus_opening = true
 	stations.clear()
 	for pose in scene.frames:
 		stations.append(pose.distanceM)
@@ -302,6 +308,7 @@ func _sight(origin: Vector3, t: float, requested: String = "") -> bool:
 		found = true
 	if found:
 		focus_time = t
+		focus_fov = 44.
 		focus_opening = not requested.is_empty()
 	return found
 
@@ -365,7 +372,7 @@ func _pose(t: float):
 				camera.quaternion = (
 					Basis.looking_at(aim * Vector3.FORWARD, Vector3.UP).get_rotation_quaternion()
 				)
-				camera.fov = lerpf(camera.fov, 44., blend)
+				camera.fov = lerpf(camera.fov, focus_fov, blend)
 	atmosphere.refresh(center)
 	if film_camera:
 		film_camera.place(camera, fleet.player.global_transform, t)

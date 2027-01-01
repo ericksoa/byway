@@ -263,7 +263,7 @@ def details(work):
     return cells
 
 
-def compile_atlas(work, target, routes, fetch, *, terrain=None, description=None):
+def compile_atlas(work, target, routes, fetch, *, terrain=None, description=None, aerial_trees=False):
     lines = [
         sh.LineString([tile(*p) for p in json.loads(path.read_text())["coordinates"]])
         for path in routes
@@ -297,10 +297,11 @@ def compile_atlas(work, target, routes, fetch, *, terrain=None, description=None
             pixels = img[y : y + SIZE // 8, x : x + SIZE // 8]
             cover, trees = flora(pixels, i, j)
             row = cells[i, j]
+            if aerial_trees or not terrain:
+                row["trees"].extend(trees)
             if terrain:
                 elevation = terrain(work, i, j, fetch, row, surface, pixels, regions)
             else:
-                row["trees"].extend(trees)
                 elevation = ground(work, i, j, fetch)
             total.update(
                 dict(

@@ -1,3 +1,6 @@
+import { offlineRoads } from './offline-roads.js'
+import { offlineWater } from './offline-water.js'
+import { openingView, overlookAt } from './overlooks.js'
 import { districtSurvey, installSurvey } from './district-survey.js'
 import { streetLayers, streetMap } from './street-layers.js'
 import { setCorridor, oncoming } from './carriageways.js'
@@ -341,6 +344,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   const pedestrians = createPedestrians(scene)
   const orbit = new T.Vector2()
   let velocity
+  let openingAt
   let elapsed = 0,
     survey,
     surveyReady,
@@ -501,12 +505,13 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       if (city && Math.hypot(...city.project(lat, lon)) > (city.reach || 1200) + 250) install(null)
       status(info ? info.name + ' · Loading map' : 'Loading mapped surroundings')
       try {
+        const localSurvey = districtSurvey(lat, lon)
         let task = windows?.load(d, !info?.trees)
         let next = info ? await loadCity(lat, lon).catch(() => null) : null
         if (!next) {
           if (info) unavailable.add(info.id)
           if (info?.trees) task = windows?.load(d, true)
-          next = await loadNeighborhood(lat, lon)
+          next = await loadNeighborhood(lat, lon, localSurvey)
         }
         if (!alive || requested !== key) return
         if (!next.tiled && !next.elevated) {
@@ -528,9 +533,13 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
           aerialIndex,
           loadTracks(next, lat, lon).catch(() => null),
           streetLayers(lat, lon),
-          districtSurvey(lat, lon),
+          localSurvey,
         ])
         if (overlay) next = await overlay
+        if (survey.some((tile) => tile.offlineRoads)) {
+          next = { ...next, roads: offlineRoads(next, survey) }
+          offlineWater(next, survey)
+        }
         const district = installSurvey(next, catalogShops, survey, lat, lon, streets)
         next = district.city
         const shops = district.shops
@@ -727,7 +736,10 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     skip = landmarkSkip
     const blue = new Batch()
     for (const outline of city.water) {
-      if (!outline.length) continue
+      // Every coastal vector tile is cut at a different point on the bluff.
+      // Its lowest polygon vertex is not the sea level. Use the continuous
+      // ocean plane, reserving raised water for inland lakes and rivers.
+      if (!outline.length || city.seas?.has(outline)) continue
       let h = Infinity
       for (const point of outline) h = Math.min(h, city.ground(...point))
       polygon(
@@ -1062,6 +1074,21 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         .add(touring.group.position)
       camera.rotation.set(car.pitch - 0.033 - orbit.y * 0.15, -car.yaw + orbit.x, 0, 'YXZ')
     }
+    if (openingAt !== undefined) {
+      if (elapsed >= 6 || mode !== 0 || lookAt || Math.abs(d - openingAt) > 170) openingAt = undefined
+      else {
+        const opening = openingView(route, openingAt, city)
+        if (opening) {
+          const normal = camera.quaternion.clone()
+          camera.lookAt(...opening.position)
+          const blend = T.MathUtils.smoothstep(elapsed, 1.7, 6)
+          camera.quaternion.slerp(normal, blend)
+          camera.rotation.set(camera.rotation.x, camera.rotation.y, 0, 'YXZ')
+          camera.fov = T.MathUtils.lerp(opening.fov, camera.fov, blend)
+          camera.updateProjectionMatrix()
+        }
+      }
+    }
     pedestrians.update(d, mode, night, elapsed)
     vegetation.update(d, elapsed)
     reflections?.update({ active: coastal, coast: nearBay && p.bay, d, time: performance.now() / 1000 })
@@ -1150,6 +1177,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       return !!photograph
     },
     async prepare(at = 0, requireMap = false) {
+      if (!exporting && overlookAt(route, at)?.lookAt) openingAt = at
       lastCity = at
       const loading = checkCity(at)
       if (requireMap) {
@@ -1262,6 +1290,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       redraw = true
     },
     turn(x, y) {
+      if (x || y) openingAt = undefined
       orbit.set(x, y)
       redraw = true
     },

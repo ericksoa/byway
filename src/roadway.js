@@ -1,3 +1,4 @@
+import { bixbyBridge } from './big-sur.js'
 import {
   headlandShoulder,
   surveyedBoulevard,
@@ -164,6 +165,27 @@ function atGrade(p, city) {
     p.row?.tunnel ||
     p.row?.highway?.endsWith('_link') ||
     Math.abs(p.y - city.ground(p.x, p.z)) > 2.25
+  )
+}
+
+// A whole tile can contain a village even when the roadside is an open
+// bluff. Infer a sidewalk only where the immediate verge supports it.
+// Explicit sidewalk tags always have priority over the vegetation layer.
+export function naturalVerge(city, p, side) {
+  const pixels = city?.districtGrid
+  if (!pixels?.habitat || p.row?.sidewalk) return false
+  // These two Scenic Road ways border the separated Carmel Beach path.
+  if ([244898135, 10467676].includes(p.row?.id)) return true
+  const [x, , z] = pos(p, side * (p.half + 12))
+  const i = Math.round((x - pixels.x0) / pixels.step)
+  const j = Math.round((z - pixels.z0) / pixels.step)
+  if (i < 0 || j < 0 || i >= pixels.size || j >= pixels.size) return false
+  const kind = pixels.habitat[i + j * pixels.size]
+  if (kind === 255) return false
+  if (p.row?.ref === 'CA-1' && p.row.highway === 'primary' && !p.row.oneway) return true
+  if (p.row?.name === '17 Mile Drive') return true
+  return (
+    (kind & 15) !== 0 && ['primary', 'secondary', 'tertiary', 'unclassified'].includes(p.row?.highway)
   )
 }
 
@@ -344,6 +366,14 @@ export function roadRibbon({
     : city?.id?.startsWith('us/') || /United States/.test(route.from.detail || '')
   const points = roadPoints(track, sample, d, { events, city, extra, project })
   const clear = shoulderClearance(points)
+  // The arch, piers, relief joints and single open railing system replace
+  // the ordinary bridge supports, even on a route that doubles back.
+  bixbyBridge(
+    points,
+    structure,
+    curb,
+    points.some((p) => p.bixby != null && Math.abs(p.d - d) < 440),
+  )
   const survey = railSurvey(project)
   const brick = crookedStreet({ Batch, group, materials, points, clear, pos, sample })
   signs.draw(d, sample(d).half)
@@ -648,6 +678,7 @@ export function roadRibbon({
     if (
       !crossing &&
       b.row?.lit !== 'no' &&
+      (b.row?.lit === 'yes' || !naturalVerge(city, b, side)) &&
       !city?.coveredWays?.has(b.row?.id) &&
       b.d % 38 === 0 &&
       (b.half >= 4 || side === (b.paired ? b.direction : 1)) &&
@@ -664,7 +695,13 @@ export function roadRibbon({
     const strip = (batch, near, far, h, color, high) => quad(a, b, batch, near, far, h, color, high)
     const bay = b.bay,
       row = b.row
-    const bridge = bay || b.gate || row?.bridge || (city && b.y - city.ground(b.x, b.z) > 2.25)
+    const bixby = a.bixby != null || b.bixby != null
+    const bridge =
+      bixby ||
+      bay ||
+      b.gate ||
+      row?.bridge ||
+      (city && !b.highwayFit && b.y - city.ground(b.x, b.z) > 2.25)
     const mid = (a.d + b.d) * 0.5
     const junction = !bay && junctionWindows.find((w) => Math.abs(mid - w.at) < w.extent)
     const crossing = crossings.some(
@@ -683,7 +720,7 @@ export function roadRibbon({
       (!city.tiled || city.buildings.length > 15)
     // The matching landmark owns the full opening, including the soffit.
     const tunnel = row?.tunnel && !bay && !(transit && row.id === 175507524)
-    const deck = bay || a.row?.surface === 'concrete' || a.row?.surface === 'concrete:plates'
+    const deck = bixby || bay || a.row?.surface === 'concrete' || a.row?.surface === 'concrete:plates'
     const joined = b.rampSeam
     const paired = a.paired && b.paired && a.paired.direction === b.paired.direction
     if (paired) medianStrip(a, b)
@@ -711,7 +748,7 @@ export function roadRibbon({
     )
     if (materials.railSteel && !bridge && !tunnel && !b.freeway && city?.tramways?.size)
       embedTracks(tracks, pavement.p.slice(roadStart), city.tramways, trackFinish.get(row?.id))
-    if (bridge && !bay && !b.gate) {
+    if (bridge && !bay && !b.gate && !bixby) {
       strip(structure, left, right, -0.72, grey(0.18))
       if (b.d % 36 === 0) {
         structure.quad(
@@ -842,7 +879,7 @@ export function roadRibbon({
           0.019,
           b.oneway && side < 0 && us ? yellow : white,
         )
-      if (bay || b.gate || exit || section) continue
+      if (bay || b.gate || bixby || exit || section) continue
       if (country && !hasRail && !junction)
         safetyRail(a, b, side, survey(a, side), survey(b, side), clear, rails, pos)
       if (tunnel) {
@@ -885,7 +922,7 @@ export function roadRibbon({
             1,
             grey(0.2),
           )
-      } else if (street && curbSide(row, side)) {
+      } else if (street && curbSide(row, side) && !naturalVerge(city, b, side)) {
         if (!clear(a, line(2.65)(a)) || !clear(b, line(2.65)(b))) continue
 
         const runs = sidewalks[Number(side > 0)]
@@ -899,6 +936,10 @@ export function roadRibbon({
           return room
         }
         runs.at(-1).push({ a, b, edge, line, crossing, backA: back(a), backB: back(b) })
+      } else if (naturalVerge(city, b, side)) {
+        // An uncurbed shoulder should continue the dark aggregate to
+        // the slope, without a narrow strip of sidewalk paving.
+        strip(pavement, edge, line(0.58), 0, [0.39, 0.35, 0.3], -0.25)
       } else strip(walk, edge, line(0.58), 0, grey(0.41), -0.25)
       if (b.freeway && !boulevard) streetLamp(b, edge, side, crossing)
     }

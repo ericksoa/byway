@@ -121,6 +121,14 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       j = Math.round((v - z0) / step)
     return i >= 0 && j >= 0 && i < size && j < size ? cover[i + j * size] : 0
   }
+  const habitat = gridCover?.habitat
+    ? (u, v) => {
+        const { step, size, x0, z0, habitat: pixels } = gridCover
+        const i = Math.round((u - x0) / step),
+          j = Math.round((v - z0) / step)
+        return i >= 0 && j >= 0 && i < size && j < size ? pixels[j * size + i] : 255
+      }
+    : undefined
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(1024, 1024)
@@ -168,6 +176,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
   fill(city.parks, '#ffff00')
   fill(city.woods, '#ffffff')
   fill(city.water, '#000000')
+  fill(city.seas, '#0000ff')
   fill(city.islands, '#ff0000')
   fill(city.piers, '#ff0000')
   const bits = g.getImageData(0, 0, size, size).data
@@ -296,13 +305,20 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       const u = x + a,
         v = z + b,
         kind = type(u, v)
+      const community = habitat ? habitat(u, v) & 15 : 15
+      const wild = community > 0 && community < 15 && kind === 1
       const mapped = kind === 1 ? covering(u, v) : 0
       const lawn = kind > 0 && (mapped || planted?.(u, v)) && !blocked(u, v, 0, false)
       const ground = city.ground(u, v)
       let y = ground - 0.32,
         verge = false,
         paved = 0
-      if (!kind) y = ground < 2 ? Math.min(-3, ground - 0.65) : ground - 0.65
+      if (!kind) {
+        const i = Math.floor(((u - x + reach) * size) / (2 * reach))
+        const j = Math.floor(((v - z + reach) * size) / (2 * reach))
+        const sea = bits[(i + j * size) * 4 + 2] > 127
+        y = sea || ground < 2 ? Math.min(-3, ground - 0.65) : ground - 0.65
+      }
       // The mapped connector provides its own tunnel shell and island mesh.
       if (coastal && city.id === 'us/san-francisco') {
         const [lat, lon] = city.unproject(u, v)
@@ -313,11 +329,20 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
         if (p && !p.bay) {
           const off = Math.abs((u - p.x) * p.dx + (v - p.z) * p.dz)
           const along = (u - p.x) * p.dz - (v - p.z) * p.dx
-          if (!p.freeway && !p.row?.bridge && !p.row?.tunnel && Math.abs(along) < 8)
+          // On narrow highways the 30 m habitat cell often contains
+          // mostly road. Keep that classification from paving the cliff.
+          const openShoulder =
+            wild ||
+            (habitat &&
+              p.row?.ref === 'CA-1' &&
+              p.row.highway === 'primary' &&
+              !p.row.oneway &&
+              (!p.row.sidewalk || p.row.sidewalk === 'no' || p.row.sidewalk === 'separate'))
+          if (!openShoulder && !p.freeway && !p.row?.bridge && !p.row?.tunnel && Math.abs(along) < 8)
             paved = 1 - T.MathUtils.smoothstep(off - p.half, 7, 23)
           const cutting = (p.rampSeam || p.feeder) && ground - p.y > 0.45
           verge =
-            ((city.tiled && p.freeway) || cutting) &&
+            ((city.tiled && p.freeway) || cutting || openShoulder) &&
             off > p.half - 1 &&
             off < p.half + 18 &&
             Math.abs(along) < 9 &&
@@ -344,7 +369,10 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
               const s = off - p.half
               y = back + (y - back) * T.MathUtils.smoothstep(s, 2.65, 12)
               y = target + (y - target) * T.MathUtils.smoothstep(s, 0.15, 2.15)
-            } else if (y > target)
+            } else if (y > target || (kind && p.highwayFit && !p.row?.bridge && !p.row?.tunnel))
+              // The road bench can be higher than the bare-earth sample on
+              // an exposed slope. Feather that fill into the same shoulder
+              // as a cutting, leaving open water and spans untouched.
               y = target + (y - target) * T.MathUtils.smoothstep(off, p.half + 2, p.half + 13)
           }
         }
@@ -362,7 +390,16 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
         (kind === 1 && (city.tiled ? city.buildings.length < 20 : !city.buildings.length))
       ) {
         const cover = kind === 3 ? 0.54 : kind === 2 ? 0.71 : 1
-        const r = 0.2 + 0.34 * (mapped === 2 ? 0.86 : landscape.dry) * cover
+        const local = community
+        const dryness =
+          local === 1 || local === 4
+            ? 0.14
+            : local === 6 || local === 11
+              ? 0.52
+              : local === 5 || local === 7 || mapped === 2
+                ? 0.86
+                : landscape.dry
+        const r = 0.2 + 0.34 * dryness * cover
         colors.push(r, r + 0.42, kind === 3 ? 0.08 : 0.33)
       } else {
         const ao = Math.abs(a) < 470 && Math.abs(b) < 470 ? shade(u, v) : 1
@@ -423,7 +460,15 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       ? y00 + (y10 - y00) * tx + (y11 - y10) * tz
       : y00 + (y01 - y00) * tz + (y11 - y01) * tx
   }
-  return { ground, type, blocked, closest, landscape, covering: gridCover?.cover ? covering : null }
+  return {
+    ground,
+    type,
+    blocked,
+    closest,
+    landscape,
+    habitat,
+    covering: gridCover?.cover ? covering : null,
+  }
 }
 
 // Keep geometry resident if an aerial image arrives after the mesh.

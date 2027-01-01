@@ -3,6 +3,20 @@
 import catalog from '../public/geography/corridors.json' with { type: 'json' }
 
 const cache = new Map()
+function decodeRelief(key, data) {
+  if (!data) return
+  const [, x, y] = key.split('/').map(Number)
+  const bytes = atob(data)
+  if (bytes.length !== 131072) throw Error('Invalid 3DEP cell dimensions')
+  const h = new Float32Array(256 * 256)
+  let n = 0
+  for (let j = 0; j < h.length; j++) {
+    const raw = bytes.charCodeAt(j * 2) | (bytes.charCodeAt(j * 2 + 1) << 8)
+    n += (raw << 16) >> 16
+    h[j] = n / 10
+  }
+  return { x, y, h }
+}
 async function decode(key) {
   const res = await fetch('/geography/' + key + '/landscape.json.gz', {
     signal: AbortSignal.timeout(7000),
@@ -15,6 +29,7 @@ async function decode(key) {
   }
   const packet = JSON.parse(new TextDecoder().decode(data))
   if (packet.key !== key || !packet.cells?.length) throw Error('Incomplete landscape')
+  const relief = decodeRelief(key, packet.relief)
   return packet.cells.map((c) => {
     const [, x, y] = c.key.split('/').map(Number)
     return {
@@ -23,6 +38,8 @@ async function decode(key) {
       layer: {
         ...c,
         area: 'corridor',
+        relief,
+        offlineWater: packet.water,
         sources: { terrain: packet.terrain || 'USGS 3DEP · 1/3 arc-second' },
         roads: [],
         places: [],

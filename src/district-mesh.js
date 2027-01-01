@@ -1,3 +1,7 @@
+import { bixbyCreek } from './big-sur.js'
+import { carmel } from './carmel.js'
+import { pebbleBeach } from './pebble-beach.js'
+import { losOsos } from './los-osos.js'
 import { vistaHouse } from './vista-house.js'
 import { springdale } from './springdale.js'
 import { sweetbriar } from './sweetbriar.js'
@@ -45,15 +49,18 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     solid = 'solid'
   const clearance = createClearance(points, city)
   const lower = roadbed(points)
+  const historic = carmel(urban, city, p, skip, clearance)
+  skip = historic?.skip ?? skip
   const campus = sweetbriar(urban, city, p, skip, clearance)
   const spring = springdale(urban, city, p, campus?.skip ?? skip, clearance)
   const vista = vistaHouse(urban, city, p, spring?.skip ?? campus?.skip ?? skip, clearance, lower)
+  const ranch = losOsos(urban, city, p, vista?.skip ?? spring?.skip ?? campus?.skip ?? skip, clearance)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering, photoWalls, lots, kinds } = frontages.build(
     city,
     records,
-    vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
+    ranch?.skip ?? vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
     p.x,
     p.z,
     roofs,
@@ -61,6 +68,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (historic) Object.assign(kinds, historic.kinds)
+  if (ranch) kinds.spoonerRanch = 1
   if (vista) kinds.vistaHouse = 1
   if (spring?.school) kinds.springdaleSchool = 1
   if (spring?.pub) kinds.springdalePub = 1
@@ -94,7 +103,11 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     surface.blocked = (x, z, r, mapped) =>
       Math.hypot(x - vista.x, z - vista.z) < 24 || blocked(x, z, r, mapped)
   }
-  const garden = spring?.trees ? { ...city, trees: spring.trees } : city
+  const coast = pebbleBeach(urban, city, p, clearance, surface)
+  if (coast) Object.assign(kinds, coast.kinds)
+  const creek = bixbyCreek(urban, city, p, clearance, surface)
+  const trees = coast?.trees ?? ranch?.trees ?? creek?.trees ?? spring?.trees
+  const garden = trees ? { ...city, trees } : city
   vegetation(urban, garden, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
@@ -130,9 +143,26 @@ export function districtRoads(city, p, points, lower = roadbed(points), surface)
       const distance = Math.hypot(a[0] + u * dx - p.x, a[1] + u * dz - p.z)
       const n = Math.max(1, Math.ceil(len / (distance < 115 ? 2.5 : distance < 360 ? 6 : 14)))
       const cross = distance < 140 && w > 4 ? Math.ceil(w / 3.5) : 1
+      // Meet each adjoining span on a shared angle bisector. Do not
+      // extend the miter into a hairpin, or join across a clipped end.
+      function miter(index, step, end) {
+        const q = road.line[index],
+          other = road.line[index + step]
+        if (!other || Math.hypot(q[0] - end[0], q[1] - end[1]) > 0.001) return
+        const vx = (other[0] - q[0]) * step,
+          vz = (other[1] - q[1]) * step
+        const length = Math.hypot(vx, vz)
+        if (length < 0.01) return
+        const denom = 1 + (vx * dx + vz * dz) / (length * len)
+        if (denom < 0.62) return
+        return [(dz / len + vz / length) / denom, -(dx / len + vx / length) / denom]
+      }
+      const from = miter(i - 1, -1, a),
+        to = miter(i, 1, b)
       const point = (t, side) => {
-        const x = a[0] + dx * t + (dz / len) * side,
-          z = a[1] + dz * t - (dx / len) * side
+        const normal = t === 0 ? from : t === 1 ? to : null
+        const x = a[0] + dx * t + (normal?.[0] ?? dz / len) * side,
+          z = a[1] + dz * t + (normal?.[1] ?? -dx / len) * side
         const land = surface?.ground(x, z)
         const y =
           Number.isFinite(land) && !road.brunnel

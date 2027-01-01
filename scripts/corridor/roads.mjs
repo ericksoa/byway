@@ -14,6 +14,11 @@ const filter = (e) => {
   const t = e.tags
   const tags = tagsOf(t)
   if (e.type === 'way') {
+    if (['yes', 'no'].includes(t.toll)) tags.toll = t.toll
+    // Respect an explicit absence on both sides without overriding more
+    // specific left/right observations. Keep the original tags as evidence.
+    if (!t.sidewalk && !t['sidewalk:left'] && !t['sidewalk:right'] && t['sidewalk:both'] === 'no')
+      tags.sidewalk = 'no'
     if (['rest_area', 'services', 'service_area'].includes(t.highway))
       for (const k of [
         'drinking_water',
@@ -33,6 +38,7 @@ const filter = (e) => {
     if (
       !sign.test(t.highway) &&
       !streetObject(e) &&
+      t.barrier !== 'toll_booth' &&
       !t.advertising &&
       !t.railway &&
       !t.information &&
@@ -40,7 +46,7 @@ const filter = (e) => {
       !Object.keys(t).some((k) => /^(traffic_sign|maxspeed|junction:ref|junction:name|exit_to)/.test(k))
     )
       return
-    if (!sign.test(t.highway) && !t.advertising) delete tags.name
+    if (!sign.test(t.highway) && !t.advertising && t.barrier !== 'toll_booth') delete tags.name
   }
   return { ...e, tags }
 }

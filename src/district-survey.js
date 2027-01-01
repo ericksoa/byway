@@ -28,6 +28,7 @@ export async function districtSurvey(lat, lon) {
     // road when a matching corridor survey has the missing surface.
     else if (!district.ground)
       cells.set(tile.key, {
+        ...tile,
         ...district,
         ground: tile.ground,
         cover: district.cover ?? tile.cover,
@@ -82,10 +83,14 @@ const side = 64
 const scale = 65536 / 360
 function elevations(city, layers, cx, cz) {
   const grids = new Map(),
-    covers = new Map()
-  for (const { key, ground, cover } of layers) {
+    covers = new Map(),
+    habitats = new Map(),
+    heights = new Map()
+  for (const { key, ground, cover, habitat, canopyGrid } of layers) {
     if (ground?.length !== (side + 1) ** 2) continue
     const [, x, y] = key.split('/').map(Number)
+    if (canopyGrid) heights.set(x * 65536 + y, atob(canopyGrid))
+    if (habitat) habitats.set(x * 65536 + y, atob(habitat))
     if (cover) covers.set(x * 65536 + y, atob(cover))
     let sum = 0
     grids.set(
@@ -101,6 +106,10 @@ function elevations(city, layers, cx, cz) {
     z0 = Math.floor(cz / step) * step - offset
   const data = new Float32Array(size * size),
     cover = new Uint8Array(size * size)
+  // 16 × 16 community samples per survey cell. 255 marks areas where
+  // only the normal climate and land-use fallback is available.
+  const habitat = habitats.size ? new Uint8Array(size * size).fill(255) : undefined
+  const canopy = heights.size ? new Uint8Array(size * size) : undefined
   const first = (city.unproject(x0, z0)[1] + 180) * scale
   const stride = (city.unproject(x0 + step, z0)[1] + 180) * scale - first
   for (let j = 0; j < size; j++) {
@@ -119,6 +128,11 @@ function elevations(city, layers, cx, cz) {
         q = Math.floor(col),
         fx = col - q
       const grid = grids.get(a * 65536 + y)
+      if (habitat) {
+        const h = habitats.get(a * 65536 + y)
+        if (h) habitat[j * size + i] = h.charCodeAt((q >> 2) + 16 * (b >> 2))
+      }
+      if (canopy) canopy[j * size + i] = heights.get(a * 65536 + y)?.charCodeAt(b * 64 + q) ?? 0
       const c = covers.get(a * 65536 + y)
       if (c) {
         const pixel = Math.floor(row * 2) * side * 2 + Math.floor(col * 2)
@@ -138,7 +152,7 @@ function elevations(city, layers, cx, cz) {
       data[j * size + i] = weight * height + (1 - weight) * base
     }
   }
-  return { size, step, x0, z0, data, cover }
+  return { size, step, x0, z0, data, cover, habitat, canopy }
 }
 export function districtGround(grid, base) {
   if (!grid) return base
@@ -233,7 +247,7 @@ function addTrees(city, points, project) {
   }
   for (const t of out) add(t)
   // Public tree inventories and existing mapped trunks precede canopy peaks.
-  for (const [lon, lat, height, shape, id] of points.sort(
+  for (const [lon, lat, height, shape, id, plant] of points.sort(
     (a, b) => Number(!!b[4]) - Number(!!a[4]) || b[2] - a[2],
   )) {
     const [x, z] = project([lon, lat]),
@@ -247,7 +261,8 @@ function addTrees(city, points, project) {
         x,
         z,
         shape,
-        height: Math.max(2.5, Math.min(39, height)),
+        height: Math.max(2.5, Math.min(plant == null ? 39 : 64, height)),
+        ...(plant == null ? {} : { canopy: true, community: plant }),
         inferred: !id,
         source: id || 'surface',
       }
@@ -281,6 +296,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
   for (const row of layers) {
     sources.add(row.sources.terrain)
     if (row.homes) sources.add('OSIP 2024 · Oregon DOGAMI')
+    if (row.habitat) sources.add('WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT')
     for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
     for (const [, line] of row.parks || []) parks.push(line.map(project))
     for (const [id, line, p] of row.buildings) {
@@ -330,7 +346,12 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
         properties,
         geometry: { type: 'LineString', coordinates: line },
       })
-    for (const t of row.trees) if (close(project(t))) trees.push(t)
+    for (const t of row.trees) {
+      if (!close(project(t))) continue
+      // For canopy peaks only, the fourth field is the plant community.
+      // Explicit OSM trees retain their existing shape and source ID.
+      trees.push(row.habitat && !t[4] ? [t[0], t[1], t[2], 0, null, t[3]] : t)
+    }
     for (const [way, a, b] of row.parallel || []) parallel.push({ way, a: project(a), b: project(b) })
     for (const [id, pt, height] of row.lamps || []) {
       const [x, z] = project(pt)
