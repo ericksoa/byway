@@ -21,6 +21,7 @@ var reserve: Dictionary = {}
 var position_s := 0.0
 var stopped := false
 var mode := "chase"
+var film_camera
 var ready_to_play := false
 var fps := 30.0
 var speed := 1.0
@@ -356,6 +357,8 @@ func _pose(t: float):
 				)
 				camera.fov = lerpf(camera.fov, 44., blend)
 	atmosphere.refresh(center)
+	if film_camera:
+		film_camera.place(camera, fleet.player.global_transform, t)
 	active.horizon.update(camera.global_position, elapsed)
 	if active.city.leaves:
 		active.city.leaves.update(elapsed)
@@ -660,6 +663,11 @@ func _capture():
 			return
 	var sample_times = options.get("stills", "").split(",", false)
 	var total = int(options.get("frames", scene.frames.size() - 1))
+	if options.has("tracking"):
+		film_camera = preload("res://film_camera.gd").new()
+		if mode != "chase" or not film_camera.setup(options, fps, total):
+			_fail("Supply a chase camera and two valid tracking positions.")
+			return
 	if sample_times.size():
 		total = sample_times.size()
 	var warmup = int(options.get("warmup", 28))
