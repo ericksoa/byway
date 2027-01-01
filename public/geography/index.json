@@ -5,14 +5,14 @@
       "key": "16/10481/25323",
       "area": "San Francisco, California",
       "bbox": [
-        -122.4236359,
+        -122.4243342,
         37.8054033,
-        -122.4228784,
-        37.8057282
+        -122.4206277,
+        37.8081217
       ],
-      "buildings": 2,
-      "photos": 1,
-      "sha256": "eeaf8d5166f7cec9a9c53ff41c0cd2b228bd4946838f3d015fa8dde7552153d7"
+      "buildings": 7,
+      "photos": 8,
+      "sha256": "9d2786c9792f86cd2f2f5378b4a21e3504127b4560ca42f7af42ac9d6187fe0c"
     },
     {
       "key": "16/10481/25324",
@@ -39,6 +39,19 @@
       "buildings": 5,
       "photos": 6,
       "sha256": "e9f79f73a5995479b07d14526139bfde999f8d3fd4c725ef1160f946e77d61e2"
+    },
+    {
+      "key": "16/10482/25323",
+      "area": "San Francisco, California",
+      "bbox": [
+        -122.4206303,
+        37.8067769,
+        -122.4198671,
+        37.8075981
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "b488056a33795de466f887fb1d79a9d1c10fb96a6eba68d289c1c90a5c1109e1"
     },
     {
       "key": "16/10482/25325",
@@ -143,6 +156,19 @@
       "buildings": 7,
       "photos": 19,
       "sha256": "7275961c9684eb9730c7a9d47ac8ac1af291f28562d56533b2f8fbfa7ba3c1fa"
+    },
+    {
+      "key": "16/10489/23435",
+      "area": "Troutdale, Oregon",
+      "bbox": [
+        -122.3780238,
+        45.5377145,
+        -122.3778465,
+        45.537857
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "4c09bb9ea60b698d9d0058bae95286faae39b37f3d39df65b8ad1bc01641157c"
     },
     {
       "key": "16/13417/24987",

@@ -5,6 +5,7 @@ import { drawCommercial } from './commercial.js'
 import { campusLookup, campusWall, campusRoof } from './campus.js'
 import { terminalWall } from './terminal.js'
 import { photographedWall, retainedWall } from './building-atlas.js'
+import { surveyFinish, surveyReturn } from './survey-returns.js'
 import { cladding, wallFinish } from './cladding.js'
 import { streetBay } from './street-bays.js'
 import { retailBay } from './retail.js'
@@ -180,6 +181,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
           ? { ...detail, levels: b.context.levels || detail?.levels, height: b.height }
           : detail
       const campus = campusFor(b, detail)
+      const finish = !campus && surveyFinish(b)
       if (campus) meta = { ...meta, use: campus.use, material: campus.material }
       const plan = campus || (!city.tiled && !b.district) ? null : decide?.(b, meta, records?.get(b))
       if (plan) meta = { ...meta, use: plan.kind }
@@ -414,6 +416,22 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
               ground: Math.max(y1, y2),
               materials: features.materials,
               near: wallDistance < 165,
+              seed: seed + i,
+            })
+            continue
+          }
+          if (finish && !recordsOnEdge.length && !b.base) {
+            surveyReturn({
+              finish,
+              pt,
+              width,
+              bottom,
+              top,
+              ground: Math.max(y1, y2),
+              materials: features.materials,
+              levels,
+              distance: wallDistance,
+              intact: b.outline === original.outline,
               seed: seed + i,
             })
             continue

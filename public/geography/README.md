@@ -8,7 +8,7 @@ The [district index](districts.json) covers terrain, canopy candidates, parks, n
 
 ## Inspecting projected details
 
-Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 88 documented walls on 59 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
+Open [the Tabor Opera House](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running app or choose a photo in the credits viewer. The selector moves among 102 documented walls on 66 buildings. Drag the model or adjust the light to see the recesses and projections. **Flat photo** uses the current crop, **3D view** uses the modeled surface and **Clay** shows the same geometry without lettering or photographic shadows. See [paired drive samples](../../docs/field/architecture/README.md).
 
 ## How Byway uses a photograph
 

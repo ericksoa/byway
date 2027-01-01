@@ -178,6 +178,8 @@ The [exit records](data/signs/README.md) cover 197 decisions in eight drive dire
 
 ## Drive reviews
 
+- [Divide the next photography review into independent map tiles](docs/field/open-cities/README.md). Inspect Sugarpine Drive-In, the Maritime Museum and additional waterfront examples in paired driver views.
+
 - [Explore Troutdale and Russian Hill](docs/field/districts.md) with 146 district tiles, 49 new photographic wall sections, local sign and street data, and terrain derived from lidar. Try [the Troutdale gateway](http://127.0.0.1:5173/?from=45.5406265,-122.3922411&to=45.5407365,-122.3853519&view=3d) or [Bay and Polk](http://127.0.0.1:5173/?from=37.8043599,-122.4234834&to=37.8015452,-122.4229169&view=3d). Photos show the capture date. Signs and doors can have changed.
 
 - [Inspect a photographed wall in 3D](http://127.0.0.1:5173/facade.html?wall=tabor-opera-house) in a running installation. Switch between the flat image, modeled façade and clay, then orbit or move the light. See the [paired driving views](docs/field/architecture/README.md) for the street context.
