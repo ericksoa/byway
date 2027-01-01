@@ -83,6 +83,7 @@ void main(){
 
 const fragmentShader = `
 uniform vec3 solar,mist;
+uniform bool freezing;
 uniform float night;
 varying float distanceOut,altitude;
 varying vec3 slope,viewRay;
@@ -116,6 +117,10 @@ void main() {
   float sunward=pow(max(0.,dot(normalize(viewRay),solar)),6.);
   sky+=vec3(.31,.11,.052)*sunward*(1.-night);
   float haze=.22+.64*(1.-exp(-distanceOut/13500.));
+  if(freezing){
+    sky=mist;
+    haze=1.-exp(-pow(distanceOut*.0046,2.));
+  }
   gl_FragColor=vec4(mix(color,sky,haze),1.);
   #include <colorspace_fragment>
 }
@@ -130,6 +135,7 @@ export function horizon(scene, changed = () => {}) {
     },
     mist: { value: scene.fog?.color ?? new T.Color(0xaec4dc) },
     night: { value: 0 },
+    freezing: { value: false },
     groundLevel: { value: 1 },
     roadLevel: { value: 0 },
   }
@@ -188,7 +194,8 @@ export function horizon(scene, changed = () => {}) {
     get visible() {
       return mesh.visible
     },
-    update(lon, lat, p, night = 0) {
+    update(lon, lat, p, night = 0, freezing = false) {
+      uniforms.freezing.value = freezing
       if (disposed) return
       longitude = lon
       latitude = lat

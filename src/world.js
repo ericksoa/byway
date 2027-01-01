@@ -35,6 +35,7 @@ import {
 } from './geography.js'
 import { onBayBridge, addBayBridge } from './bay-bridge.js'
 import { daylight } from './daylight.js'
+import { iceStorm } from './ice-storm.js'
 import { makeRidges } from './ridges'
 import { enableReflections } from './reflections'
 import { upgradeMaterials } from './pbr'
@@ -298,6 +299,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   const reflections =
     stage >= 3 ? enableReflections({ scene, ground, waterGroup: backdropLand, sun, renderer }) : null
   const cameraFx = stage >= 1 ? photography(renderer, scene, camera, sun, stage) : null
+  let storm
   let targets, frameSights, depth
   function currentTargets() {
     return (targets ??= sightTargets({
@@ -1028,8 +1030,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     }
     ridges.visible = !coastal && !city?.elevated && !horizonLayer?.visible
     ridges.position.set(p.x, p.y - 3, p.z)
-    night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir)
-    horizonLayer?.update(lon, lat, p, night)
+    night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir, !!storm)
+    horizonLayer?.update(lon, lat, p, night, !!storm)
     bay?.night(night)
     gateLight?.(night)
     signs.update(night)
@@ -1049,7 +1051,8 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     )
     touring?.update(cars[0], detailed, night)
     livery.update(cars, night)
-    spray.update(cars, d, night, damp.value, mode, velocity ?? (p.freeway ? 25 : 10))
+    const speed = velocity ?? (p.freeway ? 25 : 10)
+    spray.update(cars, d, night, storm ? 1 : damp.value, mode, speed)
     if (chasing) chaseView(camera, profile, p, d, orbit)
     if (hood) {
       const car = cars[0]
@@ -1065,10 +1068,14 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     // The external player draws this geometry and computes its own lighting.
     // Avoid competing for GPU time with the active Metal drive.
     if (exporting) return
-    if (!dirty) probe.tick(p, d, hour, touring?.group, livery.group, spray.mesh)
+    storm?.update(camera, p, elapsed, speed, night, city?.aerial, touring?.ready && touring.group)
+    if (!dirty) probe.tick(p, d, hour, touring?.group, livery.group, spray.mesh, storm?.drops)
+    const windshield = storm && mode === 0 && !lookAt
+    if (windshield) storm.beginGlass()
     if (cameraFx)
       cameraFx.draw(lookAt?.distance ?? (mode === 2 ? 122 : mode === 1 ? 12 : city ? 22 : 33), night)
     else renderer.render(scene, camera)
+    if (windshield) storm.drawGlass()
     if (creditOn) creditLayer()
     redraw = !!probe.pending
   }
@@ -1215,6 +1222,41 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       signs.events(rows)
       dirty = true
     },
+    setWeather(value) {
+      if (exporting || !alive || !!storm === (value === 'ice')) return
+      if (value === 'ice') {
+        const { canopies, broadleaf, verge, boughs, herbs, blades, bark, crags, terrain, earth } =
+          vegetation.materials
+        const { glazing, shadow, ...opaque } = architecture.materials
+        storm = iceStorm(
+          scene,
+          renderer,
+          {
+            asphalt: [asphalt],
+            paint: [pavementInk],
+            traffic: [traffic.material],
+            leaves: [canopies, broadleaf, verge, boughs, herbs, blades],
+            terrain: [crags, terrain, earth, soil, ground.material],
+            structure: [
+              trees,
+              bark,
+              concrete,
+              trim,
+              railSteel,
+              solid,
+              ...masonry,
+              ...Object.values(opaque),
+            ],
+          },
+          !!cameraFx,
+        )
+      } else {
+        storm.dispose()
+        storm = null
+      }
+      probe.invalidate?.()
+      redraw = true
+    },
     roadMoisture(value) {
       damp.value = stage >= 4 ? Math.max(0, Math.min(1, value)) : 0
       redraw = true
@@ -1282,6 +1324,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
       survey?.dispose()
       pedestrians.dispose()
       horizonLayer?.dispose()
+      storm?.dispose()
       spray.dispose()
       livery.dispose()
       touring?.dispose()

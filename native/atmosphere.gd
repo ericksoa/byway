@@ -7,6 +7,7 @@ var probe := ReflectionProbe.new()
 var _last_probe := Vector3.INF
 var mat := ShaderMaterial.new()
 var last_hour := -1.0
+var ice := false
 
 
 func _sky_texture(name: String) -> ImageTexture:
@@ -48,6 +49,23 @@ func set_hour(latitude: float, hour: float) -> bool:
 		direction = -direction
 	else:
 		sun.light_energy *= smoothstep(.0, .042, direction.y)
+	if ice:
+		env.fog_density = .0046
+		env.fog_light_color = Color(.70, .78, .84)
+		env.fog_aerial_perspective = .45
+		env.fog_sky_affect = .18
+		env.volumetric_fog_density = .0026
+		env.volumetric_fog_anisotropy = .19
+		env.adjustment_saturation = .88
+		env.adjustment_contrast = 1.11
+		env.tonemap_exposure = lerpf(1.04, 1.44, night)
+		env.ambient_light_energy = lerpf(1.23, .35, night)
+		env.ambient_light_sky_contribution = .84
+		sun.light_color = Color(.87, .94, 1.)
+		sun.light_energy *= .29
+		sun.light_angular_distance = 2.
+		env.glow_hdr_threshold = .96
+		env.glow_intensity = .32
 	sun.look_at(-direction, Vector3.FORWARD if abs(direction.y) > .995 else Vector3.UP)
 	return true
 

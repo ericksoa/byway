@@ -12,6 +12,7 @@ try {
       to: { type: 'string', default: 'Oakland' },
       hour: { type: 'string' },
       damp: { type: 'string' },
+      weather: { type: 'string' },
       cycle: { type: 'string' },
       start: { type: 'string' },
       camera: { type: 'string' },
@@ -20,7 +21,7 @@ try {
   })
   if (values.help) {
     console.log(
-      'node scripts/native.mjs --from "San Francisco" --to "Oakland" [--start metres] [--camera chase|driver] [--hour 16.45] [--cycle 48] [--damp 0.8]',
+      'node scripts/native.mjs --from "San Francisco" --to "Oakland" [--start metres] [--camera chase|driver] [--hour 16.45] [--cycle 48] [--damp 0.8] [--weather clear|ice]',
     )
   } else {
     for (const name of ['hour', 'start', 'damp', 'cycle'])

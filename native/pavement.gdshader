@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://ice.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // Only base colour textures are sRGB. Normal, occlusion and roughness are data.
@@ -285,4 +286,43 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.23;
 	CLEARCOAT = 0.28 * film;
 	CLEARCOAT_ROUGHNESS = 0.16 + 0.13 * rough;
+
+ if (byway_ice > .001) {
+  float up = max((mat3(INV_VIEW_MATRIX)*geometric).y,0.);
+  float mass = byway_ice * smoothstep(.24,.84,up);
+  vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX,1.)).xyz;
+  // Ruts follow the road's lane references through bends. Keep the
+  // cleared strips glassy; wind carries granules to the shoulder.
+  float hard = surface_kind == 0 || surface_kind == 1 ? 1. : 0.;
+  float lane = max(1.9,section.z);
+  float drift=(noise2(vec2(m.y*.062,32.))-.5)*.25;
+  float lateral = (fract((m.x-section.y)/lane+.5)-.5)*lane;
+  float groove = abs(abs(lateral+drift)-.778);
+  float flecks = ice_frost(world);
+  float edge = smoothstep(-1.03,.10,abs(m.x)-section.x+.33*(flecks-.5));
+  float abrasion = 1.-smoothstep(.085,.37,groove+.055*(flecks-.5));
+  float scatter = smoothstep(.38,.8,flecks);
+  float run = noise2(m*vec2(18.2,.17));
+  float packed_ice = .22 + .37*scatter;
+  if (has_section && surface_kind==0){
+    packed_ice = .04 + .39*scatter + .12*run + .62*edge;
+    packed_ice *= 1.-.91*abrasion;
+  } else if(surface_kind==1) {
+    packed_ice = .14+.32*scatter;
+  } else if(surface_kind!=0) {
+    packed_ice = .64+.3*scatter;
+  }
+  float crust = clamp(packed_ice,0.,1.);
+  vec3 frozen = mix(ALBEDO*vec3(.51,.63,.74)+vec3(.022,.034,.041), vec3(.64,.77,.87)*(.62+.41*flecks),crust);
+  // Ice over paint still transmits the underlying pigment.
+  if(surface_kind==1) frozen=mix(ALBEDO,frozen,.42);
+  ALBEDO=mix(ALBEDO,frozen,mass);
+  float glass=hard*(1.-crust);
+  ROUGHNESS=mix(ROUGHNESS,.57-.478*glass+.05*run,mass);
+  SPECULAR=mix(SPECULAR,.51,mass);
+  CLEARCOAT=mix(CLEARCOAT,.28+.67*glass,mass);
+  CLEARCOAT_ROUGHNESS=mix(CLEARCOAT_ROUGHNESS,.065+.24*crust,mass);
+  NORMAL=normalize(mix(NORMAL,geometric,mass*glass*.74));
+ }
+
 }

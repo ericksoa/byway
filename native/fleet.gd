@@ -19,6 +19,7 @@ var _torino_path := ""
 var _classic_wheels: Array[Node3D] = []
 var _classic_rims: Array[Node3D] = []
 var _classic_lights := {}
+var ice_storm := false
 var _using_classic := false
 var _wheels: Array[Node3D] = []
 var _rolls: Array[Node3D] = []
@@ -389,6 +390,12 @@ func _load_sedan() -> void:
 			var material := mesh.get_active_material(i) as StandardMaterial3D
 			if not material:
 				continue
+			if ice_storm and material.resource_name in ["WimbledonWhite", "SmokedGlass"] and not material.next_pass:
+				var ice := ShaderMaterial.new()
+				ice.shader = preload("res://rime.gdshader")
+				ice.set_shader_parameter("glass", material.resource_name == "SmokedGlass")
+				ice.render_priority = 1
+				material.next_pass = ice
 			match material.resource_name:
 				"WimbledonWhite":
 					material.clearcoat_enabled = true

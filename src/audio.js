@@ -31,6 +31,45 @@ export class DriveAudio {
     source.connect(filter).connect(this.gain).connect(this.mix)
     source.start()
   }
+  // A curtain of wind, with individual ice pellets hitting the roof.
+  // Route through road gain so narration ducking, recordings and mute agree.
+  setWeather(mode) {
+    if (!this.gain || !!this.precipitation === (mode === 'ice')) return
+    if (mode !== 'ice') {
+      this.precipitation.stop()
+      this.precipitation.disconnect()
+      this.precipitation = null
+      return
+    }
+    const ctx = this.ctx
+    const rate = ctx.sampleRate
+    const buf = ctx.createBuffer(2, rate * 12, rate)
+    for (let c = 0; c < 2; c++) {
+      const samples = buf.getChannelData(c)
+      let low = 0,
+        high = 0,
+        strike = 0
+      const decay = Math.exp(-350 / rate)
+      const slow = 1 - Math.exp(-620 / rate)
+      const fast = 1 - Math.exp(-4200 / rate)
+      for (let i = 0; i < samples.length; i++) {
+        const n = Math.random() * 2 - 1
+        low += (n - low) * slow
+        high += (n - high) * fast
+        strike *= decay
+        if (Math.random() < 70 / rate) strike = Math.random() * 0.37
+        const phase = (i / samples.length) * Math.PI * 2
+        const gust = 0.64 + 0.23 * Math.sin(phase * 3) + 0.12 * Math.sin(phase * 7 + c)
+        samples[i] = gust * (low * 1.26 + high * 0.15 + (n - high) * strike)
+      }
+    }
+    const source = ctx.createBufferSource()
+    source.buffer = buf
+    source.loop = true
+    source.connect(this.gain)
+    source.start()
+    this.precipitation = source
+  }
   recordingOutput() {
     if (!this.mix || !this.ctx.createMediaStreamDestination) {
       throw Error('This browser cannot record drive audio.')
@@ -271,6 +310,7 @@ export class DriveAudio {
     }
   }
   stop() {
+    this.setWeather('clear')
     this.finishAnswer(false)
     this.cancel()
     this.pause(true)

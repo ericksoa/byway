@@ -287,6 +287,7 @@ export function photography(renderer, scene, camera, sun, stage) {
         air.setSize(Math.ceil(size.x / 2), Math.ceil(size.y / 2))
         uniforms.pixel.value.set(1 / size.x, 1 / size.y)
       }
+      const destination = renderer.getRenderTarget()
       renderer.setRenderTarget(source)
       renderer.render(scene, camera)
       uniforms.sunView.value
@@ -298,7 +299,7 @@ export function photography(renderer, scene, camera, sun, stage) {
         renderer.setRenderTarget(air)
         rays.render(renderer)
       }
-      renderer.setRenderTarget(null)
+      renderer.setRenderTarget(destination)
       lens.render(renderer)
     },
     dispose() {

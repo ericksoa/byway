@@ -54,7 +54,17 @@ func _run():
 	drive._process(.05)
 	readings.append(drive.hud._rate)
 	_click_rate()
+	var weather := {}
+	if drive.storm:
+		var weather_glass = drive.storm.glass
+		var wind = drive.storm.rain.get_shader_parameter("wind")
+		weather.driver = drive.storm.screen.visible
+		weather.elapsed = weather_glass.get_shader_parameter("seconds")
+		weather.wind = [wind.x, wind.y, wind.z]
+		drive._camera()
+		weather.chase = drive.storm.screen.visible
 	print("PLAYBACK ", JSON.stringify({
+		"weather": weather,
 		"rates": readings, "moved": advanced, "paused": held, "section": drive.section_index,
 		"remainder": drive.position_s, "seeks": drive.seek_serial
 	}))

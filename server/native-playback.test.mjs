@@ -48,44 +48,55 @@ test(
       await writeFile(join(part, 'scene.bin'), '')
       await writeFile(join(part, 'READY'), '')
     }
-    const { stdout, stderr } = await promisify(execFile)(
-      nativeExecutable(),
-      [
-        '--position',
-        '-6000,-6000',
-        '--rendering-driver',
-        'metal',
-        '--audio-driver',
-        'Dummy',
-        '--path',
-        'native',
-        '--script',
-        'res://playback_test.gd',
-        '--',
-        '--width=960',
-        '--height=540',
-        '--camera=driver',
-        '--scene=' + join(dir, '0'),
-        '--stream=' + dir,
-      ],
-      {
-        timeout: 35000,
-        killSignal: 'SIGKILL',
-        env: { HOME: process.env.HOME, TMPDIR: process.env.TMPDIR },
-      },
-    )
-    assert.doesNotMatch(stderr, /ERROR/)
-    const result = JSON.parse(
-      stdout
-        .split('\n')
-        .find((l) => l.startsWith('PLAYBACK '))
-        .slice(9),
-    )
+    const play = async (weather) => {
+      const { stdout, stderr } = await promisify(execFile)(
+        nativeExecutable(),
+        [
+          '--position',
+          '-6000,-6000',
+          '--rendering-driver',
+          'metal',
+          '--audio-driver',
+          'Dummy',
+          '--path',
+          'native',
+          '--script',
+          'res://playback_test.gd',
+          '--',
+          '--width=960',
+          '--height=540',
+          '--camera=driver',
+          ...weather,
+          '--scene=' + join(dir, '0'),
+          '--stream=' + dir,
+        ],
+        {
+          timeout: 35000,
+          killSignal: 'SIGKILL',
+          env: { HOME: process.env.HOME, TMPDIR: process.env.TMPDIR },
+        },
+      )
+      assert.doesNotMatch(stderr, /ERROR/)
+      return JSON.parse(
+        stdout
+          .split('\n')
+          .find((l) => l.startsWith('PLAYBACK '))
+          .slice(9),
+      )
+    }
+    const result = await play([])
+    assert.deepEqual(result.weather, {})
     assert.deepEqual(result.rates, [2, 2.25, 3, 0.5, 1, 2, 2, 3])
     assert.equal(result.moved, 0.1)
     assert.equal(result.paused, result.moved)
     assert.equal(result.section, 1)
     assert.equal(result.seeks, 2)
+    const { weather } = await play(['--weather=ice'])
+    assert.equal(weather.driver, true)
+    assert.equal(weather.chase, false)
+    assert.ok(Math.abs(weather.elapsed - 2.075) < 1e-5)
+    assert.ok(Math.abs(weather.wind[0] + 20 * 0.44704) < 1e-5)
+    assert.deepEqual(weather.wind.slice(1), [0, 0])
     assert.ok(Math.abs(result.remainder - 0.075) < 1e-6)
   },
 )

@@ -54,6 +54,11 @@ export function reflectionProbe(renderer, scene, glass, traffic, stage) {
       return !!face
     },
     reflect: attach,
+    invalidate() {
+      initialized = false
+      level.value = 0
+      face = 0
+    },
     tick(p, d, hour, ...excluded) {
       if (!initialized || Math.abs(d - last) > 50 || Math.abs(hour - hourAt) > 1.35) {
         level.value = 0

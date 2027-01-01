@@ -29,6 +29,7 @@ function createSky(scene, backdrop) {
     azimuth: { value: 0 },
     hourAngle: { value: 0 },
     day: { value: 1 },
+    freezing: { value: false },
     night: { value: 0 },
   }
   // The sky lives at the far plane in both the driver's and the reflection
@@ -50,6 +51,7 @@ function createSky(scene, backdrop) {
       uniform sampler2D cloudSky,twilightSky,stars;
       uniform float azimuth,hourAngle,day,night;
       uniform vec3 solar;
+      uniform bool freezing;
       varying vec3 direction;
       void main(){
         vec3 ray=normalize(direction);
@@ -83,6 +85,11 @@ function createSky(scene, backdrop) {
         vec3 blueHour=vec3(.029,.052,.139)*(1.+horizon)+warm*horizon*vec3(.36,.086,.04);
         vec3 sky=mix(daylight,blueHour,smoothstep(0.,.86,night));
         sky=mix(sky,midnight,smoothstep(.52,1.,night));
+        if(freezing){
+          float grey=dot(min(clouds,vec3(1.65)),vec3(.25,.6,.15));
+          vec3 ceiling=mix(vec3(.34,.42,.51),vec3(.76,.85,.95),smoothstep(.07,1.36,grey));
+          sky=ceiling*mix(1.32,.63,smoothstep(.0,.9,elevation))*mix(1.,.07,night);
+        }
         gl_FragColor=vec4(sky,1.);
         #include <colorspace_fragment>
       }`,
@@ -177,6 +184,8 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
   const { solar, azimuth, day, night, hourAngle } = sky.uniforms
   const undo = walls.slice(0, 4).map((w) => officeLights(w, night))
   const originalFog = scene.fog?.color.clone()
+  const clearDensity = scene.fog?.density
+  const frozenFog = new T.Color(0xc7d6e4)
   const street = streetLighting(scene)
   const cookie = lowBeam()
   const headlights = [-1, 1].map(() => {
@@ -196,7 +205,8 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
   const groundDay = new T.Color(0xb4ada8),
     groundNight = new T.Color(0x666887)
   return {
-    update(hour, lat, lon, p, heading) {
+    update(hour, lat, lon, p, heading, freezing = false) {
+      sky.uniforms.freezing.value = freezing
       const vector = sunDirection(hour, lat, solar.value)
       const elevation = Math.asin(vector.y) / rad
       day.value = smooth(elevation, 1, 29)
@@ -217,6 +227,15 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
       scene.environmentIntensity = 0.066 + 0.38 * horizon + 0.17 * day.value
       scene.environmentRotation.y = azimuth.value + 0.72
       scene.fog?.color.copy(sunsetFog).lerp(dayFog, day.value).lerp(nightFog, dark)
+      if (scene.fog) scene.fog.density = freezing ? 0.0046 : clearDensity
+      if (freezing) {
+        scene.fog?.color.copy(frozenFog).lerp(nightFog, dark)
+        sun.intensity *= 0.23
+        sun.color.setHex(0xe3f1ff)
+        hemi.intensity *= 1.35
+        hemi.groundColor.copy(pale).lerp(groundNight, dark)
+        scene.environmentIntensity *= 0.72
+      }
       for (const [i, wall] of walls.entries()) {
         const pbr = !!wall.roughnessMap
         wall.emissiveIntensity =
@@ -243,7 +262,7 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
           y + grade * 22 - 0.69,
           p.z + forward * aim - side * 22,
         )
-        lamp.intensity = 895 * dark
+        lamp.intensity = 895 * (freezing ? Math.max(0.39, dark) : dark)
       }
       return dark
     },
@@ -258,7 +277,10 @@ export function daylight({ scene, sun, hemi, walls, backdrop }) {
       cookie.dispose()
       sky.dispose()
       scene.background = background
-      if (originalFog) scene.fog?.color.copy(originalFog)
+      if (originalFog) {
+        scene.fog.color.copy(originalFog)
+        scene.fog.density = clearDensity
+      }
     },
   }
 }

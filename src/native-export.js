@@ -366,6 +366,7 @@ function framesForMotion(profile, track, fps, motion) {
       position,
       quaternion,
       cars,
+      tunnel: !!p.row?.tunnel || undefined,
       stopped: velocity === 0 || undefined,
     })
   }

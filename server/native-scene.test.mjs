@@ -153,6 +153,8 @@ test('native launch rejects unsafe settings before selecting an engine or resolv
     { hour: 99 },
     { cycle: -1 },
     { camera: 'bogus' },
+    { weather: 'ice --stuck-wipers' },
+    { weather: ['ice'] },
     { metric: 1 },
     { start: -10 },
     { out: '/tmp/foo' },

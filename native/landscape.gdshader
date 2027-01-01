@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://ice.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D aerial : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -158,4 +159,14 @@ void fragment() {
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = .31;
+
+ if(byway_ice>.001){
+  float drift=ice_frost(ground);
+  float ice=byway_ice*smoothstep(.14,.8,n.y+.16*n.x+.43*(drift-.5));
+  vec3 cover=mix(vec3(.32,.43,.52),vec3(.73,.84,.95),drift)*(.49+.55*visibility);
+  ALBEDO=mix(ALBEDO,cover,ice*(.65+.26*drift));
+  ROUGHNESS=mix(ROUGHNESS,.25+.4*drift,ice);
+  SPECULAR=mix(SPECULAR,.52,ice);
+ }
+
 }

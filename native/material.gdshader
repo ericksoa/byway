@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://ice.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D base : source_color, filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D packed : filter_linear_mipmap_anisotropic,repeat_enable;
@@ -114,4 +115,16 @@ void fragment(){
   float green=smoothstep(.04,.25,ground.g-ground.r);
   ALBEDO=mix(ALBEDO,ALBEDO*vec3(.61,1.04,.47),green);
  }
+
+ if(byway_ice>.001 && !sheeting && !glazing && !transit_screen){
+   vec3 nn=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+   float deposit=ice_frost(world_point);
+   float shelf=smoothstep(.20,.82,nn.y+.35*(deposit-.44));
+   float side=max(nn.x,0.)*.11;
+   float ice=byway_ice*clamp(shelf*(.58+.38*deposit)+side,0.,1.);
+   ALBEDO=mix(ALBEDO,vec3(.56,.69,.8)*(.78+.36*deposit),ice);
+   ROUGHNESS=mix(ROUGHNESS,.22+.29*deposit,ice);
+   SPECULAR=mix(.5,.59,ice);
+ }
+
 }

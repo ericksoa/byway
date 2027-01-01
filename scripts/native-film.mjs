@@ -12,7 +12,7 @@ const run = promisify(execFile)
 const root = fileURLToPath(new URL('../', import.meta.url))
 const json = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const help = `node scripts/native-film.mjs --scene <prepared scene folder> --out <new clip folder>
-  [--camera chase|driver] [--hour 16.45] [--cycle 0] [--damp 0.45] [--width 1920] [--height 1080]
+  [--camera chase|driver] [--hour 16.45] [--cycle 0] [--damp 0.45] [--weather clear|ice] [--width 1920] [--height 1080]
   [--landmark <exported mesh name>] [--at <seconds>] [--frames <count>] [--warmup 28] [--title "My drive"]`
 
 function check(ok, message) {
@@ -160,6 +160,7 @@ async function film(args) {
     'hour',
     'cycle',
     'damp',
+    'weather',
     'width',
     'height',
     'at',
@@ -198,6 +199,7 @@ async function film(args) {
   const camera = v.camera ?? 'chase',
     hour = Number(v.hour ?? scene.hour ?? 16.45),
     cycle = Number(v.cycle ?? 0),
+    weather = v.weather ?? 'clear',
     damp = Number(v.damp ?? 0.45)
   const width = Number(v.width ?? 1920),
     height = Number(v.height ?? 1080),
@@ -211,9 +213,10 @@ async function film(args) {
       ['chase', 'driver'].includes(camera) &&
       hour >= 0 &&
       hour <= 24 &&
+      ['clear', 'ice'].includes(weather) &&
       damp >= 0 &&
       damp <= 1,
-    'Invalid camera, time of day or dampness',
+    'Invalid camera, time of day, weather or dampness',
   )
   check(
     [width, height].every((n) => Number.isInteger(n) && n > 0 && n <= 8192 && n % 2 === 0),
@@ -284,7 +287,8 @@ async function film(args) {
       at,
       hour,
       cycle,
-      damp,
+      damp: weather === 'ice' ? 1 : damp,
+      weather,
       warmup,
       frames: count,
       renderer: 'Godot 4.8 Forward+ · Metal',
@@ -329,6 +333,7 @@ async function film(args) {
         '--hour=' + hour,
         '--cycle=' + cycle,
         '--damp=' + damp,
+        ...(weather === 'ice' ? ['--weather=ice'] : []),
         '--width=' + width,
         '--height=' + height,
         '--warmup=' + warmup,

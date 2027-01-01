@@ -22,6 +22,8 @@ var position_s := 0.0
 var stopped := false
 var mode := "chase"
 var film_camera
+var storm
+var weather_epoch := 0.0
 var ready_to_play := false
 var fps := 30.0
 var speed := 1.0
@@ -110,6 +112,14 @@ func _ready():
 	if initial.is_empty():
 		_fail("Invalid drive scene")
 		return
+	if options.get("weather", "") == "ice":
+		RenderingServer.global_shader_parameter_set("byway_ice", 1.)
+		atmosphere.ice = true
+		fleet.ice_storm = true
+		wetness = 1.
+		weather_epoch = float(options.get("weather-time", 0))
+		storm = preload("res://ice_storm.gd").new()
+		storm.install(self, options.has("stuck-wipers"))
 	atmosphere.install(self, initial.center[0], solar_hour, not options.has("fast"))
 	add_child(walkers)
 	add_child(fleet)
@@ -312,7 +322,7 @@ func _pose(t: float):
 	var orient = _rot(s.quaternion).slerp(_rot(b.quaternion), alpha)
 	var forward = orient * Vector3.FORWARD
 	walkers.update(elapsed, center)
-	fleet.update(_traffic(s.cars, b.cars, alpha), atmosphere.night, mode != "driver")
+	fleet.update(_traffic(s.cars, b.cars, alpha), maxf(.69, atmosphere.night) if storm else atmosphere.night, mode != "driver")
 	if mode == "chase":
 		var behind = 6.82 * cos(orbit.x)
 		var aim = lerpf(s.distanceM, b.distanceM, alpha) - behind
@@ -359,6 +369,12 @@ func _pose(t: float):
 	atmosphere.refresh(center)
 	if film_camera:
 		film_camera.place(camera, fleet.player.global_transform, t)
+	if storm:
+		var velocity := (_vec(b.position) - _vec(s.position)) * fps
+		storm.update(
+			camera, elapsed + weather_epoch, velocity, mode == "driver", atmosphere.night,
+			s.get("tunnel", false)
+		)
 	active.horizon.update(camera.global_position, elapsed)
 	if active.city.leaves:
 		active.city.leaves.update(elapsed)

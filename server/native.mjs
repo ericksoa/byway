@@ -110,6 +110,7 @@ function options(data) {
     to,
     hour = 16.45,
     damp = 0.8,
+    weather = 'clear',
     camera = 'chase',
     start = 0,
     cycle = 0,
@@ -128,15 +129,27 @@ function options(data) {
     ![0, 4, 5, 6].includes(quality) ||
     (metric !== undefined && typeof metric !== 'boolean') ||
     !valid(damp, 0, 1) ||
+    !['clear', 'ice'].includes(weather) ||
     !valid(start, 0, Number.MAX_SAFE_INTEGER) ||
     !['driver', 'chase'].includes(camera) ||
     Object.keys(data).some(
       (k) =>
-        !['from', 'to', 'hour', 'damp', 'camera', 'start', 'cycle', 'quality', 'metric'].includes(k),
+        ![
+          'from',
+          'to',
+          'hour',
+          'damp',
+          'weather',
+          'camera',
+          'start',
+          'cycle',
+          'quality',
+          'metric',
+        ].includes(k),
     )
   )
     reject(400, 'Invalid native drive settings.')
-  return { from, to, hour, damp, camera, start, cycle, quality, metric }
+  return { from, to, hour, damp, weather, camera, start, cycle, quality, metric }
 }
 
 // A process group per child also covers the exporter’s Vite subprocesses.
@@ -409,6 +422,7 @@ async function drive(job, config, executable) {
         ...(config.quality === 0 ? ['--fast'] : []),
         '--camera=' + camera,
         '--damp=' + damp,
+        ...(config.weather === 'ice' ? ['--weather=ice'] : []),
       ],
       signal,
       progress,

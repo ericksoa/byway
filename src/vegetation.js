@@ -620,8 +620,16 @@ export function vegetationMaterials({ trees, soil, stage, renderer }) {
           `
        #include <begin_vertex>
        float tip=fract(${rows}.*uv.y);
+       #ifdef BYWAY_ICE
+       // East wind bends the tips westward. Glaze weighs them down.
+       iceTip=tip;
+       float front=sin(.19*position.x+bywayWind*1.7+.08*position.z);
+       float ripple=sin(dot(position,vec3(.72,.87,-.53))+bywayWind*2.32);
+       transformed+=vec3(-1.95-.95*front-.35*ripple,-1.26,.14)*tip*tip*${strength.toFixed(4)};
+       #else
        float gust=sin(.73*bywayWind+.34*position.x+.135*position.z)+.33*sin(1.9*bywayWind+position.z*.47);
        transformed.xz+=vec2(.86,.41)*gust*tip*tip*${strength.toFixed(4)};
+       #endif
      `,
         )
       shader.fragmentShader = shader.fragmentShader

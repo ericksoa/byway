@@ -734,8 +734,14 @@ function updateSceneLabel() {
     simulation: 'Interactive 3D',
     capture: route.camera?.kind === 'recorded' ? 'Recorded' : 'Rendered',
   }
-  $('.sceneMeta span').textContent = label[$('#scenery').value]
-  $('#landscape').classList.toggle('metal', $('#scenery').value === 'metal')
+  const mode = $('#scenery').value
+  const ice = weather === 'ice' && ['metal', 'simulation'].includes(mode)
+  $('.sceneMeta span').textContent = label[mode] + (ice ? ' · Ice storm' : '')
+  $('#landscape').classList.toggle('metal', mode === 'metal')
+  if (route.corridor === 'columbia-gorge')
+    $('#landscape').style.backgroundImage = ice
+      ? 'url("/columbia-gorge-ice.webp")'
+      : 'url("/columbia-gorge.webp")'
 }
 $('#scenery').onchange = () => {
   if (route) {
@@ -1370,14 +1376,29 @@ $('#settings').onclick = async () => {
     save()
     if (trip) notice('Graphics will change on your next drive.')
   }
-  $('#pavement').value = prefs.moisture ?? 0.8
+  const playback = !!trip?.playback
+  const recorded = playback || (route?.camera && !['metal', 'simulation'].includes($('#scenery').value))
+  const updateSurface = () => {
+    $('#pavement').disabled = !!recorded || weather === 'ice'
+    $('#pavement').value = weather === 'ice' ? 'ice' : (prefs.moisture ?? 0.8)
+  }
+  $('#weather').value = weather
+  $('#weather').onchange = (e) => {
+    weather = prefs.weather = e.target.value
+    save()
+    updateSurface()
+    trip?.world.setWeather?.(weather)
+    if (trip && !playback) audio.setWeather(weather)
+    if (route) updateSceneLabel()
+  }
+  updateSurface()
   $('#pavement').onchange = (e) => {
     prefs.moisture = +e.target.value
     save()
     trip?.world.roadMoisture(prefs.moisture)
   }
-  const playback = !!trip?.playback
-  for (const id of ['camera', 'pavement', 'setClock', 'graphics']) $('#' + id).disabled = playback
+  $('#weather').disabled = !!recorded
+  for (const id of ['camera', 'setClock', 'graphics']) $('#' + id).disabled = playback
   $('#camera').value = metal && camera > 1 ? 1 : camera
   $('#camera').onchange = (e) => setCamera(Number(e.target.value))
 }
@@ -1428,6 +1449,8 @@ $('#sound').onclick = () => {
 }
 const query = new URLSearchParams(location.search)
 const linkedDrive = query.get('drive')
+// A shared storm link affects this session until the driver changes weather.
+let weather = (query.get('weather') ?? prefs.weather) === 'ice' ? 'ice' : 'clear'
 Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   if (routeId || dirty || trip) return
   const tourId = new URLSearchParams(location.hash.slice(1)).get('tour')
@@ -2238,6 +2261,7 @@ function frame(t) {
 async function launchMetal(drive) {
   planning = true
   audio.start()
+  audio.setWeather(weather)
   audio.pause(true)
   audio.volume(prefs.ambient ?? 40)
   popup('Godot · Metal')
@@ -2476,6 +2500,7 @@ async function launchMetal(drive) {
       hour: prefs.hour ?? 16.45,
       cycle: prefs.cycle ?? 48,
       damp: prefs.moisture ?? 0.8,
+      weather,
       camera: camera === 0 ? 'driver' : 'chase',
       quality: prefs.stage ?? 6,
       metric: prefs.metric,
@@ -2590,6 +2615,8 @@ async function start() {
         canEdit: !useFilm,
       })
     world.roadMoisture?.(prefs.moisture ?? 0.8)
+    if (!useFilm) audio.setWeather(weather)
+    world.setWeather?.(weather)
     world.setTime?.(trip.hour)
     $('#view').hidden = !!useFilm && !world.neural
     $('#view').title = world.scan

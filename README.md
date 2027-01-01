@@ -12,6 +12,8 @@ The original recordings work without a key. To [cast your own crew](#cast-your-o
 
 On a running installation, try [Union Square with the full cast](http://127.0.0.1:5173/?drive=union-square) or [Golden Gate Bridge to the eight turns on Lombard](http://127.0.0.1:5173/?drive=golden-lombard). Press **Q** to [ask RoadLore](#ask-roadlore) about the view. [Native setup and performance](docs/native-metal.md) covers the Apple Silicon version.
 
+[Drive the January ice storm](http://127.0.0.1:5173/?drive=columbia-gorge&weather=ice) from Troutdale to Vista House in the white ’74 Gran Torino. Press **C** for the windshield view. **Settings → Weather** brings freezing rain and a 20 mph east wind to any simulated drive. [Film notes](docs/field/ice-storm.md) · [Highway survey](docs/field/columbia-gorge.md)
+
 ![The turn from Geary onto Powell Street](docs/powell-street.jpg)
 
 The [Union Square render](data/camera/union-square/drive.json) follows a continuous 300 m section of the Oakland drive. The app adds the selected audio guide during playback. The stored video has no voice track. The opening camera looks at the Dewey Monument and returns to the road as it approaches the St. Francis Hotel. See [mapped plaza details and photo permissions](public/landmarks/credits.html). Hotel and storefront imagery adapted from photographs by Dietmar Rabich and Evan0512 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

@@ -5,6 +5,7 @@ uniform float day_sky;
 uniform vec3 solar;
 uniform float light_level;
 uniform float dark;
+global uniform float byway_ice;
 uniform float altitude;
 void sky(){
  vec3 ray = normalize(EYEDIR);
@@ -24,5 +25,9 @@ void sky(){
  vec3 sky=mix(daylight,twilight,dark);
  sky+=vec3(6.0,4.5,2.8)*disk*(1.-dark);
  sky=mix(sky,vec3(.28,.32,.36)*mix(.95,.14,dark),smoothstep(.0,.19,-phi));
+ float cloud_luma=dot(min(photo,vec3(1.65)),vec3(.25,.6,.15));
+ vec3 ceiling=mix(vec3(.34,.42,.51),vec3(.76,.85,.95),smoothstep(.07,1.36,cloud_luma));
+ ceiling*=mix(1.32,.63,smoothstep(.0,.9,elevation));
+ sky=mix(sky,ceiling*mix(1.,.18,dark),byway_ice);
  COLOR=sky;
 }

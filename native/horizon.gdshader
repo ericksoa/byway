@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float byway_ice;
 render_mode cull_disabled, fog_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D elevation : repeat_disable, filter_linear;
@@ -85,6 +86,10 @@ void fragment(){
 		haze+=.15;
 	}
 	haze=min(.90,haze);
+	if(byway_ice>.01){
+		haze=mix(haze,.992,byway_ice*smoothstep(120.,720.,distance_out));
+		mist=mix(vec3(.435,.486,.545),vec3(.054,.081,.112),night);
+	}
 	NORMAL=normalize(mat3(VIEW_MATRIX)*n);
 	ALBEDO=pigment*(1.-haze);
 	EMISSION=mist*haze;

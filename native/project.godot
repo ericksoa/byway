@@ -26,3 +26,9 @@ environment/ssil/quality=2
 environment/volumetric_fog/volume_depth=96
 environment/volumetric_fog/volume_size=80
 anti_aliasing/quality/use_taa=true
+
+[shader_globals]
+byway_ice={
+"type": "float",
+"value": 0.0
+}

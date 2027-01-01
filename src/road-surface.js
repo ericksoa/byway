@@ -196,7 +196,15 @@ function customize(material, albedo, finish, damp, detail) {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + finish)
     if (albedo === asphalt)
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.a=1.-.93*film;')
+        // Only store the film mask when the reflection pass consumes it.
+        // A direct framebuffer must keep opaque alpha, including in ruts.
+        .replace(
+          '#include <fog_fragment>',
+          `#include <fog_fragment>
+          #ifdef ROAD_REFLECTION
+            gl_FragColor.a=1.-.93*film;
+          #endif`,
+        )
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
@@ -212,6 +220,7 @@ function customize(material, albedo, finish, damp, detail) {
 
 export function roadSurfaces({ asphalt: road, paint, stage = 5, damp, detail }) {
   if (stage >= 2) road.defines.ROAD_DETAIL = 1
+  if (stage >= 4) road.defines.ROAD_REFLECTION = 1
   customize(
     road,
     asphalt,
