@@ -1,0 +1,279 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w25372348",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4204792,
+              37.8067769
+            ],
+            [
+              -122.4206002311,
+              37.8073724435
+            ],
+            [
+              -122.4206303,
+              37.8075204
+            ],
+            [
+              -122.4204331,
+              37.8075455
+            ],
+            [
+              -122.4200182,
+              37.8075981
+            ],
+            [
+              -122.4198671,
+              37.8068546
+            ],
+            [
+              -122.4204792,
+              37.8067769
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 25372348,
+        "area": "San Francisco, California",
+        "name": "Haslett Warehouse · Argonaut Hotel",
+        "address": "495 Jefferson Street",
+        "levels": 4,
+        "height": 12,
+        "wallColor": "#ad5944",
+        "trimColor": "#7b452c",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "argonaut-visitor-center",
+            "source": "argonaut-visitor-center",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4206303,
+                37.8075204
+              ],
+              [
+                -122.4206002311,
+                37.8073724435
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.199
+            ],
+            "quad": [
+              [
+                1025,
+                664
+              ],
+              [
+                2050,
+                218
+              ],
+              [
+                2037,
+                2386
+              ],
+              [
+                974,
+                2398
+              ]
+            ],
+            "role": "west",
+            "notes": "The visitor center at 499 Jefferson shares the hotel warehouse at 495 Jefferson. The National Park Visitor Center panel above the first four bays faces Hyde Street at Jefferson. The hotel blade hangs beyond the far left edge. The longer view confirms the first vertical brick division and the rest of the warehouse uphill. The top edge includes two small triangles of sky beside the raised panel. A parking sign and one person remain low in the frame.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/25372348",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42173%2C37.8066%2C-122.4197%2C37.80809&bboxSR=4326&imageSR=3857&size=1080%2C1003&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/417233181",
+              "https://www.openstreetmap.org/node/7045575485",
+              "https://www.argonauthotel.com/",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://commons.wikimedia.org/wiki/File:Argonaut_Hotel_-_San_Francisco,_CA_-_DSC02048.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.29,
+                    0.022,
+                    0.671,
+                    0.071
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#9b745a"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.091,
+                    0.998,
+                    0.116
+                  ],
+                  "depth": 0.17,
+                  "kind": "cornice",
+                  "color": "#934631"
+                },
+                {
+                  "box": [
+                    0.013,
+                    0.755,
+                    0.97,
+                    0.778
+                  ],
+                  "depth": 0.13,
+                  "kind": "sill",
+                  "color": "#884633"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.107,
+                    0.176,
+                    0.15,
+                    0.278
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.341,
+                    0.176,
+                    0.389,
+                    0.278
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.594,
+                    0.176,
+                    0.637,
+                    0.278
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.835,
+                    0.176,
+                    0.889,
+                    0.278
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.107,
+                    0.383,
+                    0.15,
+                    0.485
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.341,
+                    0.383,
+                    0.389,
+                    0.485
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.594,
+                    0.383,
+                    0.637,
+                    0.485
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.835,
+                    0.383,
+                    0.889,
+                    0.485
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.107,
+                    0.59,
+                    0.15,
+                    0.692
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.341,
+                    0.59,
+                    0.389,
+                    0.692
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.594,
+                    0.59,
+                    0.637,
+                    0.692
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                },
+                {
+                  "box": [
+                    0.835,
+                    0.59,
+                    0.889,
+                    0.692
+                  ],
+                  "depth": 0.16,
+                  "kind": "window",
+                  "arch": 0.17
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
