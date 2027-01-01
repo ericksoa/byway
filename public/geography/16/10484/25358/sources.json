@@ -1,0 +1,48 @@
+{
+  "oyster-glass-north": {
+    "file": "oyster-glass-north.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "1c5ab89f6d62aa2e5e35d9290bf8db271c3b306e8f4c79b0418fac29d05df171",
+    "title": "South San Francisco · copper and glass office · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-16",
+    "captured": "2026-07-17T02:22:10+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=e05fa083-b51c-4599-a501-45105166c077",
+    "photoURL": "https://pano.locus.sbs/api/pictures/e05fa083-b51c-4599-a501-45105166c077/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/8c668246-88aa-4b2e-b2d9-896258fa2ced/items/e05fa083-b51c-4599-a501-45105166c077",
+    "updated": "2026-07-24T22:37:06.059410+00:00",
+    "capture": [
+      -122.406223,
+      37.6568759
+    ],
+    "heading": 27
+  },
+  "oyster-glass-end": {
+    "file": "oyster-glass-end.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "787d821a8c4e73a4fdad1379fd54edf83fda76c425e9b4761747f79e5f2c7436",
+    "title": "South San Francisco · copper and glass office · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-16",
+    "captured": "2026-07-17T02:22:08+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=153d9eb2-f56e-49c1-9719-1f38369abc3a",
+    "photoURL": "https://pano.locus.sbs/api/pictures/153d9eb2-f56e-49c1-9719-1f38369abc3a/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/8c668246-88aa-4b2e-b2d9-896258fa2ced/items/153d9eb2-f56e-49c1-9719-1f38369abc3a",
+    "updated": "2026-07-24T22:37:05.587359+00:00",
+    "capture": [
+      -122.4064722,
+      37.6563509
+    ],
+    "heading": 25
+  }
+}
