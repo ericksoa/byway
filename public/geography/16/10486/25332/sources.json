@@ -1,0 +1,48 @@
+{
+  "mission-bay-highway": {
+    "file": "mission-bay-highway.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "8aa55bf20009cba3327a00ba8ed04b7b1c1733e14721172393d227a009a4cb68",
+    "title": "Mission Bay · glazed university building · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-16",
+    "captured": "2026-07-17T02:30:32+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=32510e37-f458-4c90-8dbc-8a5113864e36",
+    "photoURL": "https://pano.locus.sbs/api/pictures/32510e37-f458-4c90-8dbc-8a5113864e36/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/8c668246-88aa-4b2e-b2d9-896258fa2ced/items/32510e37-f458-4c90-8dbc-8a5113864e36",
+    "updated": "2026-07-24T22:39:09.377297+00:00",
+    "capture": [
+      -122.3971728,
+      37.7693975
+    ],
+    "heading": 342
+  },
+  "mission-bay-return": {
+    "file": "mission-bay-return.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "fbea67f890c80b366cd456fad2ce5717dedebfd87ffc628a945382375e5af533",
+    "title": "Mission Bay · glazed university building · freeway view · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-16",
+    "captured": "2026-07-17T02:30:30+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=1d4125b9-49a7-43a7-8b09-ce618338bb49",
+    "photoURL": "https://pano.locus.sbs/api/pictures/1d4125b9-49a7-43a7-8b09-ce618338bb49/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/8c668246-88aa-4b2e-b2d9-896258fa2ced/items/1d4125b9-49a7-43a7-8b09-ce618338bb49",
+    "updated": "2026-07-24T22:39:08.696396+00:00",
+    "capture": [
+      -122.3969903,
+      37.7690223
+    ],
+    "heading": 334
+  }
+}

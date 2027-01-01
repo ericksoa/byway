@@ -1,0 +1,672 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w1255820208",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3970326,
+              37.7693812
+            ],
+            [
+              -122.3968075,
+              37.7689165
+            ],
+            [
+              -122.3960428,
+              37.7692651
+            ],
+            [
+              -122.3962357,
+              37.7694266
+            ],
+            [
+              -122.3970326,
+              37.7693812
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 1255820208,
+        "area": "San Francisco, California",
+        "name": "Mission Bay · glazed university building",
+        "levels": 7,
+        "height": 36.5,
+        "wallColor": "#263846",
+        "trimColor": "#a68760",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T21:24:20Z",
+        "observations": [
+          {
+            "id": "mission-bay-highway",
+            "source": "mission-bay-highway",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3970326,
+                37.7693812
+              ],
+              [
+                -122.3968075,
+                37.7689165
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                1847,
+                890
+              ],
+              [
+                3921,
+                887
+              ],
+              [
+                3949,
+                1457
+              ],
+              [
+                1905,
+                1607
+              ]
+            ],
+            "role": "west",
+            "notes": "The narrow glass frontage directly against the east edge of the elevated interstate has tall bronze fins and a dark cap. The corner view links it to the long return behind the garage. The span follows the west edge of the trapezoidal footprint. The highway deck hides the lower levels. The image covers the visible upper windows, with the 36.5 m envelope retained from the local city. Floor count and the depth of the horizontal recess are estimates.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/1255820208",
+              "https://panoramax.xyz/#focus=pic&pic=1f8b867e-9125-406d-8d4d-3ab93469a0ff",
+              "https://panoramax.xyz/#focus=pic&pic=1d4125b9-49a7-43a7-8b09-ce618338bb49",
+              "https://panoramax.xyz/#focus=pic&pic=32510e37-f458-4c90-8dbc-8a5113864e36"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.584,
+                    0.998,
+                    0.612
+                  ],
+                  "depth": 0.38,
+                  "kind": "cornice",
+                  "color": "#616164"
+                },
+                {
+                  "box": [
+                    0.032,
+                    0.082,
+                    0.04,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.086,
+                    0.082,
+                    0.094,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.14,
+                    0.082,
+                    0.148,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.194,
+                    0.082,
+                    0.202,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.248,
+                    0.082,
+                    0.256,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.302,
+                    0.082,
+                    0.31,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.356,
+                    0.082,
+                    0.364,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.41,
+                    0.082,
+                    0.418,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.464,
+                    0.082,
+                    0.472,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.518,
+                    0.082,
+                    0.526,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.572,
+                    0.082,
+                    0.58,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.626,
+                    0.082,
+                    0.634,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.68,
+                    0.082,
+                    0.688,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.734,
+                    0.082,
+                    0.742,
+                    0.541
+                  ],
+                  "depth": 0.23,
+                  "kind": "pier",
+                  "color": "#987452"
+                },
+                {
+                  "box": [
+                    0.035,
+                    0.703,
+                    0.04,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.083,
+                    0.703,
+                    0.088,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.131,
+                    0.703,
+                    0.136,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.179,
+                    0.703,
+                    0.184,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.227,
+                    0.703,
+                    0.232,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.275,
+                    0.703,
+                    0.28,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.323,
+                    0.703,
+                    0.328,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.371,
+                    0.703,
+                    0.376,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.419,
+                    0.703,
+                    0.424,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.467,
+                    0.703,
+                    0.472,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.515,
+                    0.703,
+                    0.52,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.563,
+                    0.703,
+                    0.568,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.611,
+                    0.703,
+                    0.616,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.659,
+                    0.703,
+                    0.664,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.707,
+                    0.703,
+                    0.712,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.755,
+                    0.703,
+                    0.76,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.803,
+                    0.703,
+                    0.808,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.851,
+                    0.703,
+                    0.856,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.899,
+                    0.703,
+                    0.904,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                },
+                {
+                  "box": [
+                    0.947,
+                    0.703,
+                    0.952,
+                    0.97
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#826544"
+                }
+              ]
+            }
+          },
+          {
+            "id": "mission-bay-return",
+            "source": "mission-bay-return",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3968075,
+                37.7689165
+              ],
+              [
+                -122.3960428,
+                37.7692651
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                1955,
+                750
+              ],
+              [
+                2656,
+                1224
+              ],
+              [
+                2685,
+                1501
+              ],
+              [
+                2031,
+                1655
+              ]
+            ],
+            "role": "south",
+            "notes": "The longer south return faces the approaching driver beyond the garage. A second view confirms the long wall and the projecting corner trim. The lower floors are obscured by the freeway and the ramp. Image registration is based on visible upper glazing.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/1255820208",
+              "https://panoramax.xyz/#focus=pic&pic=1f8b867e-9125-406d-8d4d-3ab93469a0ff",
+              "https://panoramax.xyz/#focus=pic&pic=1d4125b9-49a7-43a7-8b09-ce618338bb49",
+              "https://panoramax.xyz/#focus=pic&pic=32510e37-f458-4c90-8dbc-8a5113864e36",
+              "https://panoramax.xyz/#focus=pic&pic=8e9be257-da11-4387-86b9-7734d7794c63"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.549,
+                    0.997,
+                    0.583
+                  ],
+                  "depth": 0.36,
+                  "kind": "cornice",
+                  "color": "#4e5055"
+                },
+                {
+                  "box": [
+                    0.055,
+                    0.139,
+                    0.061,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.129,
+                    0.139,
+                    0.135,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.203,
+                    0.139,
+                    0.209,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.277,
+                    0.139,
+                    0.283,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.351,
+                    0.139,
+                    0.357,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.425,
+                    0.139,
+                    0.431,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.499,
+                    0.139,
+                    0.505,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.573,
+                    0.139,
+                    0.579,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.647,
+                    0.139,
+                    0.653,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.721,
+                    0.139,
+                    0.727,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.795,
+                    0.139,
+                    0.801,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                },
+                {
+                  "box": [
+                    0.869,
+                    0.139,
+                    0.875,
+                    0.513
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#6c5e47"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
