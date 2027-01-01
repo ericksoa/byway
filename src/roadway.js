@@ -167,6 +167,18 @@ function atGrade(p, city) {
   )
 }
 
+// OSM sidewalk sides follow the mapped way direction.
+export function curbSide(row, side) {
+  if (row?.sidewalk === 'no' || row?.sidewalk === 'separate') return false
+  if (row?.sidewalk === 'left' || row?.sidewalk === 'right') {
+    const mapped = (row.sidewalk === 'left' ? -1 : 1) * (row.dir === 'backward' ? -1 : 1)
+    return side === mapped
+  }
+  // The public access lane and circular arrival pavement at Vista House
+  // share an apron. Its steps and curbs are part of the landmark.
+  return !(row?.highway === 'service' && [145892558, 151181905].includes(row.id))
+}
+
 // Look along the nearby mapped road even at rounded corners. Keep explicit
 // lane markings and route shields ahead of a low-speed street estimate.
 export function unmarkedStreet(row, point, city) {
@@ -635,6 +647,7 @@ export function roadRibbon({
   function streetLamp(b, edge, side, crossing) {
     if (
       !crossing &&
+      b.row?.lit !== 'no' &&
       !city?.coveredWays?.has(b.row?.id) &&
       b.d % 38 === 0 &&
       (b.half >= 4 || side === (b.paired ? b.direction : 1)) &&
@@ -872,7 +885,7 @@ export function roadRibbon({
             1,
             grey(0.2),
           )
-      } else if (street) {
+      } else if (street && curbSide(row, side)) {
         if (!clear(a, line(2.65)(a)) || !clear(b, line(2.65)(b))) continue
 
         const runs = sidewalks[Number(side > 0)]

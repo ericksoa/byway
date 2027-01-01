@@ -63,6 +63,9 @@ export async function districtRoads({ coordinates }) {
   )
   if (covered < coordinates.length) {
     const extra = await corridorAtlas(coordinates, box)
+    // A complete corridor is one coherent snapshot. At the edge of a
+    // district do not downgrade a fully covered drive to a remote request.
+    if (extra?.complete) return extra
     if (extra) {
       const known = new Set(rows.map((r) => r.type + r.id))
       rows.push(...extra.osm.elements.filter((r) => !known.has(r.type + r.id)))

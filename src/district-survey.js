@@ -19,8 +19,25 @@ async function read(path) {
 export async function districtSurvey(lat, lon) {
   const [local, regional] = await Promise.all([localSurvey(lat, lon), corridorSurvey(lat, lon)])
   if (!local.length) return regional
-  const seen = new Set(local.map((t) => t.key))
-  return [...local, ...regional.filter((t) => !seen.has(t.key))]
+  const cells = new Map(local.map((t) => [t.key, t]))
+  for (const tile of regional) {
+    const district = cells.get(tile.key)
+    if (!district) cells.set(tile.key, tile)
+    // Roads-only edge cells still have a district key. Keep their local
+    // features, but avoid falling through to coarse base terrain under the
+    // road when a matching corridor survey has the missing surface.
+    else if (!district.ground)
+      cells.set(tile.key, {
+        ...district,
+        ground: tile.ground,
+        cover: district.cover ?? tile.cover,
+        trees: district.trees.length ? district.trees : tile.trees,
+        buildings: district.buildings.length ? district.buildings : tile.buildings,
+        barriers: district.barriers.length ? district.barriers : tile.barriers,
+        sources: { ...district.sources, terrain: tile.sources.terrain },
+      })
+  }
+  return [...cells.values()]
 }
 
 async function localSurvey(lat, lon) {

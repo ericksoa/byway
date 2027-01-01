@@ -49,6 +49,7 @@ import { DriveAudio } from './audio'
 import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
 import { castPicker, castRequest, hasCustomCast } from './casting.js'
+import gorgeRoute from '../data/corridors/columbia-gorge.json' with { type: 'json' }
 import marinRoute from '../data/corridors/us-101-marin.json' with { type: 'json' }
 import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
 import cast from '../data/cast.json' with { type: 'json' }
@@ -150,6 +151,16 @@ const presets = [
     picture: 'us-101-marin',
     caption: 'San Francisco → Hawk Hill → San Francisco',
     location: 'US 101 · Marin Headlands',
+  },
+  {
+    id: 'columbia-gorge',
+    name: 'Columbia River Gorge',
+    from: gorgeRoute.from.name,
+    to: gorgeRoute.to.name,
+    endpoints: [gorgeRoute.from, gorgeRoute.to],
+    picture: 'columbia-gorge',
+    caption: 'Troutdale → Corbett → Crown Point',
+    location: 'Historic Columbia River Highway',
   },
 ]
 const prefs = JSON.parse(localStorage.byway || '{}')

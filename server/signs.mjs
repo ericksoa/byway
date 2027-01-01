@@ -175,6 +175,9 @@ function road(edge) {
     tunnel: flag(t.tunnel),
     surface: t.surface,
     markings: ['yes', 'no'].includes(t.lane_markings) ? t.lane_markings : undefined,
+    sidewalk: ['left', 'right', 'both', 'yes', 'no', 'separate'].includes(t.sidewalk)
+      ? t.sidewalk
+      : undefined,
     dir,
     evidence: 'way',
     sources: [url(w)],

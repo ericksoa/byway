@@ -263,7 +263,7 @@ def details(work):
     return cells
 
 
-def compile_atlas(work, target, routes, fetch):
+def compile_atlas(work, target, routes, fetch, *, terrain=None, description=None):
     lines = [
         sh.LineString([tile(*p) for p in json.loads(path.read_text())["coordinates"]])
         for path in routes
@@ -278,11 +278,13 @@ def compile_atlas(work, target, routes, fetch):
             if strip.intersects(sh.box(i, j, i + 1, j + 1)):
                 pieces[i // 16, j // 16].append((i, j))
     source = json.loads((work / "source.json").read_text())
+    regions = {(i // 8, j // 8) for tiles in pieces.values() for i, j in tiles} if terrain else None
     chunks = []
     for (a, b), tiles in sorted(pieces.items()):
         key = f"12/{a}/{b}"
         total = Counter()
         sources = {}
+        surface = {}
         rows = []
         prev = None
         for i, j in sorted(tiles, key=lambda p: (p[0] // 8, p[1] // 8, p)):
@@ -292,23 +294,32 @@ def compile_atlas(work, target, routes, fetch):
                 prev = photo
                 sources[f"13/{photo[0]}/{photo[1]}"] = digest
             x, y = (i % 8) * (SIZE // 8), (j % 8) * (SIZE // 8)
-            cover, trees = flora(img[y : y + SIZE // 8, x : x + SIZE // 8], i, j)
+            pixels = img[y : y + SIZE // 8, x : x + SIZE // 8]
+            cover, trees = flora(pixels, i, j)
             row = cells[i, j]
+            if terrain:
+                elevation = terrain(work, i, j, fetch, row, surface, pixels, regions)
+            else:
+                row["trees"].extend(trees)
+                elevation = ground(work, i, j, fetch)
             total.update(
                 dict(
                     spans=len(row.get("spans", [])),
-                    mappedTrees=len(row["trees"]),
-                    crowns=len(trees),
+                    mappedTrees=sum(len(t) > 4 for t in row["trees"]),
+                    crowns=sum(len(t) == 4 for t in row["trees"]),
                     buildings=len(row["buildings"]),
                     barriers=len(row["barriers"]),
                 )
             )
-            row["trees"].extend(trees)
-            rows.append(
-                dict(key=f"16/{i}/{j}", cover=cover, ground=ground(work, i, j, fetch), **row)
-            )
+            rows.append(dict(key=f"16/{i}/{j}", cover=cover, ground=elevation, **row))
         encoded = json.dumps(
-            dict(key=key, osm3s=source, imagery=sources, cells=rows),
+            dict(
+                key=key,
+                osm3s=source,
+                imagery=sources,
+                cells=rows,
+                **({"terrain": description, "rasters": surface} if terrain else {}),
+            ),
             separators=(",", ":"),
             allow_nan=False,
         ).encode()

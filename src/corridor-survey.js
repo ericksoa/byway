@@ -23,7 +23,7 @@ async function decode(key) {
       layer: {
         ...c,
         area: 'corridor',
-        sources: { terrain: 'USGS 3DEP · 1/3 arc-second' },
+        sources: { terrain: packet.terrain || 'USGS 3DEP · 1/3 arc-second' },
         roads: [],
         places: [],
         objects: [],

@@ -167,12 +167,16 @@ function key(text) {
 }
 
 const places = new Map()
-for (const { from } of featured) {
-  const city = from.name.split(',')[0]
-  const region = from.name.endsWith(', WA') ? 'Washington' : 'California'
-  for (const alias of [city, from.name, city + ', ' + region, from.detail]) {
-    places.set(key(alias), from)
-    if (city.startsWith('Mount ')) places.set(key(alias.replace('Mount ', 'Mt ')), from)
+// One-way drives can finish at a place that has no preset starting there.
+// A registered start keeps priority if the endpoint names coincide.
+const states = { WA: 'Washington', CA: 'California', OR: 'Oregon' }
+for (const place of [...corridors.map((r) => r.to), ...featured.map((r) => r.from)]) {
+  const [city, code] = place.name.split(', ')
+  const aliases = [city, place.name, place.detail]
+  if (Object.hasOwn(states, code)) aliases.push(city + ', ' + states[code])
+  for (const alias of aliases) {
+    places.set(key(alias), place)
+    if (city.startsWith('Mount ')) places.set(key(alias.replace('Mount ', 'Mt ')), place)
   }
 }
 

@@ -111,7 +111,7 @@ export function trafficPlan(d, track, profile, flow) {
     if (!own) station = approachBend(track, station)
     const dist = station - d
     const shape = profiles[kind]
-    const torino = own && inTroutdale(...track.point(station))
+    const torino = own && (track.vehicle === 'torino-74' || inTroutdale(...track.point(station)))
     const length = torino ? sedan.length / 2 : shape.length * 2.22,
       width = torino ? sedan.width / 2 : shape.width * 1.124
     let opacity = own

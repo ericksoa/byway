@@ -1,3 +1,5 @@
+import { vistaHouse } from './vista-house.js'
+import { springdale } from './springdale.js'
 import { sweetbriar } from './sweetbriar.js'
 import { overpasses } from './overpasses.js'
 import { gateway } from './gateway.js'
@@ -42,13 +44,16 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     trim = 'trim',
     solid = 'solid'
   const clearance = createClearance(points, city)
+  const lower = roadbed(points)
   const campus = sweetbriar(urban, city, p, skip, clearance)
+  const spring = springdale(urban, city, p, campus?.skip ?? skip, clearance)
+  const vista = vistaHouse(urban, city, p, spring?.skip ?? campus?.skip ?? skip, clearance, lower)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering, photoWalls, lots, kinds } = frontages.build(
     city,
     records,
-    campus?.skip ?? skip,
+    vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
     p.x,
     p.z,
     roofs,
@@ -56,10 +61,12 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (vista) kinds.vistaHouse = 1
+  if (spring?.school) kinds.springdaleSchool = 1
+  if (spring?.pub) kinds.springdalePub = 1
   if (campus?.school) kinds.sweetbriarElementary = 1
   if (campus?.park) kinds.sweetbriarPark = 1
   if (gateway(urban, city, p, points, clearance)) kinds.gateway = 1
-  const lower = roadbed(points)
   const surface = terrainPatch({
     lower,
     group: urban,
@@ -82,7 +89,13 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   }
   if (surface) surface.streetscape = streetscape(urban, city, p, points, surface, clearance, kinds)
   if (surface?.streetscape) kinds.streetTrees = surface.streetscape.trees.length
-  vegetation(urban, city, p.x, p.z, clearance, surface)
+  if (vista && surface) {
+    const blocked = surface.blocked
+    surface.blocked = (x, z, r, mapped) =>
+      Math.hypot(x - vista.x, z - vista.z) < 24 || blocked(x, z, r, mapped)
+  }
+  const garden = spring?.trees ? { ...city, trees: spring.trees } : city
+  vegetation(urban, garden, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
   side.paths.draw(urban, 'concrete')
