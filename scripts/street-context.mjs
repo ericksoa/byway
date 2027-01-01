@@ -7,6 +7,10 @@ import { chunkOf } from './building-chunks.mjs'
 
 const folder = 'public/geography'
 const corridors = {
+  calgary: [-114.121, 51.089, -114.11, 51.096],
+  alfredton: [143.813, -37.559, 143.824, -37.551],
+  leicester: [-1.125, 52.611, -1.113, 52.619],
+  hamilton: [175.261, -37.759, 175.272, -37.752],
   ballarat: [143.8557, -37.5655, 143.8603, -37.5574],
   chartres: [1.4801, 48.4413, 1.49, 48.4487],
   puebla: [-98.199, 19.041, -98.191, 19.047],
@@ -121,7 +125,7 @@ for (const obj of osm.elements) {
   const levels = Number(t['building:levels']),
     height = Number(t.height)
   const use =
-    /^(retail|commercial|office|public|civic|apartments|house|hotel|garage|school|church|detached|terrace|residential|industrial|warehouse|train_station)$/.test(
+    /^(retail|commercial|office|mosque|place_of_worship|semidetached_house|bungalow|public|civic|apartments|house|hotel|garage|school|church|detached|terrace|residential|industrial|warehouse|train_station)$/.test(
       t.building,
     )
       ? t.building
@@ -157,6 +161,11 @@ for (const obj of osm.elements) {
 for (const [key, features] of result) {
   const dir = join(folder, key)
   await mkdir(dir, { recursive: true })
+  const previous = await readFile(join(dir, 'context.geojson'), 'utf8').catch((e) => {
+    if (e.code !== 'ENOENT') throw e
+  })
+  if (previous && JSON.parse(previous).area !== area)
+    throw Error('Overlapping context tile ' + key + ' needs a merged source list')
   const data = {
     type: 'FeatureCollection',
     area,

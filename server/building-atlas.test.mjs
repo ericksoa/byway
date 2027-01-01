@@ -192,17 +192,18 @@ test('local building additions preserve San Francisco shop indices and the two P
 })
 test('regional road side and vehicle art work on public routes outside OpenCities', async (t) => {
   local(t)
-  for (const name of ['ballarat', 'chartres', 'puebla', 'leadville', 'queen-anne']) {
+  const leftDriving = ['ballarat', 'alfredton', 'hamilton', 'leicester']
+  for (const name of [...leftDriving, 'calgary', 'chartres', 'puebla', 'leadville', 'queen-anne']) {
     const r = await json('data/field-drives/' + name + '/route.json')
     const track = trackFor(r)
     const [x, y] = track.point(100)
     assert.equal(Boolean(await findCity(y, x)), name === 'queen-anne')
     r.drivingSides = regionalSides(r)
-    const au = name === 'ballarat'
-    assert.equal(section(r, 100, { highway: 'tertiary' }, false).left, au)
+    const left = leftDriving.includes(name)
+    assert.equal(section(r, 100, { highway: 'tertiary' }, false).left, left)
     assert.equal(
-      section(r, 100, { highway: 'tertiary', drivingSide: au ? 'right' : 'left' }, false).left,
-      !au,
+      section(r, 100, { highway: 'tertiary', drivingSide: left ? 'right' : 'left' }, false).left,
+      !left,
     )
     assert.equal(vanSlot(track, 0, 100) >= 0, ['queen-anne', 'leadville'].includes(name))
     r.drivingSides = [

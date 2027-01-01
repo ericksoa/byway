@@ -47,7 +47,7 @@ The [SFO facility tile](16/10488/25367/facilities.json) matches five existing Op
 
 1. [Drive a public corridor](../../data/field-drives/README.md) and record the route distance where the building is visible. Compare both oblique angles with source photographs. Check the entrance, footprint orientation and capture date. Record unresolved candidates in the [review queue](../../docs/building-survey.md).
 2. Preserve the original media file and its source record. Add confirmed observations using the importer above. For a facility, store a separate `facilities.json` with the linked map IDs, bounding box, observations and source metadata. Keep review coordinates and private route endpoints out of public media and filenames.
-3. To refresh mapped context, run `node scripts/street-context.mjs chartres` or substitute `ballarat`, `leadville` or `puebla`. This contacts Overpass and, for Chartres, IGN. Supply a second argument with a local folder containing the corresponding `<area>-build.json` and optional `chartres-ign.json` to work offline.
+3. To refresh mapped context, run `node scripts/street-context.mjs chartres` or substitute `ballarat`, `leadville`, `puebla`, `calgary`, `alfredton`, `hamilton` or `leicester`. This contacts Overpass and, for Chartres, IGN. Supply a second argument with a local folder containing the corresponding `<area>-build.json` and optional `chartres-ign.json` to work offline.
 4. Run `node scripts/building-chunks.mjs --index` after reviewed changes, then `node scripts/building-chunks.mjs` to verify footprints, original image dimensions, hashes, license records and tile assignment. Run `npm test` and repeat the same drive. Include the updated index when shipping tiles.
 
 ## Street observations
