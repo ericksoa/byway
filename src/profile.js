@@ -1,3 +1,4 @@
+import { fitMotorways } from './carriageways.js'
 import { turningCircles, turningPose } from './turnaround.js'
 import { fitTrackBeds } from './track-reservations.js'
 import { goldenGateHeight } from './golden-gate.js'
@@ -196,7 +197,7 @@ function throughLanes(route, rows, events) {
   return result
 }
 
-function shapeRoad(samples, joins) {
+function shapeRoad(samples, joins, track, project) {
   const last = samples.length - 1
   const index = (i) => samples[clamp(i, 0, last)]
   for (let i = 0; i <= last; i++) {
@@ -254,6 +255,9 @@ function shapeRoad(samples, joins) {
     const heading = Math.atan2(dz, dx)
     s.dx = Math.cos(heading)
     s.dz = Math.sin(heading)
+  }
+  fitMotorways(samples, track, project)
+  for (const s of samples) {
     s.laneX = s.x + s.dx * s.offset
     s.laneZ = s.z + s.dz * s.offset
   }
@@ -377,7 +381,7 @@ export function roadProfile(route, track) {
       if (!s.bay) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
     }
     joins = city ? deckJoins(track, rows, project, start, end) : []
-    shapeRoad(samples, joins)
+    shapeRoad(samples, joins, track, project)
     if (city?.tramways?.size) {
       for (const s of samples) s.bedShift = 0
       fitTrackBeds(samples, city.tramways)
@@ -425,6 +429,8 @@ export function roadProfile(route, track) {
     let dir = angle * radians
     if (samples.length) {
       dir = Math.atan2(curve(m, 'dz'), curve(m, 'dx'))
+      const nearest = samples[clamp(Math.round((m - start) / 2), 0, samples.length - 1)]
+      if (nearest.fittedPair && nearest.row === row) cs.fittedPair = nearest.fittedPair
       cs.half = curve(m, 'half')
       cs.offset = curve(m, 'offset')
       cs.lane = curve(m, 'lane')

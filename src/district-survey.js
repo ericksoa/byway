@@ -1,3 +1,4 @@
+import { corridorSurvey } from './corridor-survey.js'
 import { retiredTenant } from './retired-tenants.js'
 // Public, spatially indexed field surveys. Load only the driver’s vicinity,
 // even when the underlying catalog contains the whole city.
@@ -15,6 +16,13 @@ async function read(path) {
   return r.json()
 }
 export async function districtSurvey(lat, lon) {
+  const [local, regional] = await Promise.all([localSurvey(lat, lon), corridorSurvey(lat, lon)])
+  if (!local.length) return regional
+  const seen = new Set(local.map((t) => t.key))
+  return [...local, ...regional.filter((t) => !seen.has(t.key))]
+}
+
+async function localSurvey(lat, lon) {
   const catalog = await (index ??= read('districts.json').catch(() => {
     index = null
     return null
@@ -246,12 +254,14 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
     axes = [],
     trees = [],
     parks = [],
+    overpasses = [],
     parallel = [],
     lamps = [],
     objects = []
   const sources = new Set()
   for (const row of layers) {
     sources.add(row.sources.terrain)
+    for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
     for (const [, line] of row.parks || []) parks.push(line.map(project))
     for (const [id, line, p] of row.buildings) {
       if (!close(project(line[0]), 980)) continue
@@ -380,6 +390,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
       streetObjects: [...(city.streetObjects || []), ...objects],
       gateway: gateway && { ...gateway, supports: gateway.supports.map(project) },
       districtGrid: terrain,
+      overpasses,
       districtLamps: lamps,
       parallel,
       ground: districtGround(terrain, city.ground),

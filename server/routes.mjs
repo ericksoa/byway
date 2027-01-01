@@ -1,3 +1,4 @@
+import { corridors } from './corridor-atlas.mjs'
 import { trackFor } from '../src/trip.js'
 import { regionalSides } from '../src/traffic-regions.js'
 import { normalizeRefs } from '../src/route-shields.js'
@@ -157,6 +158,10 @@ const golden = JSON.parse(
 )
 featured.push({ ...golden, episode: 'golden-lombard' })
 
+// The return leg takes a different highway. These use the live guide and
+// normal road matcher, independent of the original narrated presets.
+featured.push(...corridors)
+
 function key(text) {
   return text.toLowerCase().replace(/[,.]/g, ' ').trim().replace(/\s+/g, ' ')
 }
@@ -233,7 +238,7 @@ export async function searchPlaces(query, { source = false, boundary = false } =
   const q = query.trim()
   const coordinates = q.match(/^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/)
   if (coordinates) return [validatePlace({ lat: +coordinates[1], lon: +coordinates[2] })]
-  const builtIn = places.get(key(q))
+  const builtIn = places.get(key(q).replace(/^san josé(?= ca(?:lifornia)?$|$)/, 'san jose'))
   if (builtIn && !boundary) return [builtIn]
 
   const base = (process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org').replace(/\/$/, '')

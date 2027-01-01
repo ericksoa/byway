@@ -56,7 +56,7 @@ function projected(track, project) {
   entry.projections.set(project, result)
   return result
 }
-function match(p, grid) {
+function match(p, grid, measure = false) {
   const arterial = !p.freeway && ['primary', 'secondary', 'tertiary'].includes(p.row?.highway)
   if (
     !p.oneway ||
@@ -118,6 +118,29 @@ function match(p, grid) {
         if (p.row?.layer == null && road.layer !== 0 && !!p.row?.bridge !== !!road.bridge) continue
         if (!shared && p.row?.highway && road.highway !== p.row.highway) continue
         if (!shared && p.row?.name && road.name && road.name !== p.row.name) continue
+        if (measure) {
+          // A tight median only justifies adjusting estimates when exactly
+          // one opposed through way identifies the same route and level.
+          if (best && best.id !== road.id) return
+          if (
+            !shared ||
+            dot > -0.985 * e.length ||
+            road.highway !== 'motorway' ||
+            !road.id ||
+            road.oneway === false ||
+            road.tunnel ||
+            road.layer ||
+            road.bridge ||
+            !road.lanes ||
+            road.width ||
+            road.name !== p.row.name ||
+            expected.length !== e.codes.length ||
+            !expected.every((code) => e.codes.includes(code))
+          )
+            return
+          best = { id: road.id, lanes: road.lanes, separation }
+          continue
+        }
         const lanes = road.lanes || clamp(p.lanes, 1, 6)
         const width = road.width || (arterial ? lanes * 3.17 + 0.64 : lanes * 3.61 + 0.7)
         if (
@@ -128,7 +151,9 @@ function match(p, grid) {
         )
           continue
         const half = Math.min(width / 2, separation - p.half - 0.38)
-        if (half * 2 - 0.48 < lanes * 2.62 || half > 22) continue
+        if (p.fittedPair && p.fittedPair !== road.id) continue
+        const minimum = p.fittedPair ? 2.95 : 2.62
+        if (half * 2 - 0.48 < lanes * minimum || half > 22) continue
         const cost = separation + 18 * (1 + dot / e.length) + (shared ? 0 : 13)
         if (cost >= score) continue
         score = cost
@@ -139,6 +164,7 @@ function match(p, grid) {
           lanes,
           separation,
           id: road.id,
+          minimum,
           arterial,
           bridge: !!road.bridge,
           concrete: road.surface?.startsWith('concrete'),
@@ -147,6 +173,67 @@ function match(p, grid) {
       }
     }
   return best
+}
+
+// A nominal 3.63 m lane on the active road can leave too little space
+// for the opposing road even when both fit at a realistic common width.
+// Keep both surveyed centerlines and all lanes. Only reduce estimated
+// widths, never a tagged cross-section or an existing merge taper.
+export function fitMotorways(samples, track, project) {
+  const index = projected(track, project)
+  if (!index) return
+  const trims = new Float64Array(samples.length)
+  for (const [i, p] of samples.entries()) {
+    const { row, cs } = p
+    if (
+      !row?.lanes ||
+      !row.id ||
+      row.highway !== 'motorway' ||
+      !row.ref ||
+      !row.name ||
+      !row.oneway ||
+      row.width ||
+      row.bridge ||
+      row.tunnel ||
+      row.layer ||
+      cs.bay ||
+      cs.gate ||
+      (p.paintOffset != null && p.paintOffset !== p.offset) ||
+      Math.abs(p.half - cs.half) > 0.01
+    )
+      continue
+    const m = match({ ...cs, x: p.x, z: p.z, dx: p.dx, dz: p.dz }, index.grid, true)
+    if (!m) continue
+    // Two 0.48 m edge allowances plus at least 0.38 m between pavements.
+    const lane = (2 * (m.separation - 0.48 - 0.38)) / (row.lanes + m.lanes)
+    if (lane < 2.95 || 2 * (m.separation - p.half - 0.38) - 0.48 >= m.lanes * 2.62) continue
+    p.fittedPair = m.id
+    trims[i] = Math.max(0, p.half - (lane * row.lanes + 0.48) / 2)
+  }
+  // Ignore isolated dips: a short correction can leave only a few
+  // metres of oncoming traffic after the narrowing and widening tapers.
+  let start = 0
+  for (let i = 0; i <= samples.length; i++) {
+    if (trims[i]) continue
+    if (i - start < 60)
+      for (let j = start; j < i; j++) {
+        trims[j] = 0
+        samples[j].fittedPair = undefined
+      }
+    start = i + 1
+  }
+  // Bound the change to 6 cm per two-metre station on both approaches.
+  for (let i = 1; i < trims.length; i++) trims[i] = Math.min(trims[i], trims[i - 1] + 0.06)
+  for (let i = trims.length - 1; i >= 0; i--) {
+    if (i < trims.length - 1) trims[i] = Math.min(trims[i], trims[i + 1] + 0.06)
+    if (!trims[i]) continue
+    const p = samples[i]
+    const ratio = (p.half - 0.24 - trims[i]) / (p.half - 0.24)
+    p.half -= trims[i]
+    p.offset *= ratio
+    if (p.paintOffset != null) p.paintOffset *= ratio
+    p.lane *= ratio
+  }
 }
 
 export function oppositeSections(track, points, project, city) {
@@ -212,7 +299,7 @@ export function oppositeSections(track, points, project, city) {
         w += f * widths[j]
         weight += f
       }
-      p.half = Math.min(p.maxWidth, Math.max(w / weight, (p.lanes * 2.62 + 0.48) / 2))
+      p.half = Math.min(p.maxWidth, Math.max(w / weight, (p.lanes * p.minimum + 0.48) / 2))
       p.y = height / weight
       p.lane = clamp((2 * p.half - 0.48) / p.lanes, 2.62, 3.83)
       p.offset = p.direction * (p.half - 0.24 - p.lane / 2)

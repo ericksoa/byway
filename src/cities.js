@@ -37,18 +37,24 @@ function projection([lat0, lon0], reach) {
   return { project, unproject, contains }
 }
 
-// Adjacent maps can overlap. Choose the nearer center among mapped squares.
+// At overlapping map edges, keep room for the next district rebuild
+// (166 m) plus the street-level scenery around it (~400 m). Once both
+// maps supply that margin, retain the nearest center. No history is
+// needed, so a seek or a return trip chooses the same map.
 export async function findCity(lat, lon) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
   let nearest = null
-  let best = Infinity
+  let best = Infinity,
+    margin = -1
   for (const place of await listCities()) {
     const { center, reach } = place
     if (Math.abs(lat - center[0]) * metersPerDegree > reach) continue
     const [x, z] = projection(center, reach).project(lat, lon)
     const distance = x * x + z * z
-    if (Math.abs(x) <= reach && distance < best) {
+    const room = Math.min(600, reach - Math.max(Math.abs(x), Math.abs(z)))
+    if (room >= 0 && (room > margin || (room === margin && distance < best))) {
       nearest = place
+      margin = room
       best = distance
     }
   }

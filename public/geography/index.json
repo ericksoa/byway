@@ -67,6 +67,19 @@
       "sha256": "02c100337ef108d70665357df76f17df9aaa5af64c3c974b328a734d69174e71"
     },
     {
+      "key": "16/10484/25358",
+      "area": "South San Francisco, California",
+      "bbox": [
+        -122.4059344,
+        37.6561295,
+        -122.4050708,
+        37.6569877
+      ],
+      "buildings": 1,
+      "photos": 2,
+      "sha256": "72add7230e252701e2423e3cdfc60eed259ab6cf9a7a85a6005d83753db77c45"
+    },
+    {
       "key": "16/10485/23438",
       "area": "Troutdale, Oregon",
       "bbox": [
@@ -119,6 +132,32 @@
       "sha256": "0c09a92fc91c4084cc9513d6a762fc0dee0601982d4b82f3151a20833c0eea39"
     },
     {
+      "key": "16/10486/25332",
+      "area": "San Francisco, California",
+      "bbox": [
+        -122.3970326,
+        37.7689165,
+        -122.3960428,
+        37.7694266
+      ],
+      "buildings": 1,
+      "photos": 2,
+      "sha256": "468d8aea32f6744e691d91fa829a424c9657fa17ab5fd227639eed956d4dc4ff"
+    },
+    {
+      "key": "16/10486/25356",
+      "area": "South San Francisco, California",
+      "bbox": [
+        -122.3985157,
+        37.6660693,
+        -122.3976789,
+        37.6666907
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "098029bc2059fc133ddd32d027a03710b577ef474951e8c8f8c2d8064217d2ac"
+    },
+    {
       "key": "16/10487/23435",
       "area": "Troutdale, Oregon",
       "bbox": [
@@ -169,6 +208,32 @@
       "buildings": 1,
       "photos": 1,
       "sha256": "4c09bb9ea60b698d9d0058bae95286faae39b37f3d39df65b8ad1bc01641157c"
+    },
+    {
+      "key": "16/10491/25372",
+      "area": "Burlingame, California",
+      "bbox": [
+        -122.3685957,
+        37.5951206,
+        -122.3676717,
+        37.5958531
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "fb0a0f47da94a564bb56caf1e001753f3cf93e5113a191837a7d95af57cd2356"
+    },
+    {
+      "key": "16/10512/25391",
+      "area": "San Carlos, California",
+      "bbox": [
+        -122.2534462,
+        37.5122838,
+        -122.2523248,
+        37.5131094
+      ],
+      "buildings": 1,
+      "photos": 1,
+      "sha256": "9260f40c161d5f134ead0524340771a34083bbc0f4d58090afbd3672cdae6a3f"
     },
     {
       "key": "16/13417/24987",

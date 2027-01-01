@@ -423,7 +423,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
       ? y00 + (y10 - y00) * tx + (y11 - y10) * tz
       : y00 + (y01 - y00) * tz + (y11 - y01) * tx
   }
-  return { ground, type, blocked, closest, landscape }
+  return { ground, type, blocked, closest, landscape, covering: gridCover?.cover ? covering : null }
 }
 
 // Keep geometry resident if an aerial image arrives after the mesh.

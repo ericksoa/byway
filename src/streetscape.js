@@ -206,8 +206,9 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
   const { ground, blocked, type, closest } = surface
   for (const tree of city.trees)
     if (!tree.inferred && Math.hypot(tree.x - p.x, tree.z - p.z) < 410) trunks.put(tree.x, tree.z, 0.7)
-  function clear(x, z, margin, h) {
-    if (type(x, z) <= 0 || blocked(x, z, 0, false) || surface.yards?.nearPath(x, z, margin)) return false
+  function clear(x, z, margin, h, soundWall = false) {
+    if (type(x, z) <= 0 || blocked(x, z, 0, soundWall) || surface.yards?.nearPath(x, z, margin))
+      return false
     const y = ground(x, z)
     if (!Number.isFinite(y) || clearance.point(x, z, y - 0.2, margin, h + 0.24)) return false
     const q = closest(x, z)
@@ -284,7 +285,8 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
       : walk
         ? clamp(feature.width, 0.65, 5, 1.9)
         : clamp(feature.width, 0.5, 2.4, 1.1)
-    const height = walk ? 0.1 : clamp(feature.height, 0.45, 3, boundary ? 1.8 : 1.45)
+    const noise = boundary && material === 'noise'
+    const height = walk ? 0.1 : clamp(feature.height, 0.45, noise ? 6 : 3, boundary ? 1.8 : 1.45)
     const pitch = boundary ? 2.35 : walk ? 1.05 : 0.75
     let n = 0,
       last,
@@ -323,7 +325,11 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
           for (let k = 0, m = Math.ceil(step / 0.7); valid && k <= m; k++) {
             for (const r of [-width / 2, 0, width / 2]) {
               const [a, , b] = point((step * k) / m, 0, r)
-              if (!clear(a, b, 0.26, height) || trunks.near(a, b) || (!walk && paths.near(a, b))) {
+              if (
+                !clear(a, b, 0.26, height, noise) ||
+                (!noise && trunks.near(a, b)) ||
+                (!walk && paths.near(a, b))
+              ) {
                 valid = false
                 break
               }
@@ -331,14 +337,17 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
           }
           if (!valid) continue
           const seed = key ^ (Math.floor((n + j) / 10) * 3793)
-          if (boundary && material === 'masonry') {
+          if (noise || (boundary && material === 'masonry')) {
             // The centerline is mapped. Estimate exposed wall height from
             // relief on opposite sides, keeping the cap above both toes.
             const section = (d) => {
               const toe = point(d, 0, 0)[1]
               const upslope = Math.max(point(d, 0, -1.7)[1], point(d, 0, 1.7)[1]) - toe
               const top =
-                toe + clamp(feature.height, 0.32, 3, Math.min(2.4, Math.max(0.5, upslope + 0.33)))
+                toe +
+                (noise
+                  ? height
+                  : clamp(feature.height, 0.32, 3, Math.min(2.4, Math.max(0.5, upslope + 0.33))))
               const vertex = (side, y) => {
                 const [a, , b] = point(d, 0, side)
                 return [a, y, b]
@@ -364,7 +373,26 @@ export function streetscape(group, city, p, points, surface, clearance, kinds) {
               )
             masonry.quad(...a, 0.12, 0.5, [0.45, 0.44, 0.42])
             masonry.quad(...b.toReversed(), 0.12, 0.5, [0.45, 0.44, 0.42])
-            kinds.retainingPanels = (kinds.retainingPanels || 0) + 1
+            if (noise) {
+              // Joint pilasters and a continuous sloped precast coping.
+              const box = (start, end, lo, hi, radius, color) => {
+                const ring = (d) => [
+                  point(d, lo, -radius),
+                  point(d, hi, -radius),
+                  point(d, hi, radius),
+                  point(d, lo, radius),
+                ]
+                const l = ring(start),
+                  r = ring(end)
+                for (let i = 0; i < 3; i++)
+                  masonry.quad(l[i], r[i], r[i + 1], l[i + 1], (end - start) / 2, (hi - lo) / 2, color)
+                masonry.quad(...l, 0.2, 0.2, color)
+                masonry.quad(...r.toReversed(), 0.2, 0.2, color)
+              }
+              box(0, step, height - 0.06, height + 0.11, 0.24, [0.72, 0.7, 0.65])
+              if (j % 2 === 0) box(0, 0.22, -0.3, height, 0.22, [0.47, 0.45, 0.42])
+              kinds.noisePanels = (kinds.noisePanels || 0) + 1
+            } else kinds.retainingPanels = (kinds.retainingPanels || 0) + 1
           } else if (boundary) {
             const metal = material === 'chain_link'
             fence(metal ? wire : wood, point, step, height, seed, metal, range < 175, j === count - 1)

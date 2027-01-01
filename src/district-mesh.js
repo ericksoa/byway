@@ -1,3 +1,4 @@
+import { overpasses } from './overpasses.js'
 import { gateway } from './gateway.js'
 import { streetscape } from './streetscape.js'
 import { addYards } from './yards.js'
@@ -66,6 +67,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     extra: records?.additionalBuildings,
     lots,
   })
+  if (surface && city.overpasses?.length)
+    kinds.overpasses = overpasses(urban, city, p, points, clearance, surface)
   const side = districtRoads(city, p, points, lower, surface)
   if (lots.length && surface) {
     const yards = addYards(urban, lots, surface, points, p.x, p.z, clearance)

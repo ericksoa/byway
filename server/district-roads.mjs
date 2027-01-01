@@ -1,3 +1,4 @@
+import { corridorAtlas } from './corridor-atlas.mjs'
 import { readFile } from 'node:fs/promises'
 import { tileKey } from '../src/street-data.js'
 import catalog from '../public/geography/traffic.json' with { type: 'json' }
@@ -38,7 +39,7 @@ export async function districtRoads({ coordinates }) {
     Math.max(...ys) + 0.001,
   ]
   const areas = regions.filter((a) => intersects(a.bounds, box))
-  if (!areas.length) return null
+  if (!areas.length) return corridorAtlas(coordinates, box)
   let covered = 0
   for (const point of coordinates) {
     const [lon, lat] = point
@@ -50,7 +51,7 @@ export async function districtRoads({ coordinates }) {
     )
       covered++
   }
-  if (!covered) return null
+  if (!covered) return corridorAtlas(coordinates, box)
   const chunks = areas.flatMap((a) => a.chunks.filter((c) => intersects(c.bbox, box)))
   const packets = await Promise.all(chunks.map((c) => packet(c.key)))
   if (!packets.length || packets.some((p) => !p)) return null
@@ -60,6 +61,13 @@ export async function districtRoads({ coordinates }) {
       return e.type !== 'node' || (e.lon >= w && e.lon <= b && e.lat >= s && e.lat <= n)
     }),
   )
+  if (covered < coordinates.length) {
+    const extra = await corridorAtlas(coordinates, box)
+    if (extra) {
+      const known = new Set(rows.map((r) => r.type + r.id))
+      rows.push(...extra.osm.elements.filter((r) => !known.has(r.type + r.id)))
+    }
+  }
   return {
     complete: covered === coordinates.length,
     osm: { osm3s: packets[0].osm3s, placesDate: packets[0].dates.places, elements: rows },

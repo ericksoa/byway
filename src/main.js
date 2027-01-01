@@ -124,6 +124,22 @@ const presets = [
     picture: 'golden-gate',
     location: 'San Francisco, California',
   },
+  {
+    id: 'us-101-south',
+    name: 'US 101 South',
+    from: 'San Francisco, CA',
+    to: 'San Jose, CA',
+    picture: 'us-101-south',
+    location: 'US 101 · South to San José',
+  },
+  {
+    id: 'i-280-north',
+    name: 'I-280 North',
+    from: 'San Jose, CA',
+    to: 'San Francisco, CA',
+    picture: 'i-280-north',
+    location: 'I-280 · North to San Francisco',
+  },
 ]
 const prefs = JSON.parse(localStorage.byway || '{}')
 const save = () => (localStorage.byway = JSON.stringify(prefs))
@@ -403,7 +419,12 @@ $('#tourStops').onclick = () => {
   if (route.stops.some((s) => s.summary))
     content.append(el('p', 'Article summaries adapted from Wikipedia contributors under CC BY-SA 4.0.'))
 }
+function swapLabel(label = 'Swap places') {
+  $('#swap').title = label
+  $('#swap').setAttribute('aria-label', label)
+}
 function edit() {
+  swapLabel()
   pendingPlan?.abort()
   pendingPlan = undefined
   $('#plannerType').hidden = true
@@ -507,8 +528,12 @@ async function plan(
     $('#snapNote').hidden = !snaps.length
     setField(fields[0], route.from)
     setField(fields[1], route.to)
-    active = presets.findIndex((p) => p.id === (route.preset ?? route.episode))
+    active = presets.findIndex((p) => p.id === (route.preset ?? route.episode ?? route.corridor))
     const scene = presets[active]
+    if (route.corridor) {
+      const back = presets.find((p) => p.from === route.to.name && p.to === route.from.name)
+      if (back) swapLabel('Return via ' + back.name)
+    }
     const background = scene?.picture
     const { nativeMetal } = await config
     if (id !== routeId) return
@@ -528,7 +553,9 @@ async function plan(
     }
     const view =
       preferredView ??
-      (linkedDrive === (clip?.id ?? route.preset ?? route.episode) ? query.get('view') : null)
+      (linkedDrive === (clip?.id ?? route.preset ?? route.episode ?? route.corridor)
+        ? query.get('view')
+        : null)
     select.value =
       view === '3d'
         ? 'simulation'
@@ -697,7 +724,10 @@ $('#scenery').onchange = () => {
 const choose = (i) => plan(...(presets[i].endpoints ?? [presets[i].from, presets[i].to]))
 $('#prev').onclick = () => choose((active + presets.length - 1) % presets.length)
 $('#next').onclick = () => choose((active + 1) % presets.length)
-$('#swap').onclick = () => plan(getField(fields[1]), getField(fields[0]))
+$('#swap').onclick = () => {
+  const keepView = !dirty && route?.corridor && $('#scenery').value === 'simulation'
+  return plan(getField(fields[1]), getField(fields[0]), null, keepView ? '3d' : undefined)
+}
 let storefronts = {}
 const restaurantsReady = Promise.all(
   ['index', 'online'].map((name) =>

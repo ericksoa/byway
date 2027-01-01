@@ -482,6 +482,26 @@ export function extractSigns(route, osm) {
   const offsets = distances(route)
   const { nodes, touching, crossingWays, match } = indexMap(osm.elements)
   const edges = route.coordinates.slice(1).map((c, i) => match(route.coordinates[i], c))
+  // A router can insert a via pin inside one OSM segment. Require the
+  // complete directed edge plus its two contiguous neighbors on the same
+  // way. The pin itself is never a source of junctions or controls.
+  for (let i = 1; i + 2 < edges.length; i++) {
+    const prev = edges[i - 1],
+      next = edges[i + 2]
+    if (edges[i] || edges[i + 1] || !prev || !next || prev.w !== next.w || prev.dir !== next.dir)
+      continue
+    const a = route.coordinates[i],
+      b = route.coordinates[i + 2]
+    const whole = match(a, b)
+    if (whole?.w !== prev.w || whole.i !== prev.j || whole.j !== next.i || whole.dir !== prev.dir)
+      continue
+    const [x, y] = route.coordinates[i + 1]
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1]
+    const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)
+    if (!(t > 0 && t < 1) || !same({ lon: x, lat: y }, [a[0] + dx * t, a[1] + dy * t])) continue
+    edges[i] = edges[i + 1] = whole
+  }
   const results = []
   let lastLimit, lastRef, lastStreet, lastRoad
   for (let i = 0; i < edges.length; i++) {
@@ -494,7 +514,7 @@ export function extractSigns(route, osm) {
       results.push(sign)
       return sign
     }
-    if (approach) {
+    if (approach && approach !== edge) {
       const key = approach.w.nodes[approach.j]
       const node = nodes.get(key)
       const t = node?.tags

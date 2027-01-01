@@ -455,14 +455,16 @@ export function vegetation(group, city, x, z, clearance, surface) {
   }
   // Woodland, park and rural-verge ground cover. Projected road clearance, building
   // footprint masks and the water mask exclude hard surfaces.
-  if (city.parks?.length || city.woods?.length || city.tiled)
+  if (city.parks?.length || city.woods?.length || city.tiled || surface.covering)
     cells(city, x, z, 246, 1.12, (u, v, s) => {
       const district = type(u, v)
       if (!district || s < 0.075 || district === 4) return
       const p = closest(u, v)
       if (!p || p.bay || p.row?.bridge || p.row?.tunnel) return
       const gap = Math.hypot(u - p.x, v - p.z) - p.half
-      const verge = city.tiled && gap < 11 && gap > 1.3 && (p.freeway || city.buildings.length < 20)
+      const surveyed = p.freeway && district === 1 && surface.covering?.(u, v)
+      const verge =
+        surveyed || (city.tiled && gap < 11 && gap > 1.3 && (p.freeway || city.buildings.length < 20))
       if (gap > 20 || gap < 1.15 || (district < 2 && !verge) || blocked(u, v, 0.48, false)) return
       const y = ground(u, v)
       if (clearance.point(u, v, y, 1.49, 2.5)) return
@@ -479,7 +481,12 @@ export function vegetation(group, city, x, z, clearance, surface) {
       }
       // Breezy, sun-exposed verges tend to dry before shaded woodland.
       // The dry grass and shrub are separate scanned atlas cells.
-      const dryness = climate.dry * (district === 3 ? 0.54 : district === 2 ? 0.71 : 1)
+      const dryness =
+        surveyed === 2
+          ? 0.87
+          : surveyed === 1
+            ? 0.22
+            : climate.dry * (district === 3 ? 0.54 : district === 2 ? 0.71 : 1)
       if (fract(s * 59.7) < Math.max(0, dryness - 0.5) * 1.45) return
       const kind = district === 3 && s > 0.72 + dryness * 0.27 ? 3 : 2
       const vergeArt = kind !== 3 && fract(s * 71.241) < 0.72
