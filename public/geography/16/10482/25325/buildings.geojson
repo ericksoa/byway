@@ -1,0 +1,1105 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w259068008",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4170712,
+              37.7971218
+            ],
+            [
+              -122.4170663,
+              37.7970971
+            ],
+            [
+              -122.417056,
+              37.7970924
+            ],
+            [
+              -122.4170535,
+              37.7970738
+            ],
+            [
+              -122.4170651,
+              37.797063
+            ],
+            [
+              -122.4172296,
+              37.7970412
+            ],
+            [
+              -122.4172275,
+              37.7970316
+            ],
+            [
+              -122.4172686,
+              37.7970261
+            ],
+            [
+              -122.4172707,
+              37.7970362
+            ],
+            [
+              -122.4172979,
+              37.7970326
+            ],
+            [
+              -122.4173098,
+              37.7970887
+            ],
+            [
+              -122.4171635,
+              37.7971081
+            ],
+            [
+              -122.4171637,
+              37.7971095
+            ],
+            [
+              -122.4170712,
+              37.7971218
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 259068008,
+        "area": "San Francisco, California",
+        "name": "Lem’s Laundry building",
+        "address": "1733 Leavenworth Street",
+        "levels": 2,
+        "height": 9,
+        "wallColor": "#888985",
+        "trimColor": "#58575a",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "lems-laundry",
+            "source": "lems-laundry",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4170651,
+                37.797063
+              ],
+              [
+                -122.4170712,
+                37.7971218
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2898,
+                942
+              ],
+              [
+                3402,
+                1014
+              ],
+              [
+                3408,
+                1506
+              ],
+              [
+                2916,
+                1554
+              ]
+            ],
+            "role": "front",
+            "notes": "The faded laundry sign and number 1733 face Leavenworth beside a narrow passage. An upper projecting bay breaks the wall line. A for-sale placard was visible on the image date. The bottom edge stops above the vehicle, omitting the door sill.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/259068008",
+              "https://www.openstreetmap.org/node/10034251598",
+              "https://panoramax.xyz/#focus=pic&pic=dd616d4c-a32d-436f-8c02-cb4e2863c63b"
+            ],
+            "shape": "bay",
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.039,
+                    0.993,
+                    0.109
+                  ],
+                  "depth": 0.24,
+                  "kind": "cornice",
+                  "color": "#3e4545"
+                },
+                {
+                  "box": [
+                    0.022,
+                    0.688,
+                    0.797,
+                    0.766
+                  ],
+                  "depth": 0.11,
+                  "kind": "sign",
+                  "color": "#7c4b3f"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.197,
+                    0.219,
+                    0.372,
+                    0.477
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.687,
+                    0.228,
+                    0.878,
+                    0.488
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.105,
+                    0.802,
+                    0.291,
+                    0.951
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.565,
+                    0.815,
+                    0.686,
+                    0.978
+                  ],
+                  "depth": 0.21,
+                  "kind": "door"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w260988957",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4192434,
+              37.799086
+            ],
+            [
+              -122.4192106,
+              37.7989333
+            ],
+            [
+              -122.4192502,
+              37.7989279
+            ],
+            [
+              -122.4192538,
+              37.7989445
+            ],
+            [
+              -122.4193217,
+              37.7989353
+            ],
+            [
+              -122.4193181,
+              37.7989188
+            ],
+            [
+              -122.4193557,
+              37.7989138
+            ],
+            [
+              -122.4193659,
+              37.7989611
+            ],
+            [
+              -122.4193742,
+              37.7989994
+            ],
+            [
+              -122.4193886,
+              37.7990665
+            ],
+            [
+              -122.4192434,
+              37.799086
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260988957,
+        "area": "San Francisco, California",
+        "name": "Union Street · 1205 and 1207",
+        "address": "1205;1207 Union Street",
+        "levels": 1,
+        "height": 4.8,
+        "wallColor": "#c6b9a5",
+        "trimColor": "#9a8f74",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "union-cleaners-and-sushi",
+            "source": "union-cleaners-and-sushi",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4192434,
+                37.799086
+              ],
+              [
+                -122.4193886,
+                37.7990665
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2226,
+                1344
+              ],
+              [
+                3372,
+                1092
+              ],
+              [
+                3432,
+                1578
+              ],
+              [
+                2280,
+                1644
+              ]
+            ],
+            "role": "front",
+            "notes": "The pair of shops directly west of Swensen’s has a window lettered for a cleaner and a green sushi awning numbered 1207. The short mapped north elevation ends at the adjacent projecting bays. The former or present status of either shop is unknown.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/260988957",
+              "https://panoramax.xyz/#focus=pic&pic=fb68f8f8-e6c5-4d3b-a040-24e4f209509b",
+              "https://www.openstreetmap.org/way/260988961"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.064,
+                    0.983,
+                    0.124
+                  ],
+                  "depth": 0.16,
+                  "kind": "cornice",
+                  "color": "#c9b79f"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.183,
+                    0.271,
+                    0.337,
+                    0.344
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.403,
+                    0.251,
+                    0.596,
+                    0.336
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.181,
+                    0.409,
+                    0.307,
+                    0.865
+                  ],
+                  "depth": 0.19,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.412,
+                    0.397,
+                    0.608,
+                    0.975
+                  ],
+                  "depth": 0.42,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.668,
+                    0.545,
+                    0.816,
+                    0.807
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.646,
+                    0.237,
+                    0.997,
+                    0.468
+                  ],
+                  "depth": 0.84,
+                  "style": "slope",
+                  "color": "#3c554a"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w260988961",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4191221,
+              37.7989452
+            ],
+            [
+              -122.4192106,
+              37.7989333
+            ],
+            [
+              -122.4192434,
+              37.799086
+            ],
+            [
+              -122.419195,
+              37.7990925
+            ],
+            [
+              -122.4191909,
+              37.799103
+            ],
+            [
+              -122.4191688,
+              37.7991045
+            ],
+            [
+              -122.4191625,
+              37.7990969
+            ],
+            [
+              -122.4191549,
+              37.7990979
+            ],
+            [
+              -122.4191454,
+              37.7990536
+            ],
+            [
+              -122.4191295,
+              37.7990489
+            ],
+            [
+              -122.4191262,
+              37.7990355
+            ],
+            [
+              -122.4191398,
+              37.7990273
+            ],
+            [
+              -122.4191294,
+              37.7989792
+            ],
+            [
+              -122.4191155,
+              37.7989753
+            ],
+            [
+              -122.4191114,
+              37.798956
+            ],
+            [
+              -122.4191221,
+              37.7989452
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 260988961,
+        "area": "San Francisco, California",
+        "name": "Swensen’s Ice Cream",
+        "address": "1999 Hyde Street",
+        "levels": 2,
+        "height": 9,
+        "wallColor": "#706d5c",
+        "trimColor": "#e3d7ae",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "swensens-ice-cream",
+            "source": "swensens-ice-cream",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4191549,
+                37.7990979
+              ],
+              [
+                -122.4192434,
+                37.799086
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                3174,
+                906
+              ],
+              [
+                3696,
+                984
+              ],
+              [
+                3744,
+                1524
+              ],
+              [
+                3204,
+                1638
+              ]
+            ],
+            "role": "front",
+            "notes": "The 1999 Hyde Street shop has a signed return on Union Street, facing north. The sign, glowing red window and adjacent green doorway appear in both views. The upper projecting bay follows the mapped steps. The light mast and a bin obscure the far right.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/260988961",
+              "https://www.openstreetmap.org/node/1478520961",
+              "https://swensensofsf.com/",
+              "https://panoramax.xyz/#focus=pic&pic=fb68f8f8-e6c5-4d3b-a040-24e4f209509b"
+            ],
+            "shape": "bay",
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.036,
+                    0.074,
+                    0.992,
+                    0.106
+                  ],
+                  "depth": 0.18,
+                  "kind": "cornice",
+                  "color": "#988666"
+                },
+                {
+                  "box": [
+                    0.054,
+                    0.614,
+                    0.555,
+                    0.686
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#584331"
+                },
+                {
+                  "box": [
+                    0.81,
+                    0.693,
+                    0.975,
+                    0.712
+                  ],
+                  "depth": 0.15,
+                  "kind": "lintel",
+                  "color": "#af9b85"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.211,
+                    0.182,
+                    0.406,
+                    0.409
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.684,
+                    0.237,
+                    0.808,
+                    0.432
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.046,
+                    0.767,
+                    0.248,
+                    0.993
+                  ],
+                  "depth": 0.31,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.299,
+                    0.751,
+                    0.57,
+                    0.909
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.836,
+                    0.779,
+                    0.949,
+                    0.994
+                  ],
+                  "depth": 0.23,
+                  "kind": "door"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.002,
+                    0.707,
+                    0.613,
+                    0.738
+                  ],
+                  "depth": 0.67,
+                  "style": "flat",
+                  "color": "#ae7745"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w262690622",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4188494,
+              37.7989472
+            ],
+            [
+              -122.4188572,
+              37.7989385
+            ],
+            [
+              -122.4188735,
+              37.7989369
+            ],
+            [
+              -122.4188913,
+              37.7989419
+            ],
+            [
+              -122.4188973,
+              37.7989483
+            ],
+            [
+              -122.4188993,
+              37.7989544
+            ],
+            [
+              -122.4188989,
+              37.7989639
+            ],
+            [
+              -122.4188933,
+              37.7989747
+            ],
+            [
+              -122.4189006,
+              37.7990008
+            ],
+            [
+              -122.4189086,
+              37.7990035
+            ],
+            [
+              -122.4189133,
+              37.7990088
+            ],
+            [
+              -122.418915,
+              37.7990199
+            ],
+            [
+              -122.4189066,
+              37.7990302
+            ],
+            [
+              -122.4189106,
+              37.799056
+            ],
+            [
+              -122.418915,
+              37.7990574
+            ],
+            [
+              -122.4189207,
+              37.7990621
+            ],
+            [
+              -122.418923,
+              37.799074
+            ],
+            [
+              -122.4189217,
+              37.7990801
+            ],
+            [
+              -122.4189167,
+              37.7990883
+            ],
+            [
+              -122.4189197,
+              37.7991036
+            ],
+            [
+              -122.418929,
+              37.7991076
+            ],
+            [
+              -122.4189354,
+              37.7991186
+            ],
+            [
+              -122.4189334,
+              37.7991332
+            ],
+            [
+              -122.4189233,
+              37.7991437
+            ],
+            [
+              -122.4188993,
+              37.7991459
+            ],
+            [
+              -122.4188888,
+              37.7991402
+            ],
+            [
+              -122.4188709,
+              37.7991425
+            ],
+            [
+              -122.4188728,
+              37.7991515
+            ],
+            [
+              -122.4187739,
+              37.7991644
+            ],
+            [
+              -122.4187706,
+              37.7991485
+            ],
+            [
+              -122.418681,
+              37.7991602
+            ],
+            [
+              -122.4186429,
+              37.7989773
+            ],
+            [
+              -122.418737,
+              37.798965
+            ],
+            [
+              -122.4187364,
+              37.798962
+            ],
+            [
+              -122.4188494,
+              37.7989472
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 262690622,
+        "area": "San Francisco, California",
+        "name": "Searchlight Market building",
+        "address": "1954;1958;1960;1964 Hyde Street",
+        "levels": 3,
+        "height": 11,
+        "wallColor": "#b89f80",
+        "trimColor": "#78634c",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "union-hyde-corner",
+            "source": "union-hyde-corner",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4187739,
+                37.7991644
+              ],
+              [
+                -122.4188728,
+                37.7991515
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2100,
+                858
+              ],
+              [
+                2544,
+                762
+              ],
+              [
+                2604,
+                1674
+              ],
+              [
+                2124,
+                1608
+              ]
+            ],
+            "role": "front",
+            "notes": "The center of the Union facade lies between the round projecting corner bay and the eastern windows obscured by trees. The photographed Searchlight Market sign and a green awning identify the street level. The western edge includes the traffic signal.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/262690622",
+              "https://www.openstreetmap.org/node/2129859148",
+              "https://panoramax.xyz/#focus=pic&pic=fe2baf46-092f-4d6c-8728-68f795fbd1fd"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.335,
+                    0.672,
+                    0.745,
+                    0.723
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#765c40"
+                },
+                {
+                  "box": [
+                    0.616,
+                    0.299,
+                    0.99,
+                    0.343
+                  ],
+                  "depth": 0.26,
+                  "kind": "cornice",
+                  "color": "#dab890"
+                },
+                {
+                  "box": [
+                    0.62,
+                    0.554,
+                    0.995,
+                    0.587
+                  ],
+                  "depth": 0.23,
+                  "kind": "cornice",
+                  "color": "#dab890"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.153,
+                    0.744,
+                    0.995,
+                    0.825
+                  ],
+                  "depth": 0.92,
+                  "style": "slope",
+                  "color": "#283a30"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.123,
+                    0.177,
+                    0.22,
+                    0.308
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.712,
+                    0.128,
+                    0.796,
+                    0.277
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.723,
+                    0.414,
+                    0.805,
+                    0.529
+                  ],
+                  "depth": 0.17,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w262707074",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4192281,
+              37.7992782
+            ],
+            [
+              -122.4192678,
+              37.7992727
+            ],
+            [
+              -122.419305,
+              37.7994409
+            ],
+            [
+              -122.4192338,
+              37.7994508
+            ],
+            [
+              -122.419227,
+              37.7994201
+            ],
+            [
+              -122.4192142,
+              37.7994155
+            ],
+            [
+              -122.419207,
+              37.799387
+            ],
+            [
+              -122.4192175,
+              37.799377
+            ],
+            [
+              -122.4192021,
+              37.7993075
+            ],
+            [
+              -122.4191938,
+              37.7993023
+            ],
+            [
+              -122.4191897,
+              37.7992918
+            ],
+            [
+              -122.419194,
+              37.7992823
+            ],
+            [
+              -122.4192011,
+              37.7992773
+            ],
+            [
+              -122.4192103,
+              37.7992753
+            ],
+            [
+              -122.4192215,
+              37.7992759
+            ],
+            [
+              -122.4192281,
+              37.7992782
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 262707074,
+        "area": "San Francisco, California",
+        "name": "Home Drug Co. storefront",
+        "address": "1200;1202 Union Street",
+        "levels": 2,
+        "height": 7.9,
+        "wallColor": "#6e757c",
+        "trimColor": "#475462",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "home-drug",
+            "source": "home-drug",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4192678,
+                37.7992727
+              ],
+              [
+                -122.4192011,
+                37.7992773
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                300,
+                1026
+              ],
+              [
+                648,
+                1134
+              ],
+              [
+                576,
+                1554
+              ],
+              [
+                216,
+                1500
+              ]
+            ],
+            "role": "front",
+            "notes": "The small Home Drug Co. lettering and rounded corner appear north of Union at Hyde. The oblique south view ends above the parked car. The same sign appears next to the signal in the adjoining panorama.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/262707074",
+              "https://www.openstreetmap.org/node/12101125459",
+              "https://panoramax.xyz/#focus=pic&pic=5afa6cb3-76ff-4234-a691-a2b223f098a2",
+              "https://panoramax.xyz/#focus=pic&pic=91266836-8b03-4658-a384-066e0218d3ae"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.266,
+                    0.111,
+                    0.392,
+                    0.362
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.684,
+                    0.12,
+                    0.834,
+                    0.369
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.347,
+                    0.735,
+                    0.791,
+                    0.972
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.314,
+                    0.601,
+                    0.94,
+                    0.651
+                  ],
+                  "depth": 0.12,
+                  "kind": "sign",
+                  "color": "#3e4446"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.036,
+                    0.555,
+                    0.98,
+                    0.59
+                  ],
+                  "depth": 0.71,
+                  "style": "flat",
+                  "color": "#263c38"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
