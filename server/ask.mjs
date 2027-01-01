@@ -126,6 +126,7 @@ function chooseSight(q, views, selected) {
 export function createConversation({
   ensemble,
   nearby = corridorFacts,
+  area,
   choose = chooseEvidence,
   now = Date.now,
 }) {
@@ -177,7 +178,7 @@ export function createConversation({
     const q0 = norm(question)
     const addressing = Object.entries(cast).find(([, a]) => match(q0, a.short))
     const q = addressing ? q0.replace(norm(addressing[1].short), '').trim() : q0
-    const direction = /\b(left|right|ahead|screen|looking at)\b/.test(q)
+    const direction = /\b(left|right(?! (?:now|here)\b)|ahead|screen|looking at)\b/.test(q)
     const suggested =
       !target &&
       context?.subject.answers?.some(
@@ -196,6 +197,43 @@ export function createConversation({
         (/\b(order|menu|serve)\b/.test(q) && context.subject.kind === 'business') ||
         (!!intent(q) && !/\b(that|this|these|those|tower|hotel|bridge|sign|monument|tracks?)\b/.test(q)))
     const person = (speaker, text) => ({ speaker: addressing?.[0] || speaker, text })
+    // Historical drives have no period business directory or linked census.
+    // Do this before both the area guide and the independent storefront lookup.
+    if (
+      raw.historical &&
+      (foods.test(q) ||
+        /\b(restaurants|cafes|business|store|shop|hours|demographics?|population|people|residents|inhabitants|households?|income|median age|rent|home value|house value)\b/.test(
+          q,
+        ) ||
+        explicit?.kind === 'business' ||
+        view?.kind === 'business' ||
+        (follow && context.subject.kind === 'business'))
+    )
+      return failure(
+        person(
+          'harold',
+          'This is a historical simulation. I can’t verify local businesses or population figures for that period.',
+        ),
+        'Historical simulation',
+      )
+    if (
+      area &&
+      !raw.historical &&
+      !target &&
+      !direction &&
+      !explicit &&
+      (!follow || (!suggested && /\b(here|nearby|area|neighbou?rhood)\b/.test(q)))
+    ) {
+      const guide = await area(q, point, signal)
+      if (guide)
+        return {
+          title: guide.title,
+          scope: 'nearby',
+          sources: guide.sources,
+          suggestions: [],
+          lines: [person(guide.speaker, guide.text)],
+        }
+    }
     let subject = follow ? context.subject : target ? null : explicit
     const refersToView =
       !!target ||

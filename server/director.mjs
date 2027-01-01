@@ -77,7 +77,13 @@ function passage(text, limit = 460) {
 
 // The browser sends a position, theme and opaque identifiers only. It can't
 // supply a paid script, prompt, speaker ID or URL. References come from here.
-export function createDirector({ ensemble, nearby = corridorFacts, write = writeTurn, interludes }) {
+export function createDirector({
+  ensemble,
+  areaStory,
+  nearby = corridorFacts,
+  write = writeTurn,
+  interludes,
+}) {
   const archive = new Map()
   async function next(raw, signal, tour) {
     const { id, reverse, topic, point, at, seq, seen, last, more, introduced } = context(raw)
@@ -128,6 +134,21 @@ export function createDirector({ ensemble, nearby = corridorFacts, write = write
           if (opening) lines.unshift({ speaker: 'deez', text: introductions.deez })
           return finish(sight, lines, 'sight')
         }
+      }
+      // Let scheduled stops, sights and follow-ups speak first. Limit the
+      // wait for optional local facts so a slow directory can't stall audio.
+      if (
+        areaStory &&
+        seq % 4 === 1 &&
+        topic !== 'history' &&
+        tour?.route?.border?.mode !== 'historical'
+      ) {
+        const deadline = AbortSignal.timeout(1200)
+        const limit = signal ? AbortSignal.any([signal, deadline]) : deadline
+        const story = await areaStory(topic, point, limit).catch(() => null)
+        signal?.throwIfAborted()
+        if (story && unused(story))
+          return finish(story, [{ speaker: story.speaker, text: story.text }], 'source')
       }
     }
 

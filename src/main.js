@@ -1,3 +1,4 @@
+import { attachAreaGuide } from './area-guide.js'
 import { regionAt } from './regions.js'
 import { signStandard } from './sign-standards.js'
 import { arrivals } from './arrival.js'
@@ -1965,6 +1966,7 @@ async function roadData(t = trip) {
 }
 function hud() {
   const { at } = trip
+  trip.area?.update(at)
   if (!paused) trip.arrivals?.update(at)
   const frac = at / route.distance
   if (!trip.playback) {
@@ -2248,6 +2250,17 @@ async function launchMetal(drive) {
   }
 
   const questionTrack = trackFor(drive)
+  const area =
+    drive.border?.mode !== 'historical' &&
+    attachAreaGuide({
+      parent: content,
+      route: drive,
+      track: questionTrack,
+      api,
+      units: localDistance,
+      native: true,
+    })
+  if (area) content.insertBefore(content.querySelector('.areaNative'), help)
   let pendingWelcome
   const arrivalsHere = arrivals(drive, questionTrack, {
     announce: (event) => radio?.welcome(event),
@@ -2256,6 +2269,7 @@ async function launchMetal(drive) {
     },
   })
   const questions = askPanel({
+    tourId: drive.tourId,
     parent: content,
     audio,
     config,
@@ -2289,6 +2303,7 @@ async function launchMetal(drive) {
     clearTimeout(timer)
     planning = false
     window.removeEventListener('pagehide', close)
+    area?.dispose?.()
     arrivalsHere.dispose()
     questions.dispose()
     radio?.stop()
@@ -2299,6 +2314,7 @@ async function launchMetal(drive) {
   window.addEventListener('pagehide', close)
   function failed(error) {
     if (closed) return
+    area?.dispose?.()
     arrivalsHere.dispose()
     questions.dispose()
     radio?.stop()
@@ -2319,6 +2335,7 @@ async function launchMetal(drive) {
       const status = await api('native/status', {
         id,
         setRate: requested,
+        area: area ? area.badge() : null,
         welcome,
         speaker: questions.answer?.speaker ?? radio?.current?.line.speaker ?? null,
         answerTitle: questions.answer?.title?.slice(0, 175) ?? null,
@@ -2331,6 +2348,7 @@ async function launchMetal(drive) {
           rateSelect.value = String(status.rate)
         const at = status.distanceM
         currentAt = at
+        if (area) area.update(at, false, status.paused)
         nativeViews = status.sights || []
         const jumped = status.seekSerial != null && status.seekSerial !== seekSerial
         if (jumped) {
@@ -2364,7 +2382,7 @@ async function launchMetal(drive) {
             : '')
         bar.value = at
         help.textContent =
-          'Click the speed button or use ↑ and ↓ in the drive window. Space pauses, C changes cameras, L looks at a landmark in driver view, and Q asks the crew.'
+          'Click the speed button or use ↑ and ↓ in the drive window. Space pauses, C changes cameras, L looks at a landmark in driver view, Q asks the crew and G opens the area guide.'
         exit.textContent = 'End drive'
         audio.pause(waiting || status.paused)
         if (radio) {
@@ -2494,6 +2512,18 @@ async function start() {
       update: 0,
       hour: prefs.hour ?? 16.75,
     })
+    if (route.border?.mode !== 'historical')
+      trip.area = attachAreaGuide({
+        parent: $('#driving'),
+        navigation: $('#navigation'),
+        route,
+        track,
+        api,
+        units: localDistance,
+        world,
+        pause,
+        canEdit: !useFilm,
+      })
     world.roadMoisture?.(prefs.moisture ?? 0.8)
     world.setTime?.(trip.hour)
     $('#view').hidden = !!useFilm && !world.neural
@@ -2519,6 +2549,7 @@ async function start() {
     world.render(0, camera)
     trip.arrivals = arrivals(route, track, { parent: $('#driving'), announce: (e) => crew?.welcome(e) })
     trip.questions = askPanel({
+      tourId: route.tourId,
       parent: $('#driving'),
       audio,
       config,
@@ -2556,6 +2587,7 @@ function end() {
   cancelAnimationFrame(trip.frame)
   trip.arrivals?.dispose()
   trip.questions?.dispose()
+  trip.area?.dispose()
   trip.world.dispose()
   trip = null
   usePhotos = false
@@ -2580,7 +2612,7 @@ $('#back').onclick = end
 $('#play').onclick = () => pause(!paused)
 $('#seek').oninput = (e) => seek(Number(e.target.value) / 10000)
 $('#rate').onclick = () => {
-  const speeds = trip.playback ? [1, 1.5, 2, 4, 0.5] : [1, 2, 5, 10, 30, 60]
+  const speeds = trip.playback ? [1, 1.5, 2, 4, 0.5] : [1, 2, 3, 5, 10, 30, 60]
   trip.rate = speeds[(speeds.indexOf(trip.rate) + 1) % speeds.length]
   trip.playback?.rate(trip.rate)
   $('#rate').textContent = trip.rate + '×'
@@ -2591,6 +2623,9 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', (e) => {
   if (!trip || modal.open || e.target.matches('input,textarea,select')) return
   switch (e.key.toLowerCase()) {
+    case 'g':
+      trip.area?.toggle()
+      break
     case ' ':
       e.preventDefault()
       pause(!paused)

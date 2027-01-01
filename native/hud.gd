@@ -50,6 +50,12 @@ var _answer := ""
 var _target := ""
 var _ask_enabled := false
 var _ask_rect := Rect2()
+var _area_rect := Rect2()
+var _area_data: Dictionary = {}
+var _area_rows: Array = []
+var _area_open := false
+var _area_hidden := false
+var _area_height := 0.
 
 
 func setup(scene_data: Dictionary, public_root: String, streaming := false) -> void:
@@ -129,6 +135,7 @@ func _layout() -> void:
 	_ui.size = size / _scale
 	_origin = Vector2((_ui.size.x - BAR) * .5, _ui.size.y - 84)
 	_ask_rect = Rect2(_ui.size.x - 294, 29, 264, 57)
+	_place_area()
 	_strip.position = _origin
 	_strip.size = Vector2(BAR, 54)
 	_buttons = {
@@ -271,6 +278,8 @@ func _input(event: InputEvent) -> void:
 			break
 	if _ask_enabled and _ask_rect.has_point(event.position / _scale):
 		_hover = "ask"
+	if _area_rect.has_point(event.position / _scale):
+		_hover = "area"
 	_ui.queue_redraw()
 	_strip.queue_redraw()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -284,6 +293,8 @@ func _input(event: InputEvent) -> void:
 					cycle_rate.emit()
 				"ask":
 					ask.emit()
+				"area":
+					toggle_area()
 				"exit":
 					exit_drive.emit()
 				"seek":
@@ -293,7 +304,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	if _seeking:
 		seek_seconds.emit(_duration * clampf((local.x - 113.) / 187., 0., 1.))
-	if _seeking or _hover == "ask" or Rect2(0, 0, BAR, 54).has_point(local):
+	if _seeking or _hover in ["ask", "area"] or Rect2(0, 0, BAR, 54).has_point(local):
 		get_viewport().set_input_as_handled()
 
 
@@ -494,6 +505,69 @@ func set_badge(display_name: String, can_ask: bool, answer: String) -> void:
 	_ui.queue_redraw()
 
 
+# Reflow plain text only when the badge changes. Preserve the driver's
+# choice when crossing a section boundary or yielding to a welcome banner.
+func set_area(data, hidden: bool) -> void:
+	if not _streaming or not _ui:
+		return
+	var next: Dictionary = data if data is Dictionary else {}
+	if next == _area_data and _area_hidden == hidden:
+		return
+	_area_hidden = hidden
+	_area_data = next
+	_area_rows.clear()
+	_area_height = 44.
+	for field in ["title", "stats", "nearby", "source"]:
+		var value = next.get(field)
+		if not value is String or value.strip_edges().is_empty():
+			continue
+		var heading: bool = field == "title"
+		var source: bool = field == "source"
+		var line := TextParagraph.new()
+		line.width = 300.
+		line.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		line.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		line.max_lines_visible = 3
+		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		line.add_string(value.strip_edges(), _bold if heading else _normal, 17 if heading else (12 if source else 14))
+		var color := AMBER if heading else (MUTED if source else WHITE)
+		_area_rows.append({"text": line, "top": _area_height, "color": color})
+		_area_height += ceilf(line.get_size().y) + 8.
+	_area_height += 7.
+	_place_area()
+
+
+func toggle_area() -> void:
+	if _area_rows.is_empty():
+		return
+	_area_open = not _area_open
+	_place_area()
+
+
+func _place_area() -> void:
+	_area_rect = Rect2()
+	if not _area_hidden and not _area_rows.is_empty():
+		var w := 332. if _area_open else 155.
+		_area_rect = Rect2(_ui.size.x - 30. - w, 98., w, _area_height if _area_open else 38.)
+	_ui.queue_redraw()
+
+
+func _area_guide() -> void:
+	var o := _area_rect.position
+	_panel(_ui, _area_rect, 16)
+	var key := o + Vector2(22, 19)
+	_ui.draw_circle(key, 11., WHITE if _hover == "area" else AMBER)
+	_text("G", key + Vector2(0, 4), 13, INK, true, true)
+	_text("Area guide", o + Vector2(43, 24), 14, WHITE, true)
+	var arrow := o + Vector2(_area_rect.size.x - 20., 19.)
+	var dy := 2. if _area_open else -2.
+	for sign in [-1., 1.]:
+		_ui.draw_line(arrow + Vector2(5. * sign, dy), arrow - Vector2(0, dy), MUTED, 1.6, true)
+	if _area_open:
+		for row in _area_rows:
+			row.text.draw(_ui.get_canvas_item(), o + Vector2(16., row.top), row.color)
+
+
 func set_target(value: String) -> void:
 	if _target != value and _ui:
 		_target = value
@@ -557,3 +631,5 @@ func _draw_hud() -> void:
 		_ask_button()
 	if _speaker or _answer:
 		_speaker_badge()
+	if _area_rect.has_area():
+		_area_guide()

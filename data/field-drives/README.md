@@ -1,11 +1,15 @@
 # Regional drive review
 
-Run `npm run review:drives` from the repository root on an Apple Silicon Mac with Chrome, the project dependencies and Godot installed (`npm run native:install`). The script exports seventeen scenes with `scripts/native-scene.mjs`, then renders eight driver-view stills per scene through Godot Forward+ on Metal. It uses the nine public routes and inventories in this folder plus the SF–Oakland and Seattle–Rainier presets. It reads no saved trips or recordings. The exporter may still request public map tiles, terrain and scenery.
+Run `npm run review:drives` from the repository root on an Apple Silicon Mac with Chrome, the project dependencies and Godot installed (`npm run native:install`). The script exports twenty-one scenes with `scripts/native-scene.mjs`, then renders eight driver-view stills per scene through Godot Forward+ on Metal. It uses the thirteen public routes and inventories in this folder plus the SF–Oakland and Seattle–Rainier presets. It reads no saved trips or recordings. The exporter may still request public map tiles, terrain and scenery.
 
 The default output is a new folder under ignored `previews/field-drives/`. To compare a later build, choose a fresh directory with `OUTPUT=/tmp/byway-review-02 npm run review:drives`. Existing scene directories cause the command to stop so old images cannot enter the new review. Run `npm run review:drives -- ballarat` to check just one route, or use `npm run review:drives -- sf-oakland-1300` to select a single window.
 
 | Scene           | Start from departure | What to compare                                           |
 | --------------- | -------------------: | --------------------------------------------------------- |
+| Troutdale south |                  0 m | Walk and rear fences on the left, tree cover on both sides |
+| Troutdale north |                  0 m | Same fence and path on the right, approaching 40th Street |
+| Reynolds        |                  0 m | School name, covered entry and brick gym walls |
+| MHCC            |                  0 m | Entrance drive, asphalt at the bend, dome and Yoshida sign |
 | Ballarat        |                  0 m | Her Majesty’s Theatre and the south end of Lydiard Street |
 | Ballarat        |                290 m | Lydiard Street facades and left-hand traffic              |
 | Chartres        |                  0 m | Le Khedive and Babylone on Avenue Jehan de Beauce         |
@@ -38,3 +42,8 @@ Run `npm run review:drives -- calgary alfredton hamilton leicester` to check fou
 - **Leicester, England.** The route passes 11 mapped terrace footprints. Check for [attached housing along St Leonards Road](https://www.openstreetmap.org/way/304950971) at 248 m. Keep the continuous street frontage and distinguish the [shops on Clarendon Park Road](https://www.openstreetmap.org/node/296997332) after the turn at 346 m.
 
 Road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [OSRM](https://project-osrm.org/) supplied the routes. See the [building photo credits](../../public/geography/credits.html), [landmark credits](../../public/landmarks/credits.html) and [sign inventories](../../public/signs/cities/sources.html) before reusing images.
+
+
+## East County, Oregon
+
+Run `npm run review:drives -- troutdale-south troutdale-north reynolds mhcc`. These public checks start at a mapped junction or campus drive. [South Troutdale Road](https://www.openstreetmap.org/way/196393332) is traversed twice in opposite directions. The other drives use [Reynolds High School’s entrance lane](https://www.openstreetmap.org/way/128545662) and the [Mt. Hood Community College approach](https://www.openstreetmap.org/way/5510866). Check [the observation and photo sources](../../docs/field/area-guide.md). Heights, colors, grades and details beyond the photographed surfaces remain estimates.

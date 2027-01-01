@@ -23,7 +23,17 @@ function button(label, symbol, click, cls = '') {
 
 // The road keeps moving. Always refer to the frame that prompted the
 // question, even if the camera has turned by the time Whisper returns.
-export function askPanel({ parent, audio, config, read, topic, liveCast, native = false, observe }) {
+export function askPanel({
+  parent,
+  audio,
+  config,
+  read,
+  topic,
+  liveCast,
+  tourId,
+  native = false,
+  observe,
+}) {
   const dock = node('section', 'askDock' + (native ? ' nativeAsk' : ' glass'))
   dock.setAttribute('aria-label', 'Ask RoadLore')
   const actions = node('div', 'askActions')
@@ -225,6 +235,7 @@ export function askPanel({ parent, audio, config, read, topic, liveCast, native 
         body: JSON.stringify({
           ...view,
           question: text,
+          tourId,
           target,
           topic: topic(),
           previous,

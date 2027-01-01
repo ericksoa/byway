@@ -29,6 +29,10 @@ const settings = {
 }
 // Absolute route metres. The first shot in each row is also its export start.
 const cases = [
+  ['troutdale-south', [0, 33, 66, 99, 132, 165, 210, 255]],
+  ['troutdale-north', [0, 45, 66, 99, 132, 180, 231, 280]],
+  ['reynolds', [0, 19, 28, 39, 54, 67, 93, 127]],
+  ['mhcc', [0, 41, 64, 80, 90, 103, 119, 136]],
   ['ballarat', [0, 49, 110, 147, 164, 178, 191, 217]],
   ['ballarat', [290, 316, 347, 367, 388, 422, 449, 465]],
   ['chartres', [0, 18, 64, 91, 104, 113, 125, 134]],
@@ -48,6 +52,8 @@ const cases = [
   ['seattle-rainier', [21520, 21560, 21602, 21645, 21680, 21704, 21749, 21803]],
 ]
 const presets = new Set(['sf-oakland', 'seattle-rainier'])
+// Keep this reproducible public comparison independent of personal edits.
+process.env.BYWAY_STREETS_DIR = join(output, '.empty-observations')
 const requested = process.argv.slice(2)
 const selected = cases.filter(
   ([area, stations]) =>

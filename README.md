@@ -144,11 +144,19 @@ In the screenshot above, the [Maíz](https://commons.wikimedia.org/wiki/File:Ma%
 
 ![Pinecrest Diner at 401 Geary Street, using Simon Cobb’s CC0 photograph from 2018](docs/pinecrest.jpg)
 
+## Explore the area as you drive
+
+Start a [downtown Troutdale drive](http://127.0.0.1:5173/?from=45.54059,-122.38766&to=45.53767,-122.3779&view=3d) and press **G** or select **Area guide**. Expand **Age groups & housing** for local estimates or select a food listing to see its sources, address and any listed hours. The map pin opens the guide on small screens. On Metal, **G** toggles a summary and the full guide stays in the browser.
+
+Ask RoadLore “What restaurants are around now?” or “How many people live here?” The Food and Economy guides can also work these facts into the drive. U.S. estimates include the survey years and tract. Elsewhere, a dated nearby city count may be available. A listing cannot confirm whether a restaurant is open. Set `BYWAY_AREA_GUIDE=false` to turn off these lookups.
+
+Try [South Troutdale Road](http://127.0.0.1:5173/?from=45.5130411,-122.3870796&to=45.5103012,-122.386573&view=3d). Choose **Area guide → Correct scenery** to check an aerial image for trees or describe a missing path, fence, hedge or row of trees. Preview the result, save it on this computer or undo a saved change. [See the field comparison, source notes and setup](docs/field/area-guide.md).
+
 ## Browser drive controls
 
 - The clock opens time controls. Choose dawn, noon, sunset, night or a specific time. The sun follows an equinox path at the car’s latitude. Choose a fixed time, a real-time clock, or a day every 2, 10 or 30 minutes of playback at 1×. The clock pauses with the car. The default is a 30-minute day starting at 4:45 pm solar time.
 - Click the elevation indicator for grade, coordinates, mapped lane count where available, and a link to the road in OpenStreetMap. Click the name above the map to see nearby businesses, addresses, hours and source records.
-- Space pauses or resumes. The arrow keys move two percent along the route. Use the scrubber to seek precisely. The speed button cycles through 1× to 60×.
+- Space pauses or resumes. The arrow keys move two percent along the route. Use the scrubber to seek precisely. Interactive 3D offers 1×, 2×, 3×, 5×, 10×, 30× and 60× on the speed button.
 - In Interactive 3D, C switches between chase, hood, driver and aerial cameras. Drag to look around, pause to hold an angle and press R to center it. The chase and hood views use the [Car Concept model and textures](public/vehicle/credits.html) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M toggles sound. Escape closes an open conversation first, then ends the drive on a second press.
 - Select a chapter to read its transcript and sources or jump to another chapter. Use the circular arrow to replay it. Choose History, Food, Economy or Off under Audio guide.
 - Select a sign in the upper right to inspect its data and see which parts are estimated.
@@ -177,7 +185,7 @@ The [exit records](data/signs/README.md) cover 197 decisions in eight drive dire
 - [Read the illustrated field notes](docs/field/README.md) for matched views of median walking paths, hillside roofs, freeway rails and the SFO curb.
 
 - [Inspect the second San Francisco drive](docs/sf-drive/retest.html) beside the original at the same road distances. The review includes 30 paired views and the remaining visible defects.
-- [Replay seventeen field sections](data/field-drives/README.md) with `npm run review:drives`. Calgary, Alfredton, Hamilton and Leicester test the transition from housing to shops across four countries.
+- [Replay twenty-one field sections](data/field-drives/README.md) with `npm run review:drives`. Calgary, Alfredton, Hamilton and Leicester test the transition from housing to shops across four countries.
 - [Review buildings that need photographs](docs/building-survey.md) and inspect [accepted imagery and its terms](public/geography/README.md). The survey and renderer share zoom-16 tile keys. Unverified photo links stay in the queue until a reviewer matches the wall and its license.
 
 - Open the [road sign atlas](http://127.0.0.1:5173/sign-study/index.html) to compare 20 examples, or use the [local gallery](public/sign-study/index.html). Each entry links to a source. Read about [freeway sign artwork and limits](docs/freeway-signs.md).

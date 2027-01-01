@@ -21,6 +21,7 @@ function publishBadge(job) {
   const badge = JSON.stringify({
     speaker: job.speaker,
     answerTitle: job.answerTitle,
+    area: job.area,
     ...job.rateCommand,
     welcome: job.welcome,
   })
@@ -159,6 +160,7 @@ function run(file, args, signal, onStatus, onConnect) {
           'BYWAY_OVERTURE_RELEASE',
           'BYWAY_OVERTURE',
           'BYWAY_CANOPY',
+          'BYWAY_STREETS_DIR',
         ]),
   ])
     if (process.env[key]) env[key] = process.env[key]
@@ -505,6 +507,13 @@ export function nativeSession() {
       const job = lookup(data)
       if (Object.hasOwn(data, 'answerTitle') && data.answerTitle !== null && !label(data.answerTitle))
         reject(400, 'Invalid RoadLore answer title.')
+      if (Object.hasOwn(data, 'area')) {
+        const a = data.area
+        job.area =
+          a && label(a.title, 100) && label(a.stats, 130) && label(a.nearby, 120) && label(a.source, 110)
+            ? { title: a.title, stats: a.stats, nearby: a.nearby, source: a.source }
+            : undefined
+      }
       if (Object.hasOwn(data, 'speaker')) {
         const name = data.speaker === null ? '' : speakers.get(data.speaker)
         if (name === undefined) reject(400, 'Unknown RoadLore speaker.')

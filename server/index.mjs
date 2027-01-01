@@ -1,3 +1,5 @@
+import { areaGuide } from './area-guide.mjs'
+import { streetEdits } from './street-store.mjs'
 import { planChat } from './drive-requests.mjs'
 import { tourStore, tourChapters } from './tour-session.mjs'
 import { welcomeLine } from './welcome.mjs'
@@ -33,6 +35,7 @@ const narration = createVoiceService({
   model: process.env.ELEVENLABS_MODEL_ID || undefined,
   cacheOnly: !apiKey && preferEleven,
 })
+const assess = process.env.BYWAY_AREA_GUIDE !== 'false'
 const defaultCast = createEnsemble({ stock: narration })
 const casting = createCasting({ stock: narration })
 // Keep story and follow-up state with the ensemble that authorized the
@@ -41,8 +44,8 @@ const shows = new WeakMap()
 function show(ensemble) {
   if (!shows.has(ensemble))
     shows.set(ensemble, {
-      director: createDirector({ ensemble }),
-      conversation: createConversation({ ensemble }),
+      director: createDirector({ ensemble, areaStory: assess ? areaGuide.story : null }),
+      conversation: createConversation({ ensemble, area: assess ? areaGuide.answer : null }),
     })
   return shows.get(ensemble)
 }
@@ -97,6 +100,7 @@ const server = http.createServer(async (req, res) => {
     if (req.url === '/api/config')
       return ok({
         scenery: scenery.options,
+        areaGuide: assess,
         listening: listeningAvailable(),
         castLive: defaultCast.live,
         elevenLabs: narration.enabled,
@@ -113,6 +117,7 @@ const server = http.createServer(async (req, res) => {
     if (
       req.method !== 'POST' ||
       ((req.url.startsWith('/api/native/') ||
+        req.url.startsWith('/api/streets/') ||
         req.url.startsWith('/api/cast/') ||
         req.url === '/api/ask' ||
         req.url === '/api/plan' ||
@@ -136,6 +141,27 @@ const server = http.createServer(async (req, res) => {
       data = JSON.parse(body)
     } catch {
       return res.writeHead(400).end(JSON.stringify({ error: 'Invalid request.' }))
+    }
+    if (req.url.startsWith('/api/streets/')) {
+      const controller = new AbortController()
+      res.once('close', () => {
+        if (!res.writableEnded) controller.abort()
+      })
+      switch (req.url) {
+        case '/api/streets/window':
+          return ok(await streetEdits.nearby(data?.point))
+        case '/api/streets/area':
+          return ok(assess ? await areaGuide.lookup(data?.point, controller.signal) : { disabled: true })
+        case '/api/streets/preview': {
+          return ok(await streetEdits.preview(data, controller.signal))
+        }
+        case '/api/streets/save':
+          return ok(await streetEdits.save(data?.id))
+        case '/api/streets/remove':
+          return ok(await streetEdits.remove(data?.id))
+        default:
+          return res.writeHead(404).end()
+      }
     }
     const token = req.headers['x-byway-cast']
     if (req.url.startsWith('/api/cast/')) {
@@ -213,6 +239,7 @@ const server = http.createServer(async (req, res) => {
         res.once('close', () => {
           if (!res.writableEnded) controller.abort()
         })
+        if (req.url === '/api/ask') data.historical = tour?.route?.border?.mode === 'historical'
         const { conversation, director } = show(ensemble)
         const answer = req.url === '/api/ask' ? conversation.answer : director.next
         return ok(await answer(data, controller.signal, req.url === '/api/crew' ? tour : undefined))

@@ -1,0 +1,308 @@
+.areaOpen,
+.areaEdit,
+.areaSave,
+.areaClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 12px;
+  min-height: 39px;
+}
+.areaOpen {
+  padding: 0 12px;
+  background: #ffffff10;
+  color: #ffc17b;
+  white-space: nowrap;
+  flex: none;
+}
+.areaOpen[aria-expanded='true'],
+.areaOpen:hover,
+.areaEdit:hover {
+  background: #ffc2792b;
+}
+.areaOpen svg,
+.areaEdit svg,
+.areaClose svg {
+  height: 17px;
+  width: 17px;
+}
+.areaBody {
+  font: 15px/1.4 var(--sans, 'DM Sans Variable', system-ui);
+  color: #fff9e9;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #f6c58761 transparent;
+  touch-action: pan-y;
+}
+.areaDrive .areaBody {
+  position: absolute;
+  z-index: 7;
+  right: var(--gutter);
+  top: clamp(94px, 12vh, 145px);
+  width: min(353px, calc(100vw - var(--gutter) * 2));
+  max-height: calc(100dvh - 244px);
+  border: 1px solid #fff2;
+  border-radius: 21px;
+  background: #101d19f5;
+  backdrop-filter: blur(19px);
+  box-shadow: 0 14px 55px #0005;
+  padding: 17px 19px 20px;
+  pointer-events: auto;
+}
+.areaHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.areaBody .areaHeading h3 {
+  margin: 0;
+  font: 500 23px/1.04 var(--serif);
+  letter-spacing: -0.03em;
+  color: #fff9e9;
+  overflow-wrap: anywhere;
+}
+.areaClose {
+  background: #ffffff12;
+  min-height: 32px;
+  width: 32px;
+  flex: none;
+  border-radius: 50%;
+}
+.areaEdit,
+.areaSave {
+  color: #ffc17b;
+  background: #ffbb6817;
+  border: 1px solid #ffbb6857;
+  padding: 0 12px;
+  width: 100%;
+}
+.areaSave {
+  color: #142521;
+  background: var(--amber);
+  margin-top: 12px;
+  font-size: 15px;
+}
+.areaBody h4 {
+  font-size: 16px;
+  line-height: 1.27;
+  font-weight: 640;
+  margin: 7px 0 9px;
+}
+.areaBody p,
+#content .areaBody p {
+  font-size: 12.5px;
+  color: #c0cdc4;
+  line-height: 1.46;
+  margin: 7px 0 10px;
+}
+.areaBody a,
+.areaLink {
+  display: inline-block;
+  font-size: 13px;
+  color: #ffc77c;
+  line-height: 1.5;
+  margin: 3px 8px 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.areaBody small,
+.areaBody span {
+  display: block;
+  font-size: 12.5px;
+  color: #becbc6;
+}
+.areaBody .areaKicker {
+  color: #97d8ba;
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+  font-size: 11px;
+  font-weight: 730;
+}
+.localPeople,
+.localDining {
+  padding-top: 17px;
+}
+.localStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 10px;
+  padding: 6px 0 10px;
+}
+.localStats strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.localStats small {
+  font-variant-numeric: tabular-nums;
+}
+.localDining {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.localDining summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  justify-content: space-between;
+  gap: 9px;
+  list-style: none;
+}
+.localDining summary::-webkit-details-marker {
+  display: none;
+}
+.localDining details {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.localDining strong {
+  color: #fff9ed;
+  font-size: 15px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.localDining .areaDistance {
+  flex: none;
+  color: #ffbf72;
+  font-weight: 600;
+}
+.areaBody .areaMessage {
+  font-size: 13px;
+  color: #ffd29a;
+}
+.areaForm textarea {
+  background: #fff1;
+  border: 1px solid #ffffff36;
+  border-radius: 12px;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  resize: vertical;
+  min-height: 86px;
+}
+.areaForm textarea::placeholder {
+  color: #b9c5ba;
+}
+.areaForm select {
+  width: 100%;
+  margin: 7px 0 12px;
+  padding: 10px;
+}
+.areaForm strong,
+.areaForm span {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.areaSaved {
+  margin-top: 19px;
+}
+.areaSaved div {
+  border-top: 1px solid var(--line);
+  padding: 3px 0;
+}
+.areaNative {
+  padding: 4px 0;
+}
+.areaNative .areaOpen {
+  width: 100%;
+}
+.areaNative .areaBody {
+  padding: 14px 0 8px;
+}
+.areaEdit:disabled {
+  cursor: default;
+}
+@media (max-width: 960px) {
+  .areaOpen span {
+    display: none;
+  }
+  .areaOpen {
+    padding: 0 9px;
+    min-height: 34px;
+  }
+  .areaNative .areaOpen span {
+    display: initial;
+  }
+  .areaDrive .areaBody {
+    top: 110px;
+    max-height: calc(100dvh - 252px);
+  }
+  #navigation {
+    gap: 6px;
+  }
+  #navigation > div {
+    flex: 1;
+  }
+}
+@media (max-height: 580px) {
+  .areaDrive .areaBody {
+    top: 72px;
+    max-height: calc(100dvh - 110px);
+  }
+}
+.areaBody .areaMessage:empty {
+  display: none;
+}
+.areaBody .areaForm .areaMessage {
+  color: #ffc97d;
+}
+.localStats > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  align-items: baseline;
+}
+.localStats > div > span {
+  width: 100%;
+  min-height: 18px;
+}
+.localStats > div > small {
+  font-size: 11px;
+}
+@media (min-width: 961px) {
+  .areaDrive .areaBody {
+    max-height: calc(100dvh - 279px);
+  }
+  #driving:has(.areaDrive .areaBody:not([hidden])) :is(#sign, #elevation) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) {
+  .areaDrive .areaBody {
+    background: #101d19fa;
+  }
+  #navigation .areaOpen {
+    background: #ffc17b20;
+  }
+}
+.areaDrive .areaHeading {
+  position: sticky;
+  top: -17px;
+  z-index: 1;
+  background: #101d19;
+  margin: -17px -8px 0;
+  padding: 17px 8px 13px;
+}
+.localHousing summary {
+  cursor: pointer;
+  color: #ffc77c;
+  font-size: 13px;
+  font-weight: 620;
+  padding: 6px 0;
+}
+.localHousing[open] {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 5px;
+}
+.localHousing .localStats strong {
+  font-size: 19px;
+}

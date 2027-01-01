@@ -383,6 +383,11 @@ func _update_badge() -> void:
 			ask_enabled = badge.has("answerTitle")
 			if hud:
 				hud.set_badge(badge.get("speaker", ""), ask_enabled, badge.get("answerTitle", ""))
+				# The flag and its moving artwork have priority over the local guide.
+				hud.set_area(badge.get("area"), welcome_banner.is_processing())
+			return
+	if hud:
+		hud.set_area(null, false)
 
 
 func _ask():
@@ -612,6 +617,9 @@ func _unhandled_key_input(event):
 		KEY_Q:
 			if not event.is_command_or_control_pressed() and not event.alt_pressed:
 				_ask()
+		KEY_G:
+			if hud and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				hud.toggle_area()
 		KEY_RIGHT:
 			_seek(position_s + 2.)
 		KEY_LEFT:
