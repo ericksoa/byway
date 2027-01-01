@@ -4,6 +4,283 @@
   "features": [
     {
       "type": "Feature",
+      "id": "w262749432",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4209366,
+              37.8065259
+            ],
+            [
+              -122.420921,
+              37.8065279
+            ],
+            [
+              -122.4209166,
+              37.8065345
+            ],
+            [
+              -122.420844,
+              37.8065435
+            ],
+            [
+              -122.4208362,
+              37.8065385
+            ],
+            [
+              -122.4207506,
+              37.8065492
+            ],
+            [
+              -122.4207462,
+              37.806556
+            ],
+            [
+              -122.4207122,
+              37.8065602
+            ],
+            [
+              -122.4206728,
+              37.806565
+            ],
+            [
+              -122.420668,
+              37.8065596
+            ],
+            [
+              -122.4206545,
+              37.8065613
+            ],
+            [
+              -122.4206521,
+              37.8065494
+            ],
+            [
+              -122.4206422,
+              37.8065465
+            ],
+            [
+              -122.4206372,
+              37.8065216
+            ],
+            [
+              -122.4206453,
+              37.8065154
+            ],
+            [
+              -122.420644,
+              37.8065088
+            ],
+            [
+              -122.4206338,
+              37.8065101
+            ],
+            [
+              -122.4206277,
+              37.8064796
+            ],
+            [
+              -122.4206378,
+              37.8064784
+            ],
+            [
+              -122.4206371,
+              37.8064747
+            ],
+            [
+              -122.4206759,
+              37.8064699
+            ],
+            [
+              -122.4207146,
+              37.8064651
+            ],
+            [
+              -122.4209191,
+              37.8064392
+            ],
+            [
+              -122.4209366,
+              37.8065259
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 262749432,
+        "area": "San Francisco, California",
+        "name": "Buena Vista Cafe · Hyde and Beach",
+        "address": "2765 Hyde Street",
+        "levels": 3,
+        "height": 10.8,
+        "wallColor": "#d4cbb9",
+        "trimColor": "#867566",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "buena-vista-entrance",
+            "source": "buena-vista-entrance",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4206728,
+                37.806565
+              ],
+              [
+                -122.4207462,
+                37.806556
+              ]
+            ],
+            "quad": [
+              [
+                1602,
+                30
+              ],
+              [
+                3268,
+                43
+              ],
+              [
+                3298,
+                1942
+              ],
+              [
+                1585,
+                1959
+              ]
+            ],
+            "role": "front",
+            "notes": "The Beach Street sign and adjacent projecting neon blade in both views confirm the entrance location. Only the first two upper bays and the cafe entry face the matching eastern section of the north wall. The projecting blade and passing vehicles are excluded. The door sill is below the crop. The original window light and street pole remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/262749432",
+              "https://www.openstreetmap.org/node/388205890",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42112%2C37.80624%2C-122.42025%2C37.80678&bboxSR=4326&imageSR=3857&size=700%2C550&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/91185847",
+              "https://www.openstreetmap.org/way/26988007",
+              "https://commons.wikimedia.org/wiki/File:Buena_Vista_Cafe,_exterior,_San_Francisco_(May_2025)_02.jpg",
+              "https://www.thebuenavista.com/home/home.html"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.209,
+                    0.059,
+                    0.35,
+                    0.246
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.689,
+                    0.054,
+                    0.883,
+                    0.253
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.209,
+                    0.408,
+                    0.364,
+                    0.584
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.702,
+                    0.417,
+                    0.867,
+                    0.589
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.089,
+                    0.899,
+                    0.209,
+                    0.993
+                  ],
+                  "depth": 0.28,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.139,
+                    0.278,
+                    0.409,
+                    0.332
+                  ],
+                  "depth": 0.15,
+                  "kind": "sill",
+                  "color": "#c0bcb0"
+                },
+                {
+                  "box": [
+                    0.628,
+                    0.277,
+                    0.942,
+                    0.334
+                  ],
+                  "depth": 0.15,
+                  "kind": "sill",
+                  "color": "#c0bcb0"
+                },
+                {
+                  "box": [
+                    0.133,
+                    0.614,
+                    0.405,
+                    0.662
+                  ],
+                  "depth": 0.17,
+                  "kind": "sill",
+                  "color": "#ada495"
+                },
+                {
+                  "box": [
+                    0.624,
+                    0.613,
+                    0.954,
+                    0.661
+                  ],
+                  "depth": 0.17,
+                  "kind": "sill",
+                  "color": "#ada495"
+                },
+                {
+                  "box": [
+                    0,
+                    0.835,
+                    0.992,
+                    0.87
+                  ],
+                  "depth": 0.18,
+                  "kind": "lintel",
+                  "color": "#665449"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "w288388853",
       "geometry": {
         "type": "Polygon",
@@ -231,6 +508,1682 @@
                   ],
                   "depth": 0.72,
                   "color": "#352724"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w288388865",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.423301,
+              37.8061276
+            ],
+            [
+              -122.4233964,
+              37.8061162
+            ],
+            [
+              -122.4233895,
+              37.8060793
+            ],
+            [
+              -122.423381,
+              37.806034
+            ],
+            [
+              -122.4233786,
+              37.8060215
+            ],
+            [
+              -122.4233897,
+              37.8060222
+            ],
+            [
+              -122.4233935,
+              37.8059861
+            ],
+            [
+              -122.4236576,
+              37.8060033
+            ],
+            [
+              -122.4236728,
+              37.8058569
+            ],
+            [
+              -122.4236753,
+              37.8058565
+            ],
+            [
+              -122.4236931024,
+              37.8059659698
+            ],
+            [
+              -122.4237229,
+              37.8061492
+            ],
+            [
+              -122.423514565,
+              37.806174037
+            ],
+            [
+              -122.4233144,
+              37.8061979
+            ],
+            [
+              -122.423301,
+              37.8061276
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288388865,
+        "area": "San Francisco, California",
+        "name": "Ghirardelli Square · Power House Building",
+        "levels": 1,
+        "height": 7.6,
+        "wallColor": "#a75845",
+        "trimColor": "#c6aea0",
+        "heightSource": "estimate",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "power-house-polk",
+            "source": "power-house-polk",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4237229,
+                37.8061492
+              ],
+              [
+                -122.4236931024,
+                37.8059659698
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.626
+            ],
+            "quad": [
+              [
+                2293,
+                819
+              ],
+              [
+                3305,
+                962
+              ],
+              [
+                3310,
+                1420
+              ],
+              [
+                2306,
+                1655
+              ]
+            ],
+            "role": "front",
+            "notes": "Four arched openings and the D. Ghirardelli Co. lettering face Polk at Beach. The stone base rises toward North Point. This covers the signed section up to the south end of the gabled parapet in the oblique view. The crop omits the peak and most of the cars. Three posts remain near the base.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288388865",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/133781783",
+              "https://www.openstreetmap.org/way/425516688"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.25,
+                    0.102,
+                    0.547,
+                    0.181
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#dfd6c0"
+                },
+                {
+                  "box": [
+                    0.219,
+                    0.798,
+                    0.352,
+                    0.818
+                  ],
+                  "depth": 0.11,
+                  "kind": "sill",
+                  "color": "#58342a"
+                },
+                {
+                  "box": [
+                    0.437,
+                    0.842,
+                    0.565,
+                    0.86
+                  ],
+                  "depth": 0.11,
+                  "kind": "sill",
+                  "color": "#56342b"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.037,
+                    0.254,
+                    0.148,
+                    0.724
+                  ],
+                  "depth": 0.21,
+                  "kind": "window",
+                  "arch": 0.31
+                },
+                {
+                  "box": [
+                    0.221,
+                    0.29,
+                    0.357,
+                    0.793
+                  ],
+                  "depth": 0.21,
+                  "kind": "window",
+                  "arch": 0.33
+                },
+                {
+                  "box": [
+                    0.435,
+                    0.309,
+                    0.571,
+                    0.835
+                  ],
+                  "depth": 0.21,
+                  "kind": "window",
+                  "arch": 0.31
+                },
+                {
+                  "box": [
+                    0.675,
+                    0.37,
+                    0.834,
+                    0.909
+                  ],
+                  "depth": 0.21,
+                  "kind": "window",
+                  "arch": 0.32
+                }
+              ]
+            }
+          },
+          {
+            "id": "power-house-beach",
+            "source": "power-house-polk",
+            "use": "texture",
+            "wall": [
+              [
+                -122.423514565,
+                37.806174037
+              ],
+              [
+                -122.4237229,
+                37.8061492
+              ]
+            ],
+            "wallFraction": [
+              0.49,
+              1
+            ],
+            "quad": [
+              [
+                1348,
+                974
+              ],
+              [
+                2171,
+                748
+              ],
+              [
+                2184,
+                1709
+              ],
+              [
+                1344,
+                1541
+              ]
+            ],
+            "role": "north",
+            "notes": "The north return faces Beach. The tall windows nearest the corner and neighboring gallery confirm the east-west alignment. The bus, most trees and parked vehicles lie outside the crop. A lamppost remains.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288388865",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/133781783",
+              "https://www.openstreetmap.org/way/425516688"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.004,
+                    0.105,
+                    0.995,
+                    0.174
+                  ],
+                  "depth": 0.16,
+                  "kind": "cornice",
+                  "color": "#e4d0ae"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w288391828",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4211398,
+              37.8076535
+            ],
+            [
+              -122.4212846028,
+              37.8076344164
+            ],
+            [
+              -122.4213515,
+              37.8076256
+            ],
+            [
+              -122.4213554,
+              37.8076428
+            ],
+            [
+              -122.4213567,
+              37.8076427
+            ],
+            [
+              -122.421352,
+              37.8076225
+            ],
+            [
+              -122.4214022,
+              37.8076152
+            ],
+            [
+              -122.4214069,
+              37.8076357
+            ],
+            [
+              -122.4214436,
+              37.8076304
+            ],
+            [
+              -122.4214421,
+              37.8076232
+            ],
+            [
+              -122.4214794,
+              37.807617
+            ],
+            [
+              -122.4215108,
+              37.8077564
+            ],
+            [
+              -122.4215272,
+              37.8077651
+            ],
+            [
+              -122.4215327,
+              37.8077865
+            ],
+            [
+              -122.4215175,
+              37.8078031
+            ],
+            [
+              -122.4214911,
+              37.8078058
+            ],
+            [
+              -122.4214722,
+              37.8077943
+            ],
+            [
+              -122.4213813,
+              37.8078065
+            ],
+            [
+              -122.4213996,
+              37.8078879
+            ],
+            [
+              -122.4212641,
+              37.8079071
+            ],
+            [
+              -122.4212725,
+              37.8079443
+            ],
+            [
+              -122.4212084,
+              37.8079535
+            ],
+            [
+              -122.4211398,
+              37.8076535
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288391828,
+        "area": "San Francisco, California",
+        "name": "Dolphin Club",
+        "address": "502 Jefferson Street",
+        "levels": 2,
+        "height": 6.3,
+        "wallColor": "#edf1ee",
+        "trimColor": "#3a6979",
+        "heightSource": "estimate",
+        "levelSource": "OSM",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "dolphin-club",
+            "source": "dolphin-club",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4214022,
+                37.8076152
+              ],
+              [
+                -122.421352,
+                37.8076225
+              ]
+            ],
+            "quad": [
+              [
+                435,
+                826
+              ],
+              [
+                1880,
+                837
+              ],
+              [
+                1904,
+                2402
+              ],
+              [
+                442,
+                2362
+              ]
+            ],
+            "role": "front",
+            "notes": "Dolphin Club seal, 1877 lettering and the numbered entrance on the narrow front panel west of the taller window run. The view looks north from Jefferson. The extent follows the two changes in roof height. The porch post, sloped access rail and primary shadow remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288391828",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42166%2C37.80744%2C-122.42065%2C37.80792&bboxSR=4326&imageSR=3857&size=810%2C487&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/26987998",
+              "https://commons.wikimedia.org/wiki/File:South_end_facade.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.368,
+                    0.086,
+                    0.555,
+                    0.207
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.579,
+                    0.089,
+                    0.739,
+                    0.207
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.764,
+                    0.088,
+                    0.953,
+                    0.206
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.812,
+                    0.705,
+                    0.927,
+                    0.964
+                  ],
+                  "depth": 0.25,
+                  "kind": "door"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.352,
+                    0.059,
+                    0.994,
+                    0.097
+                  ],
+                  "depth": 0.52,
+                  "style": "flat",
+                  "color": "#f0eee4"
+                },
+                {
+                  "box": [
+                    0.381,
+                    0.548,
+                    0.996,
+                    0.682
+                  ],
+                  "depth": 0.96,
+                  "style": "slope",
+                  "color": "#59534d"
+                }
+              ]
+            }
+          },
+          {
+            "id": "dolphin-club-windows",
+            "source": "dolphin-club",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4213515,
+                37.8076256
+              ],
+              [
+                -122.4212846028,
+                37.8076344164
+              ]
+            ],
+            "wallFraction": [
+              0,
+              0.316
+            ],
+            "quad": [
+              [
+                1951,
+                660
+              ],
+              [
+                3772,
+                644
+              ],
+              [
+                3776,
+                2473
+              ],
+              [
+                1951,
+                2481
+              ]
+            ],
+            "role": "south",
+            "notes": "The first porthole and two horizontal window groups immediately east of the entry. The mapped building continues beyond the right edge of the source. The fraction is estimated from the window width and the entrance step.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288391828",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42166%2C37.80744%2C-122.42065%2C37.80792&bboxSR=4326&imageSR=3857&size=810%2C487&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/26987998",
+              "https://commons.wikimedia.org/wiki/File:South_end_facade.jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0.232,
+                    0.094,
+                    0.998,
+                    0.151
+                  ],
+                  "depth": 0.59,
+                  "style": "flat",
+                  "color": "#dce0dc"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.281,
+                    0.184,
+                    0.445,
+                    0.222
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.513,
+                    0.17,
+                    0.696,
+                    0.265
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.765,
+                    0.168,
+                    0.925,
+                    0.261
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.384,
+                    0.52,
+                    0.575,
+                    0.631
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.644,
+                    0.527,
+                    0.792,
+                    0.625
+                  ],
+                  "depth": 0.12,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.006,
+                    0.965,
+                    0.987,
+                    0.994
+                  ],
+                  "depth": 0.09,
+                  "kind": "sill",
+                  "color": "#438297"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w288391837",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4212084,
+              37.8079535
+            ],
+            [
+              -122.4212288,
+              37.8080629
+            ],
+            [
+              -122.4212215,
+              37.8080638
+            ],
+            [
+              -122.421232,
+              37.8081175
+            ],
+            [
+              -122.4211967,
+              37.8081217
+            ],
+            [
+              -122.4211954,
+              37.8081119
+            ],
+            [
+              -122.4211679,
+              37.8081114
+            ],
+            [
+              -122.4211281,
+              37.8080752
+            ],
+            [
+              -122.421096,
+              37.8080791
+            ],
+            [
+              -122.4210864,
+              37.8080297
+            ],
+            [
+              -122.4209778,
+              37.8080432
+            ],
+            [
+              -122.420975,
+              37.8080437
+            ],
+            [
+              -122.4209596,
+              37.8079835
+            ],
+            [
+              -122.4209197,
+              37.8079898
+            ],
+            [
+              -122.4209092,
+              37.8079482
+            ],
+            [
+              -122.4209284,
+              37.8079447
+            ],
+            [
+              -122.4209499,
+              37.8079417
+            ],
+            [
+              -122.420939,
+              37.8078952
+            ],
+            [
+              -122.420935,
+              37.8078958
+            ],
+            [
+              -122.4209299,
+              37.8078697
+            ],
+            [
+              -122.4209313,
+              37.8078696
+            ],
+            [
+              -122.4209253,
+              37.8078426
+            ],
+            [
+              -122.420904,
+              37.8078452
+            ],
+            [
+              -122.4209109,
+              37.8078744
+            ],
+            [
+              -122.4208471,
+              37.8078821
+            ],
+            [
+              -122.4208325,
+              37.8078172
+            ],
+            [
+              -122.4208603,
+              37.8078137
+            ],
+            [
+              -122.4208444,
+              37.8077441
+            ],
+            [
+              -122.4208281,
+              37.8077368
+            ],
+            [
+              -122.4208235,
+              37.8077139
+            ],
+            [
+              -122.420894,
+              37.8077041
+            ],
+            [
+              -122.4208937,
+              37.8076852
+            ],
+            [
+              -122.420896,
+              37.8076787
+            ],
+            [
+              -122.4209024,
+              37.8076748
+            ],
+            [
+              -122.4209684,
+              37.8076661
+            ],
+            [
+              -122.4209688,
+              37.8076679
+            ],
+            [
+              -122.4210314,
+              37.8076595
+            ],
+            [
+              -122.4210329,
+              37.8076663
+            ],
+            [
+              -122.4211398,
+              37.8076535
+            ],
+            [
+              -122.4212084,
+              37.8079535
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 288391837,
+        "area": "San Francisco, California",
+        "name": "South End Rowing Club",
+        "address": "500 Jefferson Street",
+        "levels": 2,
+        "height": 7.2,
+        "wallColor": "#f1e7d5",
+        "trimColor": "#733832",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "south-end-club-oars",
+            "source": "south-end-club-oars",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4211398,
+                37.8076535
+              ],
+              [
+                -122.4210329,
+                37.8076663
+              ]
+            ],
+            "quad": [
+              [
+                156,
+                735
+              ],
+              [
+                1542,
+                706
+              ],
+              [
+                1560,
+                1644
+              ],
+              [
+                171,
+                1681
+              ]
+            ],
+            "role": "front",
+            "notes": "The crossed oars on the plain west section identify this boat club immediately east of the blue Dolphin Club. The next section steps toward Jefferson Street. The crop ends above vehicle roofs. A young tree crosses the bottom left.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288391837",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42166%2C37.80744%2C-122.42065%2C37.80792&bboxSR=4326&imageSR=3857&size=810%2C487&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/26987998",
+              "https://commons.wikimedia.org/wiki/File:Dolphin_club_front.jpg",
+              "https://serc.com/"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0,
+                    0.934,
+                    0.023
+                  ],
+                  "depth": 0.1,
+                  "kind": "cornice",
+                  "color": "#854435"
+                }
+              ]
+            }
+          },
+          {
+            "id": "south-end-club-entry",
+            "source": "south-end-club-oars",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4210314,
+                37.8076595
+              ],
+              [
+                -122.4209024,
+                37.8076748
+              ]
+            ],
+            "quad": [
+              [
+                1593,
+                658
+              ],
+              [
+                3412,
+                677
+              ],
+              [
+                3379,
+                1695
+              ],
+              [
+                1593,
+                1691
+              ]
+            ],
+            "role": "south",
+            "notes": "The adjoining Jefferson Street wall has four upper windows, a hipped roof and a porthole. The entrance lies under a red awning. The original streetlamp shadow remains. The crop excludes the roof peak and the parked car across the bottom.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/288391837",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42166%2C37.80744%2C-122.42065%2C37.80792&bboxSR=4326&imageSR=3857&size=810%2C487&format=jpg&f=image",
+              "https://www.openstreetmap.org/way/26987998",
+              "https://commons.wikimedia.org/wiki/File:Dolphin_club_front.jpg",
+              "https://serc.com/"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.118,
+                    0.063,
+                    0.196,
+                    0.185
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.356,
+                    0.077,
+                    0.437,
+                    0.179
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.616,
+                    0.063,
+                    0.715,
+                    0.173
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.89,
+                    0.058,
+                    0.945,
+                    0.158
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.029,
+                    0.789,
+                    0.129,
+                    0.991
+                  ],
+                  "depth": 0.27,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.325,
+                    0.776,
+                    0.476,
+                    0.991
+                  ],
+                  "depth": 0.26,
+                  "kind": "door"
+                }
+              ],
+              "awnings": [
+                {
+                  "box": [
+                    0.004,
+                    0.599,
+                    0.465,
+                    0.745
+                  ],
+                  "depth": 0.84,
+                  "style": "slope",
+                  "color": "#a76e54"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.445,
+                    0.998,
+                    0.468
+                  ],
+                  "depth": 0.09,
+                  "kind": "lintel",
+                  "color": "#8c4a44"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "w32839686",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4242712,
+              37.8064343
+            ],
+            [
+              -122.424049178,
+              37.806463874
+            ],
+            [
+              -122.4237763058,
+              37.8065002214
+            ],
+            [
+              -122.423555,
+              37.8065297
+            ],
+            [
+              -122.4235161,
+              37.8065212
+            ],
+            [
+              -122.4234826,
+              37.8064969
+            ],
+            [
+              -122.4234652,
+              37.8064608
+            ],
+            [
+              -122.4234652,
+              37.8064248
+            ],
+            [
+              -122.423488,
+              37.8063973
+            ],
+            [
+              -122.4235255,
+              37.8063803
+            ],
+            [
+              -122.42374442639999,
+              37.8063525492
+            ],
+            [
+              -122.4240180844,
+              37.8063178607
+            ],
+            [
+              -122.4242363,
+              37.8062902
+            ],
+            [
+              -122.4242819,
+              37.8062944
+            ],
+            [
+              -122.4243181,
+              37.8063178
+            ],
+            [
+              -122.4243342,
+              37.8063538
+            ],
+            [
+              -122.4243302,
+              37.8063887
+            ],
+            [
+              -122.4243061,
+              37.8064184
+            ],
+            [
+              -122.4242712,
+              37.8064343
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 32839686,
+        "area": "San Francisco, California",
+        "name": "San Francisco Maritime Museum · Sala Burton Building",
+        "address": "900 Beach Street",
+        "levels": 2,
+        "height": 10,
+        "wallColor": "#dce0de",
+        "trimColor": "#798780",
+        "heightSource": "OSM",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:29:06Z",
+        "observations": [
+          {
+            "id": "maritime-museum-beach",
+            "source": "maritime-museum-beach",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4240180844,
+                37.8063178607
+              ],
+              [
+                -122.42374442639999,
+                37.8063525492
+              ]
+            ],
+            "wallFraction": [
+              0.307,
+              0.692
+            ],
+            "quad": [
+              [
+                749,
+                1410
+              ],
+              [
+                4428,
+                1679
+              ],
+              [
+                4703,
+                2984
+              ],
+              [
+                421,
+                2931
+              ]
+            ],
+            "role": "front",
+            "notes": "Main public entry on Beach Street. The Sala Burton lettering is on the center doors between two sets of three narrow windows. The centerline follows the circular roof drum in the aerial. The curved end glazing and roof drum are outside this section. Original light, rail and a small amount of street activity remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839686",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://www.openstreetmap.org/way/91185850",
+              "https://www.openstreetmap.org/way/425516688",
+              "https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_Museum_2023-07-20_(4).jpg"
+            ],
+            "relief": {
+              "awnings": [
+                {
+                  "box": [
+                    0.333,
+                    0.451,
+                    0.836,
+                    0.602
+                  ],
+                  "depth": 1.05,
+                  "style": "flat",
+                  "color": "#65726c"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.483,
+                    0.676,
+                    0.661,
+                    0.99
+                  ],
+                  "depth": 0.44,
+                  "kind": "door"
+                },
+                {
+                  "box": [
+                    0.054,
+                    0.641,
+                    0.081,
+                    0.986
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.119,
+                    0.637,
+                    0.148,
+                    0.991
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.194,
+                    0.635,
+                    0.221,
+                    0.989
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.905,
+                    0.664,
+                    0.932,
+                    0.991
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.968,
+                    0.662,
+                    0.992,
+                    0.986
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.335,
+                    0.602,
+                    0.393,
+                    0.994
+                  ],
+                  "depth": 0.26,
+                  "kind": "pier",
+                  "color": "#616768"
+                },
+                {
+                  "box": [
+                    0.711,
+                    0.592,
+                    0.823,
+                    0.988
+                  ],
+                  "depth": 0.26,
+                  "kind": "pier",
+                  "color": "#5b5c57"
+                }
+              ]
+            }
+          },
+          {
+            "id": "maritime-museum-east-south",
+            "source": "maritime-museum-east-south",
+            "use": "texture",
+            "wall": [
+              [
+                -122.423488,
+                37.8063973
+              ],
+              [
+                -122.4234652,
+                37.8064248
+              ]
+            ],
+            "quad": [
+              [
+                421,
+                924
+              ],
+              [
+                1203,
+                793
+              ],
+              [
+                1203,
+                2034
+              ],
+              [
+                396,
+                2072
+              ]
+            ],
+            "role": "east",
+            "notes": "Southern of three panels following the curved end facing the top of Polk Street. The green canopy appears to the left looking west. The museum name spans the curved wall. Hedges obscure the base.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839686",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://www.openstreetmap.org/way/91185850",
+              "https://www.openstreetmap.org/way/425516688",
+              "https://commons.wikimedia.org/wiki/File:Aquatic_Park_Historic_District-16.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.763,
+                    0.141,
+                    0.999,
+                    0.216
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#606260"
+                },
+                {
+                  "box": [
+                    0.105,
+                    0.308,
+                    0.998,
+                    0.346
+                  ],
+                  "depth": 0.14,
+                  "kind": "lintel",
+                  "color": "#d5d3ce"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.172,
+                    0.391,
+                    0.477,
+                    0.973
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.544,
+                    0.393,
+                    0.971,
+                    0.97
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "maritime-museum-east",
+            "source": "maritime-museum-east-south",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4234652,
+                37.8064248
+              ],
+              [
+                -122.4234652,
+                37.8064608
+              ]
+            ],
+            "quad": [
+              [
+                1203,
+                793
+              ],
+              [
+                1944,
+                782
+              ],
+              [
+                1947,
+                2037
+              ],
+              [
+                1203,
+                2034
+              ]
+            ],
+            "role": "east",
+            "notes": "Middle of three panels across the curved east face. The art deco lettering and the central window mullion follow the corresponding center of the photographed semicircle. Horizontal panel breaks follow the mapped polygon chords.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839686",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://www.openstreetmap.org/way/91185850",
+              "https://www.openstreetmap.org/way/425516688",
+              "https://commons.wikimedia.org/wiki/File:Aquatic_Park_Historic_District-16.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.141,
+                    1,
+                    0.216
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#606260"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.305,
+                    0.999,
+                    0.346
+                  ],
+                  "depth": 0.14,
+                  "kind": "lintel",
+                  "color": "#d5d3ce"
+                },
+                {
+                  "box": [
+                    0.493,
+                    0.369,
+                    0.655,
+                    0.992
+                  ],
+                  "depth": 0.16,
+                  "kind": "pier",
+                  "color": "#d6d4ce"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.022,
+                    0.393,
+                    0.427,
+                    0.969
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.739,
+                    0.397,
+                    0.976,
+                    0.967
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "maritime-museum-east-north",
+            "source": "maritime-museum-east-south",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4234652,
+                37.8064608
+              ],
+              [
+                -122.4234826,
+                37.8064969
+              ]
+            ],
+            "quad": [
+              [
+                1944,
+                782
+              ],
+              [
+                2689,
+                872
+              ],
+              [
+                2751,
+                2085
+              ],
+              [
+                1947,
+                2037
+              ]
+            ],
+            "role": "east",
+            "notes": "Northern of three panels on the east face, stopping before the glazing turns toward the beach steps. The reflection in the window and fence at the bottom are part of the dated photograph.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839686",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://www.openstreetmap.org/way/91185850",
+              "https://www.openstreetmap.org/way/425516688",
+              "https://commons.wikimedia.org/wiki/File:Aquatic_Park_Historic_District-16.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0,
+                    0.141,
+                    0.374,
+                    0.216
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#606260"
+                },
+                {
+                  "box": [
+                    0.001,
+                    0.306,
+                    0.992,
+                    0.349
+                  ],
+                  "depth": 0.14,
+                  "kind": "lintel",
+                  "color": "#d5d3ce"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.012,
+                    0.397,
+                    0.489,
+                    0.964
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.525,
+                    0.39,
+                    0.99,
+                    0.971
+                  ],
+                  "depth": 0.13,
+                  "kind": "window"
+                }
+              ]
+            }
+          },
+          {
+            "id": "maritime-museum-waterfront",
+            "source": "maritime-museum-waterfront",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4237763058,
+                37.8065002214
+              ],
+              [
+                -122.424049178,
+                37.806463874
+              ]
+            ],
+            "wallFraction": [
+              0.309,
+              0.69
+            ],
+            "quad": [
+              [
+                777,
+                1070
+              ],
+              [
+                4157,
+                1075
+              ],
+              [
+                4877,
+                2907
+              ],
+              [
+                72,
+                2907
+              ]
+            ],
+            "role": "north",
+            "notes": "The clock, centered public doors and open gallery face Aquatic Park on the bay side. Only the main central spans are used. The wide companion view shows the corresponding location relative to both rounded ends. A hedge and visitors at the gallery remain.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/32839686",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.42462%2C37.80579%2C-122.42204%2C37.80688&bboxSR=4326&imageSR=3857&size=1300%2C695&format=jpg&f=image",
+              "https://www.nps.gov/safr/planyourvisit/maritime-museum.htm",
+              "https://www.nps.gov/safr/planyourvisit/directions.htm",
+              "https://www.openstreetmap.org/way/91185850",
+              "https://www.openstreetmap.org/way/425516688",
+              "https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_Museum_2023-07-20_(5).jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.376,
+                    0.042,
+                    0.622,
+                    0.086
+                  ],
+                  "depth": 0.09,
+                  "kind": "sign",
+                  "color": "#777e7f"
+                },
+                {
+                  "box": [
+                    0.333,
+                    0.194,
+                    0.36,
+                    0.568
+                  ],
+                  "depth": 0.18,
+                  "kind": "pier",
+                  "color": "#e9e1d5"
+                },
+                {
+                  "box": [
+                    0.641,
+                    0.197,
+                    0.662,
+                    0.571
+                  ],
+                  "depth": 0.18,
+                  "kind": "pier",
+                  "color": "#e9e1d5"
+                },
+                {
+                  "box": [
+                    0.003,
+                    0.599,
+                    0.991,
+                    0.669
+                  ],
+                  "depth": 0.21,
+                  "kind": "lintel",
+                  "color": "#dfdcce"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.084,
+                    0.204,
+                    0.324,
+                    0.568
+                  ],
+                  "depth": 0.43,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.389,
+                    0.209,
+                    0.629,
+                    0.565
+                  ],
+                  "depth": 0.43,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.684,
+                    0.208,
+                    0.923,
+                    0.572
+                  ],
+                  "depth": 0.43,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.41,
+                    0.805,
+                    0.605,
+                    0.988
+                  ],
+                  "depth": 0.21,
+                  "kind": "door"
                 }
               ]
             }

@@ -13,5 +13,110 @@
     "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
     "sourceURL": "https://commons.wikimedia.org/wiki/File:Pioneer_Woolen_Mills_and_D._Ghirardelli_Company,_900_North_Point_St.,_San_Francisco,_CA_8-30-2011_2-41-33_PM.jpg",
     "photoURL": "https://upload.wikimedia.org/wikipedia/commons/1/11/Pioneer_Woolen_Mills_and_D._Ghirardelli_Company%2C_900_North_Point_St.%2C_San_Francisco%2C_CA_8-30-2011_2-41-33_PM.jpg"
+  },
+  "power-house-polk": {
+    "file": "power-house-polk.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "86e53b9b3e01ffd407445baa57a97a400ec94a4011342cb3193c5762f62566d7",
+    "title": "Ghirardelli and street.jpg",
+    "author": "Kingofthedead",
+    "date": "2016-08-02",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Ghirardelli_and_street.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Ghirardelli_and_street.jpg"
+  },
+  "maritime-museum-beach": {
+    "file": "maritime-museum-beach.jpg",
+    "size": [
+      5616,
+      3744
+    ],
+    "sha256": "c91ba7b8022e03fc30a29e596918359e94be73f048f488be4907009cdeedc238",
+    "title": "Aquatic Park Historic District-13.jpg",
+    "author": "Almonroth",
+    "date": "2012-09-15",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Aquatic_Park_Historic_District-13.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Aquatic_Park_Historic_District-13.jpg"
+  },
+  "maritime-museum-east-south": {
+    "file": "maritime-museum-east-south.jpg",
+    "size": [
+      3309,
+      2482
+    ],
+    "sha256": "859eca881496f70f425d47bef40121230014e245d7ec185eea7d8a27dd89d51d",
+    "title": "San Francisco Maritime Museum 2023-07-20 (3).jpg",
+    "author": "The wub",
+    "date": "2023-07-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_Museum_2023-07-20_(3).jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/0/06/San_Francisco_Maritime_Museum_2023-07-20_%283%29.jpg"
+  },
+  "maritime-museum-waterfront": {
+    "file": "maritime-museum-waterfront.jpg",
+    "size": [
+      4939,
+      3293
+    ],
+    "sha256": "1459eb5383f7cebfc6247b802a1124be24e0fa405620418e9be379792cd56048",
+    "title": "San Francisco Maritime Museum 2023-07-20 (2).jpg",
+    "author": "The wub",
+    "date": "2023-07-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_Museum_2023-07-20_(2).jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/f/f8/San_Francisco_Maritime_Museum_2023-07-20_%282%29.jpg"
+  },
+  "buena-vista-entrance": {
+    "file": "buena-vista-entrance.jpg",
+    "size": [
+      4080,
+      3072
+    ],
+    "sha256": "c1995b2d1aca884e810a03f0d622d59514cbc00389ce706f8eb5f68d179cade2",
+    "title": "Buena Vista Cafe, exterior, San Francisco (May 2025) 03.jpg",
+    "author": "BriefEdits",
+    "date": "2025-05-10",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Buena_Vista_Cafe,_exterior,_San_Francisco_(May_2025)_03.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/6/61/Buena_Vista_Cafe%2C_exterior%2C_San_Francisco_%28May_2025%29_03.jpg"
+  },
+  "dolphin-club": {
+    "file": "dolphin-club.jpg",
+    "size": [
+      3792,
+      2751
+    ],
+    "sha256": "1759d948aee6606fe7fdff875990e2f850e0f08b286c990a57fe0b0958112791",
+    "title": "Dolphin club front.jpg",
+    "author": "Neal Mueller",
+    "date": "2020-03-04",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Dolphin_club_front.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Dolphin_club_front.jpg"
+  },
+  "south-end-club-oars": {
+    "file": "south-end-club-oars.jpg",
+    "size": [
+      3492,
+      1983
+    ],
+    "sha256": "fd6524ddf75adf7ea611635538b809e912bcd4440607c38fe3686e8b326a073e",
+    "title": "South end facade.jpg",
+    "author": "Neal Mueller",
+    "date": "2020-03-04",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:South_end_facade.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/5/5a/South_end_facade.jpg"
   }
 }
