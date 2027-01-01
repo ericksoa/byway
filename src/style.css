@@ -2142,3 +2142,89 @@ dialog.lighting::backdrop {
     padding: 5px 8px;
   }
 }
+
+.voiceSetup {
+  width: 100%;
+  padding: 15px 14px;
+  border: 1px solid #ffc47855;
+  border-radius: 13px;
+  background: #ffb45312;
+  font-size: 17px;
+  font-weight: 650;
+  gap: 7px;
+}
+.voiceSetup small {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--amber);
+}
+.voiceSetup svg {
+  width: 16px;
+  height: 16px;
+  color: var(--amber);
+}
+.castField {
+  display: grid;
+  gap: 7px;
+  margin: 21px 0 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.castField input {
+  background: #ffffff0b;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+}
+#content .castMessage {
+  color: var(--amber);
+}
+.castMessage:empty {
+  display: none;
+}
+.voiceRole {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0 14px;
+}
+.voiceRole label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  grid-column: 1 / -1;
+}
+.voiceRole small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.voiceRole select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.listenVoice {
+  border: 1px solid var(--line);
+  font-size: 14px;
+  border-radius: 10px;
+  color: var(--amber);
+}
+.listenVoice:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+.voiceSetup:hover,
+.listenVoice:hover {
+  background: #ffb45325;
+}
+.castDisconnect {
+  display: flex;
+  width: 100%;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 15px;
+}

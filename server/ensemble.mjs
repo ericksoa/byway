@@ -29,7 +29,7 @@ export const castPath = (speaker, text) =>
     .slice(0, 24) +
   '.mp3'
 
-export function createEnsemble({ env = process.env, request, cache, stock } = {}) {
+export function createEnsemble({ env = process.env, request, cache, stock, recast = false } = {}) {
   // The launcher can clear its temporary environment once the services own
   // their credentials. Capability must stay consistent with those services.
   const online = Boolean(env.ELEVENLABS_API_KEY)
@@ -58,7 +58,10 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     const { name, short, gain } = cast[speaker]
     const recording = castPath(speaker, text)
     const row = { speaker, name, short, gain, text }
-    if (existsSync('public' + recording)) return { ...row, audio: recording }
+    // Only a listener who explicitly recast the crew opts into fresh takes
+    // of bundled dialogue. Keep the free recording for a muted reply.
+    if ((!recast || !live || options?.live === false) && existsSync('public' + recording))
+      return { ...row, audio: recording }
     const service = services.get(speaker)
     const script = { text: line.spoken || text }
     const clip = service?.authorize(script)

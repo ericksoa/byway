@@ -2,6 +2,12 @@
 
 Take the RoadLore cast for a drive. Deez Nuts follows the food, Amanda Hugginkiss reads the landscape, and Harold Paratestes knows how the freight gets through. Chris Peacock joins the trip from Queens. Byway follows the mapped roads while the cast tells stories.
 
+**Ask Codex or another coding agent**
+
+> Set up Byway from https://github.com/ericksoa/byway and open it with the RoadLore cast.
+
+The original recordings work without a key. To [cast your own crew](#cast-your-own-crew), open **Audio guide → Cast voices**. Follow the ElevenLabs link, then paste your key in Byway. Keep the key out of chat.
+
 [Watch the narrated preview](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-RoadLore.mp4) · [Download the seven-drive scenery pack](https://github.com/ericksoa/byway/releases/download/roadlore-1/Byway-Metal-Drives.zip) · [Run locally](#start-a-drive)
 
 On a running installation, try [Union Square with the full cast](http://127.0.0.1:5173/?drive=union-square) or [Golden Gate Bridge to the eight turns on Lombard](http://127.0.0.1:5173/?drive=golden-lombard). Press **Q** to [ask RoadLore](#ask-roadlore) about the view. [Native setup and performance](docs/native-metal.md) covers the Apple Silicon version.
@@ -230,7 +236,15 @@ Byway includes [172 character clips](public/crew/README.md) performed with Eleve
 
 **Voice setup** is optional. The default conversations work directly from the checkout. Without a configured online voice, new speech uses distinct local Kokoro voices. The first use downloads and verifies about 92 MB of model files. Run `npm run voice:prepare` in advance. Byway never invokes system speech. Choose **Settings → Narrator** for the solo guide, including an authorized personal voice.
 
-To use ElevenLabs for new stories, configure the server using [the example environment file](.env.example). Set the four character voice IDs for the cast or a separate `ELEVENLABS_VOICE_ID` for solo chapters. New takes send the story text to the provider and use credits. Replays from the local cache use no credits. No voice IDs or keys are needed to hear the bundled cast. Keep your private configuration and recordings out of Git. [Chapter text and sources](data/stories.json) · [Solo voice credits](public/guide/README.md).
+### Cast your own crew
+
+1. Open **Audio guide → Cast voices** before starting your drive. Choose **[Get an ElevenLabs API key](https://elevenlabs.io/app/developers/api-keys)**. Allow **Voices** read access and **Text to Speech**. You can set a spending limit in ElevenLabs.
+2. Paste the key into the password field in your local Byway app. Choose **Find my voices**. Byway suggests a voice for each role from your account. Use **Listen** to hear available samples.
+3. Choose **Use these voices** to hear your cast on the next drive. Byway sends dialogue to ElevenLabs and uses credits for each uncached take, including fresh performances of bundled lines. The selected voices also apply to answers and border greetings. Audio is cached locally.
+
+The key stays in the local server’s memory for this tab and goes only to ElevenLabs. **Disconnect ElevenLabs** or reload the tab to return to the original cast. An active session expires after 90 minutes of inactivity. The characters, dialogue and delivery settings come with Byway. The available voices depend on your account and plan.
+
+For a persistent server configuration that keeps the bundled performances, use [the example environment file](.env.example). Set the four character voice IDs for new stories or a separate `ELEVENLABS_VOICE_ID` for solo chapters. Keep your private configuration and recordings out of Git. [Chapter text and sources](data/stories.json) · [Solo voice credits](public/guide/README.md).
 
 ## Data coverage and limits
 

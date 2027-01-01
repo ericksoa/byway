@@ -7,6 +7,7 @@ import { createConversation } from './ask.mjs'
 import { listeningAvailable, transcribeRequest } from './listen.mjs'
 import { createDirector } from './director.mjs'
 import { createEnsemble } from './ensemble.mjs'
+import { createCasting } from './casting.mjs'
 import { nativeSession } from './native.mjs'
 import { serveCamera, matchCamera } from './camera-library.mjs'
 import { roadsideFor, roadsideWindow, presetRoadside } from './roadside.mjs'
@@ -32,9 +33,19 @@ const narration = createVoiceService({
   model: process.env.ELEVENLABS_MODEL_ID || undefined,
   cacheOnly: !apiKey && preferEleven,
 })
-const ensemble = createEnsemble({ stock: narration })
-const director = createDirector({ ensemble })
-const conversation = createConversation({ ensemble })
+const defaultCast = createEnsemble({ stock: narration })
+const casting = createCasting({ stock: narration })
+// Keep story and follow-up state with the ensemble that authorized the
+// lines. Disconnecting a cast lets its whole session be garbage collected.
+const shows = new WeakMap()
+function show(ensemble) {
+  if (!shows.has(ensemble))
+    shows.set(ensemble, {
+      director: createDirector({ ensemble }),
+      conversation: createConversation({ ensemble }),
+    })
+  return shows.get(ensemble)
+}
 const narratorName = process.env.ELEVENLABS_VOICE_NAME?.slice(0, 45)
 const dist = resolve('dist')
 const mime = {
@@ -87,7 +98,7 @@ const server = http.createServer(async (req, res) => {
       return ok({
         scenery: scenery.options,
         listening: listeningAvailable(),
-        castLive: ensemble.live,
+        castLive: defaultCast.live,
         elevenLabs: narration.enabled,
         elevenDefault: narration.enabled && preferEleven,
         elevenCached: narration.enabled && !apiKey,
@@ -102,6 +113,7 @@ const server = http.createServer(async (req, res) => {
     if (
       req.method !== 'POST' ||
       ((req.url.startsWith('/api/native/') ||
+        req.url.startsWith('/api/cast/') ||
         req.url === '/api/ask' ||
         req.url === '/api/plan' ||
         req.url === '/api/welcome' ||
@@ -118,7 +130,38 @@ const server = http.createServer(async (req, res) => {
       body += chunk
       if (body.length > 12000) return res.writeHead(413).end()
     }
-    const data = JSON.parse(body)
+    // JSON parser diagnostics can include part of a pasted credential.
+    let data
+    try {
+      data = JSON.parse(body)
+    } catch {
+      return res.writeHead(400).end(JSON.stringify({ error: 'Invalid request.' }))
+    }
+    const token = req.headers['x-byway-cast']
+    if (req.url.startsWith('/api/cast/')) {
+      const controller = new AbortController()
+      res.once('close', () => {
+        if (!res.writableEnded) controller.abort()
+      })
+      switch (req.url) {
+        case '/api/cast/connect':
+          return ok(await casting.connect(data?.apiKey, controller.signal))
+        case '/api/cast/preview': {
+          const clip = await casting.preview(token, data?.index, controller.signal)
+          res.setHeader('Content-Type', 'audio/mpeg')
+          return res.end(clip)
+        }
+        case '/api/cast/apply':
+          return ok(casting.apply(token, data?.choices))
+        case '/api/cast/disconnect':
+          casting.drop(token)
+          return ok({})
+        default:
+          return res.writeHead(404).end()
+      }
+    }
+    const ensemble = token ? casting.get(token) : defaultCast
+    if (!ensemble) return res.writeHead(410).end(JSON.stringify({ error: 'Cast session expired.' }))
     const tour = tours.lookup(data?.tourId)
     const resolved = () => tour?.route ?? routeBetween(data.from, data.to)
     switch (req.url) {
@@ -170,6 +213,7 @@ const server = http.createServer(async (req, res) => {
         res.once('close', () => {
           if (!res.writableEnded) controller.abort()
         })
+        const { conversation, director } = show(ensemble)
         const answer = req.url === '/api/ask' ? conversation.answer : director.next
         return ok(await answer(data, controller.signal, req.url === '/api/crew' ? tour : undefined))
       }

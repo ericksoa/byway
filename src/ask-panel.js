@@ -1,6 +1,7 @@
 import { createElement, ScanEye, Mic, CornerDownLeft, X, Square, MessageCircle, Volume2 } from 'lucide'
 import { startListening } from './microphone.js'
 import { decodeLine } from './crew-player.js'
+import { castRequest, hasCustomCast } from './casting.js'
 
 const node = (tag, cls, text) => {
   const n = document.createElement(tag)
@@ -217,8 +218,8 @@ export function askPanel({ parent, audio, config, read, topic, liveCast, native 
     field.value = ''
     state.textContent = 'Thinking…'
     try {
-      const live = castLive && liveCast() && !audio.muted
-      const response = await fetch('/api/ask', {
+      const live = (castLive || hasCustomCast()) && liveCast() && !audio.muted
+      const response = await castRequest('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -268,7 +269,7 @@ export function askPanel({ parent, audio, config, read, topic, liveCast, native 
         cancel()
         return
       }
-      const clips = await decodeLine(audio, line, signal, globalThis.fetch.bind(globalThis))
+      const clips = await decodeLine(audio, line, signal, castRequest)
       if (signal.aborted) return
       const play = () => {
         audio.interrupt()

@@ -46,6 +46,7 @@ import { beginClip } from './capture'
 import { DriveAudio } from './audio'
 import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
+import { castPicker, castRequest, hasCustomCast } from './casting.js'
 import goldenRoute from '../data/episodes/future/route.json' with { type: 'json' }
 import cast from '../data/cast.json' with { type: 'json' }
 
@@ -148,7 +149,9 @@ function guideLabel({ elevenLabs, narrator, elevenCached }) {
   const label = $('#activeGuide')
   label.hidden = topic === 'off'
   label.textContent = crewMode()
-    ? 'RoadLore · Continuous'
+    ? hasCustomCast()
+      ? 'RoadLore · My voices'
+      : 'RoadLore · Continuous'
     : prefs.eleven && elevenLabs
       ? [narrator, 'ElevenLabs', elevenCached ? 'Saved' : ''].filter(Boolean).join(' · ')
       : 'Michael · Kokoro'
@@ -1194,6 +1197,28 @@ function changeTopic(value) {
 }
 $('#castDetails').onclick = () => {
   popup('RoadLore on Byway')
+  const voices = btn(
+    'Cast voices',
+    () => {
+      popup('Cast voices')
+      castPicker({
+        modal,
+        content,
+        el,
+        btn,
+        onChange(enabled) {
+          if (enabled) {
+            prefs.narrator = 'crew'
+            changeTopic(topic === 'off' ? 'history' : topic)
+          } else config.then(guideLabel)
+          notice(enabled ? 'Your RoadLore voices are ready in this tab.' : 'Original cast restored.')
+        },
+      })
+    },
+    'voiceSetup',
+  )
+  voices.append(el('small', hasCustomCast() ? 'Edit your crew' : 'ElevenLabs'), icon(ChevronRight))
+  content.append(voices)
   content.append(
     el(
       'p',
@@ -1217,6 +1242,10 @@ $('#castDetails').onclick = () => {
   const change = btn('Choose narrator', () => $('#settings').click(), 'go')
   content.append(change)
 }
+window.addEventListener('byway-cast-expired', () => {
+  config.then(guideLabel)
+  notice('Your voice session ended. Reconnect in Audio guide → Cast voices.', 6000)
+})
 $('#topic').value = topic
 $('#topic').onchange = (e) => changeTopic(e.target.value)
 $('#settings').onclick = async () => {
@@ -1249,9 +1278,11 @@ $('#settings').onclick = async () => {
   function voiceNote() {
     $('#voiceNote').textContent = crewMode()
       ? 'Deez, Amanda and Harold share the ride, with Chris Peacock as their guest. ' +
-        (castLive
-          ? 'New stories and answers use ElevenLabs credits. The recorded conversations replay free.'
-          : 'Recorded conversations use ElevenLabs. New stories use local voices when the cast is unavailable.')
+        (hasCustomCast()
+          ? 'Your cast uses ElevenLabs credits for every uncached line in this tab.'
+          : castLive
+            ? 'New stories and answers use ElevenLabs credits. The recorded conversations replay free.'
+            : 'Recorded conversations use ElevenLabs. New stories use local voices when the cast is unavailable.')
       : prefs.eleven && elevenLabs
         ? elevenCached
           ? 'Plays saved chapters only.'
@@ -1392,6 +1423,7 @@ async function loadGuide() {
   $('#nextStory').hidden = $('#who').hidden = !crewMode()
   if (crewMode()) {
     crew = new CrewPlayer({
+      request: castRequest,
       audio,
       route,
       track: trip.track,
@@ -2187,6 +2219,7 @@ async function launchMetal(drive) {
   content.append(playback, bar, road, sceneryNote, help, story, transcript, sources, controls, exit)
   if (crewMode() && topic !== 'off') {
     radio = new CrewPlayer({
+      request: castRequest,
       audio,
       route: drive,
       track: trackFor(drive),
