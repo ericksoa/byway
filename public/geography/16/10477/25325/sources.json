@@ -1,0 +1,48 @@
+{
+  "la-luna-lobby": {
+    "file": "la-luna-lobby.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "0eb1f3308043ea2806a94b7b63e5023a9ba6b5a2e3cf1529fcb839b49c487f19",
+    "title": "La Luna Inn · Front office on Lombard Street · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-17T21:48:52+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=503dfff6-5f03-46e3-91cb-e21b6cc90234",
+    "photoURL": "https://pano.locus.sbs/api/pictures/503dfff6-5f03-46e3-91cb-e21b6cc90234/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/6f4f0cda-8066-4c83-9ea6-ae73331ef6ac/items/503dfff6-5f03-46e3-91cb-e21b6cc90234",
+    "updated": "2026-07-25T02:01:56.528409+00:00",
+    "capture": [
+      -122.443724,
+      37.7988124
+    ],
+    "heading": 83
+  },
+  "la-luna-court": {
+    "file": "la-luna-court.jpg",
+    "size": [
+      5760,
+      2880
+    ],
+    "sha256": "a62d86aca23c551eb3b3b1ad1b2e71529fd295b6ced8b0ee69be22cfcf3920c6",
+    "title": "La Luna Inn · Motel court on Lombard Street · LowestPotential via Panoramax",
+    "author": "LowestPotential",
+    "date": "2026-07-17",
+    "captured": "2026-07-17T21:48:50+00:00",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceURL": "https://panoramax.xyz/#focus=pic&pic=8578dc31-b1bb-4c1f-8531-bcf36793cd4c",
+    "photoURL": "https://pano.locus.sbs/api/pictures/8578dc31-b1bb-4c1f-8531-bcf36793cd4c/hd.jpg",
+    "record": "https://api.panoramax.xyz/api/collections/6f4f0cda-8066-4c83-9ea6-ae73331ef6ac/items/8578dc31-b1bb-4c1f-8531-bcf36793cd4c",
+    "updated": "2026-07-25T02:01:36.348746+00:00",
+    "capture": [
+      -122.4439529,
+      37.798784
+    ],
+    "heading": 82
+  }
+}

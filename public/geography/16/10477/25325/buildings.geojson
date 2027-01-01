@@ -1,0 +1,237 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w225193475",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.4441019,
+              37.7985798
+            ],
+            [
+              -122.4438509,
+              37.7986114
+            ],
+            [
+              -122.4438648,
+              37.7986802
+            ],
+            [
+              -122.4438447,
+              37.7986828
+            ],
+            [
+              -122.443847,
+              37.7986945
+            ],
+            [
+              -122.4437239,
+              37.79871
+            ],
+            [
+              -122.4436902,
+              37.7985408
+            ],
+            [
+              -122.4436758,
+              37.7984708
+            ],
+            [
+              -122.4436752,
+              37.7984682
+            ],
+            [
+              -122.4441505,
+              37.7984083
+            ],
+            [
+              -122.4441844,
+              37.7985761
+            ],
+            [
+              -122.4441032,
+              37.7985863
+            ],
+            [
+              -122.4441019,
+              37.7985798
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 225193475,
+        "area": "San Francisco, California",
+        "name": "La Luna Inn",
+        "levels": 3,
+        "height": 9.45,
+        "wallColor": "#8e6d63",
+        "trimColor": "#d7d6ce",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T21:24:20Z",
+        "observations": [
+          {
+            "id": "la-luna-lobby",
+            "source": "la-luna-lobby",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4437239,
+                37.79871
+              ],
+              [
+                -122.443847,
+                37.7986945
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2087,
+                1119
+              ],
+              [
+                2824,
+                915
+              ],
+              [
+                2871,
+                1680
+              ],
+              [
+                2076,
+                1633
+              ]
+            ],
+            "role": "north office",
+            "notes": "Three visible storeys facing the north sidewalk, including a recessed lobby and a central dark stair enclosure. The awning, shadows, a planter and parts of the ground level remain in this view. Floor spacing and projecting bands are estimates.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/225193475",
+              "https://panoramax.xyz/#focus=pic&pic=503dfff6-5f03-46e3-91cb-e21b6cc90234",
+              "https://panoramax.xyz/#focus=pic&pic=8578dc31-b1bb-4c1f-8531-bcf36793cd4c",
+              "https://panoramax.xyz/#focus=pic&pic=b9543b4f-01c0-4bc0-9e58-44d91122c618",
+              "https://panoramax.xyz/#focus=pic&pic=26f2fe3e-26a4-4a98-85d3-57932b50efe9"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.35,
+                    0.02,
+                    0.53,
+                    0.94
+                  ],
+                  "kind": "pier",
+                  "depth": 0.23
+                },
+                {
+                  "box": [
+                    0.008,
+                    0.282,
+                    0.994,
+                    0.328
+                  ],
+                  "kind": "lintel",
+                  "depth": 0.14
+                },
+                {
+                  "box": [
+                    0.008,
+                    0.603,
+                    0.994,
+                    0.65
+                  ],
+                  "kind": "lintel",
+                  "depth": 0.14
+                }
+              ]
+            }
+          },
+          {
+            "id": "la-luna-court",
+            "source": "la-luna-court",
+            "use": "texture",
+            "wall": [
+              [
+                -122.4438509,
+                37.7986114
+              ],
+              [
+                -122.4441019,
+                37.7985798
+              ]
+            ],
+            "projection": "panorama",
+            "quad": [
+              [
+                2181,
+                1284
+              ],
+              [
+                3090,
+                1148
+              ],
+              [
+                3122,
+                1578
+              ],
+              [
+                2181,
+                1572
+              ]
+            ],
+            "role": "north court",
+            "notes": "Long west wing behind the parking court. Two balcony levels are visible over the open car park. The parked vehicles, part of the pole, balcony shadows and reflections are in the photograph. The single height is estimated from three levels. The freestanding sign is outside this crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/225193475",
+              "https://panoramax.xyz/#focus=pic&pic=503dfff6-5f03-46e3-91cb-e21b6cc90234",
+              "https://panoramax.xyz/#focus=pic&pic=8578dc31-b1bb-4c1f-8531-bcf36793cd4c",
+              "https://panoramax.xyz/#focus=pic&pic=b9543b4f-01c0-4bc0-9e58-44d91122c618",
+              "https://panoramax.xyz/#focus=pic&pic=26f2fe3e-26a4-4a98-85d3-57932b50efe9"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.005,
+                    0.04,
+                    0.996,
+                    0.11
+                  ],
+                  "kind": "cornice",
+                  "depth": 0.25
+                },
+                {
+                  "box": [
+                    0.005,
+                    0.418,
+                    0.996,
+                    0.455
+                  ],
+                  "kind": "lintel",
+                  "depth": 0.14
+                },
+                {
+                  "box": [
+                    0.005,
+                    0.73,
+                    0.996,
+                    0.788
+                  ],
+                  "kind": "lintel",
+                  "depth": 0.14
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
