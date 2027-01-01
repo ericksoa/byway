@@ -1,0 +1,32 @@
+{
+  "troutdale-depot": {
+    "file": "troutdale-depot.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "acb8de9ab511bfa929b3166877cb667a28490114c51a9ad79f314e4721c2f79f",
+    "title": "Oregon (August 20, 2022) - 158.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_158.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Oregon_%28August_20%2C_2022%29_-_158.jpg"
+  },
+  "troutdale-depot-east": {
+    "file": "troutdale-depot-east.jpg",
+    "size": [
+      4032,
+      3024
+    ],
+    "sha256": "4ddc9f47e34093e91e701c4c966a6720d8c14e83250cae77e8cb0ce19e54ebd4",
+    "title": "Oregon (August 20, 2022) - 157.jpg",
+    "author": "Another Believer",
+    "date": "2022-08-20",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_157.jpg",
+    "photoURL": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Oregon_%28August_20%2C_2022%29_-_157.jpg"
+  }
+}

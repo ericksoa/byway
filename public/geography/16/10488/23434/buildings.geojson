@@ -1,0 +1,261 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w368808998",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.3842201,
+              45.5410768
+            ],
+            [
+              -122.3842133,
+              45.5409948
+            ],
+            [
+              -122.3844719,
+              45.5409843
+            ],
+            [
+              -122.3844787,
+              45.5410663
+            ],
+            [
+              -122.3842201,
+              45.5410768
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 368808998,
+        "area": "Troutdale, Oregon",
+        "name": "Troutdale Rail Depot",
+        "address": "473 East Historic Columbia River Highway",
+        "levels": 1,
+        "height": 6,
+        "wallColor": "#787e85",
+        "trimColor": "#e6e6e4",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2027-01-01T10:26:01Z",
+        "observations": [
+          {
+            "id": "troutdale-depot",
+            "source": "troutdale-depot",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3844719,
+                45.5409843
+              ],
+              [
+                -122.3842133,
+                45.5409948
+              ]
+            ],
+            "quad": [
+              [
+                1050,
+                1268
+              ],
+              [
+                3024,
+                907
+              ],
+              [
+                3058,
+                1936
+              ],
+              [
+                983,
+                1844
+              ]
+            ],
+            "role": "front",
+            "notes": "The long south platform elevation faces the highway. Western door, centered projecting window and eastern stairs agree with the second view. The estimated height covers platform and eaves. The upper hip roof is outside the crop.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808998",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_165.jpg",
+              "https://www.openstreetmap.org/way/1070705809",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_157.jpg"
+            ],
+            "relief": {
+              "openings": [
+                {
+                  "box": [
+                    0.208,
+                    0.275,
+                    0.252,
+                    0.518
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.263,
+                    0.276,
+                    0.311,
+                    0.517
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.326,
+                    0.27,
+                    0.372,
+                    0.534
+                  ],
+                  "depth": 0.14,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.668,
+                    0.24,
+                    0.733,
+                    0.452
+                  ],
+                  "depth": 0.24,
+                  "kind": "door"
+                }
+              ],
+              "bands": [
+                {
+                  "box": [
+                    0.487,
+                    0.234,
+                    0.581,
+                    0.397
+                  ],
+                  "depth": 0.1,
+                  "kind": "sign",
+                  "color": "#474d52"
+                },
+                {
+                  "box": [
+                    0.004,
+                    0.005,
+                    0.997,
+                    0.05
+                  ],
+                  "depth": 0.29,
+                  "kind": "cornice",
+                  "color": "#929596"
+                }
+              ]
+            }
+          },
+          {
+            "id": "troutdale-depot-east",
+            "source": "troutdale-depot-east",
+            "use": "texture",
+            "wall": [
+              [
+                -122.3842133,
+                45.5409948
+              ],
+              [
+                -122.3842201,
+                45.5410768
+              ]
+            ],
+            "quad": [
+              [
+                1113,
+                487
+              ],
+              [
+                2789,
+                378
+              ],
+              [
+                2801,
+                2092
+              ],
+              [
+                1042,
+                2092
+              ]
+            ],
+            "role": "east",
+            "notes": "The Troutdale elevation board sits on the roof over the east wall. The same freight shutter and sign appear behind the porch in the south view. A narrow strip of the roof is retained to include the lettering.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/368808998",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_165.jpg",
+              "https://www.openstreetmap.org/way/1070705809",
+              "https://commons.wikimedia.org/wiki/File:Oregon_(August_20,_2022)_-_158.jpg"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.339,
+                    0.017,
+                    0.881,
+                    0.125
+                  ],
+                  "depth": 0.13,
+                  "kind": "sign",
+                  "color": "#e0ded9"
+                },
+                {
+                  "box": [
+                    0.346,
+                    0.621,
+                    0.611,
+                    0.646
+                  ],
+                  "depth": 0.1,
+                  "kind": "sill",
+                  "color": "#dadde2"
+                },
+                {
+                  "box": [
+                    0.632,
+                    0.301,
+                    0.659,
+                    0.769
+                  ],
+                  "depth": 0.09,
+                  "kind": "pier",
+                  "color": "#d3d7df"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.385,
+                    0.474,
+                    0.475,
+                    0.597
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.509,
+                    0.467,
+                    0.581,
+                    0.598
+                  ],
+                  "depth": 0.18,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
