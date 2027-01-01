@@ -1,0 +1,220 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "w131057214",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.252861,
+              37.5122838
+            ],
+            [
+              -122.2523248,
+              37.5127954
+            ],
+            [
+              -122.2525964,
+              37.5129741
+            ],
+            [
+              -122.2528018,
+              37.5127743
+            ],
+            [
+              -122.2529429,
+              37.512868
+            ],
+            [
+              -122.2528424,
+              37.5129703
+            ],
+            [
+              -122.2530496,
+              37.5131094
+            ],
+            [
+              -122.2534247,
+              37.5127532
+            ],
+            [
+              -122.2533827,
+              37.5127253
+            ],
+            [
+              -122.2534462,
+              37.512665
+            ],
+            [
+              -122.2532773,
+              37.5125512
+            ],
+            [
+              -122.2533237,
+              37.5125068
+            ],
+            [
+              -122.2534016,
+              37.5124324
+            ],
+            [
+              -122.2533126,
+              37.5123761
+            ],
+            [
+              -122.2532546,
+              37.5123388
+            ],
+            [
+              -122.2531912,
+              37.5123969
+            ],
+            [
+              -122.2531795,
+              37.5124075
+            ],
+            [
+              -122.2531242,
+              37.5124584
+            ],
+            [
+              -122.253039976,
+              37.512402528
+            ],
+            [
+              -122.2528725808,
+              37.5122914824
+            ],
+            [
+              -122.252861,
+              37.5122838
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "way": 131057214,
+        "area": "San Carlos, California",
+        "name": "Hiller Aviation Museum",
+        "levels": 1,
+        "height": 10,
+        "wallColor": "#355487",
+        "trimColor": "#efeee8",
+        "heightSource": "estimate",
+        "levelSource": "photo interpretation",
+        "asOf": "2026-12-31T21:24:20Z",
+        "observations": [
+          {
+            "id": "hiller-aviation-museum",
+            "source": "hiller-aviation-museum",
+            "use": "texture",
+            "wall": [
+              [
+                -122.253039976,
+                37.512402528
+              ],
+              [
+                -122.2528725808,
+                37.5122914824
+              ]
+            ],
+            "wallFraction": [
+              0.32,
+              0.956
+            ],
+            "quad": [
+              [
+                26,
+                387
+              ],
+              [
+                1624,
+                260
+              ],
+              [
+                1623,
+                902
+              ],
+              [
+                26,
+                901
+              ]
+            ],
+            "role": "front",
+            "notes": "The blue and white rays and the two-line lettering beneath the rooftop aircraft are visible from southbound US 101 in the July 2026 panoramas. The frontage is the southern part of the southwest wall beside the parking apron. The span is estimated from the relative position of the sign in the longer freeway view. The plane, parked vehicles, lower apron and rest of the hangar are outside the crop. The parking lamp remains. The 2024 source camera metadata is not used to infer the viewing direction.",
+            "evidence": [
+              "https://www.openstreetmap.org/way/131057214",
+              "https://www.hiller.org/",
+              "https://panoramax.xyz/#focus=pic&pic=6a49ead5-703f-4acb-926d-6b9499d9c4cc",
+              "https://panoramax.xyz/#focus=pic&pic=c31ec570-08ae-48c5-8f89-8df41182a89b",
+              "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-122.25539%2C37.51146%2C-122.25095%2C37.51473&bboxSR=4326&imageSR=3857&size=1000%2C928&format=jpg&f=image"
+            ],
+            "relief": {
+              "bands": [
+                {
+                  "box": [
+                    0.431,
+                    0.037,
+                    0.672,
+                    0.125
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#bac5ce"
+                },
+                {
+                  "box": [
+                    0.177,
+                    0.166,
+                    0.88,
+                    0.274
+                  ],
+                  "depth": 0.08,
+                  "kind": "sign",
+                  "color": "#c9c8bc"
+                },
+                {
+                  "box": [
+                    0,
+                    0.587,
+                    0.996,
+                    0.604
+                  ],
+                  "depth": 0.14,
+                  "kind": "lintel",
+                  "color": "#2e4161"
+                }
+              ],
+              "openings": [
+                {
+                  "box": [
+                    0.206,
+                    0.749,
+                    0.435,
+                    0.985
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                },
+                {
+                  "box": [
+                    0.543,
+                    0.748,
+                    0.79,
+                    0.991
+                  ],
+                  "depth": 0.16,
+                  "kind": "window"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
