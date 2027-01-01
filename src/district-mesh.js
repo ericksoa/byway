@@ -1,3 +1,4 @@
+import { sweetbriar } from './sweetbriar.js'
 import { overpasses } from './overpasses.js'
 import { gateway } from './gateway.js'
 import { streetscape } from './streetscape.js'
@@ -41,12 +42,13 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     trim = 'trim',
     solid = 'solid'
   const clearance = createClearance(points, city)
+  const campus = sweetbriar(urban, city, p, skip, clearance)
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering, photoWalls, lots, kinds } = frontages.build(
     city,
     records,
-    skip,
+    campus?.skip ?? skip,
     p.x,
     p.z,
     roofs,
@@ -54,6 +56,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (campus?.school) kinds.sweetbriarElementary = 1
+  if (campus?.park) kinds.sweetbriarPark = 1
   if (gateway(urban, city, p, points, clearance)) kinds.gateway = 1
   const lower = roadbed(points)
   const surface = terrainPatch({
