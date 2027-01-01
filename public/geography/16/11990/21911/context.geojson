@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","area":"calgary","sources":{"osm":{"name":"© OpenStreetMap contributors","license":"ODbL 1.0","url":"https://www.openstreetmap.org/copyright","retrieved":"2026-12-31T23:26:22.927Z"}},"features":[{"type":"Feature","id":"n2805267424","geometry":{"type":"Point","coordinates":[-114.1353,51.0970391]},"properties":{"source":"osm","kind":"bollard"}}]}
