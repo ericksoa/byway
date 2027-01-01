@@ -60,7 +60,8 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     const row = { speaker, name, short, gain, text }
     if (existsSync('public' + recording)) return { ...row, audio: recording }
     const service = services.get(speaker)
-    const clip = service?.authorize({ text })
+    const script = { text: line.spoken || text }
+    const clip = service?.authorize(script)
     const voice = clip?.voice
     const canPlay =
       voice &&
@@ -68,7 +69,7 @@ export function createEnsemble({ env = process.env, request, cache, stock } = {}
     return {
       ...row,
       voice: canPlay ? voice : undefined,
-      localVoice: stock?.authorize({ text }, speaker).localVoice,
+      localVoice: stock?.authorize(script, speaker).localVoice,
     }
   }
   async function render(speaker, id, active) {

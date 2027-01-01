@@ -1,3 +1,4 @@
+import { sourceSentences } from './spoken-location.mjs'
 import cast from '../data/cast.json' with { type: 'json' }
 
 const local = 'http://127.0.0.1:11434/v1'
@@ -44,7 +45,7 @@ function passage(fact, previous) {
     text = fact.text.replace(/\s+/g, ' ').trim()
   if (!title || title.length > 200 || text.length > 1800 || unsafe.test(title + ' ' + text)) return
   let source = ''
-  for (const { segment } of segmenter.segment(text)) {
+  for (const segment of sourceSentences(text)) {
     // Some encyclopedia introductions include a cross-reference first.
     if (fact.wiki && !source && /^(?:See |For .*?, see |This article is about )/i.test(segment)) continue
     const next = (source + ' ' + segment).trim()

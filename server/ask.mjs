@@ -1,3 +1,4 @@
+import { sourceSentences, spokenPlace } from './spoken-location.mjs'
 import { randomUUID } from 'node:crypto'
 import { cast, unclear, missing } from './ensemble.mjs'
 import { corridorFacts } from './corridor.mjs'
@@ -74,9 +75,9 @@ function named(q, p) {
     if (site) return site
   }
 }
-const sentences = new Intl.Segmenter('en', { granularity: 'sentence' })
 const split = (row) =>
-  Array.from(sentences.segment(row.text), (s) => ({ ...row, text: s.segment.trim() }))
+  sourceSentences(row.text)
+    .map((s) => ({ ...row, text: s.trim() }))
     .filter((s) => s.text.length >= 30 && s.text.length <= 520)
     .slice(0, 5)
 
@@ -332,21 +333,21 @@ export function createConversation({
             sports: 'sporting goods store',
             furniture: 'furniture store',
           }[subject.category] ?? subject.category?.replaceAll('_', ' ')
-        return response(
-          subject,
-          person(
-            'deez',
-            subject.title +
-              detail +
-              '.' +
-              distance +
-              (kind
-                ? ' The map lists it as ' + (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + kind + '.'
-                : ''),
-          ),
-          [],
-          scope,
+        const description = kind ? (/^[aeiou]/i.test(kind) ? 'an ' : 'a ') + kind : ''
+        const line = person(
+          'deez',
+          subject.title +
+            detail +
+            '.' +
+            distance +
+            (description ? ' The map lists it as ' + description + '.' : ''),
         )
+        const address = /\baddress\b/.test(q)
+        const place = spokenPlace(subject, address)
+        line.spoken = address
+          ? place + '.'
+          : place + '.' + (description ? ' It’s ' + description + '.' : '') + distance
+        return response(subject, line, [], scope)
       }
     }
     if (

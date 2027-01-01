@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { spokenText } from './spoken-location.mjs'
 import { synthesize, storeFile } from './voice-model.mjs'
 
 // The synthesized take is reusable on this computer when a temporary key
@@ -59,10 +60,11 @@ export function createVoiceService({
   }
 
   function authorize(chapter, speaker) {
+    const speech = spokenText(chapter.text)
     return {
       ...chapter,
-      localVoice: phrases(chapter.text).map((text) => permit(text, false, speaker)),
-      ...(enabled ? { voice: permit(chapter.text, true), configuredNarrator: true } : {}),
+      localVoice: phrases(speech).map((text) => permit(text, false, speaker)),
+      ...(enabled ? { voice: permit(speech, true), configuredNarrator: true } : {}),
     }
   }
 
