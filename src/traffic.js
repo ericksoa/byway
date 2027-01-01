@@ -1,3 +1,4 @@
+import { hardtop, inTroutdale } from './troutdale.js'
 import { vanSlot } from './traffic-regions.js'
 import * as T from 'three'
 import { createPlates } from './plates.js'
@@ -110,8 +111,9 @@ export function trafficPlan(d, track, profile, flow) {
     if (!own) station = approachBend(track, station)
     const dist = station - d
     const shape = profiles[kind]
-    const length = shape.length * 2.22,
-      width = shape.width * 1.124
+    const torino = own && inTroutdale(...track.point(station))
+    const length = torino ? hardtop.length / 2 : shape.length * 2.22,
+      width = torino ? hardtop.width / 2 : shape.width * 1.124
     let opacity = own
       ? 1
       : Math.min(
@@ -212,6 +214,7 @@ export function trafficPlan(d, track, profile, flow) {
       id,
       kind,
       originStation,
+      ...(torino ? { torino: true } : {}),
       ...(kind === 'van' ? { livery: vanSlot(track, id, originStation) } : {}),
       tint,
       x,
@@ -504,10 +507,11 @@ export function createTraffic(scene, track, profile) {
       pose
         .makeRotationFromEuler(euler.set(car.pitch, -car.yaw, 0, 'YXZ'))
         .setPosition(car.x, car.y, car.z)
-      local.makeScale(shape.width, 1, shape.length)
+      if (detailed && car.torino) local.makeScale(1.06, 1, 1.15)
+      else local.makeScale(shape.width, 1, shape.length)
       model.multiplyMatrices(pose, local)
       push(shadows, model, car)
-      badges?.add(car, pose, detailed && car.id === 0)
+      if (!car.torino || !detailed) badges?.add(car, pose, detailed && car.id === 0)
       if (detailed && car.id === 0) continue
       color.setHex(car.tint)
       mesh.geometry.attributes.enamel.setXYZ(mesh.count, color.r, color.g, color.b)

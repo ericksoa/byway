@@ -13,6 +13,13 @@ const SHAPES := {
 }
 const CAPACITY := 32
 var player := Node3D.new()
+var _standard: Node3D
+var _hardtop: Node3D
+var _torino_path := ""
+var _classic_wheels: Array[Node3D] = []
+var _classic_rims: Array[Node3D] = []
+var _classic_lights := {}
+var _using_classic := false
 var _wheels: Array[Node3D] = []
 var _rolls: Array[Node3D] = []
 var _brakes: Array[StandardMaterial3D] = []
@@ -330,6 +337,8 @@ func setup(public_root: String) -> bool:
 	player.name = "Strada"
 	add_child(player)
 	var shell := Node3D.new()
+	_standard = shell
+	_torino_path = public_root.path_join("vehicle/torino-74.glb")
 	player.add_child(shell)
 	shell.add_child(car)
 	shell.add_child(trim)
@@ -358,7 +367,55 @@ func setup(public_root: String) -> bool:
 	return true
 
 
+func _load_hardtop() -> void:
+	if _hardtop or _torino_path.is_empty():
+		return
+	var car := _asset(_torino_path)
+	_torino_path = ""
+	if not car:
+		return
+	for label in ["FrontL", "FrontR", "RearL", "RearR"]:
+		var wheel := car.find_child(label, true, false) as Node3D
+		var rim := car.find_child("Roll" + label, true, false) as Node3D
+		if not wheel or not rim:
+			push_warning("Missing hardtop wheel joint")
+			car.free()
+			return
+		_classic_wheels.append(wheel)
+		_classic_rims.append(rim)
+	for mesh: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 2
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(i) as StandardMaterial3D
+			if not material:
+				continue
+			match material.resource_name:
+				"WimbledonWhite":
+					material.clearcoat_enabled = true
+					material.clearcoat = .91
+					material.clearcoat_roughness = .13
+				"SmokedGlass":
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					material.cull_mode = BaseMaterial3D.CULL_BACK
+				"RubyLens", "SealedBeam", "Signal", "OregonGold":
+					material.emission_enabled = true
+					_classic_lights[material.resource_name] = material
+					if material.resource_name == "RubyLens":
+						material.emission = Color("ed1108")
+					elif material.resource_name == "SealedBeam":
+						material.emission = Color("fff1c8")
+					elif material.resource_name == "OregonGold":
+						material.emission = Color("fbcc6c")
+					else:
+						material.emission = Color("ff7703")
+	_hardtop = car
+	car.hide()
+	player.add_child(car)
+
+
 func set_plates(spec: Dictionary, city) -> void:
+	if spec.get("torino", false):
+		_load_hardtop()
 	_registrations.clear()
 	if _plate_mesh:
 		_plate_mesh.show()
@@ -392,8 +449,43 @@ func _append(kind: String, pose: Transform3D, params: Color) -> void:
 	_counts[kind] = at + 1
 
 
+func _select_car(classic: bool) -> void:
+	if classic and not _hardtop:
+		_load_hardtop()
+	_using_classic = classic and _hardtop != null
+	if _standard.visible == (not _using_classic):
+		return
+	_standard.visible = not _using_classic
+	if _hardtop:
+		_hardtop.visible = _using_classic
+	player.name = "GranTorino1974" if _using_classic else "Strada"
+	for i in _lamps.size():
+		var side := -1. if i == 0 else 1.
+		_lamps[i].position = Vector3(side * .742, .70, -2.62) if _using_classic else Vector3(side * .655, .571, -2.14)
+		_rear[i].position = Vector3(side * .742, .73, 2.65) if _using_classic else Vector3(side * .68, .58, 2.04)
+
+
 func _hero(pose: Transform3D, station: float, steer: float, brake: float, night: float) -> void:
 	player.transform = pose
+	if _using_classic:
+		for label in _classic_lights:
+			var lamp: StandardMaterial3D = _classic_lights[label]
+			match label:
+				"RubyLens":
+					lamp.emission_energy_multiplier = .19 + night * .64 + brake * 3.6
+				"SealedBeam":
+					lamp.emission_energy_multiplier = .095 + night * 5.78
+				"Signal":
+					lamp.emission_energy_multiplier = .07 + night * .65
+				"OregonGold":
+					lamp.emission_energy_multiplier = .025 + night * .22
+		for i in _classic_wheels.size():
+			_classic_wheels[i].rotation.y = -steer if i < 2 else 0.
+			var flip := Basis(Vector3.UP, PI) if i % 2 == 0 else Basis.IDENTITY
+			_classic_rims[i].basis = Basis(Vector3.RIGHT, -station / .351) * flip
+		for tail in _rear:
+			tail.light_energy = night * (.137 + .45 * brake)
+		return
 	for lamp in _brakes:
 		lamp.emission_energy_multiplier = .56 + night * 1.02 + brake * 3.75
 	if _front:
@@ -432,6 +524,7 @@ func update(cars: Array, night: float, show_player: bool = true) -> void:
 		var position_m := Vector3(c.x, c.y, c.z)
 		var pose := Transform3D(Basis(Vector3.UP, -yaw) * Basis(Vector3.RIGHT, pitch), position_m)
 		if own:
+			_select_car(c.get("torino", false))
 			car_present = true
 			_headlights.transform = pose.translated(Vector3.DOWN * .018)
 			if not show_player:
@@ -439,12 +532,14 @@ func update(cars: Array, night: float, show_player: bool = true) -> void:
 		var kind: String = c.get("kind", "sedan")
 		var size: Vector2 = SHAPES.get(kind, SHAPES.sedan)
 		var track := Vector3(size.x, 1., size.y) if not own else Vector3(1.02, 1., .88)
+		if own and _using_classic:
+			track = Vector3(1.06, 1., 1.15)
 		_append(
 			"contact",
 			pose.translated_local(Vector3.UP * .028).scaled_local(track),
 			Color(opacity, 0, 0)
 		)
-		if _registrations.has(int(c.id)):
+		if not (own and _using_classic) and _registrations.has(int(c.id)):
 			for mount in _registrations[int(c.id)]:
 				_append("plates", pose * mount[0], Color(mount[1], mount[2], opacity, power))
 		if own:

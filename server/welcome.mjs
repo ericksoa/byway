@@ -251,6 +251,12 @@ const general = [
   ['harold', '@. Look at that. Three people, two wrong turns, one car, and we’re still speaking.'],
 ]
 export function welcomeScript(event) {
+  // Only this fixed line can enter the existing interruptible cast queue.
+  if (event?.kind === 'vehicle' && event.id === 'torino-74')
+    return {
+      speaker: 'deez',
+      text: 'Holy shit, Troutdale! A white seventy-four Gran Torino! The guy who built Byway drove one of these in high school. Harold, the front bumper just got to class. We’ve got another five minutes.',
+    }
   const { key, name } = trusted(event)
   const hash = Array.from(key).reduce((n, ch) => (Math.imul(n, 31) + ch.charCodeAt(0)) >>> 0, 0)
   const [speaker, text] = lines[key] ?? general[hash % general.length]

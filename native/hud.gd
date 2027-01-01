@@ -48,6 +48,7 @@ var _mark: ImageTexture
 var _speaker := ""
 var _answer := ""
 var _target := ""
+var _classic_until := 0
 var _ask_enabled := false
 var _ask_rect := Rect2()
 var _area_rect := Rect2()
@@ -601,6 +602,13 @@ func _speaker_badge() -> void:
 	_text(message, Vector2(x, 128), 14, WHITE, true, false, width + 1.)
 
 
+func reveal_classic(active: bool) -> void:
+	if active and _classic_until == 0:
+		_classic_until = Time.get_ticks_msec() + 5500
+	elif not active and _classic_until > 0:
+		_classic_until = -1
+
+
 func _draw_hud() -> void:
 	var road_name: String = _route.from.name
 	for road in _route.roads:
@@ -611,11 +619,14 @@ func _draw_hud() -> void:
 	_mini(Vector2(115, size.y - 115))
 	_dial(Vector2(size.x - 95, size.y - 95))
 	var destination: String = _route.to.name
+	var subtitle := "To " + destination
+	if Time.get_ticks_msec() < _classic_until:
+		subtitle = "1974 Ford Gran Torino" + ("   ·   C for chase" if _mode == "driver" else "")
 	var w := clampf(
 		(
 			maxf(
 				_bold.get_string_size(road_name, HORIZONTAL_ALIGNMENT_LEFT, -1., 21).x,
-				_normal.get_string_size(destination, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x + 30.
+				_normal.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1., 14).x + 30.
 			)
 			+ 88.
 		),
@@ -626,7 +637,7 @@ func _draw_hud() -> void:
 	if _mark:
 		_ui.draw_texture_rect(_mark, Rect2(46, 47, 40, 30), false)
 	_text(road_name, Vector2(99, 59), 21, WHITE, true, false, w - 83.)
-	_text("To " + destination, Vector2(99, 82), 14, MUTED, false, false, w - 83.)
+	_text(subtitle, Vector2(99, 82), 14, MUTED, false, false, w - 83.)
 	if _ask_enabled:
 		_ask_button()
 	if _speaker or _answer:

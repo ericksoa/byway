@@ -360,6 +360,7 @@ func _pose(t: float):
 	if active.city.leaves:
 		active.city.leaves.update(elapsed)
 	if hud:
+		hud.reveal_classic(fleet.player.name == "GranTorino1974")
 		hud.update(t, mode, stopped, speed)
 
 

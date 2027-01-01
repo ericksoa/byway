@@ -479,7 +479,8 @@ export function createPlates(track) {
       ])
     }
     try {
-      return { map: await texture(atlas.map), rows: atlas.rows, slots }
+      const torino = frames.some((f) => f.cars.some((c) => c.torino))
+      return { map: await texture(atlas.map), rows: atlas.rows, slots, ...(torino ? { torino } : {}) }
     } finally {
       atlas.map.dispose()
     }

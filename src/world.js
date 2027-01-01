@@ -326,9 +326,14 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
   })
   const touring =
     !exporting && stage >= 2
-      ? touringCar(scene, probe, () => {
-          redraw = true
-        })
+      ? touringCar(
+          scene,
+          probe,
+          () => {
+            redraw = true
+          },
+          track,
+        )
       : null
   const pedestrians = createPedestrians(scene)
   const orbit = new T.Vector2()
@@ -1045,7 +1050,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     if (hood) {
       const car = cars[0]
       camera.position
-        .set(0, 1.12, -0.85)
+        .set(0, car.torino ? 1.31 : 1.12, -0.85)
         .applyQuaternion(touring.group.quaternion)
         .add(touring.group.position)
       camera.rotation.set(car.pitch - 0.033 - orbit.y * 0.15, -car.yaw + orbit.x, 0, 'YXZ')

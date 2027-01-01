@@ -116,7 +116,12 @@ export class CrewPlayer {
       arrival.clips ??= await decodeLine(this.audio, line, signal, this.request)
       if (!ready()) return
       this.arrival = null
-      const story = { title: 'Welcome to ' + event.name, kind: 'welcome', sources: [], lines: [line] }
+      const story = {
+        title: event.kind === 'vehicle' ? 'Troutdale · 1974 Gran Torino' : 'Welcome to ' + event.name,
+        kind: 'welcome',
+        sources: [],
+        lines: [line],
+      }
       const prior = this.current,
         playing = this.playing
       const item = { story, line, clips: arrival.clips, index: 0 }

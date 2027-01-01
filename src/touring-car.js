@@ -1,3 +1,4 @@
+import { inTroutdale, hardtop } from './troutdale.js'
 import { rearTrim } from './coachwork.js'
 // Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0.
 // Model adaptations and original source in /vehicle/credits.html.
@@ -37,10 +38,49 @@ function combine(model, root) {
   }
 }
 
-export function touringCar(scene, probe, changed) {
+// Static meshes at full scale, with steering and rolling joints kept separate.
+// The same GLB names drive the native Metal player.
+export function hardtopRig(asset, probe) {
+  const rims = ['FrontL', 'FrontR', 'RearL', 'RearR'].map((name) => {
+    const joint = asset.getObjectByName(name),
+      wheel = asset.getObjectByName('Roll' + name)
+    if (!joint || !wheel) throw Error('Missing joint ' + name)
+    return { joint, wheel }
+  })
+  const materials = new Map()
+  asset.traverse((mesh) => {
+    if (!mesh.isMesh) return
+    const m = mesh.material
+    mesh.castShadow = m.name !== 'SmokedGlass'
+    mesh.receiveShadow = true
+    if (materials.has(m.name)) return
+    materials.set(m.name, m)
+    if (m.name === 'SmokedGlass') {
+      m.depthWrite = false
+      m.side = T.FrontSide
+      probe.reflect(m, '.92')
+    }
+    if (m.name === 'Brightwork') probe.reflect(m, '.81')
+    if (m.name === 'WimbledonWhite') probe.reflect(m, '.35')
+  })
+  return (car, night) => {
+    materials.get('RubyLens').emissiveIntensity = 0.19 + night * 0.64 + car.brake * 3.6
+    materials.get('SealedBeam').emissiveIntensity = 0.095 + night * 5.78
+    materials.get('Signal').emissiveIntensity = 0.07 + night * 0.65
+    materials.get('OregonGold').emissiveIntensity = 0.025 + night * 0.22
+    for (const [i, { joint, wheel }] of rims.entries()) {
+      if (i < 2) joint.rotation.y = -car.steer
+      wheel.rotation.x = -car.station / hardtop.radius
+    }
+  }
+}
+
+export function touringCar(scene, probe, changed, track) {
   const group = new T.Group()
   group.name = 'Touring car'
   scene.add(group)
+  const standard = new T.Group()
+  group.add(standard)
   const wheels = [],
     materials = new Set(),
     textures = new Set()
@@ -50,7 +90,32 @@ export function touringCar(scene, probe, changed) {
     brakes,
     lights,
     signals
-  const load = new GLTFLoader()
+  let classic, activate, pending
+  function prepareClassic() {
+    return (pending ??= new GLTFLoader()
+      .loadAsync('/vehicle/torino-74.glb')
+      .then(({ scene: asset }) => {
+        if (disposed) {
+          asset.traverse((m) => {
+            m.geometry?.dispose()
+            m.material?.dispose()
+          })
+          return
+        }
+        activate = hardtopRig(asset, probe)
+        classic = asset
+        classic.visible = false
+        classic.traverse((m) => {
+          if (m.isMesh) materials.add(m.material)
+        })
+        group.add(classic)
+        changed()
+      })
+      .catch((error) => {
+        if (!disposed) console.warn('Hardtop model unavailable.', error)
+      }))
+  }
+  const standardLoad = new GLTFLoader()
     .loadAsync('/vehicle/strada.glb')
     .then(({ scene: asset }) => {
       const model = asset.getObjectByName('BodyUnderside')
@@ -116,16 +181,16 @@ export function touringCar(scene, probe, changed) {
             })
           }
           // Wheel transforms are in the root's original Z-up frame.
-          group.add(rest)
+          standard.add(rest)
           wheels.push({ joint, roll, front: name.startsWith('WheelFront') })
           node.removeFromParent()
         }
         model.position.y = -0.019
         const shell = new T.Group()
         combine(model, shell)
-        trim = rearTrim(group, shell)
-        group.add(shell)
-        group.scale.setScalar(bodyScale)
+        trim = rearTrim(standard, shell)
+        standard.add(shell)
+        standard.scale.setScalar(bodyScale)
         ready = true
         changed()
       } else release()
@@ -134,6 +199,10 @@ export function touringCar(scene, probe, changed) {
     .catch((e) => {
       if (!disposed) console.warn('Touring car unavailable. Using the standard car.', e)
     })
+  const load =
+    track && inTroutdale(...track.point(0))
+      ? Promise.all([standardLoad, prepareClassic()])
+      : standardLoad
   function release() {
     trim?.dispose()
     for (const map of textures) {
@@ -151,10 +220,22 @@ export function touringCar(scene, probe, changed) {
       return ready
     },
     update(car, visible, night) {
+      if (
+        !pending &&
+        track &&
+        car &&
+        (car.torino || inTroutdale(...track.point(Math.min(track.distance, car.station + 105))))
+      )
+        prepareClassic()
       group.visible = !!(visible && ready && car)
       if (!group.visible) return
       group.position.set(car.x, car.y - 0.012, car.z)
       group.rotation.set(car.pitch, -car.yaw, 0, 'YXZ')
+      if (classic) {
+        classic.visible = !!car.torino
+        standard.visible = !classic.visible
+        if (classic.visible) return activate(car, night)
+      }
       trim?.set(car.brake, night, car.id === 0)
       if (brakes) brakes.emissiveIntensity = 0.8 + night * 2.4 + car.brake * 6
       if (lights) lights.emissiveIntensity = 0.4 + night * 8

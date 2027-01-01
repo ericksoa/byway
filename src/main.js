@@ -1,6 +1,7 @@
 import { attachAreaGuide } from './area-guide.js'
 import { regionAt } from './regions.js'
 import { signStandard } from './sign-standards.js'
+import { torinoCue } from './torino-cue.js'
 import { arrivals } from './arrival.js'
 import { routeCoverage, sceneSummary } from './route-scenery.js'
 import { openScan, scanRoute } from './scan-playback.js'
@@ -1967,7 +1968,17 @@ async function roadData(t = trip) {
 function hud() {
   const { at } = trip
   trip.area?.update(at)
-  if (!paused) trip.arrivals?.update(at)
+  if (!paused) {
+    trip.arrivals?.update(at)
+    trip.revealCar?.(at, crew, () =>
+      notice(
+        camera === 1
+          ? 'Troutdale · 1974 Ford Gran Torino'
+          : '1974 Ford Gran Torino · Switch to chase view to see it',
+        5500,
+      ),
+    )
+  }
   const frac = at / route.distance
   if (!trip.playback) {
     roadData()
@@ -2250,6 +2261,7 @@ async function launchMetal(drive) {
   }
 
   const questionTrack = trackFor(drive)
+  const revealCar = torinoCue(questionTrack)
   const area =
     drive.border?.mode !== 'historical' &&
     attachAreaGuide({
@@ -2357,6 +2369,7 @@ async function launchMetal(drive) {
           radio?.seek(at)
         }
         arrivalsHere.update(at, jumped)
+        if (!status.paused) revealCar(at, radio)
         questions.update()
         if (status.askSerial > lastAsk) {
           lastAsk = status.askSerial
@@ -2547,6 +2560,7 @@ async function start() {
     window.scrollTo(0, 0)
     audio.volume(prefs.ambient ?? 40)
     world.render(0, camera)
+    if (!useFilm) trip.revealCar = torinoCue(track)
     trip.arrivals = arrivals(route, track, { parent: $('#driving'), announce: (e) => crew?.welcome(e) })
     trip.questions = askPanel({
       tourId: route.tourId,
