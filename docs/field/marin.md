@@ -30,6 +30,18 @@ The [replay record](marin/replay.json) covers the full drive, including both end
 
 The generic opposing-road detector flagged 129 samples. All 129 matched the [separate Golden Gate model](../../public/bridge/golden-gate.md) by roadway, position, bearing and deck elevation. This check distinguishes the custom bridge from a gap in the general road layer. It cannot verify vehicle traffic in every opposing lane.
 
+## The OpenCities park map
+
+The [Marin Headlands contribution](https://github.com/ericksoa/opencities/tree/6556cd45b8afac9d1b0d17d83222786c6ae29fd7/places/us/marin-headlands) covers a 6.02 km square. The five tour stops are Point Bonita Lighthouse, Hawk Hill, Battery Rathbone/McIndoe, Fort Barry Balloon Hangar and the Marin Headlands Visitor Center. These images show the actual OpenCities viewer. Yellow edges indicate a selection. The Byway drive above uses its own renderer.
+
+![Opening view and all five stops in the OpenCities viewer](marin/park.jpg)
+
+The park combines OpenStreetMap footprints, USDA NAIP aerial imagery and public USGS 3DEP laser scans. Of the 2,701 mapped buildings, 2,639 received a scan-based height. Seven custom structures use a total of 639 original sections. Point Bonita’s suspension bridge also has a separate cable and tower model. Its walking surface is about 2.15 m wide. The two sets of suspension cables are 2.55 m apart.
+
+The park and San Francisco passed the OpenCities neighbor check with matched wide roads and a 0.5 m terrain difference. Replaying this 27.108 km route forward and in reverse through the OpenCities map selector at two-metre intervals showed continuous coverage in both directions. These are coverage checks. Public hours and closures can change. See [Point Bonita access information](https://www.nps.gov/goga/pobo.htm) before visiting.
+
+[Model and photograph references](https://github.com/ericksoa/opencities/blob/6556cd45b8afac9d1b0d17d83222786c6ae29fd7/places/us/marin-headlands/SOURCES.md) · [Terrain and modeling notes](https://github.com/ericksoa/opencities/blob/6556cd45b8afac9d1b0d17d83222786c6ae29fd7/places/us/marin-headlands/LESSONS.md)
+
 ## Map contribution queue
 
 A comparison with the 112 [upstream map extents](https://github.com/william-wei-zhu/opencities/tree/fdd8bb2bf8f8b82328594cce8f9dde17d64c4fa0/places/us) found 269 consecutive samples outside the existing squares from 8.12 to 18.84 km. Near Field Road the nearest map edge was about 2.9 km away. [OpenCities request #2100](https://github.com/william-wei-zhu/opencities/issues/2100) proposes the western Marin Headlands, with separate checks for the Baker–Barry portal, the one-way descent and the battery’s open courts. Prior work already covers the Golden Gate Bridge and the separate Robin Williams Tunnel.
