@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","area":"hamilton","sources":{"osm":{"name":"© OpenStreetMap contributors","license":"ODbL 1.0","url":"https://www.openstreetmap.org/copyright","retrieved":"2026-12-31T23:26:26.944Z"}},"features":[{"type":"Feature","id":"n9888754450","geometry":{"type":"Point","coordinates":[175.2663943,-37.7576267]},"properties":{"source":"osm"}}]}
