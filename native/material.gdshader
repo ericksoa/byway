@@ -15,6 +15,7 @@ uniform bool glazing=false;
 uniform bool survey_wall=false;
 uniform bool tower=false;
 uniform float night=0.;
+uniform float panel_power=0.;
 uniform sampler2D stone_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D glass_facade : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool painted=false;
@@ -49,6 +50,7 @@ void fragment(){
  }
  AO=mix(1.,data.r,.73);
  EMISSION=emit*(emit_on?texture(emission_map,q).rgb:vec3(1.));
+ if(panel_power>0.) EMISSION+=panel_power*smoothstep(0.,.85,night)*max(vec3(0.),ALBEDO-vec3(.018));
  if(transit_screen){
    // Sky fill on the curved aluminum in the deep street canyon. Only
    // the patterned panels use the second repeat of the shared texture.

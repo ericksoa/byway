@@ -1,3 +1,4 @@
+import { breezewoodPortal } from './breezewood-guides.js'
 import { marker, markerSize } from './service-signs.js'
 import { goreSize } from './freeway-guides.js'
 import { reflectiveSheet } from './sign-material.js'
@@ -204,6 +205,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
         hardware.box(p, u, bottom - 0.022, -0.74, 0.52, 0.044, 0.16, 0xfbf5e3, 2)
       }
     }
+    if (s.rear) return
     visible.push(art ? { ...s, campaign: campaignFor(s) } : s)
   }
   function pole(p, x, top, r = 0.15) {
@@ -236,6 +238,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
   function boards(rows) {
     const s = rows[0]
     const p = sample(s.at)
+    if (s.breezewood && !p.row?.tunnel) return breezewoodPortal(p, s, portal, panel)
     if (p.row?.tunnel) {
       if (s.type !== 'exit' || s.gore) return
       // The road shell is 6.2 m high. Suspend a shallow bank of signs

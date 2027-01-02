@@ -1,3 +1,4 @@
+import { stem } from './peninsula-mesh.js'
 import { neighborhood } from './neighborhood.js'
 import { drawTerrace } from './terraces.js'
 import { drawHouse } from './houses.js'
@@ -139,6 +140,33 @@ function drawLegend(ctx, x, y, record, seed) {
 
 // A single atlas per visible neighborhood keeps the number of draw calls
 // independent of the number of tenants along the street.
+// Untagged outer ways may inherit building=roof from an OSM relation.
+// Keep open space under them. Reviewed structures take precedence through
+// the usual skip set, and trim the footprint before adding any supports.
+export function openRoof(b, city, roofs, edges, polygon) {
+  const ring = b.outline
+  const ground = ring.map(([x, z]) => city.ground(x, z))
+  const high = ground.reduce((sum, y) => sum + y, 0) / ground.length + b.height
+  const low = high - Math.min(0.42, b.height * 0.12)
+  if (!Number.isFinite(low) || low <= Math.max(...ground)) return
+  const tone = color(b.roofColor || '#b3b3ac')
+  polygon(roofs, ring, high, tone)
+  polygon(edges, ring, low, [0.53, 0.53, 0.51])
+  for (const [i, [x, z]] of ring.entries()) {
+    const [u, v] = ring[(i + 1) % ring.length]
+    edges.quad(
+      [x, low, z],
+      [u, low, v],
+      [u, high, v],
+      [x, high, z],
+      Math.hypot(u - x, v - z) / 3,
+      (high - low) / 3,
+      tone,
+    )
+    stem(edges, [x, ground[i] - 0.25, z], [x, low, z], 0.09, 0.09, [0.32, 0.33, 0.32], 8)
+  }
+}
+
 export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
   const found = []
   function build(city, records, skip, x, z, roofs, polygon, clearance, corridor) {
@@ -173,6 +201,10 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
       const [u, v] = b.outline[0]
       const distance = Math.hypot(u - x, v - z)
       if (distance > (b.height > 60 ? 2600 : b.height > 18 ? 840 : 470)) continue
+      if ((b.osmRelation || b.district === 'corridor') && b.use === 'roof') {
+        for (const { building } of clearance.clip(b)) openRoof(building, city, roofs, edges, polygon)
+        continue
+      }
       const record = records?.materials?.get(original)
       const detail = original.facadeTags ? { ...original.facadeTags, ...record } : record
       let meta = b.survey

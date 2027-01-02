@@ -14,6 +14,8 @@ On a running installation, try [Union Square with the full cast](http://127.0.0.
 
 [Drive the January ice storm](http://127.0.0.1:5173/?drive=columbia-gorge&weather=ice) from Troutdale to Vista House in the white ’74 Gran Torino. Press **C** for the windshield view. **Settings → Weather** brings freezing rain and a 20 mph east wind to any simulated drive. [Film notes](docs/field/ice-storm.md) · [Highway survey](docs/field/columbia-gorge.md)
 
+[Drive Breezewood after dark](http://127.0.0.1:5173/?drive=breezewood&stop=the-strip&hour=20&view=3d) or [arrive from Exit 161](http://127.0.0.1:5173/?drive=breezewood-east&stop=the-strip-westbound&hour=20&view=3d). Follow the illuminated Lincoln Highway signs through the stretch where I-70 east shares pavement with US 30 west. The [field report](docs/field/breezewood.md) compares the two approaches, the roofs and the mapping contributions.
+
 On the California coast, try [17-Mile Drive](http://127.0.0.1:5173/?drive=pebble-beach), [Carmel-by-the-Sea](http://127.0.0.1:5173/?drive=carmel), [Carmel Valley](http://127.0.0.1:5173/?drive=carmel-valley), [Point Lobos](http://127.0.0.1:5173/?drive=point-lobos) or [Highway 1 through Big Sur to Los Osos and San Luis Obispo](http://127.0.0.1:5173/?drive=highway-1-south). Choose from **39 scenic starts**. Point Lobos is a simulation of visitor access. Check the park’s current status before going.
 
 [Explore the field atlas](http://127.0.0.1:5173/survey/coast/index.html) to inspect a roof or [compare Carmel Mission with the photograph](http://127.0.0.1:5173/survey/coast/index.html?compare=mission). The [survey report](docs/field/carmel-survey.md) describes the evidence, the modeling process and the [OpenStreetMap review](docs/field/osm-contributions.md).

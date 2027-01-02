@@ -1,3 +1,4 @@
+import { breezewoodBoards } from './breezewood-guides.js'
 import { cityBoards, mappedLines } from './distance-boards.js'
 import { signStandard } from './sign-standards.js'
 import { normalizeRefs, routeMarkers } from './route-shields.js'
@@ -350,6 +351,7 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
     ref = signature
     prev = at
   }
+  breezewoodBoards(boards, roads, track, localize)
   boards.push(...cityBoards(route, roads, boards, localize))
   return { boards: boards.sort((a, b) => a.at - b.at) }
 }

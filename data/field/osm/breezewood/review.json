@@ -1,0 +1,674 @@
+{
+  "format": 1,
+  "status": "Human review only. No edit payload or public submission.",
+  "scope": "Two time-sensitive payment reviews, three field questions, two holds. Coordinates select existing objects and are not proposed edits.",
+  "map_credit": "© OpenStreetMap contributors. ODbL 1.0. https://www.openstreetmap.org/copyright",
+  "survey_credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+  "checked": "Object versions from public OSM API reads on 2027-01-02 UTC. Scope is the existing objects and their listed direct neighbors. Refresh history, tags, members, and linked features before acting.",
+  "terms": "Agency, retailer and third-party pages are verification leads. Do not transfer their maps, protected text or photos. Check OSM Contributor Terms and applicable import or organized-editing requirements. No simulated asset is evidence for an edit.",
+  "sources": {
+    "aet": {
+      "url": "https://www.paturnpike.com/all-electronic-tolling",
+      "checked_utc": "2027-01-02T02:30:51+00:00"
+    },
+    "news": {
+      "url": "https://www.paturnpike.com/media-center/news-and-media/details/2026/12/29/pa-turnpike-commission-ready-to-launch-open-road-tolling-statewide",
+      "checked_utc": "2027-01-02T02:30:51+00:00"
+    },
+    "ort": {
+      "url": "https://www.paturnpike.com/all-electronic-tolling/open-road-tolling",
+      "checked_utc": "2027-01-02T02:30:51+00:00"
+    },
+    "payment": {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:payment:*",
+      "checked_utc": "2027-01-02T02:32:16+00:00"
+    },
+    "toll": {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:barrier%3Dtoll_booth",
+      "checked_utc": "2027-01-02T02:30:54+00:00"
+    },
+    "gantry": {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:highway%3Dtoll_gantry",
+      "checked_utc": "2027-01-02T02:30:55+00:00"
+    },
+    "shell": {
+      "url": "https://find.shell.com/us/fuel/locations/pennsylvania/breezewood/en_US",
+      "checked_utc": "2027-01-02T02:30:54+00:00"
+    },
+    "shell_site": {
+      "url": "https://find.shell.com/us/fuel/10071575-121-n-breezewood-rd/en_US",
+      "checked_utc": "2027-01-02T02:32:15+00:00"
+    },
+    "taco": {
+      "url": "https://locations.tacobell.com/pa.html",
+      "checked_utc": "2027-01-02T02:30:52+00:00"
+    },
+    "hardlist": {
+      "url": "https://locations.hardees.com/pa/",
+      "checked_utc": "2027-01-02T02:30:52+00:00"
+    },
+    "sunoco": {
+      "url": "https://www.sunoco.com/locations/store/16490-lincoln-hwy-breezewood-pa-0288198500",
+      "checked_utc": "2027-01-02T02:30:53+00:00"
+    },
+    "roof": {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:building%3Droof",
+      "checked_utc": "2027-01-02T02:34:25+00:00"
+    },
+    "fuel": {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dfuel",
+      "checked_utc": "2027-01-02T02:34:26+00:00"
+    },
+    "tanks": {
+      "url": "https://www.arcgis.com/home/item.html?id=e1f540ebd85d4be2a0e2960697edab18",
+      "layer": "https://services1.arcgis.com/Nifc7wlHaBPig3Q3/arcgis/rest/services/Active_Storage_Tanks/FeatureServer/0",
+      "checked_utc": "2027-01-02T02:34:56+00:00",
+      "data_last_edited_utc": "2026-01-08T19:23:27.718Z",
+      "scope": "Pennsylvania regulated tank records. A registered tank can be temporarily out of use. Legal names can lag retail branding. No third-party geometry used."
+    },
+    "ept": {
+      "url": "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+      "rights": "https://registry.opendata.aws/usgs-lidar/"
+    },
+    "westfoto": {
+      "url": "https://commons.wikimedia.org/wiki/File:Breezewood_Pennsylvania_As_Seen_From_Inside_a_Car.jpg",
+      "scope": "Photography for orientation only. Reconfirm independently."
+    },
+    "oblique": {
+      "url": "https://commons.wikimedia.org/wiki/File:Breezewood,_Pennsylvania_(2024).jpg",
+      "scope": "Photography for orientation only. Reconfirm independently."
+    }
+  },
+  "records": [
+    {
+      "object": "n6056247678",
+      "version": 1,
+      "map": "https://www.openstreetmap.org/node/6056247678",
+      "relevant_tags": {
+        "barrier": "toll_booth",
+        "name": "Breezewood Toll Plaza",
+        "operator": "Pennsylvania Turnpike Commission",
+        "payment:cash": "yes",
+        "payment:credit_cards": "yes",
+        "payment:debit_cards": "no",
+        "payment:e_zpass": "yes",
+        "payment:license_plate": "no"
+      },
+      "checked_utc": "2027-01-02T02:30:51+00:00",
+      "history": "https://www.openstreetmap.org/node/6056247678/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/node/6056247678.json",
+      "parents": [],
+      "lon_lat": [
+        -78.2522221,
+        39.9895733
+      ],
+      "place": "Breezewood Toll Plaza, I-70 East off the turnpike toward US 30",
+      "decision": "time-sensitive review",
+      "review_point_lon_lat": [
+        -78.2522221,
+        39.9895733
+      ],
+      "related_objects": [
+        {
+          "object": "w643584397",
+          "version": 8,
+          "map": "https://www.openstreetmap.org/way/643584397",
+          "relevant_tags": {
+            "highway": "motorway",
+            "lanes": "7",
+            "name": "Dwight D Eisenhower Highway",
+            "oneway": "yes",
+            "ref": "I 70",
+            "toll": "yes"
+          },
+          "checked_utc": "2027-01-02T02:37:35+00:00",
+          "history": "https://www.openstreetmap.org/way/643584397/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584397.json",
+          "parents": [
+            {
+              "object": "r6896529",
+              "version": 86,
+              "map": "https://www.openstreetmap.org/relation/6896529",
+              "relevant_tags": {
+                "description": "I 70 (PA) (East)",
+                "direction": "east",
+                "ref": "70",
+                "type": "route"
+              }
+            }
+          ]
+        },
+        {
+          "object": "w643584400",
+          "version": 3,
+          "map": "https://www.openstreetmap.org/way/643584400",
+          "relevant_tags": {
+            "barrier": "toll_booth",
+            "building": "yes",
+            "layer": "1",
+            "name": "Breezewood Toll Plaza",
+            "operator": "Pennsylvania Turnpike Commission"
+          },
+          "checked_utc": "2027-01-02T02:33:14+00:00",
+          "history": "https://www.openstreetmap.org/way/643584400/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584400/full.json",
+          "parents": []
+        },
+        {
+          "object": "w643584399",
+          "version": 1,
+          "map": "https://www.openstreetmap.org/way/643584399",
+          "relevant_tags": {
+            "building": "office",
+            "operator": "Pennsylvania Turnpike Commission"
+          },
+          "checked_utc": "2027-01-02T02:33:15+00:00",
+          "history": "https://www.openstreetmap.org/way/643584399/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584399/full.json"
+        }
+      ],
+      "source_ids": [
+        "aet",
+        "news",
+        "ort",
+        "payment",
+        "toll",
+        "gantry"
+      ],
+      "evidence": "The Commission dates the system-wide end of roadside cash collection to 2020. Toll By Plate is available for vehicles without E-ZPass. Paying an invoice later is different from paying at a booth. The west-of-Reading gantry cutover was announced for 2027-01-03 at 00:01 Eastern.",
+      "before_any_edit": "Recheck the effective time, actual switch, both carriageways, plaza footprint, adjacent office, and any new gantries. Determine whether this node still represents an active collection point. If inactive, drop these candidate payment changes and discuss its lifecycle with local mappers. Do not move the node to an assumed gantry or remove the tolled-road tags.",
+      "measurement_ids": [
+        "plaza1"
+      ],
+      "inspect": "https://www.openstreetmap.org/edit?editor=id&node=6056247678#map=19/39.9895733/-78.2522221",
+      "only_if_still_collecting_here_and_independently_confirmed": {
+        "payment:cash": "no",
+        "payment:license_plate": "yes",
+        "payment:credit_cards": "no"
+      },
+      "preserve_if_applicable": [
+        "payment:e_zpass=yes",
+        "payment:debit_cards=no"
+      ]
+    },
+    {
+      "object": "n6056247679",
+      "version": 1,
+      "map": "https://www.openstreetmap.org/node/6056247679",
+      "relevant_tags": {
+        "barrier": "toll_booth",
+        "name": "Breezewood Toll Plaza",
+        "operator": "Pennsylvania Turnpike Commission",
+        "payment:cash": "yes",
+        "payment:credit_cards": "yes",
+        "payment:debit_cards": "no",
+        "payment:e_zpass": "yes",
+        "payment:license_plate": "no"
+      },
+      "checked_utc": "2027-01-02T02:30:52+00:00",
+      "history": "https://www.openstreetmap.org/node/6056247679/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/node/6056247679.json",
+      "parents": [],
+      "lon_lat": [
+        -78.2523637,
+        39.9898609
+      ],
+      "place": "Breezewood Toll Plaza, I-70 West onto the turnpike",
+      "decision": "time-sensitive review",
+      "review_point_lon_lat": [
+        -78.2523637,
+        39.9898609
+      ],
+      "related_objects": [
+        {
+          "object": "w643584394",
+          "version": 7,
+          "map": "https://www.openstreetmap.org/way/643584394",
+          "relevant_tags": {
+            "highway": "motorway",
+            "lanes": "4",
+            "name": "Dwight D Eisenhower Highway",
+            "oneway": "yes",
+            "ref": "I 70",
+            "toll": "yes"
+          },
+          "checked_utc": "2027-01-02T02:37:33+00:00",
+          "history": "https://www.openstreetmap.org/way/643584394/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584394.json",
+          "parents": [
+            {
+              "object": "r943212",
+              "version": 140,
+              "map": "https://www.openstreetmap.org/relation/943212",
+              "relevant_tags": {
+                "description": "I 70 (PA) (West)",
+                "direction": "west",
+                "ref": "70",
+                "type": "route"
+              }
+            }
+          ]
+        },
+        {
+          "object": "w643584400",
+          "version": 3,
+          "map": "https://www.openstreetmap.org/way/643584400",
+          "relevant_tags": {
+            "barrier": "toll_booth",
+            "building": "yes",
+            "layer": "1",
+            "name": "Breezewood Toll Plaza",
+            "operator": "Pennsylvania Turnpike Commission"
+          },
+          "checked_utc": "2027-01-02T02:33:14+00:00",
+          "history": "https://www.openstreetmap.org/way/643584400/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584400/full.json",
+          "parents": []
+        },
+        {
+          "object": "w643584399",
+          "version": 1,
+          "map": "https://www.openstreetmap.org/way/643584399",
+          "relevant_tags": {
+            "building": "office",
+            "operator": "Pennsylvania Turnpike Commission"
+          },
+          "checked_utc": "2027-01-02T02:33:15+00:00",
+          "history": "https://www.openstreetmap.org/way/643584399/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/643584399/full.json"
+        }
+      ],
+      "source_ids": [
+        "aet",
+        "news",
+        "ort",
+        "payment",
+        "toll",
+        "gantry"
+      ],
+      "evidence": "The Commission dates the system-wide end of roadside cash collection to 2020. Toll By Plate is available for vehicles without E-ZPass. Paying an invoice later is different from paying at a booth. The west-of-Reading gantry cutover was announced for 2027-01-03 at 00:01 Eastern.",
+      "before_any_edit": "Recheck the effective time, actual switch, both carriageways, plaza footprint, adjacent office, and any new gantries. Determine whether this node still represents an active collection point. If inactive, drop these candidate payment changes and discuss its lifecycle with local mappers. Do not move the node to an assumed gantry or remove the tolled-road tags.",
+      "measurement_ids": [
+        "plaza1"
+      ],
+      "inspect": "https://www.openstreetmap.org/edit?editor=id&node=6056247679#map=19/39.9898609/-78.2523637",
+      "only_if_still_collecting_here_and_independently_confirmed": {
+        "payment:cash": "no",
+        "payment:license_plate": "yes",
+        "payment:credit_cards": "no"
+      },
+      "preserve_if_applicable": [
+        "payment:e_zpass=yes",
+        "payment:debit_cards=no"
+      ]
+    },
+    {
+      "object": "r13196451",
+      "version": 4,
+      "map": "https://www.openstreetmap.org/relation/13196451",
+      "relevant_tags": {
+        "amenity": "fuel",
+        "brand": "Shell",
+        "brand:wikidata": "Q110716465",
+        "building": "roof",
+        "check_date": "2024-08-18",
+        "name": "Shell",
+        "type": "multipolygon"
+      },
+      "checked_utc": "2027-01-02T02:37:41+00:00",
+      "history": "https://www.openstreetmap.org/relation/13196451/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/relation/13196451.json",
+      "parents": [],
+      "members": [
+        {
+          "object": "w314618541",
+          "role": "outer"
+        },
+        {
+          "object": "w167177330",
+          "role": "outer"
+        }
+      ],
+      "place": "North Breezewood Road, Shell at Sac’s",
+      "decision": "hold",
+      "review_point_lon_lat": [
+        -78.2382229,
+        39.9998915
+      ],
+      "related_objects": [
+        {
+          "object": "w167177330",
+          "version": 4,
+          "map": "https://www.openstreetmap.org/way/167177330",
+          "relevant_tags": {},
+          "checked_utc": "2027-01-02T02:37:39+00:00",
+          "history": "https://www.openstreetmap.org/way/167177330/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/167177330.json",
+          "parents": [
+            {
+              "object": "r13196451",
+              "version": 4,
+              "map": "https://www.openstreetmap.org/relation/13196451",
+              "relevant_tags": {
+                "amenity": "fuel",
+                "brand": "Shell",
+                "brand:wikidata": "Q110716465",
+                "building": "roof",
+                "check_date": "2024-08-18",
+                "name": "Shell",
+                "type": "multipolygon"
+              }
+            }
+          ]
+        },
+        {
+          "object": "w314618541",
+          "version": 4,
+          "map": "https://www.openstreetmap.org/way/314618541",
+          "relevant_tags": {},
+          "checked_utc": "2027-01-02T02:37:37+00:00",
+          "history": "https://www.openstreetmap.org/way/314618541/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618541.json",
+          "parents": [
+            {
+              "object": "r13196451",
+              "version": 4,
+              "map": "https://www.openstreetmap.org/relation/13196451",
+              "relevant_tags": {
+                "amenity": "fuel",
+                "brand": "Shell",
+                "brand:wikidata": "Q110716465",
+                "building": "roof",
+                "check_date": "2024-08-18",
+                "name": "Shell",
+                "type": "multipolygon"
+              }
+            }
+          ]
+        },
+        {
+          "object": "w606860403",
+          "version": 5,
+          "map": "https://www.openstreetmap.org/way/606860403",
+          "relevant_tags": {
+            "building": "yes",
+            "check_date": "2024-08-18",
+            "name": "Sac's",
+            "shop": "convenience"
+          },
+          "checked_utc": "2027-01-02T02:31:04+00:00",
+          "history": "https://www.openstreetmap.org/way/606860403/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/606860403.json",
+          "parents": []
+        },
+        {
+          "object": "w1043861022",
+          "version": 2,
+          "map": "https://www.openstreetmap.org/way/1043861022",
+          "relevant_tags": {
+            "highway": "service",
+            "service": "driveway"
+          },
+          "checked_utc": "2027-01-02T02:33:16+00:00",
+          "history": "https://www.openstreetmap.org/way/1043861022/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/1043861022/full.json",
+          "parents": []
+        },
+        {
+          "object": "w1473400738",
+          "version": 1,
+          "map": "https://www.openstreetmap.org/way/1473400738",
+          "relevant_tags": {
+            "landuse": "retail"
+          },
+          "checked_utc": "2027-01-02T02:33:17+00:00",
+          "history": "https://www.openstreetmap.org/way/1473400738/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/1473400738/full.json",
+          "parents": []
+        }
+      ],
+      "source_ids": [
+        "shell",
+        "shell_site",
+        "tanks",
+        "ept",
+        "roof",
+        "fuel"
+      ],
+      "evidence": "Both 2019 rectangles match existing untagged outer ways of one fuel and roof multipolygon. The store is separate. Pennsylvania facility 05-03169 and the Shell locator identify the same address.",
+      "before_any_edit": "No additional roof, fuel node, duplicate member tags, or geometry replacement. A consumer should expand the relation and retain both outer rings. Verify clearance physically before considering a height or clearance tag.",
+      "measurement_ids": [
+        "sac1",
+        "sac2"
+      ]
+    },
+    {
+      "object": "w314618547",
+      "version": 8,
+      "map": "https://www.openstreetmap.org/way/314618547",
+      "relevant_tags": {
+        "amenity": "fuel",
+        "brand": "Shell",
+        "brand:wikidata": "Q110716465",
+        "building": "roof",
+        "name": "Shell"
+      },
+      "checked_utc": "2027-01-02T02:37:43+00:00",
+      "history": "https://www.openstreetmap.org/way/314618547/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618547.json",
+      "parents": [],
+      "place": "Travelers’ Oasis forecourt, Lincoln Highway",
+      "decision": "field confirmation",
+      "review_point_lon_lat": [
+        -78.2355535,
+        39.9989681
+      ],
+      "related_objects": [
+        {
+          "object": "w314618542",
+          "version": 4,
+          "map": "https://www.openstreetmap.org/way/314618542",
+          "relevant_tags": {
+            "building": "yes"
+          },
+          "checked_utc": "2027-01-02T02:31:09+00:00",
+          "history": "https://www.openstreetmap.org/way/314618542/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618542.json"
+        },
+        {
+          "object": "n12321282642",
+          "version": 2,
+          "map": "https://www.openstreetmap.org/node/12321282642",
+          "relevant_tags": {
+            "name": "Travelers' Oasis",
+            "shop": "convenience"
+          },
+          "checked_utc": "2027-01-02T02:31:11+00:00",
+          "history": "https://www.openstreetmap.org/node/12321282642/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/node/12321282642.json",
+          "lon_lat": [
+            -78.2356863,
+            39.9987235
+          ]
+        },
+        {
+          "object": "n6874561288",
+          "version": 6,
+          "map": "https://www.openstreetmap.org/node/6874561288",
+          "relevant_tags": {
+            "amenity": "fast_food",
+            "brand": "Dunkin'",
+            "brand:wikidata": "Q847743",
+            "name": "Dunkin'",
+            "ref": "348758"
+          },
+          "checked_utc": "2027-01-02T02:31:10+00:00",
+          "history": "https://www.openstreetmap.org/node/6874561288/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/node/6874561288.json",
+          "lon_lat": [
+            -78.2358325,
+            39.998698
+          ]
+        },
+        {
+          "object": "r13196451",
+          "version": 4,
+          "map": "https://www.openstreetmap.org/relation/13196451",
+          "relevant_tags": {
+            "amenity": "fuel",
+            "brand": "Shell",
+            "brand:wikidata": "Q110716465",
+            "building": "roof",
+            "check_date": "2024-08-18",
+            "name": "Shell",
+            "type": "multipolygon"
+          },
+          "checked_utc": "2027-01-02T02:37:41+00:00",
+          "history": "https://www.openstreetmap.org/relation/13196451/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/relation/13196451.json",
+          "parents": [],
+          "members": [
+            {
+              "object": "w314618541",
+              "role": "outer"
+            },
+            {
+              "object": "w167177330",
+              "role": "outer"
+            }
+          ]
+        }
+      ],
+      "source_ids": [
+        "shell",
+        "shell_site",
+        "tanks",
+        "westfoto",
+        "oblique"
+      ],
+      "evidence": "The rain photograph shows Mobil. The city directory lists a single Shell at 121 N Breezewood Road. The state tank facility 05-12225 at 16520 Lincoln Highway still carries Shell in its facility name.",
+      "before_any_edit": "Check current fuel branding at the actual pumps and road sign. Preserve the independently mapped store and Dunkin’ node. Do not transfer the Shell name from the nearby relation.",
+      "inspect": "https://www.openstreetmap.org/edit?editor=id&way=314618547#map=19/39.9989681/-78.2355535"
+    },
+    {
+      "object": "w153005958",
+      "version": 4,
+      "map": "https://www.openstreetmap.org/way/153005958",
+      "relevant_tags": {
+        "amenity": "fast_food",
+        "brand": "Taco Bell",
+        "brand:wikidata": "Q752941",
+        "building": "retail",
+        "name": "Taco Bell",
+        "operator": "Yum! Brands"
+      },
+      "checked_utc": "2027-01-02T02:30:56+00:00",
+      "history": "https://www.openstreetmap.org/way/153005958/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/way/153005958.json",
+      "place": "Taco Bell listing and the Quick Stop sign",
+      "decision": "field confirmation",
+      "review_point_lon_lat": [
+        -78.2358133,
+        39.9998583
+      ],
+      "related_objects": [
+        {
+          "object": "w314618549",
+          "version": 5,
+          "map": "https://www.openstreetmap.org/way/314618549",
+          "relevant_tags": {
+            "brand": "Marathon",
+            "brand:wikidata": "Q458363",
+            "building": "yes",
+            "name": "Marathon",
+            "shop": "convenience"
+          },
+          "checked_utc": "2027-01-02T02:30:57+00:00",
+          "history": "https://www.openstreetmap.org/way/314618549/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618549.json"
+        },
+        {
+          "object": "w314618546",
+          "version": 4,
+          "map": "https://www.openstreetmap.org/way/314618546",
+          "relevant_tags": {
+            "amenity": "fuel",
+            "brand": "Marathon",
+            "brand:wikidata": "Q458363",
+            "building": "roof",
+            "name": "Marathon"
+          },
+          "checked_utc": "2027-01-02T02:31:12+00:00",
+          "history": "https://www.openstreetmap.org/way/314618546/history",
+          "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618546.json"
+        }
+      ],
+      "source_ids": [
+        "taco",
+        "westfoto",
+        "tanks"
+      ],
+      "evidence": "A tall re-faced sign advertises Breezewood Quick Stop. The Taco Bell Pennsylvania directory did not list Breezewood when checked. Pennsylvania tank site 05-06685 identifies the nearby Marathon.",
+      "before_any_edit": "Inspect the restaurant parcel separately from the Marathon store and verify the tenant on the facade. The old pylon is insufficient to rename this building or infer a closure date.",
+      "inspect": "https://www.openstreetmap.org/edit?editor=id&way=153005958#map=19/39.9998583/-78.2358133"
+    },
+    {
+      "object": "w151505186",
+      "version": 9,
+      "map": "https://www.openstreetmap.org/way/151505186",
+      "relevant_tags": {
+        "abandoned": "yes",
+        "amenity": "fast_food",
+        "brand": "Hardee's",
+        "brand:wikidata": "Q1585088",
+        "demolished:building": "retail",
+        "name": "Hardee's"
+      },
+      "checked_utc": "2027-01-02T02:30:58+00:00",
+      "history": "https://www.openstreetmap.org/way/151505186/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/way/151505186.json",
+      "place": "Former Hardee’s on Lincoln Highway",
+      "decision": "field confirmation",
+      "review_point_lon_lat": [
+        -78.2401814,
+        39.9997158
+      ],
+      "related_objects": [],
+      "source_ids": [
+        "hardlist"
+      ],
+      "evidence": "The current record combines abandoned and demolished building attributes with an active fast-food amenity and brand. Hardee’s Pennsylvania directory did not list Breezewood when checked.",
+      "before_any_edit": "The existing note mentions a fire. Verify the current structure and tenant on the parcel. Avoid inferring a replacement or deleting geometry from directory absence.",
+      "inspect": "https://www.openstreetmap.org/edit?editor=id&way=151505186#map=19/39.9997158/-78.2401814"
+    },
+    {
+      "object": "w314618548",
+      "version": 7,
+      "map": "https://www.openstreetmap.org/way/314618548",
+      "relevant_tags": {
+        "amenity": "fuel",
+        "brand": "Sunoco",
+        "brand:wikidata": "Q1423218",
+        "building": "roof",
+        "check_date": "2024-09-27",
+        "name": "Sunoco"
+      },
+      "checked_utc": "2027-01-02T02:30:59+00:00",
+      "history": "https://www.openstreetmap.org/way/314618548/history",
+      "snapshot": "https://api.openstreetmap.org/api/0.6/way/314618548.json",
+      "place": "Sunoco forecourt, 16490 Lincoln Highway",
+      "decision": "hold",
+      "review_point_lon_lat": [
+        -78.2365611,
+        39.9991604
+      ],
+      "related_objects": [],
+      "source_ids": [
+        "sunoco",
+        "tanks"
+      ],
+      "evidence": "The operator’s site and Pennsylvania tank facility 05-60130 agree on this Sunoco. The map already records its brand.",
+      "before_any_edit": "Preserve the canopy. Any roadside sign would need a distinct location check. Do not repurpose the fuel feature for a sign."
+    }
+  ]
+}

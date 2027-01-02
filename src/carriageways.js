@@ -71,10 +71,14 @@ function match(p, grid, measure = false) {
   if (arterial && (!p.row.oneway || !p.row.lanes || p.row.bridge || !p.row.id)) return
   const expected = refs(p.row?.ref)
   const center = key(p.x, p.z)
+  const motorway = p.row?.highway === 'motorway' && expected.length > 0
+  // Search one extra row of cells for wide, wooded motorway medians.
+  // Ordinary pairings and lane-width fits keep the local search.
+  const radius = !measure && motorway && p.row.name ? 2 : 1
   let best,
     score = Infinity
-  for (let a = -1; a <= 1; a++)
-    for (let b = -1; b <= 1; b++) {
+  for (let a = -radius; a <= radius; a++)
+    for (let b = -radius; b <= radius; b++) {
       for (const e of grid.get(center + a * 65536 + b) || []) {
         if (e.way.id === p.row?.id) continue
         const dot = e.u * p.dz - e.v * p.dx
@@ -107,8 +111,32 @@ function match(p, grid, measure = false) {
           )
             continue
         } else if (['primary', 'secondary', 'tertiary'].includes(road.highway)) continue
+        const link = road.highway === 'motorway_link'
+        if (link || separation > 83) {
+          // The widened search requires identical route sets, compatible
+          // directions and matching levels. Only through lanes on the
+          // same named highway can qualify across an unusually wide gap.
+          if (
+            measure ||
+            !motorway ||
+            !road.lanes ||
+            road.oneway === false ||
+            dot > -0.97 * e.length ||
+            expected.length !== e.codes.length ||
+            !expected.every((code) => e.codes.includes(code)) ||
+            (p.row.layer ?? 0) !== road.layer ||
+            !!p.row.bridge !== !!road.bridge
+          )
+            continue
+          if (
+            link
+              ? separation > 45
+              : road.highway !== 'motorway' || !road.name || road.name !== p.row.name
+          )
+            continue
+        }
         if (
-          separation > 83 ||
+          separation > 160 ||
           separation < p.half + 2 ||
           (p.row?.layer != null && road.layer !== p.row.layer)
         )
@@ -155,7 +183,7 @@ function match(p, grid, measure = false) {
         if (p.fittedPair && p.fittedPair !== road.id) continue
         const minimum = p.fittedPair ? 2.95 : 2.62
         if (half * 2 - 0.48 < lanes * minimum || half > 22) continue
-        const cost = separation + 18 * (1 + dot / e.length) + (shared ? 0 : 13)
+        const cost = separation + 18 * (1 + dot / e.length) + (shared ? 0 : 13) + (link ? 85 : 0)
         if (cost >= score) continue
         score = cost
         best = {

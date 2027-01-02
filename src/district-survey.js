@@ -298,7 +298,12 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
   for (const row of layers) {
     sources.add(row.sources.terrain)
     if (row.homes) sources.add('OSIP 2024 · Oregon DOGAMI')
-    if (row.habitat) sources.add('WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT')
+    if (row.habitat)
+      sources.add(
+        row.vegcamp === false
+          ? 'WRI / Meta CHM · LANDFIRE EVT'
+          : 'WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT',
+      )
     for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
     for (const [id, pt, kind] of row.parkItems || []) {
       const [x, z] = project(pt)
@@ -328,6 +333,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
         defaultExtrusion: !height,
         levels: p.levels,
         use: p.use,
+        ...(p.osmRelation && { osmRelation: p.osmRelation }),
         roofColor: fitted?.tone || p.roofColor,
         ...(fitted && { roofSurvey: fitted, ...(fitted.flat && { roofShape: 'flat' }) }),
         district: row.area,
@@ -395,6 +401,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
         district: m.district,
         zone: m.zone,
         use: m.use || b.use,
+        ...(m.osmRelation && { osmRelation: m.osmRelation }),
         roofColor: b.roofColor || m.roofColor,
       }
       if (shops?.has(b)) {

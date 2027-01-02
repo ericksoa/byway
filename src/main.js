@@ -50,6 +50,8 @@ import { askPanel } from './ask-panel.js'
 import { CrewPlayer } from './crew-player.js'
 import { castPicker, castRequest, hasCustomCast } from './casting.js'
 import { overlookAt, stopId } from './overlooks.js'
+import breezewoodRoute from '../data/corridors/breezewood.json' with { type: 'json' }
+import eastRoute from '../data/corridors/breezewood-east.json' with { type: 'json' }
 import pebbleRoute from '../data/corridors/pebble-beach.json' with { type: 'json' }
 import carmelRoute from '../data/corridors/carmel.json' with { type: 'json' }
 import lobosDrive from '../data/corridors/point-lobos.json' with { type: 'json' }
@@ -181,7 +183,11 @@ const coastDrives = [
   ['point-lobos', 'Point Lobos', lobosDrive, 'Simulated visit → Whalers Cabin → Whalers Cove'],
   ['highway-1-south', 'Highway 1 through Big Sur', coastRoute, 'Carmel → Los Osos → San Luis Obispo'],
 ]
-for (const [id, name, drive, caption] of coastDrives) {
+const paDrives = [
+  ['breezewood', 'Breezewood, PA', breezewoodRoute, 'Lincoln Highway → The Strip → PA Turnpike'],
+  ['breezewood-east', 'Breezewood · Exit 161', eastRoute, 'PA Turnpike → US 30 → I-70 toward Baltimore'],
+]
+for (const [id, name, drive, caption] of [...coastDrives, ...paDrives]) {
   presets.push({
     id,
     name,
@@ -324,8 +330,9 @@ function configureDeparture() {
   }
   const note = $('#entryNote')
   note.hidden = !route.access?.toll && !route.visitorAccess && route.corridor !== 'highway-1-south'
-  note.textContent =
-    route.corridor === 'point-lobos'
+  note.textContent = paDrives.some(([id]) => id === route.corridor)
+    ? 'Includes the Pennsylvania Turnpike. This simulated drive shows mapped roads. Check current toll and construction notices before traveling.'
+    : route.corridor === 'point-lobos'
       ? 'Simulated visit · State Parks reported a weather closure on January 1, 2027. Check current access before traveling.'
       : route.visitorAccess
         ? 'The Mission stop uses the one-way visitor parking aisle. Access is for customers.'
@@ -1383,7 +1390,7 @@ $('#settings').onclick = async () => {
   popup('Settings')
   content.append($('#prefs').content.cloneNode(true))
   $('#setClock').textContent = formatClock(
-    trip?.hour ?? prefs.hour ?? ($('#scenery').value === 'metal' ? 16.45 : 16.75),
+    trip?.hour ?? departureHour($('#scenery').value === 'metal' ? 16.45 : 16.75),
   )
   $('#setClock').onclick = timeControls
   $('#units').value = prefs.metric == null ? 'auto' : prefs.metric ? 'km' : 'mi'
@@ -1519,6 +1526,16 @@ $('#sound').onclick = () => {
 }
 const query = new URLSearchParams(location.search)
 const linkedDrive = query.get('drive')
+// A shared time belongs to this drive. A manual change takes priority
+// and only that action updates the saved clock.
+const requestedHour = query.get('hour')
+let linkedHour =
+  requestedHour?.trim() && Number(requestedHour) >= 0 && Number(requestedHour) < 24
+    ? Number(requestedHour)
+    : undefined
+function departureHour(defaultTime) {
+  return (route?.corridor === linkedDrive ? linkedHour : undefined) ?? prefs.hour ?? defaultTime
+}
 // A shared storm link affects this session until the driver changes weather.
 let weather = (query.get('weather') ?? prefs.weather) === 'ice' ? 'ice' : 'clear'
 Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
@@ -1716,6 +1733,7 @@ function timeControls() {
     slider.value = Math.round(h * 60)
     $('#hourText').textContent = formatClock(h)
     if (!saveValue) return
+    linkedHour = undefined
     prefs.hour = h
     save()
     if (trip) {
@@ -1725,7 +1743,7 @@ function timeControls() {
       hud()
     }
   }
-  setHour(trip?.hour ?? prefs.hour ?? ($('#scenery').value === 'metal' ? 16.45 : 16.75), false)
+  setHour(trip?.hour ?? departureHour($('#scenery').value === 'metal' ? 16.45 : 16.75), false)
   slider.oninput = () => setHour(+slider.value / 60)
   for (const [name, t] of [
     ['Dawn', 6.1],
@@ -2567,7 +2585,7 @@ async function launchMetal(drive) {
       tourId: drive.tourId,
       from: drive.from,
       to: drive.to,
-      hour: prefs.hour ?? 16.45,
+      hour: departureHour(16.45),
       cycle: prefs.cycle ?? 48,
       damp: prefs.moisture ?? 0.8,
       weather,
@@ -2672,7 +2690,7 @@ async function start() {
       rate: 1,
       last: performance.now(),
       update: 0,
-      hour: prefs.hour ?? 16.75,
+      hour: departureHour(16.75),
     })
     if (route.border?.mode !== 'historical')
       trip.area = attachAreaGuide({
@@ -2856,9 +2874,11 @@ $('#sign').onclick = () => {
                 ? 'Seattle Department of Transportation record ' +
                   s.id +
                   '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
-                : 'Reconstructed from OpenStreetMap ' +
-                  (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
-                  ' The lettering, dimensions and pole position are simulated.',
+                : s.evidence === 'photo-guide'
+                  ? 'A road photograph supplies the panel wording and arrows. USGS laser returns place the overhead structure. Dimensions and lettering are estimates.'
+                  : 'Reconstructed from OpenStreetMap ' +
+                    (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
+                    ' The lettering, dimensions and pole position are simulated.',
     ),
   )
   if (s.block)
@@ -2890,7 +2910,9 @@ $('#sign').onclick = () => {
       'a',
       href.includes('openstreetmap.org')
         ? 'OpenStreetMap ' + new URL(href).pathname.slice(1).replace('/', ' ') + ' ↗'
-        : 'Open inventory record ↗',
+        : href.startsWith('https://commons.wikimedia.org/')
+          ? 'Reference photograph ↗'
+          : 'Open inventory record ↗',
     )
     a.target = '_blank'
     a.href = href

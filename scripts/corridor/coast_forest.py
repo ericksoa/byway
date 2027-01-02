@@ -178,7 +178,7 @@ def crowns(i, j, raw, communities):
     return out
 
 
-def build(work, source, target):
+def build(work, source, target, national_only=False):
     rows = {}
     atlas = json.loads((source / "corridors.json").read_text())
     packets = {}
@@ -197,7 +197,7 @@ def build(work, source, target):
         for e in csv.DictReader((work / "evt.csv").open(encoding="latin1"))
     }
     habitats = Counter()
-    local = vegcamp(work)
+    local = None if national_only else vegcamp(work)
     for n, ((i, j), tile) in enumerate(raster_cells(work, rows)):
         if n % 100 == 0:
             print(n, "cells", flush=True)
@@ -215,7 +215,8 @@ def build(work, source, target):
         types = np.array([codes[int(q)] for q in classes.ravel()], dtype="u1").reshape(
             16, 16
         )
-        local(x, y, types)
+        if local:
+            local(x, y, types)
         # Each byte retains both a community and canopy cover in sixteenths.
         share = (tile >= 4).reshape(16, 32, 16, 32).mean(axis=(1, 3))
         code = (np.rint(share * 15).astype("u1") << 4) | types
@@ -251,7 +252,7 @@ def build(work, source, target):
         group["vegetation"] = {
             "source": "LANDFIRE 2024 EVT CONUS",
             "sha256": evt_hash,
-            "vegcamp": [2945, 3193],
+            "vegcamp": [] if national_only else [2945, 3193],
         }
         data = gzip.compress(
             json.dumps(group, separators=(",", ":"), allow_nan=False).encode(),
@@ -272,4 +273,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for arg in ("work", "source", "target"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument(
+        "--national-only",
+        action="store_true",
+        help="Use LANDFIRE instead of California vegetation polygons",
+    )
     build(**vars(parser.parse_args()))

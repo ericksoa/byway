@@ -51,19 +51,19 @@ def extent(key):
     return sh.box(*xy([[lon(x), lat(y + 1)], [lon(x + 1), lat(y)]]).flat)
 
 
-def regional_line(way):
+def regional_line(way, window):
     if len(way.nodes) < 2:
         return None
     start = way.nodes[0]
     if not start.location.valid() or not (
-        -122.5 < start.lon < -120.1 and 34.95 < start.lat < 36.91
+        window[0] < start.lon < window[2] and window[1] < start.lat < window[3]
     ):
         return None
     points = [(p.lon, p.lat) for p in way.nodes if p.location.valid()]
     return points if len(points) > 1 else None
 
 
-def extract(pbf, ways, relations, members):
+def extract(pbf, ways, relations, members, window):
     source = (
         osm.FileProcessor(pbf, osm.osm.NODE | osm.osm.WAY | osm.osm.RELATION)
         .with_locations("sparse_mem_array")
@@ -89,7 +89,7 @@ def extract(pbf, ways, relations, members):
                 parts = [(m.ref, m.role) for m in obj.members if m.type == "w"]
                 relations[obj.id] = parts
                 needed.update(k for k, _ in parts)
-        elif (line := regional_line(obj)) is not None:
+        elif (line := regional_line(obj, window)) is not None:
             ways[obj.id] = (coast, line)
 
     # A lake boundary often carries no water tag of its own. Collect the
@@ -101,33 +101,43 @@ def extract(pbf, ways, relations, members):
         .with_filter(osm.filter.IdFilter(needed))
     )
     for way in source:
-        if (line := regional_line(way)) is not None:
+        if (line := regional_line(way, window)) is not None:
             members[way.id] = line
     return date
 
 
-def polygons(pbfs):
+def polygons(pbfs, inland_bounds=None):
+    window = inland_bounds or (-122.5, 34.95, -120.1, 36.91)
     ways, relations, members = {}, {}, {}
-    dates = {extract(pbf, ways, relations, members) for pbf in pbfs}
+    dates = {extract(pbf, ways, relations, members, window) for pbf in pbfs}
     if len(dates) != 1:
         raise ValueError("Use OSM extracts from the same snapshot")
-    # Coastline ways keep the land on their left. Join across the state
-    # extract seam first. Close only the open mainland line offshore.
-    shore = sh.line_merge(
-        sh.MultiLineString([xy(line) for coast, line in ways.values() if coast]),
-        directed=True,
-    )
-    mainland = [r for r in sh.get_parts(shore) if not r.is_ring]
-    if len(mainland) != 1:
-        raise ValueError(f"Expected one open mainland coastline, found {len(mainland)}")
-    line = mainland[0]
-    north, south = line.coords[0], line.coords[-1]
-    if north[1] < 0.68 * METERS[1] or south[1] > -0.83 * METERS[1]:
-        raise ValueError("Coastline does not reach beyond the route")
-    west = -1.93 * METERS[0]
-    sea = sh.make_valid(sh.Polygon([*line.coords, (west, south[1]), (west, north[1])]))
-    islands = [sh.make_valid(sh.Polygon(r)) for r in sh.get_parts(shore) if r.is_ring]
-    sea = sea.difference(sh.union_all(islands)).simplify(0.75)
+    if inland_bounds:
+        sea = sh.Polygon()
+    else:
+        # Coastline ways keep the land on their left. Join across the state
+        # extract seam first. Close only the open mainland line offshore.
+        shore = sh.line_merge(
+            sh.MultiLineString([xy(line) for coast, line in ways.values() if coast]),
+            directed=True,
+        )
+        mainland = [r for r in sh.get_parts(shore) if not r.is_ring]
+        if len(mainland) != 1:
+            raise ValueError(
+                f"Expected one open mainland coastline, found {len(mainland)}"
+            )
+        line = mainland[0]
+        north, south = line.coords[0], line.coords[-1]
+        if north[1] < 0.68 * METERS[1] or south[1] > -0.83 * METERS[1]:
+            raise ValueError("Coastline does not reach beyond the route")
+        west = -1.93 * METERS[0]
+        sea = sh.make_valid(
+            sh.Polygon([*line.coords, (west, south[1]), (west, north[1])])
+        )
+        islands = [
+            sh.make_valid(sh.Polygon(r)) for r in sh.get_parts(shore) if r.is_ring
+        ]
+        sea = sea.difference(sh.union_all(islands)).simplify(0.75)
 
     inland, used = [], set()
     for parts in relations.values():
@@ -158,11 +168,11 @@ def polygons(pbfs):
     return sea, lakes, dates.pop()
 
 
-def build(pbfs, target, routes, area_survey=False):
+def build(pbfs, target, routes, area_survey=False, inland_bounds=None):
     files = sorted(target.glob("12/*/*/roads.json"))
     if not files:
         raise ValueError("Build matching offline road packets first")
-    sea, lakes, date = polygons(pbfs)
+    sea, lakes, date = polygons(pbfs, inland_bounds)
     area = sh.union_all(
         [extent(f.parent.relative_to(target).as_posix()) for f in files]
     )

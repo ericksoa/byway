@@ -1,3 +1,6 @@
+import { breezewoodWires } from './breezewood-wires.js'
+import { breezewoodBuildings } from './breezewood-buildings.js'
+import { breezewoodSigns } from './breezewood-signs.js'
 import { pointLobos } from './point-lobos.js'
 import { parkFurniture } from './park-furniture.js'
 import { carmelDistrict } from './carmel-district.js'
@@ -53,6 +56,10 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     solid = 'solid'
   const clearance = createClearance(points, city)
   const lower = roadbed(points)
+  const plaza = breezewoodBuildings(urban, city, p, skip, clearance)
+  skip = plaza?.skip ?? skip
+  const pylons = breezewoodSigns(urban, city, p, skip, clearance)
+  skip = pylons?.skip ?? skip
   const town = carmelDistrict(urban, city, p, skip, clearance)
   skip = town?.skip ?? skip
   const valley = valleyLandmarks(urban, city, p, skip, clearance)
@@ -83,6 +90,9 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (plaza) Object.assign(kinds, plaza.kinds)
+  if (pylons) Object.assign(kinds, pylons.kinds)
+  Object.assign(kinds, breezewoodWires(urban, city, p, clearance))
   if (lobos) Object.assign(kinds, lobos.kinds)
   if (town) Object.assign(kinds, town.kinds)
   if (valley) Object.assign(kinds, valley.kinds)
@@ -122,6 +132,11 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     const blocked = surface.blocked
     surface.blocked = (x, z, r, mapped) =>
       Math.hypot(x - vista.x, z - vista.z) < 24 || blocked(x, z, r, mapped)
+  }
+  if (surface && (plaza || pylons)) {
+    const blocked = surface.blocked
+    surface.blocked = (x, z, r, mapped) =>
+      (!mapped && (plaza?.open?.(x, z) || pylons?.open?.(x, z))) || blocked(x, z, r, mapped)
   }
   if (town?.open && surface) {
     const blocked = surface.blocked

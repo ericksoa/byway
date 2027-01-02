@@ -246,9 +246,32 @@ export function finishes(map, walls, stage, retail) {
   const materials = {
     ...Object.fromEntries(Object.entries(cladding).map(([key, spec]) => [key, tile(spec)])),
     structure: make(0.71, 0.09),
+    lightbox: make(0.41, 0.03),
+    tube: make(0.31, 0.04),
+    forecourtLamp: make(0.3, 0),
     aluminum: make(0.36, 0.67),
     shadow: make(0.89, 0.05),
     glazing: glazing(darkness, walls[0].map, rooms, retail),
+  }
+  // Use the painted color as the luminous mask. A dark letter or
+  // a steel support must stay dark even when its cabinet is backlit.
+  for (const [name, gain] of [
+    ['lightbox', 1.09],
+    ['tube', 1.56],
+    ['forecourtLamp', 3.0],
+  ]) {
+    const m = materials[name]
+    m.customProgramCacheKey = () => 'backlit-panel-' + name
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.panelDarkness = darkness
+      shader.fragmentShader =
+        'uniform float panelDarkness;\n' +
+        shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+           totalEmissiveRadiance += ${gain.toFixed(2)} * smoothstep(.0,.85,panelDarkness) * max(vec3(0.),diffuseColor.rgb-vec3(.018));`,
+        )
+    }
   }
   // Reuse the plaster scan's texture and relief for painted homes. Correct
   // its natural ochre bias with the measured mean linear colour of the scan.

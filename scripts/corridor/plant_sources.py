@@ -25,7 +25,7 @@ EVT = "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CON
 LEGEND = "https://landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv"
 
 
-def vegetation(work):
+def vegetation(work, bounds=None):
     if not (work / "evt.csv").exists():
         r = requests.get(LEGEND, timeout=45)
         r.raise_for_status()
@@ -38,10 +38,10 @@ def vegetation(work):
         EVT + "/exportImage",
         params=dict(
             f="json",
-            bbox="-122.02,35.20,-120.6,36.68",
+            bbox=bounds or "-122.02,35.20,-120.6,36.68",
             bboxSR=4326,
             imageSR=4326,
-            size="4600,5850",
+            size="600,600" if bounds else "4600,5850",
             pixelType="S16",
             format="tiff",
             adjustAspectRatio="false",
@@ -125,7 +125,7 @@ def canopy(work, group):
     done.write_text(json.dumps(sorted(rows)))
 
 
-def retrieve(work, source):
+def retrieve(work, source, bounds=None):
     groups = defaultdict(set)
     for meta in json.loads((source / "corridors.json").read_text())["chunks"]:
         data = gzip.decompress(
@@ -134,7 +134,7 @@ def retrieve(work, source):
         for cell in json.loads(data)["cells"]:
             _, x, y = map(int, cell["key"].split("/"))
             groups[x // 128, y // 128].add(y % 128)
-    vegetation(work)
+    vegetation(work, bounds)
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(lambda item: canopy(work, item), groups.items()))
 
@@ -143,4 +143,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
     parser.add_argument("source", type=Path)
+    parser.add_argument(
+        "--bounds",
+        help="Optional local LANDFIRE window in WGS84, west,south,east,north",
+    )
     retrieve(**vars(parser.parse_args()))

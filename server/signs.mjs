@@ -190,7 +190,8 @@ function turnLane(approach, dest) {
   const { tags } = approach.w
   const lanes = tags['turn:lanes:' + approach.dir] || (approach.one && tags['turn:lanes'])
   if (!lanes) return
-  const names = tags['destination:lanes:' + approach.dir] || (approach.one && tags['destination:lanes'])
+  const names =
+    tags['destination:lanes:' + approach.dir] || (approach.one ? tags['destination:lanes'] : undefined)
   const count = laneCount(tags['lanes:' + approach.dir]) ?? (approach.one ? laneCount(tags.lanes) : null)
   const turnsByLane = lanes.split('|')
   if (
@@ -316,6 +317,9 @@ function exitsAt(node, ways, outgoing, approach) {
     const t = w.tags
     const ramp = ['motorway_link', 'trunk_link'].includes(t.highway)
     if (ramp) touchesRamp = true
+    // One entrance can be legal from only one side of a divided approach.
+    // Exclude the exact from/via/to movement, not the ramp itself.
+    if (approach.w.prohibitedTurns?.some((turn) => turn.via === node.id && turn.to === w.id)) continue
     if (entering && !ramp) continue
     if (!ramp && (!junction || !['motorway', 'trunk'].includes(t.highway))) continue
     const backward = w.nodes.at(-1) === node.id

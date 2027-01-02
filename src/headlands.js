@@ -3,7 +3,9 @@
 // name can select the tunnel or the one-sided W-beam on the descent.
 import field from '../data/corridors/marin-field.json' with { type: 'json' }
 
-const streets = new Set(field.urbanTrunks)
+import strip from '../data/districts/breezewood-verges.json' with { type: 'json' }
+
+const streets = new Set([...field.urbanTrunks, ...strip.urbanTrunks])
 // A route reference on a divided city boulevard does not establish
 // continuous freeway barriers. Keep the paired centerlines and curb returns.
 export function surveyedBoulevard(row) {

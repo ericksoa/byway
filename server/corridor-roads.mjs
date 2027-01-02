@@ -30,9 +30,18 @@ export function corridorRoads(osm) {
       continue
     }
     const arterial = ['primary', 'secondary', 'tertiary'].includes(t.highway)
+    // An Interstate can briefly run on a signed, multilane interchange
+    // link in just one direction. A branch to that route is not enough.
+    const connector =
+      t.highway === 'motorway_link' &&
+      t.ref &&
+      t.destination &&
+      /^[2-9]$/.test(t.lanes) &&
+      !t['oneway:conditional'] &&
+      !['private', 'no'].includes(t.motorcar ?? t.motor_vehicle ?? t.vehicle ?? t.access)
     if (
       e.type !== 'way' ||
-      (!arterial && !['motorway', 'trunk'].includes(t.highway)) ||
+      (!arterial && !connector && !['motorway', 'trunk'].includes(t.highway)) ||
       (arterial &&
         ((!t.name && !t.ref) ||
           t.access === 'private' ||

@@ -38,6 +38,7 @@ async function decode(key) {
       layer: {
         ...c,
         area: 'corridor',
+        vegcamp: !!packet.vegetation?.vegcamp?.length,
         relief,
         offlineWater: packet.water,
         sources: {

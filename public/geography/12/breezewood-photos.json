@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "zoom": 13,
+  "size": 1408,
+  "source": "USDA, USGS The National Map: Orthoimagery",
+  "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+  "license": "Public domain, contiguous US orthoimagery",
+  "modifications": "Color resampling and low-pass filtering for terrain",
+  "tiles": {
+    "2314/3101": {
+      "sourceSha256": "38e92435fe92577379c69a076374a2ffcaf38a5a5a9bee764811c0abe7dc8618",
+      "sha256": "733428fced88310a62b71d9d8c261835e3622f2aa2c4087dce07d1b085f230fa",
+      "bytes": 226110
+    },
+    "2314/3102": {
+      "sourceSha256": "d3ddadf8d09932f843b37f796d61f2b3c40a961193c4066c0088d78f33ca89e9",
+      "sha256": "4fa8667d57977b332042770a7d21755fcb840e88a65e678ea52d2e1d519909eb",
+      "bytes": 218174
+    },
+    "2315/3100": {
+      "sourceSha256": "9a47e22ec40720745ec680b046a361c8fc8c744f708584b49c1e57511079629e",
+      "sha256": "b217de668eaf78b8750a80aa5b7a5072407980f70f02543fa0cd22febc619656",
+      "bytes": 227460
+    },
+    "2315/3101": {
+      "sourceSha256": "5a9bb35be90b27e1080d25dfbf30084bc02b74acbff2d5efb36ec49204316cb2",
+      "sha256": "05003cec82b3fe534bf2471c3acb83e7d31aed9cd38eb2c64b8283ec528062cc",
+      "bytes": 221504
+    },
+    "2315/3102": {
+      "sourceSha256": "d95baf545dcf5ea2766ad658a4247a2188486c038227f9655c6e9890aae36e5c",
+      "sha256": "68376d335cfd2726b79eeccdf543675e0abb947fa05f622dc5e82a2ec1c205cb",
+      "bytes": 222780
+    },
+    "2316/3100": {
+      "sourceSha256": "b4a8d50a76a27b2d69a2ddaf6f395cc33f4c0f8da17dc1ca36b530a1dfa36eb9",
+      "sha256": "fe1146541e279f104e6705f0d1a53c4c3eb7134c882f1b045d7998d67c924dfa",
+      "bytes": 245914
+    },
+    "2316/3101": {
+      "sourceSha256": "fc1aec2b529065dc594e817da9e97bfa430fa8ab2b08ee4029f81b83f12e0351",
+      "sha256": "0e24d2b8501fc6dfc2a0381f85c32341ad268033462b6d9bbcf0b12785ba935f",
+      "bytes": 235394
+    }
+  }
+}

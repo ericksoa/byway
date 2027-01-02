@@ -1,0 +1,172 @@
+{
+  "source": "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/PA_Northcentral_B1_2019/ept.json",
+  "license": "https://registry.opendata.aws/usgs-lidar/",
+  "credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+  "purpose": "Measurement windows for review only. No simulator coordinates, derived geometry for insertion, brand logos, or proposed tag values. Only the separately labeled OSM checks use map data.",
+  "method": "Transform each origin to EPSG:3857. Multiply the differences in projected X and Y by the cosine of the origin latitude, negating the Y difference for positive south. Use original elevations in metres. Use EPT depths 0–11 and the two open intervals for plan coordinates in each window. Intersect class 1 returns at depth 11 with the open vertical interval. Join all plan neighbors within 1.25 m and retain connected groups of at least 60 points. Fit the minimum area rotated rectangle in plan. Report its centroid, axis modulo 180 degrees, and spans. Compare with class 1 points from the lower depth levels strictly inside each rectangle and plan search area. The broader band adds 1 metre above and below the vertical search interval. Ground is the class 2 sample in the apron 0.6–3 m outside that rectangle, using all levels. Percentiles use linear interpolation. Differences of medians precede rounding. All checks share the source acquisition. Distinct EPT samples do not constitute a second survey. The investigation point is a search aid, not a field surveyed feature or proposed node.",
+  "osm_comparison": "Existing ways tagged building and outer ways of building multipolygons, plus the driveway, retail parcel, and two motorway ways, tested in local plan coordinates. OSM metadata © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. No OSM geometry contributes to the height, grouping, or dimensions.",
+  "windows": [
+    {
+      "origin_lon_lat": [
+        -78.237,
+        39.9995
+      ],
+      "volume_west_north_east_south_low_high_m": [
+        -143,
+        -83,
+        -55,
+        -16,
+        400.55,
+        400.95
+      ],
+      "components": [
+        {
+          "id": "sac1",
+          "center_offset_m": [
+            -90.824,
+            -34.677
+          ],
+          "investigation_point_lon_lat": [
+            -78.2380651,
+            39.9998115
+          ],
+          "long_axis_degrees_clockwise_from_east": 8.464,
+          "length_m": 30.272,
+          "width_m": 8.51,
+          "fit_class1_count": 552,
+          "fit_elev_p05_p50_p95_m": [
+            400.65,
+            400.69,
+            400.74
+          ],
+          "heldout_class1_inside_plan": 112,
+          "heldout_class1_in_broader_band": 109,
+          "heldout_elev_p05_p50_p95_m": [
+            400.63,
+            400.69,
+            401.59
+          ],
+          "ground_apron_class2_count": 539,
+          "ground_elev_p05_p50_p95_m": [
+            395.16,
+            395.4,
+            395.57
+          ],
+          "difference_of_medians_m": 5.29,
+          "osm_intersections": [
+            "w167177330",
+            "w1473400738",
+            "r13196451"
+          ],
+          "existing_outer_way": "w167177330",
+          "intersection_percent_of_lidar_plan": 90.023,
+          "intersection_percent_of_existing_outer": 98.164,
+          "centroid_offset_m": 0.495
+        },
+        {
+          "id": "sac2",
+          "center_offset_m": [
+            -117.372,
+            -51.854
+          ],
+          "investigation_point_lon_lat": [
+            -78.2383764,
+            39.9999658
+          ],
+          "long_axis_degrees_clockwise_from_east": 31.715,
+          "length_m": 26.873,
+          "width_m": 7.799,
+          "fit_class1_count": 438,
+          "fit_elev_p05_p50_p95_m": [
+            400.6,
+            400.63,
+            400.68
+          ],
+          "heldout_class1_inside_plan": 94,
+          "heldout_class1_in_broader_band": 94,
+          "heldout_elev_p05_p50_p95_m": [
+            400.58,
+            400.64,
+            401.46
+          ],
+          "ground_apron_class2_count": 485,
+          "ground_elev_p05_p50_p95_m": [
+            395.192,
+            395.37,
+            395.58
+          ],
+          "difference_of_medians_m": 5.26,
+          "osm_intersections": [
+            "w314618541",
+            "w1473400738",
+            "r13196451"
+          ],
+          "existing_outer_way": "w314618541",
+          "intersection_percent_of_lidar_plan": 91.625,
+          "intersection_percent_of_existing_outer": 100.0,
+          "centroid_offset_m": 0.266
+        }
+      ]
+    },
+    {
+      "origin_lon_lat": [
+        -78.2523,
+        39.9897
+      ],
+      "volume_west_north_east_south_low_high_m": [
+        -31,
+        -35,
+        34,
+        51,
+        407.75,
+        408.75
+      ],
+      "components": [
+        {
+          "id": "plaza1",
+          "center_offset_m": [
+            -0.238,
+            5.214
+          ],
+          "investigation_point_lon_lat": [
+            -78.2523028,
+            39.9896532
+          ],
+          "long_axis_degrees_clockwise_from_east": 70.287,
+          "length_m": 70.413,
+          "width_m": 19.772,
+          "fit_class1_count": 2901,
+          "fit_elev_p05_p50_p95_m": [
+            407.97,
+            408.08,
+            408.54
+          ],
+          "heldout_class1_inside_plan": 701,
+          "heldout_class1_in_broader_band": 674,
+          "heldout_elev_p05_p50_p95_m": [
+            407.97,
+            408.075,
+            408.65
+          ],
+          "ground_apron_class2_count": 1015,
+          "ground_elev_p05_p50_p95_m": [
+            400.93,
+            401.85,
+            402.2
+          ],
+          "difference_of_medians_m": 6.23,
+          "osm_intersections": [
+            "w643584394",
+            "w643584397",
+            "w643584400"
+          ],
+          "osm_footprint_overlap_percent_of_fit": 78.413,
+          "contains_toll_nodes": [
+            "6056247678",
+            "6056247679"
+          ]
+        }
+      ]
+    }
+  ]
+}

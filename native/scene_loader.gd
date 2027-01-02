@@ -20,6 +20,7 @@ var folder: String
 var public_root: String
 var night: float
 var _root: Node3D
+var _forecourt: Array[SpotLight3D] = []
 var _lamp_layer = preload("res://street_lamps.gd").new()
 var _glass: Array[ShaderMaterial] = []
 var _towers: Array[ShaderMaterial] = []
@@ -46,6 +47,30 @@ func update_signals(t: float) -> void:
 		lamp.mat.set_shader_parameter("emit", rgb * 1.2)
 
 
+# A fixture is one indexed quad in district coordinates. Use one light
+# per fixture, aiming down at the pump apron. Distance culling keeps the
+# next two blocks from spending the active street's lighting budget.
+func _pump_lights(root: Node3D, item: Dictionary):
+	var points = _v3(item.position)
+	var order = _bytes(item.index).to_int32_array()
+	for i in range(0, order.size() - 5, 6):
+		var light=SpotLight3D.new()
+		light.position=(points[order[i]]+points[order[i+1]])*.5+Vector3.DOWN*.08
+		light.rotation.x=-PI/2
+		light.spot_range=10.
+		light.spot_angle=62.
+		light.spot_attenuation=2.1
+		light.light_specular=.72
+		light.light_volumetric_fog_energy=.24
+		light.light_color=Color("fff1d8")
+		light.distance_fade_enabled=true
+		light.distance_fade_begin=100.
+		light.distance_fade_length=52.
+		light.light_energy=21.*night
+		light.visible=night>.01
+		_forecourt.append(light)
+		root.add_child(light)
+
 func set_night(amount: float) -> void:
 	var next = clampf(amount, 0.0, 1.0)
 	if is_equal_approx(next, night):
@@ -53,6 +78,9 @@ func set_night(amount: float) -> void:
 	night = next
 	for mat in _towers:
 		mat.set_shader_parameter("night", night)
+	for lamp in _forecourt:
+		lamp.visible=night>.01
+		lamp.light_energy=21.*night
 	for mat in _glass:
 		mat.set_shader_parameter("darkness", night)
 	for mat in _lamps:
@@ -163,6 +191,10 @@ func _material(spec: Dictionary, item: Dictionary) -> Material:
 		return m
 	m.shader = SURFACE
 	m.set_shader_parameter("tint", _rgb(spec.color))
+	if role in ["lightbox","tube","forecourtLamp"]:
+		m.set_shader_parameter("panel_power",{"lightbox":1.09,"tube":1.56,"forecourtLamp":3.0}[role])
+		m.set_shader_parameter("night",night)
+		_towers.append(m)
 	if role == "transit-metal":
 		m.set_shader_parameter("transit_screen", true)
 		m.set_shader_parameter("night", night)
@@ -328,6 +360,8 @@ func install(
 		)
 		obj.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		root.add_child(obj)
+		if spec.name=="forecourtLamp":
+			_pump_lights(root,item)
 		if spec.name == "road" and _rgb(spec.emissive).x > 0:
 			_lamp_layer.collect(obj, Color(_rgb(spec.emissive).x, _rgb(spec.emissive).y, _rgb(spec.emissive).z).linear_to_srgb())
 	_lamp_layer.set_night(root, night)

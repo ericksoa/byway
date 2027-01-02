@@ -254,6 +254,8 @@ def details(work):
             if len(pts) < 4 or pts[0] != pts[-1] or not sh.Polygon(pts).is_valid:
                 continue
             props = {}
+            if "osmRelation" in t:
+                props["osmRelation"] = t["osmRelation"]
             if h and h > 1.8:
                 props["height"] = h
             lv = t.get("building:levels", "")

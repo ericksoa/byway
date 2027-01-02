@@ -1,4 +1,4 @@
-"""Stage the public 2018 USGS point cloud for a regional roof fit.
+"""Stage a public USGS point cloud for a regional roof fit.
 
 The EPT grid is Web Mercator. Each selected footprint requests an 11 m
 context and the range of elevations around its 3DEP ground. Keep raw
@@ -193,7 +193,13 @@ if __name__ == "__main__":
     parser.add_argument("inputs", type=Path)
     parser.add_argument("areas", nargs="+", type=Path)
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument(
+        "--collection",
+        choices=["CA_FEMA_Z4_B1_2018", "PA_Northcentral_B1_2019"],
+        default="CA_FEMA_Z4_B1_2018",
+    )
     args = parser.parse_args()
+    base = base.rsplit("/", 1)[0] + "/" + args.collection
     d = args.inputs
     shots = d / "laz"
     shots.mkdir(exist_ok=True, parents=True)
