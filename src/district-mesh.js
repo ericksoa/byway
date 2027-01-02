@@ -1,3 +1,7 @@
+import { pointLobos } from './point-lobos.js'
+import { parkFurniture } from './park-furniture.js'
+import { carmelDistrict } from './carmel-district.js'
+import { valleyLandmarks } from './valley-landmarks.js'
 import { bixbyCreek } from './big-sur.js'
 import { carmel } from './carmel.js'
 import { pebbleBeach } from './pebble-beach.js'
@@ -49,18 +53,29 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     solid = 'solid'
   const clearance = createClearance(points, city)
   const lower = roadbed(points)
+  const town = carmelDistrict(urban, city, p, skip, clearance)
+  skip = town?.skip ?? skip
+  const valley = valleyLandmarks(urban, city, p, skip, clearance)
+  skip = valley?.skip ?? skip
   const historic = carmel(urban, city, p, skip, clearance)
   skip = historic?.skip ?? skip
   const campus = sweetbriar(urban, city, p, skip, clearance)
   const spring = springdale(urban, city, p, campus?.skip ?? skip, clearance)
   const vista = vistaHouse(urban, city, p, spring?.skip ?? campus?.skip ?? skip, clearance, lower)
   const ranch = losOsos(urban, city, p, vista?.skip ?? spring?.skip ?? campus?.skip ?? skip, clearance)
+  const lobos = pointLobos(
+    urban,
+    city,
+    p,
+    ranch?.skip ?? vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
+    clearance,
+  )
   const roofs = new Batch()
   const frontages = createFrontages({ Batch, group: urban, walls, masonry, trim, solid })
   const { found, lettering, photoWalls, lots, kinds } = frontages.build(
     city,
     records,
-    ranch?.skip ?? vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
+    lobos?.skip ?? ranch?.skip ?? vista?.skip ?? spring?.skip ?? campus?.skip ?? skip,
     p.x,
     p.z,
     roofs,
@@ -68,6 +83,9 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     clearance,
     frontageCorridor(points, p),
   )
+  if (lobos) Object.assign(kinds, lobos.kinds)
+  if (town) Object.assign(kinds, town.kinds)
+  if (valley) Object.assign(kinds, valley.kinds)
   if (historic) Object.assign(kinds, historic.kinds)
   if (ranch) kinds.spoonerRanch = 1
   if (vista) kinds.vistaHouse = 1
@@ -89,6 +107,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   })
   if (surface && city.overpasses?.length)
     kinds.overpasses = overpasses(urban, city, p, points, clearance, surface)
+  const parkCount = parkFurniture(urban, city, p, surface, clearance)
+  if (parkCount) kinds.parkFurniture = parkCount
   const side = districtRoads(city, p, points, lower, surface)
   if (lots.length && surface) {
     const yards = addYards(urban, lots, surface, points, p.x, p.z, clearance)
@@ -103,15 +123,20 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
     surface.blocked = (x, z, r, mapped) =>
       Math.hypot(x - vista.x, z - vista.z) < 24 || blocked(x, z, r, mapped)
   }
+  if (town?.open && surface) {
+    const blocked = surface.blocked
+    surface.blocked = (x, z, r, mapped) => (!mapped && town.open(x, z)) || blocked(x, z, r, mapped)
+  }
   const coast = pebbleBeach(urban, city, p, clearance, surface)
   if (coast) Object.assign(kinds, coast.kinds)
   const creek = bixbyCreek(urban, city, p, clearance, surface)
-  const trees = coast?.trees ?? ranch?.trees ?? creek?.trees ?? spring?.trees
+  const trees = lobos?.trees ?? coast?.trees ?? ranch?.trees ?? creek?.trees ?? spring?.trees
   const garden = trees ? { ...city, trees } : city
   vegetation(urban, garden, p.x, p.z, clearance, surface)
   roofs.draw(urban, 'roof', true)
   side.draw(urban, asphalt)
   side.paths.draw(urban, 'concrete')
+  side.trails.draw(urban, 'trim')
   kinds.roadStrips = side.segments
 
   return { parts, found, lettering, photoWalls, kinds }
@@ -119,7 +144,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
 
 export function districtRoads(city, p, points, lower = roadbed(points), surface) {
   const roads = new Batch(),
-    paths = new Batch()
+    paths = new Batch(),
+    trails = new Batch()
   const grade = districtGrade(points),
     roadTone = gray(0.37),
     pathTone = gray(0.73)
@@ -129,8 +155,8 @@ export function districtRoads(city, p, points, lower = roadbed(points), surface)
   for (const road of city.roads) {
     if (road.brunnel === 'tunnel') continue
     const w = clamped(Number(road.width) || 5, road.path ? 0.8 : 2, 24)
-    const batch = road.path ? paths : roads
-    const tint = road.path ? pathTone : roadTone
+    const batch = road.path ? (road.dirt ? trails : paths) : roads
+    const tint = road.dirt ? [0.53, 0.395, 0.249] : road.path ? pathTone : roadTone
     for (let i = 1; i < road.line.length; i++) {
       const pair = clipLine(road.line[i - 1], road.line[i], p.x, p.z, road.path ? 410 : 935)
       if (!pair) continue
@@ -189,6 +215,8 @@ export function districtRoads(city, p, points, lower = roadbed(points), surface)
   }
   lower(roads.p)
   lower(paths.p)
+  lower(trails.p)
+  roads.trails = trails
   roads.paths = paths
   roads.segments = segments
   return roads

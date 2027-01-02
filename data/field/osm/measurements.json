@@ -1,0 +1,288 @@
+{
+  "bridge_profile": {
+    "origin_lon_lat": [
+      -121.90197,
+      36.37147
+    ],
+    "method": "In the local east and north frame, fit east as a function of north to class 17 returns within 46 m north or south of the origin. The fitted deck axis is east = 6.272 − 0.36316 × north. Plot returns within 4.8 m of that axis up to 80 m along it. Use classes 1, 2 and 17. No OSM road distances or model elevations are used."
+  },
+  "source": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B1_2018/ept.json",
+  "credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+  "license": "https://registry.opendata.aws/usgs-lidar/",
+  "method": "Local windows use [west, south, east, north] in metres relative to each origin. Convert the origin to Web Mercator and multiply differences in projected x and y by cos(origin latitude). Use all EPT levels intersecting each window with elevations from −4 to 144 m. Use class 1 (unclassified) in the upper window and class 2 (ground) in the ground window. Report elevations to two decimal places for reproduction. The local difference is the rounded upper 98th percentile minus the rounded ground median. It is a screening measurement, not survey precision or necessarily the height of the entire building.",
+  "windows": [
+    {
+      "id": "valley",
+      "origin_lon_lat": [
+        -121.7348815,
+        36.4806183
+      ],
+      "upper_window_m": [
+        3,
+        -5,
+        9,
+        0
+      ],
+      "ground_window_m": [
+        -9,
+        5,
+        -6,
+        8
+      ],
+      "upper_elevations_m": {
+        "count": 180,
+        "min": 125.02,
+        "p10": 125.13,
+        "median": 127.41,
+        "p90": 127.97,
+        "p98": 128.01,
+        "max": 128.04
+      },
+      "ground_elevations_m": {
+        "count": 32,
+        "min": 121.98,
+        "p10": 121.99,
+        "median": 122.08,
+        "p90": 122.19,
+        "p98": 122.21,
+        "max": 122.21
+      },
+      "local_difference_m": 5.93,
+      "limits": "Distinct ridge in a narrow southeast roof window. Class 2 returns sample the northwest frontage. A wider maximum includes a tree. No single roof type inferred."
+    },
+    {
+      "id": "point-pinos",
+      "origin_lon_lat": [
+        -121.933266,
+        36.63307
+      ],
+      "upper_window_m": [
+        -43,
+        34,
+        -39,
+        38
+      ],
+      "ground_window_m": [
+        -50,
+        32,
+        -47,
+        35
+      ],
+      "upper_elevations_m": {
+        "count": 60,
+        "min": 24.21,
+        "p10": 24.89,
+        "median": 27.03,
+        "p90": 30.8,
+        "p98": 31.01,
+        "max": 31.11
+      },
+      "ground_elevations_m": {
+        "count": 25,
+        "min": 18.43,
+        "p10": 18.43,
+        "median": 18.46,
+        "p90": 18.57,
+        "p98": 18.59,
+        "max": 18.6
+      },
+      "local_difference_m": 12.55,
+      "limits": "The red lantern in the National Map aerial lines up with a compact group of high returns. The west apron has an unusually tight cluster of bare-ground returns. Confirm whether the tallest point is a roof cap or a fixture."
+    },
+    {
+      "id": "monterey-art",
+      "origin_lon_lat": [
+        -121.89748,
+        36.59704
+      ],
+      "upper_window_m": [
+        71,
+        34,
+        89,
+        51
+      ],
+      "ground_window_m": [
+        97,
+        50,
+        100,
+        54
+      ],
+      "upper_elevations_m": {
+        "count": 847,
+        "min": 14.39,
+        "p10": 22.84,
+        "median": 23.16,
+        "p90": 23.44,
+        "p98": 24.09,
+        "max": 24.41
+      },
+      "ground_elevations_m": {
+        "count": 11,
+        "min": 13.04,
+        "p10": 13.05,
+        "median": 13.09,
+        "p90": 13.14,
+        "p98": 13.14,
+        "max": 13.14
+      },
+      "local_difference_m": 11.0,
+      "limits": "The upper surface varies. Check the southeast contact with the ground and whether any of the highest returns are parapet, equipment or a later roof addition."
+    },
+    {
+      "id": "chapel",
+      "origin_lon_lat": [
+        -121.9194,
+        36.5425
+      ],
+      "upper_window_m": [
+        -6,
+        43,
+        11,
+        57
+      ],
+      "ground_window_m": [
+        14,
+        43,
+        17,
+        47
+      ],
+      "upper_elevations_m": {
+        "count": 2032,
+        "min": 12.89,
+        "p10": 16.57,
+        "median": 17.93,
+        "p90": 18.83,
+        "p98": 19.08,
+        "max": 19.17
+      },
+      "ground_elevations_m": {
+        "count": 24,
+        "min": 12.37,
+        "p10": 12.45,
+        "median": 12.5,
+        "p90": 12.58,
+        "p98": 12.66,
+        "max": 12.73
+      },
+      "local_difference_m": 6.58,
+      "limits": "The southeast end slopes toward a lower walkway. Check where the wall meets the walkway. The roof shares an edge with the adjacent museum."
+    },
+    {
+      "id": "basilica",
+      "origin_lon_lat": [
+        -121.9194,
+        36.5425
+      ],
+      "upper_window_m": [
+        -58,
+        43,
+        -54,
+        47
+      ],
+      "ground_window_m": [
+        -86,
+        30,
+        -80,
+        33
+      ],
+      "upper_elevations_m": {
+        "count": 84,
+        "min": 20.72,
+        "p10": 24.96,
+        "median": 27.8,
+        "p90": 28.88,
+        "p98": 29.35,
+        "max": 29.94
+      },
+      "ground_elevations_m": {
+        "count": 51,
+        "min": 12.08,
+        "p10": 12.09,
+        "median": 12.17,
+        "p90": 12.23,
+        "p98": 12.31,
+        "max": 12.32
+      },
+      "local_difference_m": 17.18,
+      "limits": "The highest isolated point could include a metal cross. The lower exterior wall meets a grade roughly 0.8 m below the entrance plaza. No height proposed."
+    },
+    {
+      "id": "library",
+      "origin_lon_lat": [
+        -121.923,
+        36.5551
+      ],
+      "upper_window_m": [
+        -30,
+        25,
+        -20,
+        32
+      ],
+      "ground_window_m": [
+        -42,
+        34,
+        -34,
+        37
+      ],
+      "upper_elevations_m": {
+        "count": 137,
+        "min": 67.18,
+        "p10": 70.74,
+        "median": 73.41,
+        "p90": 74.23,
+        "p98": 74.48,
+        "max": 74.5
+      },
+      "ground_elevations_m": {
+        "count": 28,
+        "min": 65.36,
+        "p10": 65.37,
+        "median": 65.4,
+        "p90": 66.02,
+        "p98": 66.1,
+        "max": 66.16
+      },
+      "local_difference_m": 9.08,
+      "limits": "Only the south gable is sampled. The lowest nearby apron is below the front plaza. The tree at the northeast corner makes the whole-building maximum unreliable. No height proposed."
+    },
+    {
+      "id": "downie",
+      "origin_lon_lat": [
+        -121.9194,
+        36.5425
+      ],
+      "upper_window_m": [
+        -66,
+        69,
+        -54,
+        76
+      ],
+      "ground_window_m": [
+        -62,
+        65,
+        -59,
+        68
+      ],
+      "upper_elevations_m": {
+        "count": 395,
+        "min": 13.81,
+        "p10": 16.99,
+        "median": 18.25,
+        "p90": 19.27,
+        "p98": 20.49,
+        "max": 20.62
+      },
+      "ground_elevations_m": {
+        "count": 30,
+        "min": 13.37,
+        "p10": 13.4,
+        "median": 13.47,
+        "p90": 13.69,
+        "p98": 13.78,
+        "max": 13.78
+      },
+      "local_difference_m": 7.02,
+      "limits": "The ridge is lower than several small projections. Resolve the nearby chimney and wall contact before choosing any height. No height proposed."
+    }
+  ]
+}

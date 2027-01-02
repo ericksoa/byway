@@ -543,7 +543,13 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
         const district = installSurvey(next, catalogShops, survey, lat, lon, streets)
         next = district.city
         const shops = district.shops
-        const items = combineFurniture(next, catalogItems, next.streetObjects)
+        const items = combineFurniture(
+          next,
+          next.tiled && survey.some((row) => row.parkItems?.length)
+            ? await loadFurniture(next).catch(() => catalogItems)
+            : catalogItems,
+          next.streetObjects,
+        )
         next = {
           ...next,
           streetCenter: next.project(lat, lon),
@@ -1043,7 +1049,7 @@ export function makeWorld(host, route, track, status, stage = 5, scenery = null)
     ridges.visible = !coastal && !city?.elevated && !horizonLayer?.visible
     ridges.position.set(p.x, p.y - 3, p.z)
     night = skyCycle.update(hour, lat, lon, { ...p, offset: 0 }, dir, !!storm)
-    horizonLayer?.update(lon, lat, p, night, !!storm)
+    horizonLayer?.update(lon, lat, p, night, !!storm, city?.aerial)
     bay?.night(night)
     gateLight?.(night)
     signs.update(night)

@@ -1,5 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { projection } from '../src/geography.js'
+import { installSurvey } from '../src/district-survey.js'
 import { Batch, polygon } from '../src/batch.js'
 import { cladding } from '../src/cladding.js'
 import { detailBatches } from '../src/architecture.js'
@@ -167,4 +171,78 @@ test('intersecting gables and hips cover each wing exactly once and leave the co
       assert.ok(wingPeak > edge + 0.7 && wingPeak < crown - 0.2)
     }
   }
+})
+
+test('the released Carmel ridge follows the fitted planes with or without a street edge', () => {
+  const { cells } = JSON.parse(
+    gunzipSync(readFileSync('public/geography/12/660/1600/landscape.json.gz')),
+  )
+  const cell = cells.find((c) => c.key === '16/10571/25608')
+  const entry = cell.buildings.find(([id]) => id === 'w671165123')
+  const [lon, lat] = entry[1][0]
+  const origin = {
+    ...projection(lat, lon),
+    tiled: true,
+    buildings: [],
+    roads: [],
+    trees: [],
+    ground: () => 0,
+  }
+  const row = {
+    ...cell,
+    buildings: [entry],
+    roads: [],
+    places: [],
+    barriers: [],
+    objects: [],
+    sources: {},
+  }
+  const { city } = installSurvey(origin, new Map(), [row], lat, lon, {})
+  const [home] = city.buildings
+  const { outline, roofSurvey } = home
+  const elevations = outline.map((p) => city.ground(...p))
+  const base = elevations.reduce((s, n) => s + n) / elevations.length
+  const grounds = elevations.map((y) => y - base)
+  assert.ok(Math.max(...grounds) > 2)
+  const surface = (front, intact = true, props = {}) => {
+    const roofs = new Batch()
+    const b = { ...home, ...props }
+    drawHouse({
+      b,
+      front,
+      intact,
+      style: 'mediterranean',
+      seed: 23,
+      distance: 480,
+      grounds,
+      top: b.height,
+      base: 0,
+      bottom: -1,
+      edges: new Batch(),
+      roofs,
+      polygon,
+      materials: detailBatches(Batch, {}).materials,
+    })
+    assert.ok(roofs.p.length)
+    return roofs.p
+  }
+  // This footprint's longest wall runs between corners 4 and 5. Its
+  // measured ridge crosses that wall, with no second gable at the door.
+  assert.equal(roofSurvey.turn, 1)
+  const dx = outline[5][0] - outline[4][0],
+    dz = outline[5][1] - outline[4][1]
+  const along = (x, z) => dx * x + dz * z
+  const values = outline.map((p) => along(...p))
+  const low = Math.min(...values),
+    span = Math.max(...values) - low
+  const points = surface(undefined)
+  assert.deepEqual(points, surface(0))
+  for (let i = 0; i < points.length; i += 3) {
+    const t = (along(points[i], points[i + 2]) - low) / span
+    const target = roofSurvey.height - roofSurvey.rise * Math.abs(2 * t - 1)
+    assert.ok(Math.abs(points[i + 1] - target) < 1e-6)
+  }
+  assert.deepEqual(surface(undefined, false), surface(undefined, true, { roofSurvey: null }))
+  const mapped = surface(0, true, { height: 6, estimatedHeight: false }).filter((_, i) => i % 3 === 1)
+  assert.ok(Math.abs(Math.max(...mapped) - 6) < 1e-6)
 })

@@ -1,3 +1,4 @@
+import coastArea from '../data/corridors/central-coast-area.json' with { type: 'json' }
 // A point inside the tiles' bounding box may be kilometres from the survey.
 // Index a narrower band than the collected strip to retain nearby ramps.
 import { readFile } from 'node:fs/promises'
@@ -29,7 +30,15 @@ for (const { coordinates } of corridors) {
       }
   }
 }
+// The Central Coast survey was collected for every road inside whole
+// cells. Other corridors retain the narrower route-centered coverage.
+const surveyed = new Set()
+for (const [y, first, last] of coastArea.bands)
+  for (let x = first; x <= last; x++) surveyed.add(y * 65536 + x)
 function near(lon, lat) {
+  const tx = Math.floor(((lon + 180) * 65536) / 360)
+  const ty = Math.floor((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 32768)
+  if (surveyed.has(ty * 65536 + tx)) return true
   const u = lon * scale,
     v = lat * scale
   return grid.get(key(u, v))?.some(({ x, y, dx, dy, len }) => {

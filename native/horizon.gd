@@ -33,6 +33,36 @@ func _grid() -> ArrayMesh:
 	return mesh
 
 
+# The foreground already owns the georeferenced photo. Reuse it without
+# decoding a second image, and recover UV coefficients after projection.
+func _match_terrain(root: Node3D, mat: ShaderMaterial) -> void:
+	for node in root.get_children():
+		if not node is MeshInstance3D:
+			continue
+		var source := node.get_active_material(0) as ShaderMaterial
+		if source == null or source.resource_name not in ["terrain", "earth"]:
+			continue
+		if not source.get_shader_parameter("has_photo"):
+			continue
+		var data: Array = node.mesh.surface_get_arrays(0)
+		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		if uv.size() < 2 or vertices.size() != uv.size():
+			continue
+		var a: Vector3 = node.transform * vertices[0]
+		var b: Vector3 = node.transform * vertices[-1]
+		var span := Vector2(b.x - a.x, b.z - a.z)
+		if absf(span.x) < 1.0 or absf(span.y) < 1.0:
+			continue
+		var factor := (uv[-1] - uv[0]) / span
+		var offset := uv[0] - Vector2(a.x, a.z) * factor
+		mat.set_shader_parameter("photo_uv", Vector4(factor.x, factor.y, offset.x, offset.y))
+		mat.set_shader_parameter("aerial", source.get_shader_parameter("aerial"))
+		mat.set_shader_parameter("flip_y", source.get_shader_parameter("flip_y"))
+		mat.set_shader_parameter("has_photo", true)
+		return
+
+
 func install(root: Node3D, scene: Dictionary, folder: String, night: float) -> void:
 	var record = scene.get("horizon")
 	var valid: bool = record is Dictionary and record.get("format") == "byway.horizon.v1"
@@ -61,6 +91,8 @@ func install(root: Node3D, scene: Dictionary, folder: String, night: float) -> v
 		mat.shader = HORIZON
 		mat.set_shader_parameter("elevation", dem)
 		mat.set_shader_parameter("sea", water)
+		if not water:
+			_match_terrain(root, mat)
 		mat.set_shader_parameter("night", night)
 		mat.set_shader_parameter("anchor", Vector2(record.origin[0], record.origin[1]))
 		mat.set_shader_parameter("tile", Vector3(record.tile[0], record.tile[1], record.tileMetres))

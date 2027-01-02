@@ -52,6 +52,8 @@ import { castPicker, castRequest, hasCustomCast } from './casting.js'
 import { overlookAt, stopId } from './overlooks.js'
 import pebbleRoute from '../data/corridors/pebble-beach.json' with { type: 'json' }
 import carmelRoute from '../data/corridors/carmel.json' with { type: 'json' }
+import lobosDrive from '../data/corridors/point-lobos.json' with { type: 'json' }
+import valleyRoute from '../data/corridors/carmel-valley.json' with { type: 'json' }
 import coastRoute from '../data/corridors/highway-1-south.json' with { type: 'json' }
 import gorgeRoute from '../data/corridors/columbia-gorge.json' with { type: 'json' }
 import marinRoute from '../data/corridors/us-101-marin.json' with { type: 'json' }
@@ -170,6 +172,13 @@ const presets = [
 const coastDrives = [
   ['pebble-beach', '17-Mile Drive', pebbleRoute, 'Monterey → Pebble Beach → Carmel'],
   ['carmel', 'Carmel-by-the-Sea', carmelRoute, 'Ocean Avenue → Scenic Road → Village'],
+  [
+    'carmel-valley',
+    'Carmel Valley',
+    valleyRoute,
+    'Carmel Mission → Garland Ranch → Carmel Valley Village',
+  ],
+  ['point-lobos', 'Point Lobos', lobosDrive, 'Simulated visit → Whalers Cabin → Whalers Cove'],
   ['highway-1-south', 'Highway 1 through Big Sur', coastRoute, 'Carmel → Los Osos → San Luis Obispo'],
 ]
 for (const [id, name, drive, caption] of coastDrives) {
@@ -314,10 +323,15 @@ function configureDeparture() {
     if (linkedDrive === route.corridor && query.get('stop') === stopId(s)) option.selected = true
   }
   const note = $('#entryNote')
-  note.hidden = !route.access?.toll && route.corridor !== 'highway-1-south'
-  note.textContent = route.access?.toll
-    ? 'Pebble Beach has a paid gate. Visitor access is from sunrise to sunset.'
-    : 'Includes a detour through Los Osos to Montaña de Oro. Check Caltrans for current closures.'
+  note.hidden = !route.access?.toll && !route.visitorAccess && route.corridor !== 'highway-1-south'
+  note.textContent =
+    route.corridor === 'point-lobos'
+      ? 'Simulated visit · State Parks reported a weather closure on January 1, 2027. Check current access before traveling.'
+      : route.visitorAccess
+        ? 'The Mission stop uses the one-way visitor parking aisle. Access is for customers.'
+        : route.access?.toll
+          ? 'Pebble Beach has a paid gate. Visitor access is from sunrise to sunset.'
+          : 'Includes a detour through Los Osos to Montaña de Oro. Check Caltrans for current closures.'
 }
 $('#beginAt').onchange = () => {
   stats()
@@ -722,6 +736,15 @@ $('#coverage').onclick = async () => {
     el('span', 100 - coverage.city + '% regional map'),
   )
   content.append(legend)
+  if (coastDrives.some(([id]) => id === route.corridor)) {
+    const link = el('a', 'Explore the Central Coast field atlas ↗')
+    link.href =
+      '/survey/coast/index.html?area=' +
+      (route.corridor === 'highway-1-south' ? 'big-sur' : route.corridor)
+    link.target = '_blank'
+    link.rel = 'noopener'
+    content.append(link)
+  }
   if (coverage.names.length)
     content.append(
       el(

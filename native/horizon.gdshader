@@ -1,6 +1,11 @@
 shader_type spatial;
+#include "res://relief.gdshaderinc"
+uniform sampler2D aerial : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform bool has_photo;
+uniform bool flip_y;
+uniform vec4 photo_uv;
 global uniform float byway_ice;
-render_mode cull_disabled, fog_disabled, diffuse_burley, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D elevation : repeat_disable, filter_linear;
 uniform vec2 anchor;
@@ -43,19 +48,6 @@ void vertex(){
 	VERTEX = vec3(VERTEX.x, height-eye.y, VERTEX.z)*projection;
 }
 
-float field(vec2 p){
-	vec3 h = fract(p.xyx*vec3(.1031,.1030,.0973));
-	h += dot(h,h.yzx+33.33);
-	return fract((h.x+h.y)*h.z);
-}
-
-float texture_noise(vec2 p){
-	vec2 a=floor(p), b=fract(p);
-	b=b*b*(3.-2.*b);
-	return mix(mix(field(a),field(a+vec2(1.,0.)),b.x),
-		mix(field(a+vec2(0.,1.)),field(a+1.),b.x),b.y);
-}
-
 void fragment(){
 	vec3 n=normalize(slope);
 	float haze = 1.-exp(-distance_out/12700.);
@@ -65,9 +57,9 @@ void fragment(){
 	vec3 pigment;
 	if(sea){
 		float detail=1.-smoothstep(60.,560.,distance_out);
-		float swell=texture_noise(metres*vec2(.086,.22)+vec2(seconds*.14,0.));
-		float ripple=texture_noise(metres*vec2(.45,1.62)-vec2(seconds*.36,seconds*.16));
-		float chop=texture_noise(metres*vec2(2.18,4.87)+vec2(.34,-.15)*seconds);
+		float swell=ridge_noise(metres*vec2(.086,.22)+vec2(seconds*.14,0.));
+		float ripple=ridge_noise(metres*vec2(.45,1.62)-vec2(seconds*.36,seconds*.16));
+		float chop=ridge_noise(metres*vec2(2.18,4.87)+vec2(.34,-.15)*seconds);
 		n=normalize(vec3(.116*(swell-.5)+.13*detail*(chop-.5),
 			1.,.17*(ripple-.5)+.12*detail*(chop-.5)));
 		vec3 shallows=vec3(.018,.097,.103);
@@ -77,13 +69,12 @@ void fragment(){
 		spec=.29;
 	}else{
 		if(distance_out<650.)discard;
-		float broad=texture_noise(metres/186.);
-		float grain=texture_noise(metres/37.);
-		float rock=smoothstep(.06,.42,1.-n.y + .07*(broad-.5));
-		pigment=mix(vec3(.027,.063,.046),vec3(.154,.122,.097),rock);
-		pigment*=.69+.42*broad+.24*grain;
-		pigment=mix(pigment,vec3(.64,.68,.73),smoothstep(2490.,3300.,altitude)*(1.-rock));
-		haze+=.15;
+		vec2 uv = metres * photo_uv.xy + photo_uv.zw;
+		if (flip_y) uv.y = 1. - uv.y;
+		pigment = relief_ground(metres, n, altitude, uv, texture(aerial, uv).rgb, has_photo);
+		// Environment fog already matches the foreground. Extra tint here
+		// would reveal the edges of overlapping triangles.
+		haze = 0.;
 	}
 	haze=min(.90,haze);
 	if(byway_ice>.01){

@@ -32,7 +32,9 @@ DEM = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current
 
 
 def tile(lon, lat):
-    return (lon + 180) * N / 360, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) * N / 2
+    return (lon + 180) * N / 360, (
+        1 - math.asinh(math.tan(math.radians(lat))) / math.pi
+    ) * N / 2
 
 
 def ll(x, y):
@@ -76,13 +78,21 @@ def imagery(work, i, j, fetch):
         if urlsplit(spec["href"]).netloc != urlsplit(ORTHO).netloc:
             raise ValueError("Unknown imagery host")
         content = get(spec["href"]).content
-        Image.open(BytesIO(content)).verify()
+        # Force a full decode before accepting a remotely generated image.
+        # A partial JPEG can pass header-only verification.
+        with Image.open(BytesIO(content)) as image:
+            image.load()
+            if image.size != (SIZE, SIZE) or image.mode != "RGB":
+                raise ValueError("Unexpected aerial tile")
         path.write_bytes(content)
-        path.with_suffix(".json").write_text(json.dumps(dict(url=url, extent=spec["extent"])))
+        path.with_suffix(".json").write_text(
+            json.dumps(dict(url=url, extent=spec["extent"]))
+        )
         time.sleep(0.6)
     meta = json.loads(path.with_suffix(".json").read_text())
     if meta["url"] != url or any(
-        abs(meta["extent"][k] - v) > 0.1 for k, v in zip(("xmin", "ymin", "xmax", "ymax"), bbox)
+        abs(meta["extent"][k] - v) > 0.1
+        for k, v in zip(("xmin", "ymin", "xmax", "ymax"), bbox)
     ):
         raise ValueError("Unexpected imagery extent")
     image = Image.open(path)
@@ -110,11 +120,15 @@ def ground(work, i, j, fetch):
             mask = (cols == a) & (rows == b)
             if not mask.any():
                 continue
-            key = f"{'n' if b >= 0 else 's'}{abs(b):02}{'w' if a < 0 else 'e'}{abs(a):03}"
+            key = (
+                f"{'n' if b >= 0 else 's'}{abs(b):02}{'w' if a < 0 else 'e'}{abs(a):03}"
+            )
             raster = dem(work, key, fetch)
             col, row = ~raster.transform * (x[mask], y[mask])
             left, top = int(col.min()) - 1, int(row.min()) - 1
-            data = raster.read(1, window=((top, int(row.max()) + 2), (left, int(col.max()) + 2)))
+            data = raster.read(
+                1, window=((top, int(row.max()) + 2), (left, int(col.max()) + 2))
+            )
             v = nd.map_coordinates(data, [row - top - 0.5, col - left - 0.5], order=1)
             if not np.isfinite(v).all() or v.min() < -100 or v.max() > 6000:
                 raise ValueError("Invalid ground")
@@ -146,7 +160,12 @@ def flora(rgb, i, j):
     for a, b in zip(x, y):
         lon, lat = ll(i + (a + 0.5) / rgb.shape[1], j + (b + 0.5) / rgb.shape[0])
         trees.append(
-            [round(float(lon), 7), round(float(lat), 7), round(4 + float(score[b, a]) * 10, 1), 0]
+            [
+                round(float(lon), 7),
+                round(float(lat), 7),
+                round(4 + float(score[b, a]) * 10, 1),
+                0,
+            ]
         )
     return base64.b64encode(packed.tobytes()).decode(), trees
 
@@ -157,7 +176,9 @@ def crossings(work, cells):
     def line(w):
         return sh.LineString([(p["lon"], p["lat"]) for p in w["geometry"]])
 
-    roads = [r for r in map(json.loads, (work / "roads.ndjson").open()) if r["type"] == "way"]
+    roads = [
+        r for r in map(json.loads, (work / "roads.ndjson").open()) if r["type"] == "way"
+    ]
     lower = [
         r
         for r in roads
@@ -189,7 +210,10 @@ def crossings(work, cells):
         upper = line(way)
         a, b = upper.coords[0], upper.coords[-1]
         chord = sh.LineString([a, b])
-        if not 0.00045 < chord.length < 0.0026 or upper.hausdorff_distance(chord) > 0.000015:
+        if (
+            not 0.00045 < chord.length < 0.0026
+            or upper.hausdorff_distance(chord) > 0.000015
+        ):
             continue
         hits = []
         for j in sorted(index.query(upper, predicate="crosses")):
@@ -246,7 +270,10 @@ def details(work):
                 props["kind"] = "hedge"
             elif t.get("wall") in ("jet_blast", "jersey_barrier"):
                 continue
-            elif t.get("wall") == "noise_barrier" or t.get("fence_type") == "noise_barrier":
+            elif (
+                t.get("wall") == "noise_barrier"
+                or t.get("fence_type") == "noise_barrier"
+            ):
                 props.update(material="noise", height=h or 3.6)
             elif t.get("barrier") in ("wall", "retaining_wall"):
                 props["material"] = "masonry"
@@ -263,22 +290,44 @@ def details(work):
     return cells
 
 
-def compile_atlas(work, target, routes, fetch, *, terrain=None, description=None, aerial_trees=False):
-    lines = [
-        sh.LineString([tile(*p) for p in json.loads(path.read_text())["coordinates"]])
-        for path in routes
-    ]
-    strip = sh.union_all(lines).buffer(1.16)
-    sh.prepare(strip)
+def compile_atlas(
+    work,
+    target,
+    routes,
+    fetch,
+    *,
+    terrain=None,
+    description=None,
+    aerial_trees=False,
+    area=None,
+):
     cells = details(work)
-    left, top, right, bottom = map(int, strip.bounds)
     pieces = defaultdict(list)
-    for i in range(left, right + 1):
-        for j in range(top, bottom + 1):
-            if strip.intersects(sh.box(i, j, i + 1, j + 1)):
-                pieces[i // 16, j // 16].append((i, j))
+    if area:
+        from area import read_cells
+
+        for i, j in sorted(read_cells(area)):
+            pieces[i // 16, j // 16].append((i, j))
+    else:
+        lines = [
+            sh.LineString(
+                [tile(*p) for p in json.loads(path.read_text())["coordinates"]]
+            )
+            for path in routes
+        ]
+        strip = sh.union_all(lines).buffer(1.16)
+        sh.prepare(strip)
+        left, top, right, bottom = map(int, strip.bounds)
+        for i in range(left, right + 1):
+            for j in range(top, bottom + 1):
+                if strip.intersects(sh.box(i, j, i + 1, j + 1)):
+                    pieces[i // 16, j // 16].append((i, j))
     source = json.loads((work / "source.json").read_text())
-    regions = {(i // 8, j // 8) for tiles in pieces.values() for i, j in tiles} if terrain else None
+    regions = (
+        {(i // 8, j // 8) for tiles in pieces.values() for i, j in tiles}
+        if terrain
+        else None
+    )
     chunks = []
     for (a, b), tiles in sorted(pieces.items()):
         key = f"12/{a}/{b}"

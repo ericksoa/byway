@@ -165,6 +165,11 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path)
     parser.add_argument("routes", nargs="+", type=Path)
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument(
+        "--area",
+        type=Path,
+        help="Select complete neighborhood cells from an area survey",
+    )
     compile_atlas(
         **vars(parser.parse_args()),
         terrain=surface,

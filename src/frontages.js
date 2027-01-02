@@ -255,6 +255,7 @@ export function createFrontages({ Batch, group, walls, masonry, trim, solid }) {
             street: plan.street,
             clearance,
             front: b.outline === original.outline ? plan.front : undefined,
+            intact: b.outline === original.outline,
             kind: plan.kind,
           }
           const built = render(spec)

@@ -1,5 +1,7 @@
 # Monterey to San Luis Obispo
 
+This report records the original three drives. The [expanded survey](carmel-survey.md) adds two drives, two stops in town and wider coverage. Use its rebuild instructions for the current geography.
+
 Three Byway drives connect at Ocean Avenue and Junipero Street in Carmel-by-the-Sea. The map traces the same coordinates the car follows. Each panel has its own scale.
 
 ![17-Mile Drive from Monterey, the Carmel loop, and the Highway 1 route to Montaña de Oro and downtown San Luis Obispo](central-coast-routes.png)

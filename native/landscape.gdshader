@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://relief.gdshaderinc"
 #include "res://ice.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
@@ -150,6 +151,16 @@ void fragment() {
 			metal = well*grate*.72;
 			rough = mix(rough,.48,well*grate);
 		}
+	}
+	// Fade the close-range stone and paving detail into the same sampled
+	// ground as the outer rings before either mesh can cover the other.
+	float fringe = smoothstep(650., 1050., d);
+	if (fringe > 0.) {
+		vec3 distant = relief_ground(m, n, ground.y, photo_uv, photo, has_photo);
+		surface = mix(surface, distant, fringe);
+		delta *= 1. - fringe;
+		visibility = mix(visibility, 1., fringe);
+		rough = mix(rough, .9, fringe);
 	}
 	delta -= n*dot(n,delta);
 	NORMAL = normalize(mat3(VIEW_MATRIX)*(n+delta));

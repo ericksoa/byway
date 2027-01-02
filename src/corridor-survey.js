@@ -40,9 +40,12 @@ async function decode(key) {
         area: 'corridor',
         relief,
         offlineWater: packet.water,
-        sources: { terrain: packet.terrain || 'USGS 3DEP · 1/3 arc-second' },
+        sources: {
+          terrain: packet.terrain || 'USGS 3DEP · 1/3 arc-second',
+          osm: { places: packet.osm3s.timestamp_osm_base },
+        },
         roads: [],
-        places: [],
+        places: c.businesses ?? [],
         objects: [],
       },
     }

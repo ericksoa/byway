@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Byway · Central Coast field atlas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">Byway</a><span>Field atlas &nbsp; / &nbsp; California</span
+      ><a href="/" class="back">← Drive planner</a>
+    </header>
+    <main inert aria-busy="true">
+      <aside>
+        <div class="intro">
+          <p class="eyebrow">Monterey to San Luis Obispo</p>
+          <h1>Central Coast</h1>
+          <p>
+            Explore a mile on each side of the three original drives, plus Carmel, the valley and
+            intersecting park units.
+          </p>
+        </div>
+        <div class="selector">
+          <label for="region">Focus area</label>
+          <select id="region">
+            <option value="carmel">Carmel-by-the-Sea</option>
+            <option value="carmel-valley">Carmel Valley</option>
+            <option value="point-lobos">Point Lobos</option>
+            <option value="pebble-beach">17-Mile Drive</option>
+            <option value="big-sur">Big Sur</option>
+            <option value="south">Los Osos &amp; Montaña de Oro</option>
+            <option value="all">Whole survey</option>
+          </select>
+        </div>
+        <div class="stats">
+          <div><strong id="bldg">–</strong><span>Buildings</span></div>
+          <div><strong id="trees">–</strong><span>Tree locations</span></div>
+          <div><strong id="roofs">–</strong><span>Roof fits</span></div>
+        </div>
+        <p class="fine" id="totals">Totals count all survey cells touching the map window.</p>
+        <div class="stop">
+          <label for="scene">Scenic start</label
+          ><select id="scene"></select>
+          <p id="description"></p>
+          <a id="drive" href="/">Start here <b>→</b></a>
+        </div>
+        <button id="compare" type="button">Compare photos and 3D views <span>↗</span></button>
+        <p class="sources">
+          <a href="https://github.com/ericksoa/byway/blob/main/docs/field/carmel-survey.md"
+            >Measurements &amp; photo checks ↗</a
+          ><br /><a href="https://github.com/ericksoa/byway/blob/main/docs/field/osm-contributions.md"
+            >OpenStreetMap review ↗</a
+          >
+        </p>
+      </aside>
+      <section aria-label="Interactive aerial map">
+        <canvas
+          tabindex="0"
+          aria-label="Aerial survey map. Drag to pan, use the scroll wheel or plus and minus keys to zoom. Select a marker for its drive."
+        ></canvas>
+        <nav aria-label="Survey layers">
+          <button data-mode="prior">Earlier</button
+          ><button class="active" data-mode="now">Expanded</button
+          ><button data-mode="roofs">Roof fits</button><button data-mode="aerial">Aerial</button>
+        </nav>
+        <div class="zoom">
+          <button id="plus" aria-label="Zoom in">+</button
+          ><button id="minus" aria-label="Zoom out">−</button
+          ><button id="reset" aria-label="Refit area">⤢</button>
+        </div>
+        <div id="tip" hidden></div>
+        <div class="key"><span id="key"></span><span id="scale"></span></div>
+      </section>
+    </main>
+    <dialog id="check" aria-labelledby="compare-title">
+      <form method="dialog">
+        <h2 id="compare-title">Photo comparison</h2>
+        <button aria-label="Close comparison">✕</button>
+      </form>
+      <div class="views">
+        <select aria-label="Compare a landmark" id="landmark"></select>
+        <a id="visit">Drive here →</a>
+      </div>
+      <div id="pair">
+        <img id="inspection" alt="" />
+        <img id="reference" alt="" />
+        <div id="divider"></div>
+        <span class="real">Photograph</span><span class="sim">Byway 3D</span>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          id="reveal"
+          aria-label="Percentage of original photograph shown"
+        />
+      </div>
+      <p id="alignment"></p>
+      <p class="credit">
+        Photo by <a id="photoCredit"></a> · <a id="terms"></a> ·
+        <a href="https://github.com/ericksoa/byway/blob/main/docs/field/carmel-district.md"
+          >Camera positions and measurements ↗</a
+        >
+      </p>
+    </dialog>
+    <footer>
+      <span
+        >Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · USDA /
+        USGS · Meta / WRI · CDFW · LANDFIRE</span
+      ><span>Simulated drives · Coverage indicates available data, not verified facades.</span>
+    </footer>
+    <script type="module" src="atlas.js"></script>
+  </body>
+</html>

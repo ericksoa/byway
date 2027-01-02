@@ -293,6 +293,7 @@ export function drawHouse({
   design,
   distance = 0,
   style = 'temperate',
+  intact = true,
   front,
   street,
 }) {
@@ -337,9 +338,11 @@ export function drawHouse({
   const tile = b.roofColor || meta?.roofColor
   const roofColor = valid(tile) ? new Color(tile).getHex() : palette[(seed >>> 2) % palette.length]
   const roofTone = rgb(roofColor)
-  // A clipped ring may no longer have the surveyed edge ordering.
-  const observed = front != null && b.roofSurvey?.vertices === ring.length ? b.roofSurvey : null
+  // A missing street edge does not change the roof axes. A road cut can,
+  // even if the replacement ring still has the same number of corners.
+  const observed = intact && b.roofSurvey?.vertices === ring.length ? b.roofSurvey : null
   const explicit = b.roofShape ?? meta?.roofShape
+  const fitted = explicit == null && observed?.turn != null && observed.rise > 0
   const floors = clamp(
     Math.floor(Number(meta?.levels || b.levels) || Math.max(1, (height - 0.96) / 3.09)),
     1,
@@ -360,6 +363,31 @@ export function drawHouse({
     b.turn ??
     (explicit == null ? observed?.turn : undefined) ??
     (roofShape === 3 && short.length / long.length > 0.78 && (seed >>> 7) % 3 === 2 ? 1 : 0)
+  const axis =
+    roofShape === 4
+      ? span(Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180))
+      : turn === 1
+        ? long
+        : short
+  let availableRise = top - Math.max(...grounds) - 2.39
+  if (
+    fitted &&
+    observed.height &&
+    b.estimatedHeight !== false &&
+    !meta?.height &&
+    !b.rise &&
+    !meta?.roofHeight
+  ) {
+    // A hillside corner may be under the ridge. Reserve room for a doorway
+    // at the base datum, then check the actual roof at every corner. The
+    // overhang drops at most .36 m, with .144 m of fascia below that.
+    // Openings check the local grade separately as each wall is drawn.
+    availableRise = height - 2.39
+    for (let i = 0; i < ring.length; i++) {
+      const drop = Math.abs(2 * axis.frac(ring[i]) - 1)
+      if (drop > 1e-6) availableRise = Math.min(availableRise, (top - grounds[i] - 0.36 - 0.144) / drop)
+    }
+  }
   const northwest = style === 'pacific-northwest'
   // Allow space for a header, soffit and landing below a low ranch roof.
   const wallHeight = northwest && floors === 1 ? 3.03 + ((seed >>> 7) % 3) * 0.075 : floors * 2.73
@@ -367,33 +395,24 @@ export function drawHouse({
     roofShape === 0
       ? 0
       : clamp(
-          Number(
-            b.rise ||
-              meta?.roofHeight ||
-              (explicit == null &&
-                observed?.rise &&
-                Math.max(0, Math.min(observed.rise, height - wallHeight))),
-          ) ||
+          // Fit the floors below the observed eave. Only an explicit roof
+          // measurement or the uphill clearance can change a fitted rise.
+          Number(b.rise || meta?.roofHeight || (fitted && observed.rise)) ||
             Math.min(
               3.45,
               short.length * pitch * (0.397 + 0.032 * ((seed >>> 13) % 6)),
               height - wallHeight,
             ),
           0,
-          Math.max(0, top - Math.max(...grounds) - 2.39),
+          Math.max(0, availableRise),
         )
   const roof = { ...b, roofColor: '#' + roofColor.toString(16).padStart(6, '0'), roofShape, rise, turn }
-  const axis =
-    roofShape === 4
-      ? span(Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180))
-      : turn === 1
-        ? long
-        : short
   const layered = explicit == null && rise > 0.31 && (roofShape === 1 || roofShape === 3)
   const pitched = layered
     ? residentialRoof({
         ring,
-        walls,
+        // A fitted two-plane roof should not acquire a random cross gable.
+        walls: fitted ? [] : walls,
         axis,
         along: turn === 1 ? short : long,
         hip: roofShape === 1,
@@ -442,7 +461,7 @@ export function drawHouse({
     )
     garageFace = candidates.sort((a, b) => projection(b) - projection(a))[0] || face
   }
-  const [edgeIndex, fraction, strip] = observed?.approach || []
+  const [edgeIndex, fraction, strip] = (front != null && observed?.approach) || []
   const edgeFromPhoto = walls[edgeIndex]
   const surveyedDrive = !!(
     edgeFromPhoto &&

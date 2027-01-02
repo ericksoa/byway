@@ -500,338 +500,338 @@
     {
       "key": "12/660/1599",
       "bbox": [
-        -121.97021484375,
+        -121.981201171875,
         36.59788913307021,
-        -121.937255859375,
-        36.615527631349245
+        -121.904296875,
+        36.63316209558656
       ],
-      "cells": 23,
+      "cells": 72,
       "spans": 0,
-      "mappedTrees": 47,
-      "crowns": 2013,
-      "buildings": 158,
+      "mappedTrees": 235,
+      "crowns": 8052,
+      "buildings": 4853,
       "barriers": 0,
-      "sha256": "d5174ad8b023060e4e34744825222029c9a10ae7f8dff820c53972bb3b05e140"
+      "sha256": "2840c59601702d7aafe3f9809fd1ec976bb29d218951c2a1db5176b201132f90"
     },
     {
       "key": "12/660/1600",
       "bbox": [
-        -121.981201171875,
+        -121.9921875,
         36.52729481454624,
         -121.904296875,
         36.59788913307021
       ],
-      "cells": 161,
+      "cells": 214,
       "spans": 0,
-      "mappedTrees": 243,
-      "crowns": 34579,
-      "buildings": 4701,
-      "barriers": 22,
-      "sha256": "9c5ef873caabc46fae373a1af54ef621ccfa8a81b3eb06837e0c2b118bb0c6be"
+      "mappedTrees": 332,
+      "crowns": 35732,
+      "buildings": 10866,
+      "barriers": 25,
+      "sha256": "8405723f0c58f8019bc1905a4dcc9de4b78d6a8032ddde33a6487343b2652329"
     },
     {
       "key": "12/661/1599",
       "bbox": [
         -121.904296875,
         36.59788913307021,
-        -121.88232421875,
-        36.606708886418154
+        -121.8438720703125,
+        36.61993662562921
       ],
-      "cells": 8,
+      "cells": 34,
       "spans": 0,
-      "mappedTrees": 78,
-      "crowns": 556,
-      "buildings": 106,
-      "barriers": 1,
-      "sha256": "0ba78bfabe50ff2a9da71df00c3773c24ec5181e795b33856af65deb90d39b04"
+      "mappedTrees": 441,
+      "crowns": 1290,
+      "buildings": 2414,
+      "barriers": 26,
+      "sha256": "53ce93099c69e4a188f204d7f6d4ce94c009306c710999b7a93dd78ce70ff364"
     },
     {
       "key": "12/661/1600",
       "bbox": [
         -121.904296875,
-        36.536122631846865,
-        -121.88232421875,
+        36.52729481454624,
+        -121.81640625,
         36.59788913307021
       ],
-      "cells": 20,
+      "cells": 152,
       "spans": 0,
-      "mappedTrees": 19,
-      "crowns": 4469,
-      "buildings": 403,
-      "barriers": 1,
-      "sha256": "39ac5e553a95a463548d74299d149d45856f52784775d8e12e52260694dc7864"
+      "mappedTrees": 242,
+      "crowns": 39244,
+      "buildings": 4314,
+      "barriers": 4,
+      "sha256": "6154a663acee622473eb9c4a8fd8e64fcf2c9127749478bcecd3f9cc33da07ee"
     },
     {
       "key": "12/660/1601",
       "bbox": [
-        -121.9482421875,
+        -121.97021484375,
         36.4566360115962,
-        -121.9097900390625,
+        -121.904296875,
         36.52729481454624
       ],
-      "cells": 68,
+      "cells": 161,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 10477,
-      "buildings": 104,
+      "mappedTrees": 4,
+      "crowns": 16502,
+      "buildings": 200,
       "barriers": 0,
-      "sha256": "07c105312df2810b86924d7c0bb01a0648c661459d509b15858e1bc3ee00a963"
+      "sha256": "2e1f30ab890a84dee3997c193e5a7bc21bfdff2151631bc2231feddcf0ce6326"
     },
     {
       "key": "12/660/1602",
       "bbox": [
-        -121.937255859375,
+        -121.9482421875,
         36.38591277287652,
         -121.904296875,
         36.4566360115962
       ],
-      "cells": 51,
+      "cells": 99,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 1056,
-      "buildings": 13,
+      "crowns": 1291,
+      "buildings": 33,
       "barriers": 0,
-      "sha256": "a94e0490d32f0cfd528bb07d8d924dd4acc45b53fdb1d78a261962c2e1e16922"
+      "sha256": "c50fba5fbb75f07c0228acb9d77a908250a4d3ee2f78117e2c1e7bc9178f676f"
     },
     {
       "key": "12/660/1603",
       "bbox": [
-        -121.915283203125,
-        36.346102653006376,
+        -121.92626953125,
+        36.3151251474805,
         -121.904296875,
         36.38591277287652
       ],
-      "cells": 12,
+      "cells": 48,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 11,
+      "crowns": 14,
       "buildings": 2,
       "barriers": 0,
-      "sha256": "d3ba45ddd19f5e5e79411af7794f8d6ec967342eae22265cf575a0566341d367"
+      "sha256": "1a32c0a3b8c8b2408074e0ce6ef58103aa624424abd107d681d87c38c2d00bd1"
     },
     {
       "key": "12/661/1602",
       "bbox": [
         -121.904296875,
         36.38591277287652,
-        -121.893310546875,
-        36.408020703829834
+        -121.8768310546875,
+        36.4566360115962
       ],
-      "cells": 9,
+      "cells": 40,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 662,
-      "buildings": 5,
+      "mappedTrees": 1,
+      "crowns": 4360,
+      "buildings": 18,
       "barriers": 0,
-      "sha256": "8c0775b43e2dff22418cdc755ab9a40011e269def1d1c7dae5b35ca3e652d613"
+      "sha256": "09d1ca42243ff704a0af5ad09d8c5adeae5d107cf0b80b66647d5cf5f679bfe0"
     },
     {
       "key": "12/661/1603",
       "bbox": [
         -121.904296875,
         36.3151251474805,
-        -121.8768310546875,
+        -121.8658447265625,
         36.38591277287652
       ],
-      "cells": 54,
+      "cells": 95,
       "spans": 0,
-      "mappedTrees": 8,
-      "crowns": 1088,
-      "buildings": 4,
+      "mappedTrees": 11,
+      "crowns": 4700,
+      "buildings": 18,
       "barriers": 0,
-      "sha256": "2aee42d83607666bb2ff0fa6c64096b9c7a18ad0950f081a69206126ea4a5654"
+      "sha256": "f330f8e9347d30944ada99e67edf117dea7464ade8519c2f4099c53dea7bca4f"
     },
     {
       "key": "12/661/1604",
       "bbox": [
-        -121.8988037109375,
-        36.26642133143938,
+        -121.904296875,
+        36.24870331653197,
         -121.81640625,
         36.3151251474805
       ],
-      "cells": 63,
+      "cells": 148,
       "spans": 0,
-      "mappedTrees": 9,
-      "crowns": 6483,
-      "buildings": 28,
+      "mappedTrees": 100,
+      "crowns": 13301,
+      "buildings": 78,
       "barriers": 1,
-      "sha256": "12d9b32f94a63ea4cd7bae765685582a83603b1e65c7b0051862549a79a9b728"
+      "sha256": "61fb150aaef20c6b673fc1c0ce20ea5261ec82d9b4731b90f5580a163d674f13"
     },
     {
       "key": "12/662/1604",
       "bbox": [
         -121.81640625,
         36.24427318493909,
-        -121.7724609375,
-        36.27970720524017
+        -121.75048828125,
+        36.30627216957992
       ],
-      "cells": 36,
+      "cells": 94,
       "spans": 0,
-      "mappedTrees": 1,
-      "crowns": 9761,
-      "buildings": 83,
+      "mappedTrees": 2,
+      "crowns": 18867,
+      "buildings": 130,
       "barriers": 0,
-      "sha256": "1810eb2cb08f2d887ed180bccca9bb4ae77ec25b53947f8b5e83ef919de57b9f"
+      "sha256": "0294b356791cb4106b15546bf3844e37f46c570741125bfd536c37cd7186988b"
     },
     {
       "key": "12/662/1605",
       "bbox": [
-        -121.7889404296875,
-        36.1955251660701,
+        -121.805419921875,
+        36.182224980422504,
         -121.728515625,
         36.24427318493909
       ],
-      "cells": 52,
+      "cells": 109,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 9069,
-      "buildings": 38,
+      "mappedTrees": 7,
+      "crowns": 14173,
+      "buildings": 103,
       "barriers": 0,
-      "sha256": "4bdd732c88ca3f44de273d766719e5c71f9864c53f2ce948e0f44c6c13ac94d0"
+      "sha256": "6527839bd1af5b52f550894612c8d6a95ca1751c0879e24e9d8720005345f714"
     },
     {
       "key": "12/663/1605",
       "bbox": [
         -121.728515625,
         36.17335693522159,
-        -121.673583984375,
-        36.213255233061844
+        -121.651611328125,
+        36.2265501474709
       ],
-      "cells": 40,
+      "cells": 89,
       "spans": 0,
-      "mappedTrees": 89,
-      "crowns": 5229,
-      "buildings": 5,
-      "barriers": 0,
-      "sha256": "3cfbee6519e575d1b250c1988c7de311ce947a19a506602cca08ba35aa66dd8a"
+      "mappedTrees": 132,
+      "crowns": 14381,
+      "buildings": 43,
+      "barriers": 1,
+      "sha256": "a3dbb051a4e805d5242f0d3f4eaf15fd54ed21adb24a8efcecf36f3a0c5ecb8b"
     },
     {
       "key": "12/663/1606",
       "bbox": [
-        -121.70654296875,
-        36.120127589781454,
+        -121.717529296875,
+        36.102376448736436,
         -121.640625,
         36.17335693522159
       ],
-      "cells": 53,
+      "cells": 126,
       "spans": 0,
-      "mappedTrees": 87,
-      "crowns": 2774,
+      "mappedTrees": 140,
+      "crowns": 5445,
       "buildings": 25,
       "barriers": 6,
-      "sha256": "e9d4a06975577ae46d1a93b795e597ebd57e1c064dff88a302fe6eb83c359704"
+      "sha256": "f086a3ff1606b99146f0048b0c4975a106d4c6fcdb1f401f2c72c41d88a3008b"
     },
     {
       "key": "12/664/1606",
       "bbox": [
         -121.640625,
         36.102376448736436,
-        -121.6131591796875,
-        36.137874718407275
+        -121.6021728515625,
+        36.15561783381853
       ],
-      "cells": 26,
+      "cells": 55,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 2366,
+      "crowns": 8047,
       "buildings": 30,
       "barriers": 0,
-      "sha256": "6a144cf0ccb05f33272f8f84055f30e816d5cc4cb584e1ea52045e84a84b19f9"
+      "sha256": "c0160867a07b5996a0b26d1e4b898fc97eb0fbbbb639bd4a35f411fea42426b3"
     },
     {
       "key": "12/664/1607",
       "bbox": [
-        -121.629638671875,
+        -121.640625,
         36.031331776331875,
-        -121.563720703125,
+        -121.552734375,
         36.102376448736436
       ],
-      "cells": 69,
+      "cells": 150,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 4327,
-      "buildings": 6,
+      "crowns": 13103,
+      "buildings": 11,
       "barriers": 0,
-      "sha256": "7b58137242d6383a1729e7c7d403544f96b739691db65e6ffd1979d396c43dd3"
+      "sha256": "c9cc5937f721f2f6e993d39fcf197321f5a50bb3d3518fef9aedafb7c7a838e7"
     },
     {
       "key": "12/664/1608",
       "bbox": [
-        -121.585693359375,
-        36.01356058518154,
+        -121.5966796875,
+        36.00467348670187,
         -121.552734375,
         36.031331776331875
       ],
-      "cells": 20,
+      "cells": 41,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 1066,
-      "buildings": 2,
+      "crowns": 1068,
+      "buildings": 4,
       "barriers": 0,
-      "sha256": "be43cf52d1b3bb1fe901e28ebe00412d0a740d3c08af931d69bd797d799bafb7"
+      "sha256": "e58e67aa13b86f217e3471050df85d341b6addff20d5f68cbe5189cb8a6103d3"
     },
     {
       "key": "12/665/1608",
       "bbox": [
         -121.552734375,
         35.96022296929668,
-        -121.475830078125,
+        -121.46484375,
         36.031331776331875
       ],
-      "cells": 73,
+      "cells": 153,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 5117,
-      "buildings": 8,
+      "crowns": 13631,
+      "buildings": 56,
       "barriers": 0,
-      "sha256": "61d62285641394a42a39b2ecc2966f6155da3c9cb90430684dea77bcbd03f288"
+      "sha256": "3f800cc755ad6508567d96b524e28b0fd28376c93ef7102830ac147d3ef04300"
     },
     {
       "key": "12/665/1609",
       "bbox": [
-        -121.4923095703125,
+        -121.5032958984375,
         35.88905007936092,
         -121.46484375,
         35.96022296929668
       ],
-      "cells": 40,
+      "cells": 78,
       "spans": 0,
-      "mappedTrees": 25,
-      "crowns": 858,
-      "buildings": 18,
+      "mappedTrees": 28,
+      "crowns": 1143,
+      "buildings": 21,
       "barriers": 0,
-      "sha256": "c52742b408aa304ec1b0d262a8510a7575c2ee013b38cc153ee4b04532809d4c"
+      "sha256": "691f783ece2c5ad1be1f5d31e4e4599f9f5768d2c8fb3851a583e2c564a9cc00"
     },
     {
       "key": "12/665/1610",
       "bbox": [
-        -121.4703369140625,
-        35.880148964883595,
+        -121.4813232421875,
+        35.86679541749029,
         -121.46484375,
         35.88905007936092
       ],
-      "cells": 2,
+      "cells": 12,
       "spans": 0,
       "mappedTrees": 0,
       "crowns": 0,
       "buildings": 0,
       "barriers": 0,
-      "sha256": "fc54e71669b7a774b02a608b8e3557f2da4b82b5869ff127b368fc700932e546"
+      "sha256": "2ee50123a768047a9683b5a8cec2a05963612f4749c340dd693c7c04ad1e11f7"
     },
     {
       "key": "12/666/1609",
       "bbox": [
         -121.46484375,
         35.88905007936092,
-        -121.4483642578125,
-        35.94243575255425
+        -121.431884765625,
+        35.96022296929668
       ],
-      "cells": 20,
+      "cells": 57,
       "spans": 0,
       "mappedTrees": 1,
-      "crowns": 1311,
-      "buildings": 1,
+      "crowns": 8611,
+      "buildings": 6,
       "barriers": 0,
-      "sha256": "6e161761aa2cf235b57daf0b800d19c69f9e3a28e727676d87e21cf65c6cf598"
+      "sha256": "5eb62da056496bf53caf795b65bc789e9b4ddb5094b4bf3afb9c725bd66e96d6"
     },
     {
       "key": "12/666/1610",
@@ -841,221 +841,221 @@
         -121.376953125,
         35.88905007936092
       ],
-      "cells": 83,
+      "cells": 154,
       "spans": 0,
-      "mappedTrees": 56,
-      "crowns": 4815,
-      "buildings": 21,
+      "mappedTrees": 107,
+      "crowns": 13584,
+      "buildings": 59,
       "barriers": 7,
-      "sha256": "8e80131a415a5d67adb300155124fc802cd1ddc89581984b90ee6fd8ceedd9f0"
+      "sha256": "f2bc00b1c119f49d5eb29628377104f107894ebdd456e2ddc0e7e4219a8e6c31"
     },
     {
       "key": "12/666/1611",
       "bbox": [
-        -121.3824462890625,
-        35.80890404406862,
+        -121.4044189453125,
+        35.79999392988527,
         -121.376953125,
         35.81781315869663
       ],
-      "cells": 2,
+      "cells": 14,
       "spans": 0,
       "mappedTrees": 0,
       "crowns": 0,
       "buildings": 0,
       "barriers": 0,
-      "sha256": "2167e39dc42ca4da5b9f713f83eafb91c84fe65ca837a2b61de0d62b739dbab3"
+      "sha256": "ef000578f9b8bf26ddf02dccdfcc662bd469e9d9f2082537174e7e3614dc7803"
     },
     {
       "key": "12/667/1610",
       "bbox": [
         -121.376953125,
         35.81781315869663,
-        -121.3494873046875,
-        35.83117495624653
+        -121.3385009765625,
+        35.8445345042166
       ],
-      "cells": 8,
+      "cells": 26,
       "spans": 0,
-      "mappedTrees": 4,
-      "crowns": 1703,
+      "mappedTrees": 9,
+      "crowns": 6756,
       "buildings": 0,
       "barriers": 0,
-      "sha256": "9342b1ad347e110a8c716d0e1613e0ef1f4f1ba06629016e130eac4cfef6cb01"
+      "sha256": "5af7adf45c905627ff07aff1a23cfcac3e454674ea99f63af9540bdf1a94a213"
     },
     {
       "key": "12/667/1611",
       "bbox": [
         -121.376953125,
         35.746512259918504,
-        -121.300048828125,
+        -121.2890625,
         35.81781315869663
       ],
-      "cells": 77,
+      "cells": 152,
       "spans": 0,
       "mappedTrees": 1,
-      "crowns": 4982,
-      "buildings": 75,
+      "crowns": 12718,
+      "buildings": 98,
       "barriers": 0,
-      "sha256": "9ff4422bd6f4eab73f30b67713987219f61d7a604824281319bf4ae1b6ea8591"
+      "sha256": "6918bc6dd2d5281dc480f9c817ce30633a09054803c60947b2458d8c453c32d7"
     },
     {
       "key": "12/667/1612",
       "bbox": [
-        -121.322021484375,
+        -121.3330078125,
         35.67514743608468,
         -121.2890625,
         35.746512259918504
       ],
-      "cells": 48,
+      "cells": 103,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 403,
+      "crowns": 850,
       "buildings": 5,
       "barriers": 0,
-      "sha256": "dd61367d66b36b7d386323aae7c836e69102c88698647a238f3fc1912bf8734b"
+      "sha256": "fb0b3677dc590df5fcb3fcd3bffa50624f31f728a9f6de142a1a603ae9e24315"
     },
     {
       "key": "12/667/1613",
       "bbox": [
-        -121.2945556640625,
-        35.67068501330237,
+        -121.3055419921875,
+        35.65729624809628,
         -121.2890625,
         35.67514743608468
       ],
-      "cells": 1,
+      "cells": 9,
       "spans": 0,
       "mappedTrees": 0,
       "crowns": 0,
       "buildings": 0,
       "barriers": 0,
-      "sha256": "b4fe90d8a7e6a71cc2e3c51ae8f9f8ed14e54fa15131708be785f7f30c5a7436"
+      "sha256": "c46a82813373fa0831cc06b13ad5c07e50877fb0b7171f4086309ed65585a9bc"
     },
     {
       "key": "12/668/1612",
       "bbox": [
         -121.2890625,
         35.67514743608468,
-        -121.2725830078125,
-        35.70191673285339
+        -121.2451171875,
+        35.724217616914146
       ],
-      "cells": 12,
+      "cells": 39,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 151,
-      "buildings": 10,
+      "crowns": 1207,
+      "buildings": 11,
       "barriers": 0,
-      "sha256": "5fc135633b4726cf86ec2cef9e8ce474e570c6ae9b8d05d8bfa1fe1bc50c9f09"
+      "sha256": "24162f424d4841ce50d494734207b7f468b18a8e8032de9392e2819086988c10"
     },
     {
       "key": "12/668/1613",
       "bbox": [
         -121.2890625,
-        35.643905237877306,
+        35.630511983000595,
         -121.201171875,
         35.67514743608468
       ],
-      "cells": 59,
+      "cells": 120,
       "spans": 0,
-      "mappedTrees": 1,
-      "crowns": 407,
-      "buildings": 0,
+      "mappedTrees": 15,
+      "crowns": 2020,
+      "buildings": 9,
       "barriers": 0,
-      "sha256": "dc9d0d3db9124bf9a9e55062a28a83662139f616d96a8719a581106502dc254e"
+      "sha256": "6930ec853ac8cee58fdf31c0e9e795cbdc3f6113b91f154f7519706e8b77d4fc"
     },
     {
       "key": "12/669/1613",
       "bbox": [
         -121.201171875,
         35.6037187406973,
-        -121.124267578125,
-        35.65729624809628
+        -121.11328125,
+        35.67514743608468
       ],
-      "cells": 64,
+      "cells": 139,
       "spans": 0,
-      "mappedTrees": 38,
-      "crowns": 2679,
-      "buildings": 164,
+      "mappedTrees": 40,
+      "crowns": 8971,
+      "buildings": 326,
       "barriers": 0,
-      "sha256": "1b2df46320f9c2ff2e5edc2e28ae6c3156b5a4daf69b53521645a74556f71e92"
+      "sha256": "fc3465ab3c702a8141bf71477966c6cc34b2e70307af98c0b8a8616e64a84704"
     },
     {
       "key": "12/669/1614",
       "bbox": [
-        -121.146240234375,
-        35.5635120512197,
+        -121.168212890625,
+        35.54563593249941,
         -121.11328125,
         35.6037187406973
       ],
-      "cells": 28,
+      "cells": 69,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 1738,
-      "buildings": 48,
-      "barriers": 0,
-      "sha256": "42370e136011333c1cf15181d7063357413b2ef455100f5d60bf8bdadee9cb37"
+      "crowns": 1795,
+      "buildings": 70,
+      "barriers": 1,
+      "sha256": "a4d36367c7c80e418c84d15e64a58580b6fa0d80acb5fd92e441a55914f44811"
     },
     {
       "key": "12/670/1614",
       "bbox": [
         -121.11328125,
         35.532226227703376,
-        -121.036376953125,
-        35.585851593232356
+        -121.025390625,
+        35.6037187406973
       ],
-      "cells": 59,
+      "cells": 129,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 11668,
-      "buildings": 989,
+      "mappedTrees": 7,
+      "crowns": 24848,
+      "buildings": 5052,
       "barriers": 5,
-      "sha256": "da76675bb8dc9b4c2fb3bcc80b9d5c6e251797c33450c942be2498abc8cbb102"
+      "sha256": "fe9e3fb8e6027a304392d31e03b0e4e79cd9411e145f02601ce7a6c063ec560f"
     },
     {
       "key": "12/670/1615",
       "bbox": [
-        -121.058349609375,
-        35.50092819950358,
+        -121.0748291015625,
+        35.48751102385376,
         -121.025390625,
         35.532226227703376
       ],
-      "cells": 24,
+      "cells": 53,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 488,
-      "buildings": 3,
+      "mappedTrees": 1,
+      "crowns": 759,
+      "buildings": 51,
       "barriers": 0,
-      "sha256": "cc8808708c7ee20cb5e4b0225e843fa79a8f90361cb15a376b9fe3a5f60e9509"
+      "sha256": "5cadbdef792459e827a552f3dd59acd5e11e4e8ced242981ebc102358c1d2983"
     },
     {
       "key": "12/671/1615",
       "bbox": [
         -121.025390625,
         35.4606699514953,
-        -120.948486328125,
-        35.51881428123058
+        -120.9375,
+        35.532226227703376
       ],
-      "cells": 59,
+      "cells": 129,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 755,
-      "buildings": 28,
+      "crowns": 1232,
+      "buildings": 161,
       "barriers": 0,
-      "sha256": "4516ae7719db23cdae577772767d7656e4062535a01629e6879cdf6ee4470177"
+      "sha256": "0733b50521515c165b304454e182af406c1535b69af03a58ff3245b324cb519d"
     },
     {
       "key": "12/671/1616",
       "bbox": [
-        -120.9759521484375,
-        35.44277092585766,
+        -120.9979248046875,
+        35.43381992014203,
         -120.9375,
         35.4606699514953
       ],
-      "cells": 20,
+      "cells": 43,
       "spans": 0,
       "mappedTrees": 0,
-      "crowns": 55,
-      "buildings": 0,
+      "crowns": 59,
+      "buildings": 9,
       "barriers": 0,
-      "sha256": "3cd85f9a554dc6f2b687c3839a4bb5eb6e226e04febe45d32e3cdc97abc0097f"
+      "sha256": "2efc4fd70dc2f6f9aed255764c450a504ba8cf05e24794bd25ab77a00a6b69fc"
     },
     {
       "key": "12/672/1616",
@@ -1065,109 +1065,381 @@
         -120.849609375,
         35.4606699514953
       ],
-      "cells": 82,
+      "cells": 155,
       "spans": 1,
       "mappedTrees": 0,
-      "crowns": 2293,
-      "buildings": 2514,
+      "crowns": 2811,
+      "buildings": 4808,
       "barriers": 2,
-      "sha256": "b25e498ea6e146394678f336740cf7e821ab3e2fa1f3db4ef6b68ebff56eedf2"
+      "sha256": "08ac44fa86bc9804580e0967c074ee77ab839485697937fdbdd193a4b805fd5c"
     },
     {
       "key": "12/672/1617",
       "bbox": [
-        -120.8660888671875,
+        -120.882568359375,
         35.31736632923787,
         -120.849609375,
         35.38904996691167
       ],
-      "cells": 16,
+      "cells": 56,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 1174,
-      "buildings": 566,
-      "barriers": 0,
-      "sha256": "cf30a3a313b69f8afd736fa81bf141787ce32dc9e0447e7305a332e7c8c0fead"
+      "mappedTrees": 18,
+      "crowns": 1256,
+      "buildings": 2159,
+      "barriers": 3,
+      "sha256": "d261b1de1afccb760805b060cbfe3ceb3939395780086261efdde4d8169a270e"
     },
     {
       "key": "12/672/1618",
       "bbox": [
-        -120.8990478515625,
-        35.26804693351555,
+        -120.9100341796875,
+        35.24561909420682,
         -120.849609375,
         35.31736632923787
       ],
-      "cells": 46,
+      "cells": 140,
       "spans": 0,
-      "mappedTrees": 7,
-      "crowns": 3144,
-      "buildings": 245,
+      "mappedTrees": 107,
+      "crowns": 6393,
+      "buildings": 800,
       "barriers": 1,
-      "sha256": "b8e8a2ea91f0824d94911c943adb62668f8215853a0b1e4cf4108eb509cd631b"
+      "sha256": "ee2e969a1fd890147ba6567dd58356565109c43f4c2c3ccb6ff4e4a32446bb86"
     },
     {
       "key": "12/673/1617",
       "bbox": [
         -120.849609375,
         35.31736632923787,
-        -120.8111572265625,
-        35.38457160381764
+        -120.794677734375,
+        35.38904996691167
       ],
-      "cells": 59,
+      "cells": 125,
       "spans": 0,
-      "mappedTrees": 0,
-      "crowns": 5572,
-      "buildings": 960,
-      "barriers": 0,
-      "sha256": "319b4cd7c31a34efb2c392c162deb1e1bd6c4bab02037b8d148253665403be73"
+      "mappedTrees": 664,
+      "crowns": 8942,
+      "buildings": 7201,
+      "barriers": 1,
+      "sha256": "9a3fa08bec6ac1364130b038d5f6c91daff247f4738dfd953bdf88a3033c2293"
     },
     {
       "key": "12/673/1618",
       "bbox": [
         -120.849609375,
-        35.28598473606574,
+        35.24561909420682,
         -120.76171875,
         35.31736632923787
       ],
-      "cells": 59,
+      "cells": 149,
       "spans": 0,
       "mappedTrees": 5,
-      "crowns": 4639,
-      "buildings": 1591,
+      "crowns": 12933,
+      "buildings": 3823,
       "barriers": 3,
-      "sha256": "ee0b3b43c5314e8f5a800b0ccaaec4ff123e81510487ad734bd03b23c29579e1"
+      "sha256": "4aa556a7d19582b498398eac683f32066b1268b41162707e1b3ae91334a1e7ad"
     },
     {
       "key": "12/674/1618",
       "bbox": [
         -120.76171875,
-        35.26804693351555,
+        35.25907654252573,
         -120.673828125,
-        35.30391856531168
+        35.312883989671576
       ],
-      "cells": 65,
+      "cells": 145,
       "spans": 0,
       "mappedTrees": 63,
-      "crowns": 3574,
-      "buildings": 790,
-      "barriers": 0,
-      "sha256": "23dabeb3b274eda44d07830f7755bbdd444a1cde6b96edfb1f15959372bb2e96"
+      "crowns": 9912,
+      "buildings": 3026,
+      "barriers": 1,
+      "sha256": "719bbf2778b8cf7e77b39d687f9140adbe89b03b091660d6aaa9a16a623ffdc6"
     },
     {
       "key": "12/675/1618",
       "bbox": [
         -120.673828125,
-        35.27253175660237,
-        -120.65185546875,
-        35.29943548054544
+        35.26356186215208,
+        -120.640869140625,
+        35.312883989671576
+      ],
+      "cells": 50,
+      "spans": 1,
+      "mappedTrees": 274,
+      "crowns": 8161,
+      "buildings": 9361,
+      "barriers": 35,
+      "sha256": "b5150fefb62e3c1b8a5c3aa778b9abaffa2f7c6b2ee2c3c4fa462ffe2f3f3176"
+    },
+    {
+      "key": "12/660/1604",
+      "bbox": [
+        -121.915283203125,
+        36.30184530368433,
+        -121.904296875,
+        36.3151251474805
+      ],
+      "cells": 4,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 0,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "d727f6fbefe7ec5c5bff7116e7973f40412c1d3aa1b86e9f4d2dc6bcabcaf061"
+    },
+    {
+      "key": "12/661/1601",
+      "bbox": [
+        -121.904296875,
+        36.4566360115962,
+        -121.81640625,
+        36.52729481454624
+      ],
+      "cells": 108,
+      "spans": 0,
+      "mappedTrees": 2,
+      "crowns": 18896,
+      "buildings": 248,
+      "barriers": 0,
+      "sha256": "f0d94488b65dd93ccb0d2b6c781b8e8b0c4114584c1a1c5d7eed0797a46a8d70"
+    },
+    {
+      "key": "12/662/1600",
+      "bbox": [
+        -121.81640625,
+        36.52729481454624,
+        -121.739501953125,
+        36.55377524336087
+      ],
+      "cells": 66,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 6613,
+      "buildings": 416,
+      "barriers": 0,
+      "sha256": "39d5ad052dd3392cbcdbdac257d21a10387cf71f62995a98570ed2e53ff41341"
+    },
+    {
+      "key": "12/662/1601",
+      "bbox": [
+        -121.81640625,
+        36.4566360115962,
+        -121.728515625,
+        36.52729481454624
+      ],
+      "cells": 183,
+      "spans": 0,
+      "mappedTrees": 122,
+      "crowns": 39538,
+      "buildings": 2832,
+      "barriers": 0,
+      "sha256": "0b47a2da5b8ee4005edb460f95663741d0e894fb522cf51cd7403db95ad080c4"
+    },
+    {
+      "key": "12/662/1602",
+      "bbox": [
+        -121.7449951171875,
+        36.438961240859456,
+        -121.728515625,
+        36.4566360115962
+      ],
+      "cells": 8,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 2832,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "e2f48eba968f6c98d63c157122072787142d158c539f7432d48876fd99c78a99"
+    },
+    {
+      "key": "12/663/1601",
+      "bbox": [
+        -121.728515625,
+        36.4566360115962,
+        -121.6571044921875,
+        36.51405119943165
+      ],
+      "cells": 127,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 17207,
+      "buildings": 941,
+      "barriers": 0,
+      "sha256": "d0c5dd4cb8711f3a9fbc87c3cb51aa7b3bdc3bd754288231115b3e9c1240b28b"
+    },
+    {
+      "key": "12/663/1602",
+      "bbox": [
+        -121.728515625,
+        36.43454191900892,
+        -121.6845703125,
+        36.4566360115962
+      ],
+      "cells": 22,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 6121,
+      "buildings": 20,
+      "barriers": 0,
+      "sha256": "8007cbcce22cc4bdbd50a1aba6ad06bc66ffc462febd44de301f70698db4c76b"
+    },
+    {
+      "key": "12/663/1607",
+      "bbox": [
+        -121.6461181640625,
+        36.09793803662806,
+        -121.640625,
+        36.102376448736436
+      ],
+      "cells": 1,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 0,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "9a64929c645aa5eb93fea5b555586e0c8710a9174548055cddbca17439ddedb7"
+    },
+    {
+      "key": "12/665/1607",
+      "bbox": [
+        -121.552734375,
+        36.031331776331875,
+        -121.519775390625,
+        36.04021586880111
+      ],
+      "cells": 9,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 3010,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "1a8756b742a6c95d51b73f2ad3a4a2ae55e98b10ed545c43f51f879d7d048c43"
+    },
+    {
+      "key": "12/666/1608",
+      "bbox": [
+        -121.46484375,
+        35.96022296929668,
+        -121.4593505859375,
+        35.96466914770408
+      ],
+      "cells": 1,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 212,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "f00ab88a944a38d78f51a824aa4f6fecc17927408b2436c50c4df948bd36f196"
+    },
+    {
+      "key": "12/669/1612",
+      "bbox": [
+        -121.190185546875,
+        35.67514743608468,
+        -121.1627197265625,
+        35.688533207388744
+      ],
+      "cells": 11,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 1929,
+      "buildings": 24,
+      "barriers": 1,
+      "sha256": "ad220c2ae79cc13f93f42058f4da146e083e10919a91e0b4780e741085227955"
+    },
+    {
+      "key": "12/670/1613",
+      "bbox": [
+        -121.11328125,
+        35.6037187406973,
+        -121.1077880859375,
+        35.608184904377445
+      ],
+      "cells": 1,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 14,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "9183e0899aafb41c8badd50ef6abff9fb1e2186c212cf928c0450ade41fc5426"
+    },
+    {
+      "key": "12/672/1615",
+      "bbox": [
+        -120.9375,
+        35.4606699514953,
+        -120.882568359375,
+        35.46961797120201
       ],
       "cells": 17,
       "spans": 0,
-      "mappedTrees": 7,
-      "crowns": 3056,
-      "buildings": 1123,
-      "barriers": 2,
-      "sha256": "3955e6ddd4e3cc45af2ebcf6c52793101b0127cf7d5f533cedfa1b14e7552d64"
+      "mappedTrees": 0,
+      "crowns": 344,
+      "buildings": 13,
+      "barriers": 0,
+      "sha256": "89b83dd37a751a7aea89d3771311069fa26017d8a4b3ee88ab08ed0a0604c4c2"
+    },
+    {
+      "key": "12/672/1619",
+      "bbox": [
+        -120.882568359375,
+        35.236646220931945,
+        -120.849609375,
+        35.24561909420682
+      ],
+      "cells": 10,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 1087,
+      "buildings": 0,
+      "barriers": 0,
+      "sha256": "b358e78172a8648f12614566dd78e186e565f36d4e4ebca71cfb283393f6bd14"
+    },
+    {
+      "key": "12/673/1616",
+      "bbox": [
+        -120.849609375,
+        35.38904996691167,
+        -120.838623046875,
+        35.411438052435464
+      ],
+      "cells": 8,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 75,
+      "buildings": 73,
+      "barriers": 0,
+      "sha256": "879c89b768d0a7ccfacbf3ddf6b9cba141cd960e04df57f2938dde8ee3643513"
+    },
+    {
+      "key": "12/673/1619",
+      "bbox": [
+        -120.849609375,
+        35.20523334751452,
+        -120.76171875,
+        35.24561909420682
+      ],
+      "cells": 70,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 15260,
+      "buildings": 14,
+      "barriers": 0,
+      "sha256": "c99969bf210064a259a624f7f1d2bd4fd600cfb5223d4f483c3d97efe2376ef3"
+    },
+    {
+      "key": "12/674/1619",
+      "bbox": [
+        -120.76171875,
+        35.20523334751452,
+        -120.73974609375,
+        35.22767235493585
+      ],
+      "cells": 14,
+      "spans": 0,
+      "mappedTrees": 0,
+      "crowns": 3352,
+      "buildings": 5,
+      "barriers": 0,
+      "sha256": "3d96ffca4b882a211ecd9da11d215fee547b592d030453d270a8d79025f32277"
     }
   ]
 }

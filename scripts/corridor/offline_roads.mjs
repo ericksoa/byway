@@ -87,9 +87,24 @@ export function indexRoads(keys, elements) {
   return cells
 }
 
+async function areaKeys(file) {
+  const grid = await read(file)
+  if (grid.zoom !== 16) throw Error('Expected z16 cells')
+  const keys = new Map()
+  for (const [y, a, b] of grid.bands)
+    for (let x = a; x <= b; x++) {
+      const key = '12/' + (x >> 4) + '/' + (y >> 4)
+      if (!keys.has(key)) keys.set(key, [])
+      keys.get(key).push('16/' + x + '/' + y)
+    }
+  return keys
+}
 async function compile(output, ids) {
   if (!output) throw Error('Provide an output directory and optionally corridor IDs')
-  const catalog = await read(join(roads, 'index.json'))
+  const area = ids[0] === '--area' ? ids[1] : null
+  const root = area ? join(ids[2], 'data/corridors') : roads
+  const catalog = await read(join(root, 'index.json'))
+  if (area) ids = []
   const points = []
   for (const id of ids) {
     if (!catalog.routes.includes(id)) throw Error('Unknown public corridor ' + id)
@@ -102,10 +117,10 @@ async function compile(output, ids) {
     s = Math.min(...y) - 0.003,
     n = Math.max(...y) + 0.003
   const near = ({ bbox: [left, bottom, right, top] }) =>
-    left <= e && right >= w && bottom <= n && top >= s
+    area || (left <= e && right >= w && bottom <= n && top >= s)
   const input = catalog.chunks.filter(near)
-  const targets = (await read(join(landscape, 'corridors.json'))).chunks.filter(near)
-  const keys = new Map()
+  const targets = area ? [] : (await read(join(landscape, 'corridors.json'))).chunks.filter(near)
+  const keys = area ? await areaKeys(area) : new Map()
   for (const { key } of targets) {
     const data = await packet(join(landscape, key, 'landscape.json.gz'))
     keys.set(
@@ -115,7 +130,7 @@ async function compile(output, ids) {
   }
   const elements = []
   for (const { key } of input) {
-    const data = await packet(join(roads, key, 'roads.json.gz'))
+    const data = await packet(join(root, key, 'roads.json.gz'))
     elements.push(...data.elements)
   }
   const cells = indexRoads([...keys.values()].flat(), elements)
@@ -131,7 +146,7 @@ async function compile(output, ids) {
   console.log(
     input.length,
     'input packets,',
-    targets.length,
+    keys.size,
     'landscape packets,',
     cells.size,
     'cells,',

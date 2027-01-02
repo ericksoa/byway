@@ -1,0 +1,452 @@
+{
+  "units": "Local coordinates east, up and south in metres. Height above ground at the base offset. Camera rotation in radians, Three.js YXZ order. Perspective vertical FOV in degrees. Pixels relative to top left of photograph.",
+  "sites": [
+    {
+      "origin": [
+        36.54288,
+        -121.91996
+      ],
+      "base": [
+        -3.77,
+        -11.58
+      ],
+      "site": "mission",
+      "view": [
+        29.107104,
+        1.757791,
+        -27.032218
+      ],
+      "rot": [
+        0.178065,
+        1.978602,
+        0
+      ],
+      "ar": 1.5,
+      "fov": 31.46637,
+      "photo": "https://commons.wikimedia.org/wiki/File:Pfarrkirche_der_Mission_San_Carlos_Borromeo_de_Carmelo_in_Carmel-by-the-Sea.JPG",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 960,
+      "height": 640,
+      "driverStation": 1354.6,
+      "heldOutRmsPx": 31.3,
+      "controls": [
+        {
+          "kind": "fit",
+          "label": "door sill",
+          "local": [
+            -6.492,
+            0.0,
+            -9.34251
+          ],
+          "source": [
+            418,
+            589
+          ],
+          "projected": [
+            417.8,
+            576.8
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "canopy L",
+          "local": [
+            -5.11727,
+            5.052,
+            -7.19155
+          ],
+          "source": [
+            343,
+            423
+          ],
+          "projected": [
+            345.7,
+            427.6
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "canopy R",
+          "local": [
+            -7.25008,
+            5.052,
+            -11.78009
+          ],
+          "source": [
+            491,
+            423
+          ],
+          "projected": [
+            492.0,
+            427.9
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "main roof L",
+          "local": [
+            -3.03679,
+            12.35,
+            -0.77018
+          ],
+          "source": [
+            157,
+            219
+          ],
+          "projected": [
+            166.5,
+            227.5
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "small roof R",
+          "local": [
+            -8.79831,
+            12.01,
+            -16.62933
+          ],
+          "source": [
+            631,
+            229
+          ],
+          "projected": [
+            635.2,
+            229.5
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "arch sill",
+          "local": [
+            -4.31215,
+            9.13,
+            -3.11069
+          ],
+          "source": [
+            261,
+            314
+          ],
+          "projected": [
+            237.8,
+            316.1
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "small sill",
+          "local": [
+            -8.20155,
+            9.13,
+            -14.96588
+          ],
+          "source": [
+            581,
+            318
+          ],
+          "projected": [
+            586.4,
+            310.2
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "rose",
+          "local": [
+            -6.55547,
+            7.32,
+            -9.31301
+          ],
+          "source": [
+            419,
+            354
+          ],
+          "projected": [
+            419.9,
+            364.4
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "portal apex",
+          "local": [
+            -6.45572,
+            4.48,
+            -9.35937
+          ],
+          "source": [
+            416,
+            461
+          ],
+          "projected": [
+            419.1,
+            444.9
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "roof crown",
+          "local": [
+            -6.492,
+            11.45,
+            -9.34251
+          ],
+          "source": [
+            421,
+            247
+          ],
+          "projected": [
+            420.9,
+            250.2
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "left cross",
+          "local": [
+            -6.57015,
+            18.155,
+            -2.06114
+          ],
+          "source": [
+            263,
+            40
+          ],
+          "projected": [
+            258.0,
+            102.8
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "right cross",
+          "local": [
+            -9.64341,
+            14.252,
+            -14.29568
+          ],
+          "source": [
+            583,
+            146
+          ],
+          "projected": [
+            579.0,
+            182.7
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "west arch",
+          "local": [
+            -8.20609,
+            11.21,
+            -14.96377
+          ],
+          "source": [
+            583,
+            240
+          ],
+          "projected": [
+            585.4,
+            252.4
+          ]
+        }
+      ]
+    },
+    {
+      "origin": [
+        36.5551,
+        -121.9229
+      ],
+      "base": [
+        -34,
+        -23
+      ],
+      "site": "library",
+      "view": [
+        -45.279927,
+        1.237508,
+        -14.25
+      ],
+      "rot": [
+        -0.003933,
+        -0.449907,
+        0
+      ],
+      "ar": 1.333333,
+      "fov": 56.43286,
+      "photo": "https://commons.wikimedia.org/wiki/File:Harrison_Memorial_Library,_Carmel.jpg",
+      "license": "https://creativecommons.org/licenses/by/2.0",
+      "width": 960,
+      "height": 720,
+      "driverStation": 285,
+      "heldOutRmsPx": 15.7,
+      "controls": [
+        {
+          "kind": "fit",
+          "label": "gable",
+          "local": [
+            -32.37,
+            7.72,
+            -24.36
+          ],
+          "source": [
+            809,
+            27
+          ],
+          "projected": [
+            810.1,
+            61.3
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "window crown",
+          "local": [
+            -33.85,
+            5.43,
+            -24.32
+          ],
+          "source": [
+            754,
+            167
+          ],
+          "projected": [
+            762.9,
+            156.8
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "portal",
+          "local": [
+            -40.31,
+            2.68,
+            -32.51
+          ],
+          "source": [
+            356,
+            311
+          ],
+          "projected": [
+            355.0,
+            305.3
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "flag top",
+          "local": [
+            -44.1,
+            5.912,
+            -28.1
+          ],
+          "source": [
+            235,
+            133
+          ],
+          "projected": [
+            223.3,
+            115.5
+          ]
+        },
+        {
+          "kind": "fit",
+          "label": "window R",
+          "local": [
+            -32.09,
+            3.91,
+            -24.32
+          ],
+          "source": [
+            812,
+            236
+          ],
+          "projected": [
+            820.1,
+            236.2
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "window spring",
+          "local": [
+            -33.85,
+            3.91,
+            -24.33
+          ],
+          "source": [
+            761,
+            236
+          ],
+          "projected": [
+            762.4,
+            229.6
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "window L",
+          "local": [
+            -35.61,
+            3.91,
+            -24.32
+          ],
+          "source": [
+            710,
+            236
+          ],
+          "projected": [
+            699.0,
+            222.2
+          ]
+        },
+        {
+          "kind": "held out",
+          "label": "window base",
+          "local": [
+            -33.85,
+            0.86,
+            -24.32
+          ],
+          "source": [
+            765,
+            356
+          ],
+          "projected": [
+            762.6,
+            375.4
+          ]
+        }
+      ]
+    },
+    {
+      "site": "park",
+      "origin": [
+        36.55542,
+        -121.92045
+      ],
+      "base": [
+        0,
+        0
+      ],
+      "view": [
+        -42.7,
+        1.46,
+        1.33
+      ],
+      "rot": [
+        0.133,
+        -1.697,
+        0
+      ],
+      "fov": 49.5,
+      "ar": 1.641026,
+      "photo": "https://commons.wikimedia.org/wiki/File:Devendorf_Park_main_lawn_area.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 960,
+      "height": 585,
+      "driverStation": 27
+    }
+  ]
+}

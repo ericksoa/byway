@@ -2,7 +2,7 @@ import * as T from 'three'
 import { horizonHeights } from './geography.js'
 
 // A single immutable polar grid. Draw the outer bands first so the closer
-// ridgelines obscure them without writing a second layer of depth fog.
+// ridgelines obscure them and retain their proper depth in post-processing.
 function rings() {
   const positions = [],
     indices = []
@@ -48,11 +48,11 @@ function relief(tiles) {
 
 const vertexShader = `
 uniform sampler2D dem;
-uniform vec3 tile;
+uniform vec3 tile,photoFrame;
 uniform float groundLevel,roadLevel;
-varying float distanceOut,altitude;
+varying float distanceOut,altitude,fogDepth;
 varying vec3 slope,viewRay;
-varying vec2 terrainUV;
+varying vec2 terrainUV,photoUV;
 float heightAt(vec2 uv){
   return dot(texture2D(dem,uv).rg,vec2(16320.,63.75))-512.;
 }
@@ -61,6 +61,8 @@ void main(){
   distanceOut=r;
   vec2 uv=.5*(tile.xy+position.xz/tile.z);
   terrainUV=uv*2.;
+  // Project the same uncompressed world position as the local terrain.
+  photoUV=.5+(position.xz+photoFrame.xy)*vec2(1.,-1.)/(2.*max(1.,photoFrame.z));
   vec2 stepUV=vec2(1./512.,0.);
   float h=heightAt(uv);
   altitude=h;
@@ -77,17 +79,21 @@ void main(){
   float scale=min(1.,(1200.+3000.*(1.-exp(-max(0.,r-1200.)/3000.)))/r);
   vec3 local=scale*vec3(position.x,y,position.z);
   viewRay=local;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(local,1.);
+  vec4 eye=modelViewMatrix*vec4(local,1.);
+  fogDepth=max(-eye.z,0.);
+  gl_Position=projectionMatrix*eye;
 }
 `
 
 const fragmentShader = `
-uniform vec3 solar,mist;
+uniform vec3 solar,mist,photoFrame;
+uniform sampler2D aerial;
+uniform float density;
 uniform bool freezing;
 uniform float night;
-varying float distanceOut,altitude;
+varying float distanceOut,altitude,fogDepth;
 varying vec3 slope,viewRay;
-varying vec2 terrainUV;
+varying vec2 terrainUV,photoUV;
 // Keep fine variations in the ground color locked to geographic space
 // as the grid moves. The lattice repeats per tile, not per mesh.
 float hash(vec2 p){
@@ -107,21 +113,28 @@ void main() {
   float textureScale=variation(terrainUV,298.)+.58*variation(terrainUV,1312.);
   float rock=smoothstep(.06,.37,1.-n.y+.09*textureScale);
   float coast=smoothstep(.5,4.,altitude);
-  vec3 surface=mix(vec3(.036,.086,.069),vec3(.174,.152,.137),rock);
+  float cover=smoothstep(-.34,.38,variation(terrainUV,181.)+.61*textureScale);
+  vec3 surface=mix(vec3(.201,.163,.084),vec3(.024,.048,.019),cover);
+  surface=mix(surface,vec3(.174,.152,.137),rock);
   surface*=1.+textureScale*.56;
+  float edge=max(abs(photoUV.x-.5),abs(photoUV.y-.5));
+  if(photoFrame.z>0.){
+    surface=mix(surface,texture2D(aerial,photoUV).rgb,.92*(1.-smoothstep(.358,.498,edge)));
+  }
   surface=mix(vec3(.032,.078,.116),surface,coast);
-  vec3 color=surface*(.54+1.72*light);
+  vec3 color=surface*(.45+1.26*light);
   color=mix(color,vec3(.003,.007,.013),night);
   vec3 sky=mix(mist*vec3(.36,.57,.73),mist,night);
   sky=mix(sky,vec3(.166,.158,.225),(1.-smoothstep(.015,.48,solar.y))*(1.-night));
   float sunward=pow(max(0.,dot(normalize(viewRay),solar)),6.);
   sky+=vec3(.31,.11,.052)*sunward*(1.-night);
-  float haze=.22+.64*(1.-exp(-distanceOut/13500.));
-  if(freezing){
-    sky=mist;
-    haze=1.-exp(-pow(distanceOut*.0046,2.));
-  }
-  gl_FragColor=vec4(mix(color,sky,haze),1.);
+  // Use the scene's own exponential fog through the overlap. Continue
+  // with lighter atmospheric scattering on the compressed distant grid.
+  float depth=freezing ? fogDepth : min(fogDepth,1220.)+690.*(1.-exp(-max(0.,fogDepth-1220.)/3600.));
+  float fog=1.-exp(-pow(depth*density,2.));
+  float farField=freezing?0.:smoothstep(1550.,6500.,distanceOut);
+  color=mix(color,mix(mist,sky,.32*farField),fog);
+  gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }
 `
@@ -130,6 +143,9 @@ export function horizon(scene, changed = () => {}) {
   const uniforms = {
     dem: { value: null },
     tile: { value: new T.Vector3() },
+    aerial: { value: null },
+    photoFrame: { value: new T.Vector3() },
+    density: { value: 0 },
     solar: scene.getObjectByName('Sky')?.material?.uniforms?.solar ?? {
       value: new T.Vector3(0.4, 0.85, 0.26),
     },
@@ -146,7 +162,7 @@ export function horizon(scene, changed = () => {}) {
       uniforms,
       vertexShader,
       fragmentShader,
-      depthWrite: false,
+      depthWrite: true,
     }),
   )
   mesh.frustumCulled = false
@@ -194,7 +210,7 @@ export function horizon(scene, changed = () => {}) {
     get visible() {
       return mesh.visible
     },
-    update(lon, lat, p, night = 0, freezing = false) {
+    update(lon, lat, p, night = 0, freezing = false, aerial) {
       uniforms.freezing.value = freezing
       if (disposed) return
       longitude = lon
@@ -207,6 +223,13 @@ export function horizon(scene, changed = () => {}) {
       uniforms.groundLevel.value = p.elevationKnown === false ? 0 : 1
       uniforms.roadLevel.value = p.y
       uniforms.night.value = night
+      uniforms.density.value = scene.fog?.density ?? 0
+      uniforms.aerial.value = aerial?.texture ?? null
+      uniforms.photoFrame.value.set(
+        p.x - (aerial?.x ?? 0),
+        p.z - (aerial?.z ?? 0),
+        aerial?.texture ? aerial.radius : 0,
+      )
     },
     dispose() {
       disposed = true

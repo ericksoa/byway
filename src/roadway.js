@@ -172,6 +172,9 @@ function atGrade(p, city) {
 // bluff. Infer a sidewalk only where the immediate verge supports it.
 // Explicit sidewalk tags always have priority over the vegetation layer.
 export function naturalVerge(city, p, side) {
+  // The Whalers Cove approach has an uncurbed dirt verge. Use it in
+  // place of a generated sidewalk and its evenly spaced city lamps.
+  if (p.row?.id === 10464782 && p.row.highway === 'service' && !p.row.sidewalk) return true
   const pixels = city?.districtGrid
   if (!pixels?.habitat || p.row?.sidewalk) return false
   // These two Scenic Road ways border the separated Carmel Beach path.
@@ -431,15 +434,22 @@ export function roadRibbon({
         }
         return false
       })
-    )
-      return
+    ) {
+      // With no continuation the pose is exactly on the edge. Rounding
+      // the two endpoints to Float32 can leave the driver a few nanometres
+      // outside it. Seal only that boundary, without extending the street.
+      const seam = Math.sign(distance) * 0.002
+      // Move the edge of the existing pavement quad. Its texture station,
+      // material and the centerline all stay tied to the measured span.
+      return { ...at, x: at.x + at.dz * seam, z: at.z - at.dx * seam, y: at.y + at.grade * seam }
+    }
     const deck = at.bay || /^concrete/.test(at.row?.surface)
     const a = distance < 0 ? end : at,
       b = distance < 0 ? at : end
     quad(a, b, pavement, left, right, 0, grey(deck ? 0.61 : 0.4), 0, deck ? 2 : at.freeway ? 0 : 1)
   }
-  if (points[0]?.d === 0 && !points[0].omitStroke) apron(points[0], -5.25)
-  if (points.at(-1)?.d === track.distance) apron(points.at(-1), 3)
+  const startEdge = points[0]?.d === 0 && !points[0].omitStroke && apron(points[0], -5.25)
+  const endEdge = points.at(-1)?.d === track.distance && apron(points.at(-1), 3)
   const openRamp = rampGeometry({
     drawn: points.ramps,
     events,
@@ -728,8 +738,8 @@ export function roadRibbon({
       joined && p.rampSeam?.side === side ? side * p.rampSeam.seam : side * p.half
     const roadStart = pavement.p.length
     quad(
-      a,
-      b,
+      i === 1 && startEdge ? startEdge : a,
+      i === points.length - 1 && endEdge ? endEdge : b,
       pavement,
       (p) => boundary(p, -1),
       (p) => boundary(p, 1),

@@ -158,7 +158,7 @@ def polygons(pbfs):
     return sea, lakes, dates.pop()
 
 
-def build(pbfs, target, routes):
+def build(pbfs, target, routes, area_survey=False):
     files = sorted(target.glob("12/*/*/roads.json"))
     if not files:
         raise ValueError("Build matching offline road packets first")
@@ -174,6 +174,8 @@ def build(pbfs, target, routes):
             for f in routes
         ]
     )
+    if area_survey:
+        reach = area
     sh.prepare(reach)
     lakes = sh.union_all([p for p in polygon_parts(lakes) if reach.intersects(p)])
 
@@ -231,5 +233,6 @@ if __name__ == "__main__":
     parser.add_argument("south", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("routes", type=Path, nargs="+")
+    parser.add_argument("--area-survey", action="store_true")
     args = parser.parse_args()
-    build([args.north, args.south], args.target, args.routes)
+    build([args.north, args.south], args.target, args.routes, args.area_survey)

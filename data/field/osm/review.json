@@ -1,0 +1,718 @@
+{
+  "format": 1,
+  "status": "Local human review only. No upload, changeset, map note or automatic edit.",
+  "scope": "Three individual checks, four measured building reviews and four holds. Coordinates select existing objects. They are not geometry proposals.",
+  "map_credit": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "map_check": "Current object pages checked 2027-01-02 UTC. Neighborhood checks used the northern California extract of 2026-12-31T21:24:20Z, the local Carmel Valley site extract and targeted Overpass results. Reopen each object, its history and all neighbors in current OSM before deciding. A version change or a conflicting fact requires a new review.",
+  "survey_credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+  "records": [
+    {
+      "place": "Bixby Creek Bridge · Big Sur",
+      "decision": "individual review",
+      "object": "w120270844",
+      "version": 15,
+      "checked_utc": "2027-01-02T00:09:10+00:00",
+      "map": "https://www.openstreetmap.org/way/120270844",
+      "relevant_tags": {
+        "name": "Bixby Creek Bridge",
+        "alt_name": "Bixby Bridge",
+        "bridge": "yes",
+        "start_date": "1932",
+        "ref": "CA 1",
+        "lanes": "2",
+        "surface": "concrete"
+      },
+      "review_point_lon_lat": [
+        -121.90187,
+        36.37141
+      ],
+      "history": "https://www.openstreetmap.org/way/120270844/history",
+      "missing_keys": [
+        "bridge:structure"
+      ],
+      "consider_after_verification": {
+        "bridge:structure": "arch"
+      },
+      "evidence": "Two independent signals agree. The federal inventory codes an arch carrying a deck. The USGS return profile shows an arch beneath the roadway.",
+      "before_any_edit": "Check both abutments and any separately mapped bridge outline. Do not apply a 7.3 m width to the whole way. Its mapped bends extend beyond the 217.6 m structure and the 8.4 m overall width includes more than the roadway. Preserve the site relation, viewpoint and monument. The other Bixby Creek inventory record, 44C0165, carries Old Coast Highway, not State Route 1.",
+      "nearby_or_related": [
+        {
+          "object": "r12301420",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:09:12+00:00",
+          "map": "https://www.openstreetmap.org/relation/12301420",
+          "relevant_tags": {
+            "type": "site",
+            "name": "Bixby Creek Bridge",
+            "start_date": "1932",
+            "tourism": "attraction"
+          }
+        },
+        {
+          "object": "n3123173777",
+          "version": 3,
+          "checked_utc": "2027-01-02T00:20:30+00:00",
+          "map": "https://www.openstreetmap.org/node/3123173777",
+          "relevant_tags": {
+            "name": "Bixby Creek Bridge Viewpoint",
+            "tourism": "viewpoint"
+          }
+        },
+        {
+          "object": "n7447872202",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:20:32+00:00",
+          "map": "https://www.openstreetmap.org/node/7447872202",
+          "relevant_tags": {
+            "name": "Bixby Creek Bridge",
+            "start_date": "1966-09-21",
+            "historic": "memorial"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "inventory",
+        "inventory_code",
+        "image_bixby"
+      ],
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=120270844#map=19/36.37141/-121.90187"
+    },
+    {
+      "place": "Carmel Mission Basilica · Carmel-by-the-Sea",
+      "decision": "individual review",
+      "object": "w1251791840",
+      "version": 4,
+      "checked_utc": "2027-01-02T00:09:32+00:00",
+      "map": "https://www.openstreetmap.org/way/1251791840",
+      "relevant_tags": {
+        "name": "Mission San Carlos Borromeo de Carmelo Basilica",
+        "building": "basilica",
+        "amenity": "place_of_worship",
+        "historic": "church"
+      },
+      "review_point_lon_lat": [
+        -121.9203553,
+        36.5428795
+      ],
+      "history": "https://www.openstreetmap.org/way/1251791840/history",
+      "missing_keys": [
+        "start_date"
+      ],
+      "consider_after_verification": {
+        "start_date": "1797"
+      },
+      "evidence": "The mission identifies 1797 as the dedication of the present stone church. The institution was founded earlier.",
+      "before_any_edit": "Confirm that dedication corresponds to opening of this structure. Do not change the monastery, adjacent museum or chapel. Leave height unset because the high point could include the cross.",
+      "nearby_or_related": [
+        {
+          "object": "w204510479",
+          "version": 9,
+          "checked_utc": "2027-01-02T00:20:21+00:00",
+          "map": "https://www.openstreetmap.org/way/204510479",
+          "relevant_tags": {
+            "name": "Mission San Carlos Borromeo de Carmelo",
+            "building": "monastery",
+            "amenity": "monastery"
+          }
+        },
+        {
+          "object": "w1498945561",
+          "version": 2,
+          "checked_utc": "2027-01-02T00:09:39+00:00",
+          "map": "https://www.openstreetmap.org/way/1498945561",
+          "relevant_tags": {
+            "name": "Mission San Carlos Borromeo de Carmelo Museum",
+            "building": "museum",
+            "tourism": "museum"
+          }
+        },
+        {
+          "object": "w1498945560",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:09:37+00:00",
+          "map": "https://www.openstreetmap.org/way/1498945560",
+          "relevant_tags": {
+            "name": "Our Lady of Bethlehem Chapel",
+            "building": "chapel",
+            "amenity": "place_of_worship"
+          }
+        }
+      ],
+      "sources": [
+        "mission",
+        "3dep",
+        "image_mission"
+      ],
+      "measurement_window": "basilica",
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=1251791840#map=19/36.5428795/-121.9203553"
+    },
+    {
+      "place": "Spooner Ranch House · Montaña de Oro State Park",
+      "decision": "field confirmation",
+      "object": "w122390931",
+      "version": 3,
+      "checked_utc": "2027-01-02T00:09:14+00:00",
+      "map": "https://www.openstreetmap.org/way/122390931",
+      "relevant_tags": {
+        "name": "Montaña de Oro Visitor Center and Ranger Headquarters",
+        "building": "yes",
+        "amenity": "ranger_station",
+        "tourism": "information",
+        "information": "office"
+      },
+      "review_point_lon_lat": [
+        -120.886892,
+        35.2742854
+      ],
+      "history": "https://www.openstreetmap.org/way/122390931/history",
+      "missing_keys": [
+        "alt_name"
+      ],
+      "consider_after_verification": {
+        "alt_name": "Spooner Ranch House"
+      },
+      "evidence": "The park’s visitor information identifies the historic ranch house as its visitor center above Spooner’s Cove. The current way has a functional name and no alternate name.",
+      "before_any_edit": "Check the entrance and current local usage. Add an alternate name only if both names identify this same feature. Keep the current name and do not create a second visitor center. The nearby beach and restroom are separate.",
+      "nearby_or_related": [
+        {
+          "object": "w330164536",
+          "version": 4,
+          "checked_utc": "2027-01-02T00:20:28+00:00",
+          "map": "https://www.openstreetmap.org/way/330164536",
+          "relevant_tags": {
+            "name": "Spooner's Cove",
+            "surface": "sand"
+          }
+        },
+        {
+          "object": "w316464933",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:09:17+00:00",
+          "map": "https://www.openstreetmap.org/way/316464933",
+          "relevant_tags": {
+            "building": "yes",
+            "amenity": "toilets"
+          }
+        }
+      ],
+      "sources": [
+        "state",
+        "park_map",
+        "image_ranch"
+      ],
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=122390931#map=19/35.2742854/-120.886892"
+    },
+    {
+      "place": "Blessed Sacrament Chapel · Carmel Mission",
+      "decision": "measurement review",
+      "object": "w1498945562",
+      "version": 1,
+      "checked_utc": "2027-01-02T00:09:41+00:00",
+      "map": "https://www.openstreetmap.org/way/1498945562",
+      "relevant_tags": {
+        "name": "Blessed Sacrament Chapel",
+        "building": "chapel",
+        "amenity": "place_of_worship"
+      },
+      "review_point_lon_lat": [
+        -121.919374,
+        36.5429545
+      ],
+      "history": "https://www.openstreetmap.org/way/1498945562/history",
+      "missing_keys": [
+        "roof:shape",
+        "height",
+        "source:height"
+      ],
+      "consider_after_verification": {
+        "roof:shape": "gabled",
+        "height": "6.5",
+        "source:height": "lidar"
+      },
+      "evidence": "The transverse laser section shows two planes meeting on one ridge. The sampled ridge stands 6.58 m above nearby low ground.",
+      "before_any_edit": "Confirm the shared roof boundary with the museum, end-wall shape and lowest wall contact. Evaluate roof shape separately from height. Use a half-metre rounding only if the roof and ground reference can both be confirmed.",
+      "nearby_or_related": [
+        {
+          "object": "w1498945561",
+          "version": 2,
+          "checked_utc": "2027-01-02T00:09:39+00:00",
+          "map": "https://www.openstreetmap.org/way/1498945561",
+          "relevant_tags": {
+            "name": "Mission San Carlos Borromeo de Carmelo Museum",
+            "building": "museum",
+            "tourism": "museum"
+          }
+        },
+        {
+          "object": "w204510479",
+          "version": 9,
+          "checked_utc": "2027-01-02T00:20:21+00:00",
+          "map": "https://www.openstreetmap.org/way/204510479",
+          "relevant_tags": {
+            "name": "Mission San Carlos Borromeo de Carmelo",
+            "building": "monastery",
+            "amenity": "monastery"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "image_mission"
+      ],
+      "measurement_window": "chapel",
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=1498945562#map=19/36.5429545/-121.919374"
+    },
+    {
+      "place": "Point Piños Lighthouse · Pacific Grove",
+      "decision": "measurement review",
+      "object": "w559348816",
+      "version": 4,
+      "checked_utc": "2027-01-02T00:09:23+00:00",
+      "map": "https://www.openstreetmap.org/way/559348816",
+      "relevant_tags": {
+        "name": "Point Piños Lighthouse",
+        "man_made": "lighthouse",
+        "building": "yes"
+      },
+      "review_point_lon_lat": [
+        -121.9337291,
+        36.6333893
+      ],
+      "history": "https://www.openstreetmap.org/way/559348816/history",
+      "missing_keys": [
+        "height",
+        "source:height"
+      ],
+      "consider_after_verification": {
+        "height": "12.5",
+        "source:height": "lidar"
+      },
+      "evidence": "The lantern cap and low west apron produce a 12.55 m difference. The navigation node already records the light’s elevation above the water.",
+      "before_any_edit": "Confirm the lantern is the highest structural surface and which object carries structural height. Keep the navigation node, its 27.1 m light elevation, the way and both existing name spellings. Never transfer this value to seamark:light:height.",
+      "nearby_or_related": [
+        {
+          "object": "n664318913",
+          "version": 5,
+          "checked_utc": "2027-01-02T00:09:26+00:00",
+          "map": "https://www.openstreetmap.org/node/664318913",
+          "relevant_tags": {
+            "name": "Point Pinos Lighthouse",
+            "man_made": "lighthouse",
+            "historic": "yes",
+            "seamark:light:height": "27.1"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "image_pinos"
+      ],
+      "measurement_window": "point-pinos",
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=559348816#map=19/36.6333893/-121.9337291"
+    },
+    {
+      "place": "Monterey Museum of Art · Pacific Street",
+      "decision": "measurement review",
+      "object": "w152297440",
+      "version": 9,
+      "checked_utc": "2027-01-02T00:09:57+00:00",
+      "map": "https://www.openstreetmap.org/way/152297440",
+      "relevant_tags": {
+        "name": "Monterey Museum of Art",
+        "building": "yes",
+        "building:levels": "3",
+        "tourism": "museum"
+      },
+      "review_point_lon_lat": [
+        -121.8965577,
+        36.5974694
+      ],
+      "history": "https://www.openstreetmap.org/way/152297440/history",
+      "missing_keys": [
+        "height",
+        "source:height"
+      ],
+      "consider_after_verification": {
+        "height": "11",
+        "source:height": "lidar"
+      },
+      "evidence": "The profile gives an 11.00 m difference between the upper sample and the low east apron. The existing level count was not used.",
+      "before_any_edit": "Verify whether the high strip is a structural parapet or rooftop equipment. Recheck the lowest wall contact on this sloping site. Only eleven nearby ground returns were available in the low window. Preserve the existing level count.",
+      "nearby_or_related": [],
+      "sources": [
+        "3dep"
+      ],
+      "measurement_window": "monterey-art",
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=152297440#map=19/36.5974694/-121.8965577"
+    },
+    {
+      "place": "Carmel Valley Branch · Monterey County Free Libraries",
+      "decision": "measurement review",
+      "object": "w624031801",
+      "version": 2,
+      "checked_utc": "2027-01-02T00:25:02+00:00",
+      "map": "https://www.openstreetmap.org/way/624031801",
+      "relevant_tags": {
+        "name": "Carmel Valley Branch Monterey County Free Libraries",
+        "building": "yes",
+        "amenity": "library"
+      },
+      "review_point_lon_lat": [
+        -121.7348815,
+        36.4806183
+      ],
+      "history": "https://www.openstreetmap.org/way/624031801/history",
+      "missing_keys": [
+        "height",
+        "source:height"
+      ],
+      "consider_after_verification": {
+        "height": "6",
+        "source:height": "lidar"
+      },
+      "evidence": "A compact southeast roof sample is 5.93 m above the northwest frontage. A separate profile along the east ridge places the high surface at about 128 m.",
+      "before_any_edit": "Verify the lowest wall contact and that the ridge is current. Keep the existing library amenity. The overlapping gables and shed roofs do not justify a single roof shape tag. This is separate from the Harrison Memorial Library in Carmel-by-the-Sea.",
+      "nearby_or_related": [],
+      "sources": [
+        "3dep"
+      ],
+      "measurement_window": "valley",
+      "inspect_in_id": "https://www.openstreetmap.org/edit?editor=id&way=624031801#map=19/36.4806183/-121.7348815"
+    },
+    {
+      "place": "Harrison Memorial Library · Carmel-by-the-Sea",
+      "decision": "hold",
+      "object": "w576570686",
+      "version": 2,
+      "checked_utc": "2027-01-02T00:09:28+00:00",
+      "map": "https://www.openstreetmap.org/way/576570686",
+      "relevant_tags": {
+        "building": "yes"
+      },
+      "review_point_lon_lat": [
+        -121.9233395,
+        36.5554836
+      ],
+      "history": "https://www.openstreetmap.org/way/576570686/history",
+      "missing_keys": [],
+      "consider_after_verification": {},
+      "evidence": "Tree returns at the northeast end exceed the roof. The south gable and lowest nearby apron are on different grades. The city also identifies a restoration project.",
+      "before_any_edit": "No height or operational change. Confirm the full building envelope and the post-restoration location before revisiting this site. The library is already a mapped node.",
+      "nearby_or_related": [
+        {
+          "object": "n368170803",
+          "version": 5,
+          "checked_utc": "2027-01-02T00:09:30+00:00",
+          "map": "https://www.openstreetmap.org/node/368170803",
+          "relevant_tags": {
+            "name": "Harrison Memorial Public Library",
+            "amenity": "library"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "image_carmel",
+        "library"
+      ],
+      "measurement_window": "library"
+    },
+    {
+      "place": "Sir Harry Downie Museum · Carmel Mission",
+      "decision": "hold",
+      "object": "w204510506",
+      "version": 4,
+      "checked_utc": "2027-01-02T00:09:35+00:00",
+      "map": "https://www.openstreetmap.org/way/204510506",
+      "relevant_tags": {
+        "name": "The Sir Harry Downie Museum",
+        "building": "museum",
+        "tourism": "museum"
+      },
+      "review_point_lon_lat": [
+        -121.9200501,
+        36.5431836
+      ],
+      "history": "https://www.openstreetmap.org/way/204510506/history",
+      "missing_keys": [],
+      "consider_after_verification": {},
+      "evidence": "Small high projections sit above the dominant roof planes.",
+      "before_any_edit": "Do not use the apparent maximum as building height. Check the chimney and the ground along the complete perimeter.",
+      "nearby_or_related": [],
+      "sources": [
+        "3dep",
+        "image_mission"
+      ],
+      "measurement_window": "downie"
+    },
+    {
+      "place": "Colton Hall Museum · Monterey",
+      "decision": "hold",
+      "object": "w152304183",
+      "version": 11,
+      "checked_utc": "2027-01-02T00:09:19+00:00",
+      "map": "https://www.openstreetmap.org/way/152304183",
+      "relevant_tags": {
+        "name": "Colton Hall Museum",
+        "building": "yes",
+        "building:part": "no",
+        "tourism": "museum"
+      },
+      "review_point_lon_lat": [
+        -121.8975347,
+        36.5977528
+      ],
+      "history": "https://www.openstreetmap.org/way/152304183/history",
+      "missing_keys": [],
+      "consider_after_verification": {},
+      "evidence": "The outline has a separate building relation with multiple mapped parts and existing heights.",
+      "before_any_edit": "Retain the building relation and all part dimensions. Do not infer an opening year from the construction period for the combined complex.",
+      "nearby_or_related": [
+        {
+          "object": "r13012096",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:25+00:00",
+          "map": "https://www.openstreetmap.org/relation/13012096",
+          "relevant_tags": {
+            "type": "building"
+          }
+        },
+        {
+          "object": "w966871765",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:29+00:00",
+          "map": "https://www.openstreetmap.org/way/966871765",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "gabled",
+            "height": "6"
+          }
+        },
+        {
+          "object": "w966871766",
+          "version": 2,
+          "checked_utc": "2027-01-02T00:13:31+00:00",
+          "map": "https://www.openstreetmap.org/way/966871766",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "flat",
+            "height": "4.5"
+          }
+        },
+        {
+          "object": "w966871767",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:34+00:00",
+          "map": "https://www.openstreetmap.org/way/966871767",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "flat",
+            "height": "6"
+          }
+        },
+        {
+          "object": "w966871768",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:36+00:00",
+          "map": "https://www.openstreetmap.org/way/966871768",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "flat",
+            "height": "6"
+          }
+        },
+        {
+          "object": "w966871769",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:38+00:00",
+          "map": "https://www.openstreetmap.org/way/966871769",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "gabled",
+            "height": "7.75"
+          }
+        },
+        {
+          "object": "w966871770",
+          "version": 2,
+          "checked_utc": "2027-01-02T00:13:41+00:00",
+          "map": "https://www.openstreetmap.org/way/966871770",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "hipped",
+            "height": "8"
+          }
+        },
+        {
+          "object": "w966871771",
+          "version": 2,
+          "checked_utc": "2027-01-02T00:13:43+00:00",
+          "map": "https://www.openstreetmap.org/way/966871771",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "flat",
+            "height": "6"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "habs",
+        "image_monterey"
+      ]
+    },
+    {
+      "place": "Old Monterey Jail · Monterey",
+      "decision": "hold",
+      "object": "w254634821",
+      "version": 8,
+      "checked_utc": "2027-01-02T00:09:21+00:00",
+      "map": "https://www.openstreetmap.org/way/254634821",
+      "relevant_tags": {
+        "name": "The Old Monterey Jail",
+        "building": "yes",
+        "tourism": "museum"
+      },
+      "review_point_lon_lat": [
+        -121.8976232,
+        36.5975718
+      ],
+      "history": "https://www.openstreetmap.org/way/254634821/history",
+      "missing_keys": [],
+      "consider_after_verification": {},
+      "evidence": "The jail and adjacent hall are distinct buildings. The jail has existing roof and wall parts.",
+      "before_any_edit": "Keep the existing parts. A single terrain-to-peak measurement does not resolve their different base heights.",
+      "nearby_or_related": [
+        {
+          "object": "r13012161",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:27+00:00",
+          "map": "https://www.openstreetmap.org/relation/13012161",
+          "relevant_tags": {
+            "type": "building"
+          }
+        },
+        {
+          "object": "w966874186",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:45+00:00",
+          "map": "https://www.openstreetmap.org/way/966874186",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "hipped",
+            "height": "5"
+          }
+        },
+        {
+          "object": "w966874187",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:48+00:00",
+          "map": "https://www.openstreetmap.org/way/966874187",
+          "relevant_tags": {
+            "building:part": "yes",
+            "roof:shape": "gabled",
+            "height": "4.25"
+          }
+        },
+        {
+          "object": "w966874188",
+          "version": 1,
+          "checked_utc": "2027-01-02T00:13:50+00:00",
+          "map": "https://www.openstreetmap.org/way/966874188",
+          "relevant_tags": {
+            "building:part": "yes",
+            "height": "2.75"
+          }
+        }
+      ],
+      "sources": [
+        "3dep",
+        "habs",
+        "image_monterey"
+      ]
+    }
+  ],
+  "references": {
+    "3dep": {
+      "name": "USGS 3DEP · CA FEMA Z4 B1 2018, Entwine Point Tiles",
+      "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_FEMA_Z4_B1_2018/ept.json",
+      "use": "Public domain. Roof profiles, the bridge cross-section and separate ground measurements. Class 1 is unclassified and can include trees."
+    },
+    "3dep_terms": {
+      "name": "AWS Open Data registry · USGS 3DEP lidar",
+      "url": "https://registry.opendata.aws/usgs-lidar/",
+      "use": "Lists the collection as US Government Public Domain."
+    },
+    "tnm_terms": {
+      "name": "USGS · The National Map terms",
+      "url": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
+      "use": "Map services and data available from U.S. Geological Survey, National Geospatial Program."
+    },
+    "inventory": {
+      "name": "FHWA · 2025 National Bridge Inventory, California",
+      "url": "https://www.fhwa.dot.gov/bridge/nbi/2025/delimited/CA25.txt",
+      "use": "Federal inventory row 44 0019, State Route 1 over Bixby Creek. A cross-check on structure and dimensions. No federal inventory copied into OSM."
+    },
+    "inventory_code": {
+      "name": "FHWA · Recording and Coding Guide for the Structure Inventory and Appraisal of the Nation’s Bridges",
+      "url": "https://www.fhwa.dot.gov/bridge/mtguide.pdf",
+      "use": "Item 43B type 11 is Arch – Deck. Item 51 is the narrowest clear roadway between curbs or rails."
+    },
+    "mission": {
+      "name": "Carmel Mission · The History of Carmel Mission",
+      "url": "https://carmelmission.org/brief-history/",
+      "use": "Official description of the current stone church. Its dedication date is a factual lead. No borrowed text or imagery."
+    },
+    "state": {
+      "name": "California State Parks · Montaña de Oro State Park",
+      "url": "https://www.parks.ca.gov/?page_id=592",
+      "use": "Official name and location of the visitor center at Spooner Ranch House. Confirm present local usage."
+    },
+    "park_map": {
+      "name": "California State Parks · Montaña de Oro visitor map",
+      "url": "https://www.parks.ca.gov/pages/592/files/MDOSP_Hike_Map20160512.pdf",
+      "use": "Visitor center identification only. No tracing or reuse of the cartography."
+    },
+    "library": {
+      "name": "City of Carmel-by-the-Sea · Centennial restoration",
+      "url": "https://ci.carmel.ca.us/restoration-project",
+      "use": "Restoration and temporary relocation. Keep the building and library operation distinct."
+    },
+    "habs": {
+      "name": "Library of Congress · Historic American Buildings Survey, Colton Hall and Jail",
+      "url": "https://www.loc.gov/pictures/item/ca0375/",
+      "use": "Initial construction and subsequent work are recorded separately for this complex. No date assigned to either outline."
+    },
+    "image_pinos": {
+      "name": "USGS The National Map · pinos aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-121.9341094%2C36.6330511%2C-121.9333146%2C36.6336889&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    },
+    "image_mission": {
+      "name": "USGS The National Map · mission aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-121.92083741%2C36.54220025%2C-121.91918259%2C36.54352975&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    },
+    "image_carmel": {
+      "name": "USGS The National Map · carmel aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-121.92380087%2C36.55500373%2C-121.92283913%2C36.55577627&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    },
+    "image_ranch": {
+      "name": "USGS The National Map · ranch aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-120.88736314%2C35.27390273%2C-120.88641686%2C35.27467527&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    },
+    "image_monterey": {
+      "name": "USGS The National Map · monterey aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-121.8980854%2C36.59718593%2C-121.8968546%2C36.59817407&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    },
+    "image_bixby": {
+      "name": "USGS The National Map · bixby aerial context",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-121.90347402%2C36.37024482%2C-121.90040598%2C36.37271518&bboxSR=4326&imageSR=4326&size=720%2C720&adjustAspectRatio=false&interpolation=RSP_BilinearInterpolation&format=jpg&compressionQuality=95&f=image",
+      "use": "Visual alignment only. This mosaic has no single verified acquisition date here. No image is redistributed."
+    }
+  }
+}

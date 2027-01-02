@@ -42,7 +42,11 @@ def relief(work, key, fetch):
     ).decode()
 
 
-def pack(work, source, extra, target, fetch):
+def pack(work, source, extra, target, fetch, details=None, roofs=None, colors=False):
+    if colors:
+        from roof_fit import color
+    places = json.loads(details.read_text()) if details else None
+    profiles = json.loads(roofs.read_text()) if roofs else {}
     atlas = json.loads((source / "corridors.json").read_text())
     for meta in atlas["chunks"]:
         key = meta["key"]
@@ -53,6 +57,25 @@ def pack(work, source, extra, target, fetch):
         roads = json.loads((extra / key / "roads.json").read_text())
         for cell in packet["cells"]:
             cell["offlineRoads"] = roads[cell["key"]]
+            if places:
+                if packet["osm3s"]["timestamp_osm_base"] != places["date"]:
+                    raise ValueError("Mixed survey dates")
+                for k, v in places["cells"].get(cell["key"], {}).items():
+                    if k not in ("trails", "parks", "woods", "businesses", "parkItems"):
+                        raise ValueError("Unknown field layer")
+                    cell[k] = v
+            for ref, ring, props in cell["buildings"]:
+                profile = profiles.get(ref)
+                if (
+                    profile
+                    and profile["anchor"] == ring[0]
+                    and profile["vertices"] == len(ring)
+                ):
+                    props["roofSurvey"] = profile
+                elif colors and not props.get("roofColor"):
+                    tone = color(work, ring)
+                    if tone:
+                        props["roofColor"] = tone
         packet["water"] = json.loads((extra / key / "water.json").read_text())
         packet["relief"] = relief(work, key, fetch)
         data = gzip.compress(
@@ -72,4 +95,9 @@ if __name__ == "__main__":
     for name in ("work", "source", "extra", "target"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--details", type=Path)
+    parser.add_argument("--roofs", type=Path)
+    parser.add_argument(
+        "--colors", action="store_true", help="Check roof color across the full area"
+    )
     pack(**vars(parser.parse_args()))

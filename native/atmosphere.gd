@@ -114,7 +114,7 @@ func install(root: Node3D, latitude: float, hour: float, global_illumination: bo
 	env.glow_strength = .83
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.fog_enabled = true
-	env.fog_density = .00056
+	env.fog_density = .00019
 	env.fog_sky_affect = .14
 	env.fog_light_color = Color(.75, .83, .94)
 	env.fog_sun_scatter = .055

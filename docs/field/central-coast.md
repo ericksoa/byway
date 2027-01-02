@@ -1,5 +1,7 @@
 # Monterey to Montaña de Oro and San Luis Obispo
 
+This report records the original three drives. The [expanded survey](carmel-survey.md) adds two drives, two stops in town and wider coverage. Use its rebuild instructions for the current geography.
+
 Choose a drive, then use **Start at** to begin at a named stop. The car stays on the mapped road. For a stop with a camera target, the driver looks toward the subject before turning back to the road. Press **C** to change cameras or drag to look around. Most views below open on the local Byway server.
 
 [![Three connected routes](central-coast-routes.png)](central-coast-roads.md)

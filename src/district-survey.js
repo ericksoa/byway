@@ -288,6 +288,8 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
     axes = [],
     trees = [],
     parks = [],
+    woods = [],
+    parkItems = [],
     overpasses = [],
     parallel = [],
     lamps = [],
@@ -298,17 +300,25 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
     if (row.homes) sources.add('OSIP 2024 · Oregon DOGAMI')
     if (row.habitat) sources.add('WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT')
     for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
+    for (const [id, pt, kind] of row.parkItems || []) {
+      const [x, z] = project(pt)
+      if (!close([x, z])) continue
+      if (kind === 'bench' || kind === 'waste_basket')
+        objects.push({ id, lon: pt[0], lat: pt[1], kind: kind === 'bench' ? 'bench' : 'bin' })
+      else if (kind === 'picnic_table' || kind === 'drinking_water') parkItems.push({ id, x, z, kind })
+    }
+    for (const [, line] of row.woods || []) woods.push(line.map(project))
     for (const [, line] of row.parks || []) parks.push(line.map(project))
     for (const [id, line, p] of row.buildings) {
       if (!close(project(line[0]), 980)) continue
       const outline = line.map(project)
       if (!metrics(outline)) continue
-      const height = p.height || p.levels * 3.35 || p.surfaceHeight
-      const candidate = row.homes?.[id]
+      const candidate = p.roofSurvey ?? row.homes?.[id]
       const fitted =
         candidate?.vertices === line.length && candidate.anchor?.every((v, i) => v === line[0][i])
           ? candidate
           : undefined
+      const height = p.height || fitted?.height || p.levels * 3.35 || p.surfaceHeight
       atlas.set(id, {
         id,
         outline,
@@ -319,7 +329,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
         levels: p.levels,
         use: p.use,
         roofColor: fitted?.tone || p.roofColor,
-        ...(fitted && { roofSurvey: fitted }),
+        ...(fitted && { roofSurvey: fitted, ...(fitted.flat && { roofShape: 'flat' }) }),
         district: row.area,
         zone: p.zone,
       })
@@ -434,6 +444,8 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
       buildings,
       trees: combined,
       parks: [...(city.parks || []), ...parks],
+      woods: [...(city.woods || []), ...woods],
+      parkItems,
       streetObjects: [...(city.streetObjects || []), ...objects],
       gateway: gateway && { ...gateway, supports: gateway.supports.map(project) },
       districtGrid: terrain,

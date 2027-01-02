@@ -1,0 +1,191 @@
+{
+  "units": "Local [east, south] in metres from [latitude, longitude]. Laser elevations in metres.",
+  "survey": "https://usgs-lidar-public.s3.us-west-2.amazonaws.com/CA_FEMA_Z4_B1_2018/ept.json",
+  "mission": {
+    "origin": [36.54288, -121.91996],
+    "osm": {
+      "basilica": "w1251791840",
+      "downie": "w204510506",
+      "museum": "w1498945561",
+      "bethlehem": "w1498945560",
+      "sacrament": "w1498945562",
+      "cloister": "w204510479",
+      "plaza": [11.83, -34.09],
+      "garden": [31.71, 22.49]
+    },
+    "returns": {
+      "belfry": {
+        "window": [-10, -6, -3, -1],
+        "unclassified": 207,
+        "p95": 28.82,
+        "top": 29.94,
+        "ground": 4,
+        "medianGround": 13.19
+      },
+      "front": {
+        "window": [-6, -14, 1, -4],
+        "unclassified": 125,
+        "p95": 26.28,
+        "top": 28.19,
+        "ground": 181,
+        "medianGround": 12.96
+      },
+      "secondary": {
+        "window": [-12, -17, -9, -11],
+        "unclassified": 86,
+        "p95": 25.3,
+        "top": 25.65,
+        "ground": 16,
+        "medianGround": 13.53
+      },
+      "ridge": {
+        "window": [-45, 2, -35, 8],
+        "unclassified": 246,
+        "p95": 23.84,
+        "top": 23.89,
+        "ground": 0
+      },
+      "museum": {
+        "window": [13, -16, 37, -12],
+        "unclassified": 421,
+        "p95": 19.72,
+        "top": 19.82,
+        "ground": 0
+      },
+      "chapel": {
+        "window": [48, -8, 55, -3],
+        "unclassified": 170,
+        "p95": 19.03,
+        "top": 19.13,
+        "ground": 0
+      },
+      "downie": {
+        "window": [-11, -37, -4, -28],
+        "unclassified": 287,
+        "p95": 20.41,
+        "top": 20.56,
+        "ground": 10,
+        "medianGround": 14.34
+      }
+    },
+    "aerial": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.92136883%2C36.54174813%2C-121.91855117%2C36.54401187&bboxSR=4326&imageSR=3857&size=960%2C960&adjustAspectRatio=false&f=image&format=jpg"
+  },
+  "library": {
+    "origin": [36.5551, -121.9229],
+    "osm": {
+      "building": "w576570686",
+      "library": "n368170803"
+    },
+    "returns": {
+      "front": {
+        "window": [-37, -39, -30, -24.5],
+        "unclassified": 193,
+        "p95": 74.44,
+        "top": 74.5,
+        "ground": 0
+      },
+      "gable": {
+        "window": [-34, -42, -32, -25],
+        "unclassified": 65,
+        "p95": 74.48,
+        "top": 74.5,
+        "ground": 0
+      },
+      "west": {
+        "window": [-47, -49, -39, -36],
+        "unclassified": 200,
+        "p95": 73.27,
+        "top": 73.35,
+        "ground": 0
+      },
+      "door": {
+        "window": [-47, -36, -39, -24],
+        "unclassified": 113,
+        "p95": 70.71,
+        "top": 71.21,
+        "ground": 124,
+        "medianGround": 66.36
+      },
+      "south": {
+        "window": [-38, -26, -29, -20],
+        "unclassified": 84,
+        "p95": 74.4,
+        "top": 74.51,
+        "ground": 43,
+        "medianGround": 66.82
+      },
+      "tree": {
+        "window": [-32, -54, -27, -41],
+        "unclassified": 178,
+        "p95": 79.67,
+        "top": 81.82,
+        "ground": 13,
+        "medianGround": 67.41
+      }
+    },
+    "aerial": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.92452153%2C36.55379745%2C-121.92127847%2C36.55640255&bboxSR=4326&imageSR=3857&size=960%2C960&adjustAspectRatio=false&f=image&format=jpg"
+  },
+  "park": {
+    "origin": [36.55542, -121.92045],
+    "osm": {
+      "outline": [
+        [26.85, -19.18],
+        [26.36, 22.1],
+        [-39.75, 21.93],
+        [-39.65, -19.12],
+        [15.71, -18.98],
+        [26.85, -19.18]
+      ],
+      "paths": {
+        "w463182068": [
+          [-39.91, 22.31],
+          [-28.11, 12.62],
+          [-13.61, -0.27],
+          [16.13, -10.52],
+          [26.85, -19.18]
+        ],
+        "w508456466": [
+          [-36.64, -20.61],
+          [-26.19, -15.58],
+          [-8.6, -11.76],
+          [1.39, -11.03],
+          [16.13, -10.52]
+        ],
+        "w1468611602": [
+          [26.63, 18.97],
+          [19.88, 19.02],
+          [12.98, 12.86],
+          [11.16, 10.55],
+          [10.9, 7.1],
+          [16.13, -10.52]
+        ]
+      }
+    },
+    "returns": {
+      "lawn": {
+        "window": [-18, 1, 17, 17],
+        "unclassified": 491,
+        "p95": 82.63,
+        "top": 83.71,
+        "ground": 817,
+        "medianGround": 71.77
+      },
+      "west": {
+        "window": [-38, 2, -33, 11],
+        "unclassified": 111,
+        "p95": 96.01,
+        "top": 96.22,
+        "ground": 0
+      },
+      "east": {
+        "window": [19, 2, 26, 17],
+        "unclassified": 266,
+        "p95": 89.75,
+        "top": 90.41,
+        "ground": 4,
+        "medianGround": 71.57
+      }
+    },
+    "aerial": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.92146766%2C36.55460254%2C-121.91943234%2C36.55623746&bboxSR=4326&imageSR=3857&size=960%2C960&adjustAspectRatio=false&f=image&format=jpg"
+  }
+}

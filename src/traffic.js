@@ -30,6 +30,9 @@ const streams = [
 ]
 
 function available(p, index, against) {
+  // Whalers Cove is a visitor parking spur. Keep synthetic through traffic
+  // on the highway and leave the reserve drive to the touring car.
+  if (p.row?.id === 10464782 && p.row.highway === 'service') return false
   if (index === 0) return true
   if (against) return !p.oneway && p.lanes - p.forward >= -index
   if (index < 0 && !p.oneway) return false
