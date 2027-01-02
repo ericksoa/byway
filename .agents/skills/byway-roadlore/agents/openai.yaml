@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Byway RoadLore'
+  short_description: 'Make RoadLore episodes and survey scenic drives'
+  default_prompt: 'Use $byway-roadlore to survey a route, validate the signs and write a comedy mission for the crew.'
