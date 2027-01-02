@@ -2,17 +2,17 @@ import { additionalRoads } from './visible-roads.js'
 
 // A route can cross either side of a tile boundary, then come back. Join
 // by source edge index, never by proximity or shared street names.
-export function offlineRoads(city, surveyLayers) {
-  const existing = city.roads || []
+function surveyLines(city, surveyLayers, bridgesOnly) {
   const ways = new Map()
   for (const layer of surveyLayers) {
-    for (const run of [...(layer.offlineRoads || []), ...(layer.trails || [])]) {
+    const roads = layer.offlineRoads || []
+    for (const run of bridgesOnly ? roads : [...roads, ...(layer.trails || [])]) {
+      if (bridgesOnly && !run[3]?.bridge) continue
       const [id] = run
       if (!ways.has(id)) ways.set(id, [])
       ways.get(id).push(run)
     }
   }
-  if (!ways.size) return existing
   const roads = []
   for (const [id, runs] of [...ways].sort(([a], [b]) => a - b)) {
     let line,
@@ -32,6 +32,20 @@ export function offlineRoads(city, surveyLayers) {
       until = end
     }
   }
+  return roads
+}
+
+// A simplified vector tile may cover the same pavement without preserving
+// the bridge ID or abutments. Keep the exact surveyed line for the upper
+// deck even when display-road deduplication discards its ground-level copy.
+export function surveyedBridges(city, surveyLayers) {
+  return surveyLines(city, surveyLayers, true)
+}
+
+export function offlineRoads(city, surveyLayers) {
+  const existing = city.roads || []
+  const roads = surveyLines(city, surveyLayers, false)
+  if (!roads.length) return existing
   if (!existing.length) return roads
   const [x, z] = city.roadCenter || [0, 0]
   // Use an independent overlap index for footpaths. A trail beside a road

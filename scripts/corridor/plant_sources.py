@@ -25,7 +25,7 @@ EVT = "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CON
 LEGEND = "https://landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv"
 
 
-def vegetation(work, bounds=None):
+def vegetation(work, bounds=None, *, resolution="600,600"):
     if not (work / "evt.csv").exists():
         r = requests.get(LEGEND, timeout=45)
         r.raise_for_status()
@@ -41,7 +41,7 @@ def vegetation(work, bounds=None):
             bbox=bounds or "-122.02,35.20,-120.6,36.68",
             bboxSR=4326,
             imageSR=4326,
-            size="600,600" if bounds else "4600,5850",
+            size=resolution if bounds else "4600,5850",
             pixelType="S16",
             format="tiff",
             adjustAspectRatio="false",

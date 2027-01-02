@@ -106,8 +106,8 @@ def extract(pbf, ways, relations, members, window):
     return date
 
 
-def polygons(pbfs, inland_bounds=None):
-    window = inland_bounds or (-122.5, 34.95, -120.1, 36.91)
+def polygons(pbfs, inland_bounds=None, coastal_bounds=None):
+    window = inland_bounds or coastal_bounds or (-122.5, 34.95, -120.1, 36.91)
     ways, relations, members = {}, {}, {}
     dates = {extract(pbf, ways, relations, members, window) for pbf in pbfs}
     if len(dates) != 1:
@@ -168,11 +168,11 @@ def polygons(pbfs, inland_bounds=None):
     return sea, lakes, dates.pop()
 
 
-def build(pbfs, target, routes, area_survey=False, inland_bounds=None):
+def build(pbfs, target, routes, area_survey=False, inland_bounds=None, coastal_bounds=None):
     files = sorted(target.glob("12/*/*/roads.json"))
     if not files:
         raise ValueError("Build matching offline road packets first")
-    sea, lakes, date = polygons(pbfs, inland_bounds)
+    sea, lakes, date = polygons(pbfs, inland_bounds, coastal_bounds)
     area = sh.union_all(
         [extent(f.parent.relative_to(target).as_posix()) for f in files]
     )

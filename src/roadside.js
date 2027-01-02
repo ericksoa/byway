@@ -1,3 +1,4 @@
+import { redwoodAssembly } from './redwood-guides.js'
 import { breezewoodPortal } from './breezewood-guides.js'
 import { marker, markerSize } from './service-signs.js'
 import { goreSize } from './freeway-guides.js'
@@ -109,6 +110,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
       s.distance,
       s.drop,
       s.type,
+      s.redwood,
       s.id,
       s.at,
       s.exit,
@@ -238,6 +240,7 @@ export function roadsideLayer(scene, sample, track, face, changed) {
   function boards(rows) {
     const s = rows[0]
     const p = sample(s.at)
+    if (s.redwood && !p.row?.tunnel) return redwoodAssembly(p, s, portal, panel, pole)
     if (s.breezewood && !p.row?.tunnel) return breezewoodPortal(p, s, portal, panel)
     if (p.row?.tunnel) {
       if (s.type !== 'exit' || s.gore) return

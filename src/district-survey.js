@@ -1,5 +1,8 @@
+import { richardsonGrove } from './richardson-grove.js'
+import { canopyLimit } from './coastal-plants.js'
 import roofs from '../public/geography/roofs.json' with { type: 'json' }
 import { corridorSurvey } from './corridor-survey.js'
+import { surveyedBridges } from './offline-roads.js'
 import { retiredTenant } from './retired-tenants.js'
 // Public, spatially indexed field surveys. Load only the driver’s vicinity,
 // even when the underlying catalog contains the whole city.
@@ -138,21 +141,40 @@ function elevations(city, layers, cx, cz) {
         const pixel = Math.floor(row * 2) * side * 2 + Math.floor(col * 2)
         cover[j * size + i] = (c.charCodeAt(pixel >> 2) >> ((pixel % 4) * 2)) & 3
       }
-      const k = b * (side + 1) + q
-      const absent =
-        !grid ||
-        grid[k] === -9999 ||
-        grid[k + 1] === -9999 ||
-        grid[k + side + 1] === -9999 ||
-        grid[k + side + 2] === -9999
-      const weight = absent ? 0 : Math.min(1, Math.min(i, j, size - 1 - i, size - 1 - j) / 24)
+      const height = pixelHeight(grid, q, b, fx, fz)
+      const weight = height == null ? 0 : Math.min(1, Math.min(i, j, size - 1 - i, size - 1 - j) / 24)
       const base = weight < 1 ? city.ground(x, z) : 0
-      const sample = (k) => grid[k] * (1 - fx) + grid[k + 1] * fx
-      const height = weight ? (sample(k) * (1 - fz) + sample(k + side + 1) * fz) * 0.1 : base
-      data[j * size + i] = weight * height + (1 - weight) * base
+      data[j * size + i] = weight * (height ?? 0) + (1 - weight) * base
     }
   }
-  return { size, step, x0, z0, data, cover, habitat, canopy }
+  const terrain = { size, step, x0, z0, data, cover, habitat, canopy }
+  const ground = districtGround(terrain, city.ground)
+  // Bridge abutments can lie beyond the view's 1 km render grid. Use the
+  // same source pixels in every camera frame, including at its fading rim.
+  // Keep the extra lookup on the main thread, outside the worker payload.
+  ground.survey = (lat, lon) => {
+    const u = (lon + 180) * scale,
+      v = (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 32768
+    const i = Math.floor(u),
+      j = Math.floor(v),
+      x = (u - i) * side,
+      z = (v - j) * side
+    return pixelHeight(grids.get(i * 65536 + j), Math.floor(x), Math.floor(z), x % 1, z % 1)
+  }
+  return { terrain, ground }
+}
+function pixelHeight(grid, q, b, fx, fz) {
+  const k = b * (side + 1) + q
+  if (
+    !grid ||
+    grid[k] === -9999 ||
+    grid[k + 1] === -9999 ||
+    grid[k + side + 1] === -9999 ||
+    grid[k + side + 2] === -9999
+  )
+    return
+  const sample = (k) => grid[k] * (1 - fx) + grid[k + 1] * fx
+  return (sample(k) * (1 - fz) + sample(k + side + 1) * fz) * 0.1
 }
 export function districtGround(grid, base) {
   if (!grid) return base
@@ -261,7 +283,7 @@ function addTrees(city, points, project) {
         x,
         z,
         shape,
-        height: Math.max(2.5, Math.min(plant == null ? 39 : 64, height)),
+        height: Math.max(2.5, Math.min(canopyLimit(plant), height)),
         ...(plant == null ? {} : { canopy: true, community: plant }),
         inferred: !id,
         source: id || 'surface',
@@ -282,7 +304,7 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
   const [cx, cz] = city.project(lat, lon)
   const project = ([x, y]) => city.project(y, x)
   const close = ([x, z], r = 870) => Math.max(Math.abs(x - cx), Math.abs(z - cz)) < r
-  const terrain = elevations(city, layers, cx, cz)
+  const surface = elevations(city, layers, cx, cz)
   const atlas = new Map(),
     places = [],
     axes = [],
@@ -300,9 +322,11 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
     if (row.homes) sources.add('OSIP 2024 · Oregon DOGAMI')
     if (row.habitat)
       sources.add(
-        row.vegcamp === false
-          ? 'WRI / Meta CHM · LANDFIRE EVT'
-          : 'WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT',
+        row.northCoast === 3196
+          ? 'WRI / Meta CHM · LANDFIRE EVT · CDFW ds3196 · Save the Redwoods League'
+          : row.vegcamp === false
+            ? 'WRI / Meta CHM · LANDFIRE EVT'
+            : 'WRI / Meta CHM · CDFW VegCAMP · LANDFIRE EVT',
       )
     for (const span of row.spans || []) overpasses.push({ ...span, line: span.line.map(project) })
     for (const [id, pt, kind] of row.parkItems || []) {
@@ -444,6 +468,14 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
     if (list.length) records.set(building, list)
   }
   const combined = addTrees(city, trees, project)
+  if (
+    lat > 40.006 &&
+    lat < 40.032 &&
+    lon > -123.806 &&
+    lon < -123.778 &&
+    richardsonGrove(layers, project, combined)
+  )
+    sources.add('Caltrans · Richardson Grove tree study (2013)')
   const gateway = layers.find((l) => l.gateway)?.gateway
   return {
     city: {
@@ -455,11 +487,12 @@ export function installSurvey(city, shops, layers, lat, lon, streets) {
       parkItems,
       streetObjects: [...(city.streetObjects || []), ...objects],
       gateway: gateway && { ...gateway, supports: gateway.supports.map(project) },
-      districtGrid: terrain,
+      districtGrid: surface?.terrain,
       overpasses,
+      bridgeWays: overpasses.length ? surveyedBridges(city, layers) : undefined,
       districtLamps: lamps,
       parallel,
-      ground: districtGround(terrain, city.ground),
+      ground: surface?.ground ?? city.ground,
       sources: [
         ...(city.sources || []),
         ...[...sources].map((name) => ({ name })),

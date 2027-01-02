@@ -1,3 +1,4 @@
+import { eurekaOldTown } from './eureka-old-town.js'
 import { breezewoodWires } from './breezewood-wires.js'
 import { breezewoodBuildings } from './breezewood-buildings.js'
 import { breezewoodSigns } from './breezewood-signs.js'
@@ -60,6 +61,8 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   skip = plaza?.skip ?? skip
   const pylons = breezewoodSigns(urban, city, p, skip, clearance)
   skip = pylons?.skip ?? skip
+  const eureka = eurekaOldTown(urban, city, p, skip, clearance)
+  skip = eureka?.skip ?? skip
   const town = carmelDistrict(urban, city, p, skip, clearance)
   skip = town?.skip ?? skip
   const valley = valleyLandmarks(urban, city, p, skip, clearance)
@@ -94,6 +97,7 @@ export function bakeDistrict({ city, records, skip }, { p, points, coastal }) {
   if (pylons) Object.assign(kinds, pylons.kinds)
   Object.assign(kinds, breezewoodWires(urban, city, p, clearance))
   if (lobos) Object.assign(kinds, lobos.kinds)
+  if (eureka) Object.assign(kinds, eureka.kinds)
   if (town) Object.assign(kinds, town.kinds)
   if (valley) Object.assign(kinds, valley.kinds)
   if (historic) Object.assign(kinds, historic.kinds)

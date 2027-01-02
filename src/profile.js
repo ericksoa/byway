@@ -2,7 +2,7 @@ import { bixbyStation, bixbyHeight, bixbyWay } from './big-sur.js'
 import { fitMotorways } from './carriageways.js'
 import { turningCircles, turningPose } from './turnaround.js'
 import { fitTrackBeds } from './track-reservations.js'
-import { goldenGateHeight } from './golden-gate.js'
+import { goldenGateHeight, goldenGateSection } from './golden-gate.js'
 import { roadAt } from './trip.js'
 import { crookedWay, lombardRow } from './lombard.js'
 import { bayHeight, onBayBridge } from './bay-bridge.js'
@@ -215,7 +215,7 @@ function shapeRoad(samples, joins, track, project) {
       if (r.cs.freeway || r.row?.highway?.endsWith('_link')) highway = Math.min(highway, delta)
       if ((r.bay || r.cs.gate) && delta <= deck) {
         deck = delta
-        join = r.cs
+        join = r
       }
     }
     // A one-lane ramp can meet a five-lane deck. The slab is fixed, so
@@ -240,9 +240,19 @@ function shapeRoad(samples, joins, track, project) {
       lane += w * r.cs.lane
     }
     const t = smooth(clamp((32 - deck) / 31, 0, 1))
-    s.half = mix(sum ? half / sum : s.cs.half, join?.half ?? 0, t)
-    s.offset = mix(sum ? offset / sum : s.cs.offset, join?.offset ?? 0, t)
-    s.lane = mix(sum ? lane / sum : s.cs.lane, join?.lane ?? 0, t)
+    s.half = mix(sum ? half / sum : s.cs.half, join?.cs.half ?? 0, t)
+    s.offset = mix(sum ? offset / sum : s.cs.offset, join?.cs.offset ?? 0, t)
+    s.lane = mix(sum ? lane / sum : s.cs.lane, join?.cs.lane ?? 0, t)
+    s.gateShift = 0
+    if (join?.gate) {
+      // Carry the endpoint tangent just past the abutment. Hold the
+      // three lanes in the opening as the map diverges on the approach.
+      const k = Math.round((join.d - s.d) / 2)
+      const next = index(i + k + Math.sign(k))
+      const delta = join.gate.shift - (next.gate?.shift ?? join.gate.shift)
+      s.deckShift = t * (join.gate.shift + delta * deck * (1 - smooth(Math.min(1, deck / 8))))
+      s.deckWeight = t
+    }
     if (joins.length) alignEntrance(s, joins)
 
     // Average unit vectors, not compass angles that wrap at ±180°. Widen
@@ -260,10 +270,26 @@ function shapeRoad(samples, joins, track, project) {
     s.dx = Math.cos(heading)
     s.dz = Math.sin(heading)
   }
+  // Smooth the *fitted* centerline at the transition from the curved
+  // approaches to the fixed deck. The original map stays unmodified.
+  for (let i = 0; i <= last; i++) {
+    const s = samples[i]
+    if (!s.deckWeight) continue
+    let shift = 0,
+      sum = 0
+    for (let k = -5; k <= 5; k++) {
+      const p = index(i + k)
+      const w = 1 + Math.cos((Math.PI * k) / 6)
+      sum += w
+      shift += w * ((p.deckShift ?? 0) + (p.x - s.x) * s.dx + (p.z - s.z) * s.dz)
+    }
+    s.gateShift = mix(s.deckShift, shift / sum, s.deckWeight)
+  }
   fitMotorways(samples, track, project)
   for (const s of samples) {
-    s.laneX = s.x + s.dx * s.offset
-    s.laneZ = s.z + s.dz * s.offset
+    const off = s.offset + s.gateShift
+    s.laneX = s.x + s.dx * off
+    s.laneZ = s.z + s.dz * off
   }
   // Vehicle suspension and steering follow a fair curve between the lane
   // centers. The pavement itself still passes through every source vertex.
@@ -282,6 +308,25 @@ function shapeRoad(samples, joins, track, project) {
     s.tight = 0
     for (let k = -4; k <= 4; k++)
       if (index(i + k).row?.id === crookedWay) s.tight += (5 - Math.abs(k)) / 25
+  }
+  // Average the sight line on interpolated roads. Use the outer
+  // coefficients of a symmetric nine-tap binomial filter. Keeping a
+  // missing pair's weight at the center preserves a straight approach
+  // at either endpoint. Axle positions and tight switchbacks stay fixed.
+  const weights = [56, 28, 8, 1]
+  for (let i = 0; i <= last; i++) {
+    const s = samples[i]
+    let x = 0,
+      z = 0
+    const radius = track.pavement ? Math.min(i, last - i, weights.length) : 0
+    for (let k = 1; k <= radius; k++) {
+      const a = samples[i - k],
+        b = samples[i + k]
+      x += weights[k - 1] * (a.driveX - s.driveX + (b.driveX - s.driveX))
+      z += weights[k - 1] * (a.driveZ - s.driveZ + (b.driveZ - s.driveZ))
+    }
+    s.aimX = s.driveX + (x * (1 - s.tight)) / 256
+    s.aimZ = s.driveZ + (z * (1 - s.tight)) / 256
   }
 }
 
@@ -308,7 +353,10 @@ function fitHighway(samples) {
   for (let i = 0; i <= last; i++) {
     if (!eligible(samples[i])) continue
     const short = grade(i, 3)
-    if (Math.abs(short) < 0.107 || Math.abs(short - grade(i, 50)) < 0.037) continue
+    // Always blend an inferred approach into its deck, even when filling
+    // the gap removed the original steep pixels.
+    if (!samples[i].highwayFit && (Math.abs(short) < 0.107 || Math.abs(short - grade(i, 50)) < 0.037))
+      continue
     any = true
     for (let j = Math.max(0, i - 76); j <= Math.min(last, i + 76); j++) {
       mask[j] = Math.max(mask[j], smooth(clamp((76 - Math.abs(j - i)) / 34, 0, 1)))
@@ -316,6 +364,23 @@ function fitHighway(samples) {
   }
   if (!any) return
   const y = samples.map((s) => s.y)
+  // A DEM can follow a narrow drainage channel under the embankment
+  // even without a mapped bridge. Interpolate only between two ordinary
+  // road shoulders above a drop too steep on *both* sides. Never span
+  // a tagged structure, an explicit incline or a change of road class.
+  const radius = 24
+  for (let i = radius; i + radius <= last; i++) {
+    const s = samples[i]
+    if (!mask[i] || s.y > samples[i - 1].y || s.y > samples[i + 1].y) continue
+    const a = samples[i - radius],
+      b = samples[i + radius]
+    const run = b.d - a.d
+    if (Math.min(a.y, b.y) - s.y < (run / 2) * 0.16 || Math.abs(a.y - b.y) > run * 0.09) continue
+    const span = samples.slice(i - radius, i + radius + 1)
+    if (span.some((p) => !eligible(p) || p.row.bridge || p.row.highway !== s.row.highway)) continue
+    for (let j = i - radius + 1; j < i + radius; j++)
+      y[j] = Math.max(y[j], mix(a.y, b.y, (samples[j].d - a.d) / run))
+  }
   for (let i = 0; i <= last; i++) {
     const s = samples[i]
     if (!mask[i] || !eligible(s)) continue
@@ -349,6 +414,9 @@ function fitHighway(samples) {
 }
 
 export function roadProfile(route, track) {
+  // Sample the same bounded alignment for the mesh, driver and traffic.
+  // Keep the original track and station numbers for navigation and signs.
+  const pavement = track.pavement ?? track
   let city,
     project,
     deck,
@@ -381,21 +449,21 @@ export function roadProfile(route, track) {
     }
     samples = []
   }
-  function raw(d) {
-    const [lon, lat] = track.point(d),
+  function raw(d, abutment = false) {
+    const [lon, lat] = pavement.point(d),
       [x, z] = project(lat, lon)
-    const angle = track.bearing(d, 3),
+    const angle = pavement.bearing(d, 3),
       dir = angle * radians
     const name = roadAt(route, d)
     const row = lombardRow(lon, lat, name, rowAt(rows, d))
-    const ground = city?.ground(x, z) ?? 0
+    const ground = (abutment ? city?.ground.survey?.(lat, lon) : undefined) ?? city?.ground(x, z) ?? 0
     const bay = onBayBridge(lon, lat, angle, name)
-    const gate = goldenGateHeight(lon, lat, angle, name)
+    const gate = goldenGateSection(lon, lat, angle, name)
     const bixby = bixbyStation(lon, lat, angle, row, name)
     const specialized =
       bixby != null
         ? bixbyHeight(bixby)
-        : (gate ?? bayHeight(lon, lat, angle, name, city ? ground : undefined))
+        : (gate?.y ?? bayHeight(lon, lat, angle, name, city ? ground : undefined))
     const crossing = specialized ?? (!row?.tunnel ? deck(x, z, dir) : null)
     const cs = section(route, d, row, bay, gate != null)
     const through = !bay && !cs.gate && slots.get(row)
@@ -406,6 +474,7 @@ export function roadProfile(route, track) {
       z,
       dir,
       bay,
+      gate,
       bixby,
       row,
       crossing,
@@ -415,17 +484,21 @@ export function roadProfile(route, track) {
     }
   }
   // Infer an abutment from the approach itself. The first DEM pixel past
-  // a bridge tag often still straddles the ravine. Use the median projected
-  // road grade from 12–44 m back, with no dependence on the camera window.
+  // a bridge tag often still straddles the ravine. Move the 32 m grade
+  // estimate past any steep bank, then extend that measured road back to
+  // the deck. Work in route metres, independent of the camera window.
   function abutment(at, sign, fit) {
-    const end = raw(clamp(at + sign * 0.5, 0, track.distance))
+    const end = raw(clamp(at + sign * 0.5, 0, track.distance), fit)
     if (!fit || end.crossing != null || !throughRoad(end.row)) return end.y
     const points = []
-    for (let d = 12; d <= 44; d += 8) {
+    for (let d = 12; d <= 68 && points.length < 5; d += 8) {
       const m = at + sign * d
       if (m < 0 || m > track.distance) break
-      const s = raw(m)
+      const s = raw(m, true)
       if (!throughRoad(s.row) || s.row.bridge || s.row.tunnel || s.crossing != null) break
+      // A climb over 16% here is inconsistent with the road on the
+      // bench. Don't include these terrain pixels in the approach fit.
+      if (points.length && d <= 36 && s.y - points.at(-1).y > 8 * 0.16) points.length = 0
       points.push({ d, y: s.y })
     }
     if (points.length < 3) return end.y
@@ -435,6 +508,22 @@ export function roadProfile(route, track) {
       for (const b of points.slice(i + 1)) slopes.push((b.y - a.y) / (b.d - a.d))
     const grade = clamp(median(slopes), -0.105, 0.105)
     const y = median(points.map((p) => p.y - grade * p.d))
+    if (points[0].d > 12 && y - end.y > 0.56) {
+      // Correct the roadbed itself as well as the endpoint. Otherwise
+      // smoothing the raw riverbank into the deck creates a dip at the
+      // join and an artificial climb out. Never lower a road for a gap.
+      const i = Math.max(0, Math.ceil((at - points[0].d - start) / 2))
+      for (let k = i; k < samples.length && samples[k].d <= at + points[0].d; k++) {
+        const s = samples[k]
+        const d = (s.d - at) * sign
+        if (d <= 0 || !throughRoad(s.row) || s.row.bridge || s.row.tunnel || s.crossing != null) continue
+        const projected = y + grade * d
+        if (s.y < projected) {
+          s.y = projected
+          s.highwayFit = true
+        }
+      }
+    }
     return Math.abs(y - end.y) > 0.56 ? y : end.y
   }
   function build(d) {
@@ -466,16 +555,18 @@ export function roadProfile(route, track) {
     const slopeLimit = (s) =>
       s.row?.highway === 'motorway' ? 0.18 : s.row?.highway?.endsWith('_link') ? 0.27 : 0.55
     // Remove isolated DEM spikes without flattening a continuous street
-    // slope. Position in the horizontal plane is always the OSRM polyline.
+    // slope. The elevation filter leaves horizontal geometry alone.
     for (let i = 1; i < samples.length; i++) {
       const prev = samples[i - 1].y,
         s = samples[i]
-      if (!s.bay && s.bixby == null) s.y = clamp(s.y, prev - slopeLimit(s), prev + slopeLimit(s))
+      if (!s.bay && !s.gate && s.bixby == null)
+        s.y = clamp(s.y, prev - slopeLimit(s), prev + slopeLimit(s))
     }
     for (let i = samples.length - 2; i >= 0; i--) {
       const next = samples[i + 1].y,
         s = samples[i]
-      if (!s.bay && s.bixby == null) s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
+      if (!s.bay && !s.gate && s.bixby == null)
+        s.y = clamp(s.y, next - slopeLimit(s), next + slopeLimit(s))
     }
     joins = city ? deckJoins(track, rows, project, start, end) : []
     shapeRoad(samples, joins, track, project)
@@ -516,9 +607,9 @@ export function roadProfile(route, track) {
   const height = (d) => curve(d, 'y')
   function sample(d) {
     const m = clamp(d, 0, track.distance)
-    const [lon, lat] = track.point(m),
+    const [lon, lat] = pavement.point(m),
       [x, z] = project(lat, lon)
-    const angle = track.bearing(m, 3.5)
+    const angle = pavement.bearing(m, 3.5)
     const row = lombardRow(lon, lat, roadAt(route, m), rowAt(rows, m)),
       bay = onBayBridge(lon, lat, angle, roadAt(route, m))
     const gate = goldenGateHeight(lon, lat, angle, roadAt(route, m))
@@ -541,10 +632,11 @@ export function roadProfile(route, track) {
         }
       }
     }
-    const shift = samples.length && city?.tramways?.size ? curve(m, 'bedShift') : 0
+    const bedShift = samples.length && city?.tramways?.size ? curve(m, 'bedShift') : 0
+    const shift = bedShift + (samples.length ? curve(m, 'gateShift') : 0)
     return {
       d: m,
-      bedShift: shift,
+      bedShift,
       ...(bixby != null && { bixby }),
       ...(samples[clamp(Math.round((m - start) / 2), 0, samples.length - 1)]?.highwayFit &&
         !row?.bridge &&
@@ -562,6 +654,16 @@ export function roadProfile(route, track) {
   function lane(d) {
     return { x: curve(d, 'driveX'), z: curve(d, 'driveZ'), y: height(d) }
   }
+  // Ease the rear and forward sight points onto the available road.
+  // A hard clamp would step their velocity from zero to full speed at
+  // a fixed distance after departure and before the end of every trip.
+  function sight(room, reach) {
+    const u = room - reach
+    const span = Math.min(4, reach / 2)
+    if (u <= -span) return 0
+    if (u >= span) return u
+    return (u + span) ** 2 / (4 * span)
+  }
   function pose(d) {
     const p = sample(d),
       m = p.d
@@ -571,10 +673,10 @@ export function roadProfile(route, track) {
     // Keep the look-ahead within one of the eight hairpins. The broad
     // 18 m baseline otherwise points across the garden into the next bend.
     const tight = curve(m, 'tight')
-    const a = Math.max(0, m - mix(7, 2.25, tight)),
-      b = Math.min(track.distance, m + mix(11, 3.45, tight))
-    const east = curve(b, 'driveX') - curve(a, 'driveX')
-    const north = curve(a, 'driveZ') - curve(b, 'driveZ')
+    const a = sight(m, mix(7, 2.25, tight)),
+      b = track.distance - sight(track.distance - m, mix(11, 3.45, tight))
+    const east = curve(b, 'aimX') - curve(a, 'aimX')
+    const north = curve(a, 'aimZ') - curve(b, 'aimZ')
     const dir = Math.hypot(east, north) > 0.01 ? Math.atan2(east, north) : p.dir
     const driver = {
       ...p,

@@ -50,10 +50,26 @@ function frame(s) {
   if (s >= start && s <= end) return { center: 0, width: 1, y: elevation(s) }
   const points = s < start ? marin : presidio
   const i = points.findIndex((p) => p[0] >= s)
-  const [a, x, h] = points[Math.max(0, i - 1)],
-    [b, u, v] = points[Math.max(1, i)]
-  const t = (s - a) / (b - a)
-  return { center: x + (u - x) * t, width: Math.hypot(1, (u - x) / (b - a)), y: h + (v - h) * t }
+  const lo = Math.max(0, i - 1),
+    hi = lo + 1
+  const [a, x, h] = points[lo],
+    [b, u, v] = points[hi]
+  const run = b - a,
+    t = (s - a) / run
+  // Use a shared tangent across approach segments. A discontinuous
+  // tangent would step the curb, as width includes the road's skew.
+  const slope = (j) => {
+    const p = points[Math.max(0, j - 1)],
+      q = points[Math.min(points.length - 1, j + 1)]
+    if (points[j][0] === start || points[j][0] === end) return 0
+    return (q[1] - p[1]) / (q[0] - p[0])
+  }
+  const m = slope(lo) * run,
+    n = slope(hi) * run
+  const c = 3 * (u - x) - 2 * m - n,
+    d = m + n - 2 * (u - x)
+  const center = x + t * (m + t * (c + t * d))
+  return { center, width: Math.hypot(1, (m + t * (2 * c + 3 * t * d)) / run), y: h + (v - h) * t }
 }
 
 function elevation(s) {
@@ -64,6 +80,13 @@ function elevation(s) {
 }
 
 export function goldenGateHeight(lon, lat, bearing, name) {
+  return goldenGateSection(lon, lat, bearing, name)?.y ?? null
+}
+
+// The two mapped carriageways drift relative to the rigid median on the
+// shared bridge. Resolve the live road in the deck's perpendicular frame.
+// Positive shift is right of the driver in either direction.
+export function goldenGateSection(lon, lat, bearing, name) {
   if (
     lon < -122.482 ||
     lon > -122.476 ||
@@ -80,9 +103,9 @@ export function goldenGateHeight(lon, lat, bearing, name) {
     angle = (bearing * Math.PI) / 180
   const along = (Math.sin(angle) * dx - Math.cos(angle) * dz) / span
   const { center, width, y } = frame(s)
-  if (Math.abs(along) < 0.76 || Math.abs((across - center) / width + Math.sign(along) * 4.7) > 1.45)
-    return null
-  return y
+  const shift = 4.7 + (Math.sign(along) * (across - center)) / width
+  if (Math.abs(along) < 0.76 || Math.abs(shift) > 1.45) return null
+  return { y, shift }
 }
 
 const orange = 0xd44726,
@@ -152,7 +175,10 @@ export function addGoldenGate(group, city, skip) {
         box((ax + bx) / 2, (lo.y + hi.y) / 2 + y, (a + b) / 2, w, h, b - a, c, (hi.y - lo.y) / (b - a))
         boxes.at(-1)[0].elements[8] = bx - ax
       }
-      strip(0, -0.56, (27.4 * (lo.width + hi.width)) / 2, 1, charcoal)
+      // On the skewed approaches a lane edge can be almost 10 cm
+      // below the slab's center plane. Recess its shared underlay and
+      // distant striping so neither pokes through the driver's surface.
+      strip(0, -0.65, (27.4 * (lo.width + hi.width)) / 2, 1, charcoal)
       strip(0, 0.33, 0.35, 0.81, pale)
       for (const sign of [-1, 1]) {
         strip(sign * 11.75, 0.045, 4.35, 0.36, concrete)
@@ -163,7 +189,7 @@ export function addGoldenGate(group, city, skip) {
             p = frame(s)
           box(p.center + sign * 9.73 * p.width, p.y + 0.73, s, 0.17, 1.28, 0.19, vermilion)
         }
-        if (i % 3 === 1) for (const stripe of [3.2, 6.13]) strip(sign * stripe, -0.037, 0.13, 0.02, pale)
+        if (i % 3 === 1) for (const stripe of [3.2, 6.13]) strip(sign * stripe, -0.127, 0.13, 0.02, pale)
         if (i % 10 === 3) {
           const x = lo.center + sign * 10.23 * lo.width
           box(x, lo.y + 4.1, a, 0.21, 8.2, 0.22, orange)

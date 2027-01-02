@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as T from 'three'
 import { loadCity } from '../src/cities.js'
+import { signsWindow } from './signs.mjs'
+import marin from '../data/corridors/us-101-marin.json' with { type: 'json' }
 import { roadProfile } from '../src/profile.js'
 import { trackFor } from '../src/trip.js'
 import { addGoldenGate, goldenGateHeight } from '../src/golden-gate.js'
@@ -93,4 +95,57 @@ test('both Golden Gate towers and the main cable low point clear every active la
         )
       }
   }
+})
+
+test('both directions stay in the actual bridge opening through each curved approach', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (path) => new Response(await readFile('public' + path)))
+  const city = await loadCity(37.82, -122.478)
+  const group = new T.Group()
+  addGoldenGate(group, city, new Set())
+  group.updateMatrixWorld()
+  const bridge = group.getObjectByName(name)
+  // Measure against the exported median blocks, independently of the
+  // mathematical curve used to fit the live pavement and steering.
+  const members = bridge.getObjectByName('Golden Gate · towers and roadway')
+  const median = []
+  const matrix = new T.Matrix4()
+  for (let i = 0; i < members.count; i++) {
+    members.getMatrixAt(i, matrix)
+    const m = matrix.elements
+    if (Math.abs(m[5] - 0.81) < 0.001 && m[0] < 0.36)
+      median.push({ x: m[12], z: m[14], depth: m[10], skew: m[8] / m[10] })
+  }
+  const local = (p) => bridge.worldToLocal(new T.Vector3(p.x, p.y, p.z))
+  const track = trackFor(marin)
+  const profile = roadProfile(marin, track)
+  profile.setMap(city, city.project)
+  profile.events((await signsWindow(marin, 0)).rows)
+  const crossings = []
+  for (const [i, road] of marin.roads.entries()) {
+    if (road.name !== name) continue
+    const start = Math.floor(road.at) - 12
+    let count = 0
+    for (let at = start; at < marin.roads[i + 1].at + 12; at++) {
+      if ((at - start) % 400 === 0) profile.build(at)
+      const p = profile.sample(at)
+      if (!p.gate) continue
+      const { z } = local(p)
+      const block = median.find((m) => Math.abs(m.z - z) <= m.depth / 2 + 0.001)
+      if (!block) continue
+      for (const point of [p, profile.pose(at)]) {
+        const q = local(point)
+        const offset = (q.x - block.x - block.skew * (q.z - block.z)) / Math.hypot(1, block.skew)
+        const target = p.dx > 0 ? 4.7 : -4.7
+        assert.ok(Math.abs(offset - target) < 0.2, 'lane outside deck at ' + at)
+      }
+      const a = profile.pose(at - 1),
+        b = profile.pose(at + 1)
+      assert.ok(Math.abs(Math.sin(a.dir - b.dir)) < 0.035, 'abrupt steering at ' + at)
+      assert.ok(Math.abs(a.y - b.y) < 0.19, 'abrupt rise at ' + at)
+      count++
+    }
+    crossings.push(count)
+  }
+  assert.equal(crossings.length, 2)
+  assert.ok(crossings.every((n) => n > 2700))
 })

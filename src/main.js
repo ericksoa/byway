@@ -183,6 +183,22 @@ const coastDrives = [
   ['point-lobos', 'Point Lobos', lobosDrive, 'Simulated visit → Whalers Cabin → Whalers Cove'],
   ['highway-1-south', 'Highway 1 through Big Sur', coastRoute, 'Carmel → Los Osos → San Luis Obispo'],
 ]
+const redwoodDrives = [
+  { id: 'redwood-highway', name: 'Redwood Highway', caption: 'Golden Gate → US 101 → Old Town Eureka' },
+  {
+    id: 'redwood-avenue',
+    name: 'Avenue of the Giants',
+    caption: 'US 101 → 31 miles on CA 254 → Eureka',
+  },
+]
+for (const drive of redwoodDrives)
+  presets.push({
+    ...drive,
+    from: 'Bay & Van Ness, San Francisco',
+    to: 'Old Town Eureka, CA',
+    picture: drive.id,
+    location: drive.name,
+  })
 const paDrives = [
   ['breezewood', 'Breezewood, PA', breezewoodRoute, 'Lincoln Highway → The Strip → PA Turnpike'],
   ['breezewood-east', 'Breezewood · Exit 161', eastRoute, 'PA Turnpike → US 30 → I-70 toward Baltimore'],
@@ -318,18 +334,40 @@ const localDistance = (meters, metric = useMetric()) =>
 function departure() {
   return overlookAt(route, Number($('#beginAt').value))
 }
+let stopsInitialized = false
 function configureDeparture() {
   const list = $('#beginAt')
   const stops = route.corridor ? (route.overlooks ?? []) : []
   $('#departure').hidden = !stops.length
-  list.replaceChildren(new Option('Beginning of drive', '0'))
+  list.replaceChildren(
+    new Option(route.departure === 'home' ? 'Home · local start' : 'Beginning of drive', '0'),
+  )
+  if (route.homeAvailable) {
+    const home = route.departure === 'home'
+    list.add(
+      new Option(
+        home ? 'Bay & Van Ness · public start' : 'Home · local start',
+        home ? 'public' : 'home',
+      ),
+    )
+  }
   for (const s of stops) {
     const option = new Option(s.name, String(s.at))
     list.add(option)
-    if (linkedDrive === route.corridor && query.get('stop') === stopId(s)) option.selected = true
+    if (!stopsInitialized && linkedDrive === route.corridor && query.get('stop') === stopId(s))
+      option.selected = true
   }
+  stopsInitialized = true
   const note = $('#entryNote')
   note.hidden = !route.access?.toll && !route.visitorAccess && route.corridor !== 'highway-1-south'
+  if (redwoodDrives.some(({ id }) => id === route.corridor)) {
+    note.hidden = false
+    note.textContent =
+      (route.corridor === 'redwood-avenue'
+        ? 'Includes the signed CA 254 scenic detour. '
+        : 'Follows US 101 north to Eureka. ') + 'Simulated trip. Check Caltrans for current conditions.'
+    return
+  }
   note.textContent = paDrives.some(([id]) => id === route.corridor)
     ? 'Includes the Pennsylvania Turnpike. This simulated drive shows mapped roads. Check current toll and construction notices before traveling.'
     : route.corridor === 'point-lobos'
@@ -341,6 +379,13 @@ function configureDeparture() {
           : 'Includes a detour through Los Osos to Montaña de Oro. Check Caltrans for current closures.'
 }
 $('#beginAt').onchange = () => {
+  const selection = $('#beginAt').value
+  if (selection === 'public' || selection === 'home') {
+    const departure = selection === 'home' ? 'home' : undefined
+    const item = presets[active]
+    const view = $('#scenery').value === 'simulation' ? '3d' : 'metal'
+    return plan(item.from, item.to, null, view, undefined, { scenicDrive: item.id, departure })
+  }
   stats()
   draw()
 }
@@ -543,6 +588,7 @@ async function plan(
   clip = null,
   preferredView,
   requestText,
+  itinerary,
 ) {
   mode(!!requestText)
   closeSearch()
@@ -567,7 +613,7 @@ async function plan(
             if (!r.ok) throw Error('Drive unavailable.')
             return r.json()
           })
-        : await api('route', { from, to }))
+        : await api('route', { from, to, ...itinerary }))
     if (id !== routeId) return
     route = clip?.scan ? scanRoute(found, clip.scan) : found
     if (proposal) {
@@ -687,13 +733,16 @@ async function plan(
         .catch(() => {})
     }
     updateSceneLabel()
-    $('#coords').textContent = coords(
-      scene?.id === 'seattle-rainier'
-        ? [-121.76, 46.85]
-        : scene && scene.to === route.from.name
-          ? [route.to.lon, route.to.lat]
-          : [route.from.lon, route.from.lat],
-    )
+    $('#coords').textContent =
+      route.departure === 'home'
+        ? 'Local departure'
+        : coords(
+            scene?.id === 'seattle-rainier'
+              ? [-121.76, 46.85]
+              : scene && scene.to === route.from.name
+                ? [route.to.lon, route.to.lat]
+                : [route.from.lon, route.from.lat],
+          )
     $('#next').title = 'Next drive · ' + presets[(active + 1) % presets.length].name
     dirty = false
     $('#overview').disabled = false
@@ -722,11 +771,13 @@ function showCoverage() {
     bar.append(rail)
   }
   $('#coverageLabel').textContent =
-    (coverage.city === 0
-      ? 'Scenery · regional map'
-      : coverage.city === 100
-        ? 'Scenery · city map'
-        : coverage.city + '% city mapping · ' + (100 - coverage.city) + '% regional') +
+    (redwoodDrives.some(({ id }) => id === route.corridor)
+      ? 'Road and forest survey · 1 mi each side'
+      : coverage.city === 0
+        ? 'Scenery · regional map'
+        : coverage.city === 100
+          ? 'Scenery · city map'
+          : coverage.city + '% city mapping · ' + (100 - coverage.city) + '% regional') +
     (usePhotos && mode === 'simulation' ? ' · Photos on' : '')
 }
 $('#coverage').onclick = async () => {
@@ -743,6 +794,19 @@ $('#coverage').onclick = async () => {
     el('span', 100 - coverage.city + '% regional map'),
   )
   content.append(legend)
+  if (redwoodDrives.some(({ id }) => id === route.corridor)) {
+    content.append(
+      el(
+        'p',
+        'The route includes a one-mile survey on both sides of the road. It combines mapped buildings and businesses, USGS terrain and aerial imagery, and forest surveys. Tree positions, storefronts and most sign placements are estimates.',
+      ),
+    )
+    const link = el('a', 'Inspect the route survey and sign sources ↗')
+    link.href = 'https://github.com/ericksoa/byway/blob/main/docs/field/redwood-drive.md'
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    content.append(link)
+  }
   if (coastDrives.some(([id]) => id === route.corridor)) {
     const link = el('a', 'Explore the Central Coast field atlas ↗')
     link.href =
@@ -826,7 +890,12 @@ $('#scenery').onchange = () => {
     stats()
   }
 }
-const choose = (i) => plan(...(presets[i].endpoints ?? [presets[i].from, presets[i].to]))
+function choose(i, departure) {
+  const item = presets[i]
+  if (redwoodDrives.some(({ id }) => id === item.id))
+    return plan(item.from, item.to, null, undefined, undefined, { scenicDrive: item.id, departure })
+  return plan(...(item.endpoints ?? [item.from, item.to]))
+}
 $('#prev').onclick = () => choose((active + presets.length - 1) % presets.length)
 $('#next').onclick = () => choose((active + 1) % presets.length)
 $('#swap').onclick = () => {
@@ -1526,6 +1595,14 @@ $('#sound').onclick = () => {
 }
 const query = new URLSearchParams(location.search)
 const linkedDrive = query.get('drive')
+// Show the selected road while the local catalog and itinerary load.
+const linkedPoster = presets.find((item) => item.id === linkedDrive)?.picture
+if (linkedPoster) {
+  const landscape = $('#landscape')
+  landscape.style.transition = 'none'
+  landscape.style.backgroundImage = 'url("/' + linkedPoster + '.webp")'
+  requestAnimationFrame(() => requestAnimationFrame(() => landscape.style.removeProperty('transition')))
+}
 // A shared time belongs to this drive. A manual change takes priority
 // and only that action updates the saved clock.
 const requestedHour = query.get('hour')
@@ -1550,7 +1627,7 @@ Promise.all([config, libraryReady]).then(([{ nativeMetal }]) => {
   if (!linkedDrive && pins.every((p) => p && /^-?\d{1,2}(?:\.\d+)?,\s*-?\d{1,3}(?:\.\d+)?$/.test(p)))
     return plan(...pins, null, query.get('view'))
   const index = presets.findIndex((p) => p.id === linkedDrive)
-  if (index !== -1) return choose(index)
+  if (index !== -1) return choose(index, query.get('depart') === 'home' ? 'home' : undefined)
   const selected = linkedDrive
     ? [...cameraDrives, ...scans()].find((c) => c.id === linkedDrive)
     : !nativeMetal &&
@@ -2032,11 +2109,23 @@ $('#elevation').onclick = () => {
         el(
           'small',
           derived
-            ? 'Estimated along this route to the nearest point by each city center. '
-            : 'Recorded destination distances. ',
+            ? 'Estimated along this drive to the point nearest each mapped city or town. Locations and distances are simulated. '
+            : s.evidence === 'redwood-photo'
+              ? 'The historic Alton photograph supports the Fortuna distance. The other lines are indistinct and omitted. Position is estimated. '
+              : 'Recorded destination distances. ',
         ),
       )
-      for (const url of s.sources || []) sourceLink(derived ? 'GeoNames' : 'Sign record', url)
+      for (const url of s.sources || [])
+        sourceLink(
+          url.includes('openstreetmap.org')
+            ? 'Map reference'
+            : derived
+              ? 'GeoNames'
+              : s.evidence === 'redwood-photo'
+                ? 'Reference photograph'
+                : 'Sign record',
+          url,
+        )
       continue
     }
     content.append(el('p', title))
@@ -2057,7 +2146,24 @@ $('#elevation').onclick = () => {
       content.append(el('small', 'Junction from OpenFreeMap. Layout and placement are estimated. '))
     else if (s.evidence === 'advance')
       content.append(el('small', 'Distance calculated along the road. '))
-    for (const src of s.sources?.slice(0, 3) || []) sourceLink('Map record', src)
+    else if (s.evidence === 'redwood-photo')
+      content.append(
+        el(
+          'small',
+          s.redwood === 'leggett'
+            ? 'The lettering follows a historical photograph. The left arrow follows the northbound approach to SR 1. Placement is estimated. '
+            : 'The paired panels follow a historical photograph. Placement is estimated. ',
+        ),
+      )
+    for (const src of s.sources || [])
+      sourceLink(
+        src.startsWith('https://dot.ca.gov/')
+          ? 'Caltrans exit directory'
+          : src.startsWith('https://commons.wikimedia.org/')
+            ? 'Reference photograph'
+            : 'Map record',
+        src,
+      )
   }
 }
 async function roadsideData(t) {
@@ -2076,6 +2182,8 @@ async function roadsideData(t) {
   try {
     const response = await api('roadside', {
       tourId: route.tourId,
+      scenicDrive: route.corridor,
+      departure: route.departure,
       corridor: true,
       id: route.preset ?? route.episode,
       reverse: route.reverse,
@@ -2112,6 +2220,8 @@ async function roadData(t = trip) {
   try {
     const reply = await api('signs', {
       tourId: route.tourId,
+      scenicDrive: route.corridor,
+      departure: route.departure,
       id: route.preset ?? route.episode,
       reverse: route.reverse,
       from: route.from,
@@ -2583,6 +2693,8 @@ async function launchMetal(drive) {
   try {
     const job = await api('native/start', {
       tourId: drive.tourId,
+      scenicDrive: drive.corridor,
+      departure: drive.departure,
       from: drive.from,
       to: drive.to,
       hour: departureHour(16.45),
@@ -2874,11 +2986,13 @@ $('#sign').onclick = () => {
                 ? 'Seattle Department of Transportation record ' +
                   s.id +
                   '. The sign text, location and facing direction come from the inventory. The drawing approximates the original face.'
-                : s.evidence === 'photo-guide'
-                  ? 'A road photograph supplies the panel wording and arrows. USGS laser returns place the overhead structure. Dimensions and lettering are estimates.'
-                  : 'Reconstructed from OpenStreetMap ' +
-                    (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
-                    ' The lettering, dimensions and pole position are simulated.',
+                : s.evidence === 'redwood-photo'
+                  ? 'This layout follows a historical photograph. Its position along the approach is estimated. Exit numbers and destinations use the Caltrans directory where available.'
+                  : s.evidence === 'photo-guide'
+                    ? 'A road photograph supplies the panel wording and arrows. USGS laser returns place the overhead structure. Dimensions and lettering are estimates.'
+                    : 'Reconstructed from OpenStreetMap ' +
+                      (s.type === 'street' ? 'crossing names.' : 'junction and road data.') +
+                      ' The lettering, dimensions and pole position are simulated.',
     ),
   )
   if (s.block)
@@ -2910,9 +3024,11 @@ $('#sign').onclick = () => {
       'a',
       href.includes('openstreetmap.org')
         ? 'OpenStreetMap ' + new URL(href).pathname.slice(1).replace('/', ' ') + ' ↗'
-        : href.startsWith('https://commons.wikimedia.org/')
-          ? 'Reference photograph ↗'
-          : 'Open inventory record ↗',
+        : href.startsWith('https://dot.ca.gov/')
+          ? 'Caltrans exit directory ↗'
+          : href.startsWith('https://commons.wikimedia.org/')
+            ? 'Reference photograph ↗'
+            : 'Open inventory record ↗',
     )
     a.target = '_blank'
     a.href = href

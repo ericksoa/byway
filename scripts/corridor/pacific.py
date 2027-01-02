@@ -27,7 +27,7 @@ PAD = 0.08
 SCALE = np.array([90200.0, 111320.0])
 
 
-def request(work, i, j):
+def request(work, i, j, size=SIZE):
     path = work / f"{i}-{j}-3dep.tif"
     if path.exists() and path.with_suffix(".meta").exists():
         return
@@ -38,7 +38,7 @@ def request(work, i, j):
         bboxSR=4326,
         imageSR=4326,
         adjustAspectRatio="false",
-        size=f"{SIZE},{SIZE}",
+        size=f"{size},{size}",
         format="tiff",
         pixelType="F32",
         interpolation="RSP_BilinearInterpolation",
@@ -53,7 +53,7 @@ def request(work, i, j):
     data = requests.get(url, timeout=110)
     data.raise_for_status()
     with rasterio.MemoryFile(data.content) as mem, mem.open() as f:
-        if (f.width, f.height) != (SIZE, SIZE) or not np.allclose(
+        if (f.width, f.height) != (size, size) or not np.allclose(
             f.bounds, [w, s, e, n], atol=1e-7, rtol=0
         ):
             raise ValueError("Unexpected raster bounds")

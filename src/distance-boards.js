@@ -32,8 +32,26 @@ export function cityBoards(route, roads, existing, localize) {
   if (!route?.cities?.length || !roads.length) return []
   const out = [],
     prior = []
+  const towns = route.guideTowns
+    ? [...route.cities, ...route.guideTowns].sort((a, b) => a.at - b.at)
+    : route.cities
+  // These are consecutive names on one surveyed mainline. The scenic
+  // CA 254 branch changes alignment, so never count it as US 101 miles.
+  const mainline =
+    route.guideTowns &&
+    new Set([
+      'Redwood Highway',
+      'Orrs Creek Bridge',
+      'Daniel Broeske Memorial Highway',
+      'Willits Bypass',
+      'Broadway Street',
+      'West 5th Street',
+      '5th Street',
+    ])
   const sameHighway = (from, city) => {
     const ref = roadAt(route, from)
+    if (mainline?.has(ref))
+      return !route.roads.some((r) => r.at > from && r.at < city.at - 5000 && !mainline.has(r.name))
     return !route.roads.some((r) => r.at > from && r.at < city.at - 5000 && r.name !== ref)
   }
   const candidates = []
@@ -68,11 +86,11 @@ export function cityBoards(route, roads, existing, localize) {
     const site = localize({ at, type: 'distanceBoard', evidence: 'route-estimate' })
     const miles = signStandard(site).miles
     const unit = miles ? 1609.344 : 1000
-    const ahead = route.cities.filter(
+    const ahead = towns.filter(
       (c) => c.at - at > unit * 2.5 && c.at - at < unit * 750 && sameHighway(at, c),
     )
     if (!ahead.length || (major && !ahead.includes(major))) continue
-    const far = major ?? ahead.reduce((a, b) => (a.population > b.population ? a : b))
+    const far = major ?? ahead.reduce((a, b) => ((a.population || 0) > (b.population || 0) ? a : b))
     const list = [far]
     for (const city of ahead) {
       if (list.length === 3) break
@@ -84,7 +102,7 @@ export function cityBoards(route, roads, existing, localize) {
       value: Math.round((c.at - at) / unit),
       unit: miles ? 'mi' : 'km',
     }))
-    site.sources = list.map((c) => 'https://www.geonames.org/' + c.id + '/')
+    site.sources = list.map((c) => c.source || 'https://www.geonames.org/' + c.id + '/')
     out.push(site)
     prior.push(at)
   }

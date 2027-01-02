@@ -27,7 +27,19 @@ export const pos = (p, w, y = 0) => [p.x + p.dx * w, p.y + y, p.z + p.dz * w]
 
 // The renderer and building-clearance pass must use identical stations.
 export function roadPoints(track, sample, d, options) {
-  const points = track.stations(d - 315, d + 890, 2).map(sample)
+  const points = []
+  // Keep the regular two-metre grid for lane paint, lights and barriers,
+  // and retain all mapped vertices. Add a section between them only when
+  // the outside rail would visibly facet through a bend. The decision
+  // depends on adjacent stations, independent of the rebuild position.
+  for (const at of track.stations(d - 315, d + 890, 2)) {
+    const b = sample(at)
+    const a = points.at(-1)
+    if (a && b.d - a.d > 1 && a.dx * b.dx + a.dz * b.dz < 0.99985) {
+      points.push(sample((a.d + b.d) / 2))
+    }
+    points.push(b)
+  }
   prepareBulbs(points, track, sample)
   // Both the active ribbon and the next district's worker use the same ramp sections.
   if (options) points.ramps = planRamps({ ...options, sample, d })
@@ -172,6 +184,9 @@ function atGrade(p, city) {
 // bluff. Infer a sidewalk only where the immediate verge supports it.
 // Explicit sidewalk tags always have priority over the vegetation layer.
 export function naturalVerge(city, p, side) {
+  // The Richardson Grove plan shows an open two-lane forest shoulder.
+  // Do not extend that treatment to the Durphy Creek crossing itself.
+  if (p.row?.id === 965697081 && !p.row.bridge && !p.row.sidewalk) return true
   // The Whalers Cove approach has an uncurbed dirt verge. Use it in
   // place of a generated sidewalk and its evenly spaced city lamps.
   if (p.row?.id === 10464782 && p.row.highway === 'service' && !p.row.sidewalk) return true
@@ -719,7 +734,11 @@ export function roadRibbon({
     )
     const stop = stops.some((at) => mid > at - 0.52 && mid < at + 2.5)
     const boulevard = surveyedBoulevard(row)
-    const hasRail = (b.freeway && !boulevard && !crossing) || bridge || row?.highway?.endsWith('_link')
+    const forestShoulder = row?.id === 965697081 && !row.oneway && !row.bridge
+    const hasRail =
+      (b.freeway && !boulevard && !crossing && !forestShoulder) ||
+      bridge ||
+      row?.highway?.endsWith('_link')
     const country = headlandShoulder(row)
     const street =
       city &&
@@ -880,15 +899,18 @@ export function roadRibbon({
         !crossing &&
         !stop &&
         (!exit || Math.floor(mid / 2) % 3 === 0)
-      )
-        // Keep the edge stripe on the through lane, not on a parking taper.
+      ) {
+        // Follow the through lane past a parking taper. On the Golden Gate
+        // clear the movable barrier and match the opposite deck stripe.
+        const setback = b.gate && side < 0 ? 0.25 : 0.125
         strip(
           ink,
-          (p) => inside(p) - side * 0.26,
-          (p) => inside(p) - side * 0.125,
+          (p) => inside(p) - side * (setback + 0.135),
+          (p) => inside(p) - side * setback,
           0.019,
           b.oneway && side < 0 && us ? yellow : white,
         )
+      }
       if (bay || b.gate || bixby || exit || section) continue
       if (country && !hasRail && !junction)
         safetyRail(a, b, side, survey(a, side), survey(b, side), clear, rails, pos)

@@ -33,6 +33,10 @@ def color(work, ring):
     outline = merc(*coords.T)
     u, v = tile(lon, lat)
     i, j = int(u // 8), int(v // 8)
+    # A mapped outline may cross the survey boundary, with its centroid
+    # in an unsampled neighboring window. Leave its color unspecified.
+    if not (work / f"{i}-{j}.json").is_file():
+        return
     step = 40075016.68557849 / 8192 / SIZE
     start = np.array([(i - 4096) * SIZE * step, (4096 - j) * SIZE * step])
     poly = sh.Polygon((outline - start) / [step, -step]).buffer(-1.25)

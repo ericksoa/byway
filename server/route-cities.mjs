@@ -1,3 +1,4 @@
+import { redwoodTowns } from './redwood-signs.mjs'
 import inventory from '../data/roadside/distance-signs.json' with { type: 'json' }
 // GeoNames cities15000, CC BY 4.0, reduced by scripts/route-cities.py.
 // Match a city to the nearest station on the driven route, not the straight
@@ -94,5 +95,11 @@ export function locateDistanceSigns(route, inventory) {
 }
 
 export function withCitySigns(route) {
-  return { ...route, cities: routeCities(route), distanceBoards: locateDistanceSigns(route, inventory) }
+  const towns = route.corridor?.startsWith('redwood-') && redwoodTowns(route, trackFor(route))
+  return {
+    ...route,
+    cities: routeCities(route),
+    distanceBoards: locateDistanceSigns(route, inventory),
+    ...(towns && { guideTowns: towns }),
+  }
 }

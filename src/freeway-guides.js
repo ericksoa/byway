@@ -1,3 +1,4 @@
+import { redwoodFace } from './redwood-guides.js'
 import { breezewoodFace } from './breezewood-guides.js'
 // Shared sign drawings for the inspector, road and native textures.
 // Diagram references, survey boundaries and assumptions are in docs/freeway-signs.md.
@@ -401,6 +402,7 @@ function ukGuide(s, lines, refs) {
   return p.finish()
 }
 export function guideFace(s, abbreviate) {
+  if (s.redwood) return redwoodFace(s.redwood, panel, arrow)
   if (s.breezewood) return breezewoodFace(s.breezewood, panel, arrow)
   const standard = signStandard(s)
   const refs = routeMarkers(s)

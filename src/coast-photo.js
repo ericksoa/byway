@@ -52,11 +52,13 @@ export async function coastPhoto(city, lat, lon) {
   const u = (TILES * (lon + 180)) / 360
   const v = (TILES * (1 - Math.asinh(Math.tan(phi)) / Math.PI)) / 2
   const region =
-    u >= 2314 && u < 2317 && v >= 3100 && v < 3103
-      ? 'breezewood'
-      : u >= 1320 && u < 1351 && v >= 3197 && v < 3240
-        ? 'coast'
-        : null
+    u >= 1268 && u < 1312 && v >= 3075 && v < 3168
+      ? 'redwood'
+      : u >= 2314 && u < 2317 && v >= 3100 && v < 3103
+        ? 'breezewood'
+        : u >= 1320 && u < 1351 && v >= 3197 && v < 3240
+          ? 'coast'
+          : null
   if (!region) return null
   const data = await catalog(region)
   const cx = Math.floor(u),

@@ -1,4 +1,6 @@
-import { treeForm, understory } from './coastal-plants.js'
+import { richardsonWay } from './richardson-grove.js'
+import { fern, flutedStem, stemCenter } from './redwood-grove.js'
+import { canopyLimit, forest, treeForm, understory } from './coastal-plants.js'
 import { reliefMaps, terrainOrigin, applyRelief, outcrop } from './relief.js'
 import { landscapePatch } from './landscape-regions.js'
 import * as T from 'three'
@@ -289,7 +291,7 @@ function contact(batch, x, y, z, r, ground, curb) {
 
 // A redwood stand has a darker crown high over a relatively clear trunk.
 // Keep the measured top even when only the distant layers are drawn.
-function redwood(set, tree, close) {
+function redwood(set, tree, close, ground) {
   const { u, v, y, height: h, radius: r, seed, gap } = tree
   const bole = Math.min(Math.max(0.19, h * (0.011 + 0.006 * seed)), Math.max(0.15, gap - 0.24))
   const foot = [u, y - 0.34, v],
@@ -300,11 +302,16 @@ function redwood(set, tree, close) {
     y + h * t,
     v + r * t * t * (fract(seed * 3.21) - 0.5) * 0.32,
   ]
-  if (close) {
+  if (tree.stand.bole) flutedStem(set.bark, tree, close, ground)
+  else if (close) {
     limb(set.bark, foot, knee, bole * 1.46, bole, 9, seed, wood)
     limb(set.bark, knee, p(0.86), bole, bole * 0.29, 8, seed, wood)
   } else limb(set.bark, foot, p(0.67), bole, bole * 0.42, 4, seed, wood)
-  const bottom = 0.27 + 0.17 * seed
+  const bottom = tree.stand.bole
+    ? tree.stand.complex
+      ? 0.38 + 0.16 * seed
+      : Math.max(0.195 + 0.17 * seed, 5.7 / h)
+    : 0.27 + 0.17 * seed
   crown(set.distant, u, y + bottom * h, v, h * (1 - bottom), r, false, seed, close, true)
   if (!close) return
   for (let j = 0; j < 29; j++) {
@@ -313,18 +320,28 @@ function redwood(set, tree, close) {
     const angle = seed * 6.28 + 2.39996 * j + s * 0.4,
       dx = Math.cos(angle),
       dz = Math.sin(angle)
-    const joint = p(bottom + t * (0.96 - bottom))
+    const level = bottom + t * (0.96 - bottom)
+    const joint = tree.stand.bole ? stemCenter(tree, level) : p(level)
     const len = r * (0.65 + 0.49 * s) * (1 - 0.63 * t)
     const tip = [joint[0] + dx * len, joint[1] + (0.5 - s) * len * 0.25, joint[2] + dz * len]
     limb(set.bark, joint, tip, 0.065, 0.013, 3, s, wood)
     for (let k = -1; k <= 1; k++) {
-      const a = mix(joint, tip, 0.52 + 0.19 * k)
+      const fan = tree.stand.bole ? fract(seed * 29.2 + j * 7.58 + k * 0.38) - 0.5 : 0
+      const a = mix(joint, tip, 0.52 + 0.19 * k + 0.17 * fan)
       const b = [
         a[0] + len * (0.27 * dx - 0.24 * k * dz),
-        a[1] + len * (0.12 + 0.25 * s),
+        a[1] + len * (0.12 + 0.25 * s + 0.56 * fan),
         a[2] + len * (0.27 * dz + 0.24 * k * dx),
       ]
-      spray(set.leaves, 0, a, b, len * 0.69, angle + PI / 2, hue([0.36, 0.64, 0.55], 0.73 + t * 0.57))
+      spray(
+        set.leaves,
+        0,
+        a,
+        b,
+        len * (0.69 + fan * 0.48),
+        angle + PI / 2 + fan,
+        hue([0.36, 0.64, 0.55], 0.73 + t * 0.57),
+      )
     }
   }
 }
@@ -367,11 +384,15 @@ export function vegetation(group, city, x, z, clearance, surface) {
       observed && (observed.canopy || observed.standShape)
         ? treeForm(observed.community, height, seed, observed.standShape)
         : undefined
+    if (stand?.complex && observed.bole) stand.bole = observed.bole
     const terrain = ground(u, v)
-    if (clearance.point(u, v, terrain, 0.78, height)) return
+    const trunkClearance = stand?.bole ? 1.66 * stand.bole + 0.085 : 0.78
+    if (clearance.point(u, v, terrain, trunkClearance, height)) return
+    if (stand?.bole && blocked(u, v, trunkClearance, false)) return
     const p = closest(u, v)
     const gap = p ? Math.hypot(u - p.x, v - p.z) - p.half : Infinity
     const curb =
+      !stand?.bole &&
       gap < 2.67 &&
       gap > 0.64 &&
       mapped &&
@@ -480,7 +501,7 @@ export function vegetation(group, city, x, z, clearance, surface) {
       if (type(u, v) === -1 || blocked(u, v, 0.62, false)) return
       const [lat, lon] = city.unproject(u, v)
       const pine = lat > 36.54 && lat < 36.627 && lon < -121.918 && lon > -121.99
-      tree(u, v, Math.min(64, h), 0, s, true, true, climate.dry, false, {
+      tree(u, v, Math.min(canopyLimit(community), h), 0, s, true, true, climate.dry, false, {
         canopy: true,
         community,
         standShape: pine ? 2 : undefined,
@@ -527,7 +548,9 @@ export function vegetation(group, city, x, z, clearance, surface) {
     // Use the same form across both detail levels. Keep the distinct palm,
     // conifer and flowering profiles. Woodland gets more low, spreading trees.
     if (tree.stand?.redwood) {
-      redwood(set, tree, close)
+      redwood(set, tree, close, ground)
+      if (close && tree.stand.bole)
+        contact(set.shade, u, y, v, Math.min(gap - 0.08, tree.stand.bole * 2.3), ground, false)
       if (close) count++
       continue
     }
@@ -569,15 +592,19 @@ export function vegetation(group, city, x, z, clearance, surface) {
   if (surface.habitat) {
     // Broken groups of coyote brush, waxy manzanita, dune cover and
     // understory. Phase stays fixed in map coordinates at every rebuild.
+    const hasProfile = city.trees.some((t) => t.source === 'richardson-profile')
     cells(city, x, z, 335, 2.75, (u, v, s) => {
       const datum = surface.habitat(u, v)
-      const kind = datum & 15
+      const raw = datum & 15
+      const local = raw === forest.redwood && hasProfile ? closest(u, v) : undefined
+      const kind = local?.row?.id === richardsonWay ? forest.complexRedwood : raw
       const plant = understory[kind]
       if (!plant || !type(u, v) || type(u, v) < 0 || type(u, v) === 4) return
       const [height, width, tint, density] = plant
       const coverage = (datum >> 4) / 15
-      if (s > density * (1 - 0.46 * coverage)) return
-      const p = closest(u, v)
+      const grove = kind === forest.complexRedwood || kind === forest.secondRedwood
+      if (s > density * (grove ? 0.54 + 0.46 * coverage : 1 - 0.46 * coverage)) return
+      const p = local || closest(u, v)
       const gap = p ? Math.hypot(u - p.x, v - p.z) - p.half : Infinity
       if (gap < 2.15 || gap > 85 || blocked(u, v, 0.75, false)) return
       const Y = ground(u, v)
@@ -586,6 +613,10 @@ export function vegetation(group, city, x, z, clearance, surface) {
       const h = height * (0.55 + 1.16 * a)
       const w = width * h
       const close = gap < 25 && Math.hypot(u - x, v - z) < 175
+      if (grove && a > 0.15) {
+        fern(set.herbs, u, Y, v, Math.min(1.04, h), a, close)
+        return
+      }
       for (let i = 0; i < (close ? 5 : 2); i++) {
         const theta = i * 2.38 + a * 6.28,
           dx = Math.cos(theta),
@@ -639,11 +670,13 @@ export function vegetation(group, city, x, z, clearance, surface) {
       // Breezy, sun-exposed verges tend to dry before shaded woodland.
       // The dry grass and shrub are separate scanned atlas cells.
       const dryness =
-        surveyed === 2
-          ? 0.87
-          : surveyed === 1
-            ? 0.22
-            : climate.dry * (district === 3 ? 0.54 : district === 2 ? 0.71 : 1)
+        (habitat & 15) === forest.complexRedwood || (habitat & 15) === forest.secondRedwood
+          ? 0.14
+          : surveyed === 2
+            ? 0.87
+            : surveyed === 1
+              ? 0.22
+              : climate.dry * (district === 3 ? 0.54 : district === 2 ? 0.71 : 1)
       if (fract(s * 59.7) < Math.max(0, dryness - 0.5) * 1.45) return
       const kind = district === 3 && s > 0.72 + dryness * 0.27 ? 3 : 2
       const vergeArt = kind !== 3 && fract(s * 71.241) < 0.72

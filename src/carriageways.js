@@ -18,6 +18,68 @@ const refs = (s) =>
     .split(';')
     .map((t) => t.replace(/[ -]/g, ''))
     .filter(Boolean)
+// On a split river crossing the bridge decks can bow away from one
+// another and start or end at different stations. Require opposed headings,
+// both pairs of abutments, identical route and level, and an unambiguous
+// match before including a deck and its immediate mapped approaches.
+function splitCrossings(ways, project) {
+  const ends = new Map(),
+    spans = [],
+    pairs = new Map()
+  for (const w of ways) {
+    if (
+      !['trunk', 'motorway'].includes(w.highway) ||
+      !w.lanes ||
+      !w.name ||
+      !w.ref ||
+      !w.id ||
+      w.oneway === false ||
+      w.tunnel ||
+      w.line.length < 2
+    )
+      continue
+    const points = [w.line[0], w.line.at(-1)]
+    for (const pt of points) {
+      const k = pt.join(',')
+      if (!ends.has(k)) ends.set(k, [])
+      ends.get(k).push(w)
+    }
+    if (!w.bridge) continue
+    const [a, b] = points.map(([lon, lat]) => project(lat, lon))
+    const x = b[0] - a[0],
+      z = b[1] - a[1],
+      length = Math.hypot(x, z)
+    if (length > 180) spans.push({ w, points, a, b, dx: x / length, dz: z / length })
+  }
+  const same = (a, b) => a.highway === b.highway && a.ref === b.ref && a.name === b.name
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 190
+  const peers = (s) =>
+    spans.filter(
+      (t) =>
+        t !== s &&
+        same(s.w, t.w) &&
+        s.w.layer === t.w.layer &&
+        s.dx * t.dx + s.dz * t.dz < -0.95 &&
+        near(s.a, t.b) &&
+        near(s.b, t.a),
+    )
+  const group = (s) => [
+    s.w,
+    ...s.points.flatMap((pt) =>
+      ends.get(pt.join(',')).filter((w) => !w.bridge && !w.layer && same(s.w, w)),
+    ),
+  ]
+  for (const a of spans) {
+    const candidates = peers(a)
+    if (candidates.length !== 1 || peers(candidates[0]).length !== 1) continue
+    const other = group(candidates[0])
+    for (const w of group(a)) {
+      if (!pairs.has(w.id)) pairs.set(w.id, new Set())
+      for (const v of other) pairs.get(w.id).add(v.id)
+    }
+  }
+  return pairs
+}
 function projected(track, project) {
   const entry = datasets.get(track)
   if (!entry || !project) return
@@ -53,11 +115,11 @@ function projected(track, project) {
     const [x, z] = project(point[1], point[0])
     return { ...row, x, z }
   })
-  const result = { grid, lamps }
+  const result = { grid, lamps, crossings: splitCrossings(entry.data.ways, project) }
   entry.projections.set(project, result)
   return result
 }
-function match(p, grid, measure = false) {
+function match(p, { grid, crossings }, measure = false) {
   const arterial = !p.freeway && ['primary', 'secondary', 'tertiary'].includes(p.row?.highway)
   if (
     !p.oneway ||
@@ -74,7 +136,8 @@ function match(p, grid, measure = false) {
   const motorway = p.row?.highway === 'motorway' && expected.length > 0
   // Search one extra row of cells for wide, wooded motorway medians.
   // Ordinary pairings and lane-width fits keep the local search.
-  const radius = !measure && motorway && p.row.name ? 2 : 1
+  const crossing = measure ? undefined : crossings.get(p.row?.id)
+  const radius = crossing ? 3 : !measure && motorway && p.row.name ? 2 : 1
   let best,
     score = Infinity
   for (let a = -radius; a <= radius; a++)
@@ -82,7 +145,8 @@ function match(p, grid, measure = false) {
       for (const e of grid.get(center + a * 65536 + b) || []) {
         if (e.way.id === p.row?.id) continue
         const dot = e.u * p.dz - e.v * p.dx
-        if (dot > -0.91 * e.length) continue
+        const companion = crossing?.has(e.way.id)
+        if (dot > (companion ? -0.84 : -0.91) * e.length) continue
         const t = ((p.x - e.x) * p.dz - (p.z - e.z) * p.dx) / dot
         if (t < 0 || t > 1) continue
         const x = e.x + e.u * t,
@@ -112,7 +176,7 @@ function match(p, grid, measure = false) {
             continue
         } else if (['primary', 'secondary', 'tertiary'].includes(road.highway)) continue
         const link = road.highway === 'motorway_link'
-        if (link || separation > 83) {
+        if (link || (separation > 83 && !companion)) {
           // The widened search requires identical route sets, compatible
           // directions and matching levels. Only through lanes on the
           // same named highway can qualify across an unusually wide gap.
@@ -136,15 +200,16 @@ function match(p, grid, measure = false) {
             continue
         }
         if (
-          separation > 160 ||
+          separation > (companion ? 190 : 160) ||
           separation < p.half + 2 ||
-          (p.row?.layer != null && road.layer !== p.row.layer)
+          (!companion && p.row?.layer != null && road.layer !== p.row.layer)
         )
           continue
         const shared = expected.some((r) => e.codes.includes(r))
         if (expected.length && e.codes.length && !shared) continue
         if (!shared && separation > 45) continue
-        if (p.row?.layer == null && road.layer !== 0 && !!p.row?.bridge !== !!road.bridge) continue
+        if (!companion && p.row?.layer == null && road.layer !== 0 && !!p.row?.bridge !== !!road.bridge)
+          continue
         if (!shared && p.row?.highway && road.highway !== p.row.highway) continue
         if (!shared && p.row?.name && road.name && road.name !== p.row.name) continue
         if (measure) {
@@ -182,7 +247,11 @@ function match(p, grid, measure = false) {
         const half = Math.min(width / 2, separation - p.half - 0.38)
         if (p.fittedPair && p.fittedPair !== road.id) continue
         const minimum = p.fittedPair ? 2.95 : 2.62
-        if (half * 2 - 0.48 < lanes * minimum || half > 22) continue
+        // A centerline need not bisect a motorway while an auxiliary lane
+        // opens. Only a supported pinch in fitMotorways can move the far
+        // pavement. Never narrow either fitted lane below the minimum.
+        const shift = Math.max(0, (lanes * minimum + 0.48) / 2 - half)
+        if (shift > 2.6 || (!p.fittedPair && shift > 1e-6) || half > 22) continue
         const cost = separation + 18 * (1 + dot / e.length) + (shared ? 0 : 13) + (link ? 85 : 0)
         if (cost >= score) continue
         score = cost
@@ -194,6 +263,7 @@ function match(p, grid, measure = false) {
           separation,
           id: road.id,
           minimum,
+          shift,
           arterial: arterial || (surveyedBoulevard(p.row) && surveyedBoulevard(road)),
           bridge: !!road.bridge,
           concrete: road.surface?.startsWith('concrete'),
@@ -206,12 +276,13 @@ function match(p, grid, measure = false) {
 
 // A nominal 3.63 m lane on the active road can leave too little space
 // for the opposing road even when both fit at a realistic common width.
-// Keep both surveyed centerlines and all lanes. Only reduce estimated
-// widths, never a tagged cross-section or an existing merge taper.
+// Preserve the driver's route, all lanes, tagged widths and explicit
+// merges. Keep the opposing centerline except for bounded divergences.
 export function fitMotorways(samples, track, project) {
   const index = projected(track, project)
   if (!index) return
   const trims = new Float64Array(samples.length)
+  const constrained = new Uint8Array(samples.length)
   for (const [i, p] of samples.entries()) {
     const { row, cs } = p
     if (
@@ -228,34 +299,45 @@ export function fitMotorways(samples, track, project) {
       cs.bay ||
       cs.gate ||
       (p.paintOffset != null && p.paintOffset !== p.offset) ||
-      Math.abs(p.half - cs.half) > 0.01
+      !(p.lane >= 2.95)
     )
       continue
-    const m = match({ ...cs, x: p.x, z: p.z, dx: p.dx, dz: p.dz }, index.grid, true)
+    const m = match({ ...cs, x: p.x, z: p.z, dx: p.dx, dz: p.dz }, index, true)
     if (!m) continue
     // Two 0.48 m edge allowances plus at least 0.38 m between pavements.
-    const lane = (2 * (m.separation - 0.48 - 0.38)) / (row.lanes + m.lanes)
-    if (lane < 2.95 || 2 * (m.separation - p.half - 0.38) - 0.48 >= m.lanes * 2.62) continue
+    // Preserve the eased cross-section through lane changes.
+    const count = (2 * p.half - 0.48) / p.lane
+    const lane = (2 * (m.separation - 0.48 - 0.38)) / (count + m.lanes)
+    if (lane < 2.45 || lane >= p.lane || ((2.95 - lane) * (count + m.lanes)) / 2 > 2.6) continue
     p.fittedPair = m.id
-    trims[i] = Math.max(0, p.half - (lane * row.lanes + 0.48) / 2)
+    constrained[i] = lane < 2.95 ? 1 : 0
+    trims[i] = ((p.lane - Math.max(2.95, lane)) * count) / 2
+  }
+  // Require compatible measurements on both sides of a short
+  // disputed stretch. A sustained conflict, a map gap or incompatible
+  // grade never licenses extrapolation. The sample interval is 2 metres.
+  let first = 0
+  for (let i = 0; i <= samples.length; i++) {
+    if (constrained[i]) continue
+    if (i - first > 260 || !trims[first - 1] || !trims[i]) trims.fill(0, first, i)
+    first = i + 1
   }
   // Ignore isolated dips: a short correction can leave only a few
   // metres of oncoming traffic after the narrowing and widening tapers.
   let start = 0
   for (let i = 0; i <= samples.length; i++) {
     if (trims[i]) continue
-    if (i - start < 60)
-      for (let j = start; j < i; j++) {
-        trims[j] = 0
-        samples[j].fittedPair = undefined
-      }
+    if (i - start < 60) trims.fill(0, start, i)
     start = i + 1
   }
   // Bound the change to 6 cm per two-metre station on both approaches.
   for (let i = 1; i < trims.length; i++) trims[i] = Math.min(trims[i], trims[i - 1] + 0.06)
   for (let i = trims.length - 1; i >= 0; i--) {
     if (i < trims.length - 1) trims[i] = Math.min(trims[i], trims[i + 1] + 0.06)
-    if (!trims[i]) continue
+    if (!trims[i]) {
+      samples[i].fittedPair = undefined
+      continue
+    }
     const p = samples[i]
     const ratio = (p.half - 0.24 - trims[i]) / (p.half - 0.24)
     p.half -= trims[i]
@@ -276,8 +358,23 @@ export function oppositeSections(track, points, project, city) {
     if (run.length > 1 && run.at(-1).d - run[0].d >= 14) runs.push(run)
     run = []
   }
-  for (const p of points) {
-    const m = match(p, index.grid)
+  for (const [i, p] of points.entries()) {
+    let m = match(p, index)
+    // A retained OSM vertex can fall between two profile samples exactly
+    // where the active way ID changes. Revalidate its own opposing way.
+    const pair = points[i - 1]?.fittedPair
+    if (
+      !m &&
+      !p.fittedPair &&
+      pair &&
+      pair === points[i + 1]?.fittedPair &&
+      p.row?.highway === 'motorway' &&
+      !p.row.width &&
+      !p.row.bridge &&
+      !p.row.layer &&
+      match(p, index, true)?.id === pair
+    )
+      m = match({ ...p, fittedPair: pair }, index)
     if (!m) {
       finish()
       continue
@@ -300,12 +397,32 @@ export function oppositeSections(track, points, project, city) {
       y: p.y + clamp(delta, -2, 2),
       direction: p.direction,
       maxWidth: m.separation - p.half - 0.38,
+      fitted: m.minimum === 2.95,
       dx: p.dx,
       dz: p.dz,
     })
   }
   finish()
   for (const seq of runs) {
+    // Ease an outer lane in and out even when the tagged lane count
+    // jumps at a node. Keep the driven path fixed. The unshifted map
+    // intersection remains recoverable as separation minus shift.
+    for (let i = 1; i < seq.length; i++) {
+      const p = seq[i],
+        prev = seq[i - 1]
+      if (p.fitted) p.shift = Math.max(p.shift, prev.shift - 0.04 * (p.d - prev.d))
+    }
+    for (let i = seq.length - 1; i >= 0; i--) {
+      const p = seq[i],
+        next = seq[i + 1]
+      if (p.fitted && next) p.shift = Math.max(p.shift, next.shift - 0.04 * (next.d - p.d))
+      if (!p.shift) continue
+      p.x -= p.direction * p.dx * p.shift
+      p.z -= p.direction * p.dz * p.shift
+      p.separation += p.shift
+      p.maxWidth += p.shift
+      p.half = Math.max(p.half, (p.lanes * p.minimum + 0.48) / 2)
+    }
     // Use the paired way's own tangent on bends. Ease width changes over
     // the neighboring stations without increasing the measured median gap.
     const widths = seq.map((p) => p.half),
@@ -330,6 +447,17 @@ export function oppositeSections(track, points, project, city) {
       }
       p.half = Math.min(p.maxWidth, Math.max(w / weight, (p.lanes * p.minimum + 0.48) / 2))
       p.y = height / weight
+    }
+    // Spread an extra lane into the adjacent pavement without crossing
+    // the surveyed median. Finish the width before computing lane offsets.
+    const ease = (p, q) => {
+      if (!p.fitted || !q.fitted) return
+      p.half = Math.min(p.maxWidth, Math.max(p.half, q.half - 0.05 * Math.abs(p.d - q.d)))
+    }
+    for (let i = 1; i < seq.length; i++) ease(seq[i], seq[i - 1])
+    for (let i = seq.length - 1; i >= 0; i--) {
+      const p = seq[i]
+      if (i + 1 < seq.length) ease(p, seq[i + 1])
       p.lane = clamp((2 * p.half - 0.48) / p.lanes, 2.62, 3.83)
       p.offset = p.direction * (p.half - 0.24 - p.lane / 2)
     }

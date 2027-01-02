@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { corridorRoads } from './corridor-roads.mjs'
+import { districtRoads } from './district-roads.mjs'
+import { extractSigns } from './signs.mjs'
 import { oppositeSections, setCorridor, oncoming } from '../src/carriageways.js'
 import { projection } from '../src/geography.js'
 import { trackFor } from '../src/trip.js'
@@ -166,5 +168,50 @@ test('divided urban roads need explicit one-way evidence and a matching street o
     assert.equal(result[20].paired.id, 506658036)
     assert.ok(Math.abs(result[20].paired.half - 1.905) < 1e-5)
     assert.ok(oncoming(result.opposite, 80).length)
+  }
+})
+
+test('tight motorway pairs keep every lane and the split Eel River bridges stay on separate mapped spans', async () => {
+  const route = JSON.parse(readFileSync('data/corridors/redwood-highway.json'))
+  const track = trackFor(route)
+  for (const [start, end, ids] of [
+    [24500, 25040, [394446735, 394446737]],
+    [27810, 28470, [620525339, 25025887]],
+    [51350, 51800, [727001359]],
+    [393820, 394460, [36983043, 36983046, 25452112]],
+  ]) {
+    const center = (start + end) / 2
+    const map = projection(...track.point(center).reverse())
+    const { osm } = await districtRoads({
+      coordinates: track.stations(start - 900, end + 900, 120).map(track.point),
+    })
+    const events = extractSigns(route, osm)
+    const profile = roadProfile(route, track)
+    setCorridor(track, corridorRoads(osm))
+    profile.setMap(null, map.project)
+    profile.events(events)
+    const build = (at) => {
+      profile.build(at)
+      const points = roadPoints(track, profile.sample, at, { events, project: map.project })
+      const result = new Map(points.opposite.flat().map((p) => [p.d, p]))
+      for (const p of points) {
+        if (p.d < start || p.d > end) continue
+        const q = result.get(p.d)
+        assert.ok(q && ids.includes(q.id), 'missing opposite at ' + p.d)
+        assert.ok(q.separation >= p.half + q.half + 0.38 - 1e-6)
+        assert.ok(q.shift <= 2.6 && q.lane >= 2.95 - 1e-6 && p.lane >= 2.95 - 1e-6)
+        if (q.bridge) assert.equal(q.shift, 0)
+      }
+      return result
+    }
+    const first = build(start - 50),
+      second = build(start + 135)
+    for (const [d, q] of first) {
+      if (d < start || d > end) continue
+      const other = second.get(d)
+      assert.ok(Math.hypot(q.x - other.x, q.z - other.z) < 0.001)
+      const prev = first.get(d - 2)
+      if (prev) assert.ok(Math.abs(prev.half - q.half) < 0.16 && Math.abs(prev.shift - q.shift) < 0.081)
+    }
   }
 })

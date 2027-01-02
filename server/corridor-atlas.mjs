@@ -1,4 +1,5 @@
 import breezewoodArea from '../data/corridors/breezewood-area.json' with { type: 'json' }
+import redwoodArea from '../data/corridors/redwood-area.json' with { type: 'json' }
 import coastArea from '../data/corridors/central-coast-area.json' with { type: 'json' }
 // A point inside the tiles' bounding box may be kilometres from the survey.
 // Index a narrower band than the collected strip to retain nearby ramps.
@@ -34,7 +35,7 @@ for (const { coordinates } of corridors) {
 // Full-area coverage was collected for every road inside whole
 // cells. Other corridors retain the narrower route-centered coverage.
 const surveyed = new Set()
-for (const [y, first, last] of [...coastArea.bands, ...breezewoodArea.bands])
+for (const [y, first, last] of [...coastArea.bands, ...breezewoodArea.bands, ...redwoodArea.bands])
   for (let x = first; x <= last; x++) surveyed.add(y * 65536 + x)
 function near(lon, lat) {
   const tx = Math.floor(((lon + 180) * 65536) / 360)

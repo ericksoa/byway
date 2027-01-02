@@ -1,3 +1,4 @@
+import { hasHomeDeparture, selectedDrive } from './departures.mjs'
 import { areaGuide } from './area-guide.mjs'
 import { streetEdits } from './street-store.mjs'
 import { planChat } from './drive-requests.mjs'
@@ -189,7 +190,13 @@ const server = http.createServer(async (req, res) => {
     const ensemble = token ? casting.get(token) : defaultCast
     if (!ensemble) return res.writeHead(410).end(JSON.stringify({ error: 'Cast session expired.' }))
     const tour = tours.lookup(data?.tourId)
-    const resolved = () => tour?.route ?? routeBetween(data.from, data.to)
+    // An explicit preset disambiguates itineraries sharing both endpoints.
+    if (data?.departure && req.headers.origin !== 'http://' + host) return res.writeHead(403).end()
+    const resolved = () =>
+      tour?.route ??
+      (data.scenicDrive
+        ? selectedDrive(data.scenicDrive, data.departure)
+        : routeBetween(data.from, data.to))
     switch (req.url) {
       case '/api/plan': {
         if (tour) return ok({ ...tour, tourId: data.tourId })
@@ -201,9 +208,12 @@ const server = http.createServer(async (req, res) => {
         return ok(tours.remember(plan))
       }
       case '/api/native/start':
-        if (tour) {
-          const { tourId, ...settings } = data
-          return ok(native.start({ ...settings, from: tour.route.from, to: tour.route.to }, tour.route))
+        if (tour || data.scenicDrive) {
+          // Consume route selectors here. The native player accepts only
+          // validated playback options and a separate resolved itinerary.
+          const { tourId, scenicDrive, departure, ...settings } = data
+          const route = await resolved()
+          return ok(native.start({ ...settings, from: route.from, to: route.to }, route))
         }
         return ok(native.start(data))
       case '/api/native/status':
@@ -227,7 +237,10 @@ const server = http.createServer(async (req, res) => {
           data.id ? await signsFor(data.id, data.reverse) : await signsWindow(await resolved(), data.at),
         )
       case '/api/route': {
-        const route = await routeBetween(data.from, data.to)
+        const route = await resolved()
+        if (data.scenicDrive && route.corridor && !tour) {
+          return ok({ ...route, homeAvailable: hasHomeDeparture(route) })
+        }
         const camera = await matchCamera(route)
         return ok(camera ? { ...route, camera } : route)
       }

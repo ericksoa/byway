@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+import rasterio
 
 from landscape import dem, ll
 
@@ -22,19 +23,33 @@ def relief(work, key, fetch):
     zoom, x, y = map(int, key.split("/"))
     if zoom != 12:
         raise ValueError(key)
-    offsets = (np.arange(256) + 0.5) / 16
-    lon, lat = ll(*np.meshgrid(16 * x + offsets, 16 * y + offsets))
-    z = np.zeros_like(lon)
-    for w in np.unique(np.floor(lon).astype(int)):
-        for n in np.unique(np.ceil(lat).astype(int)):
-            hit = (np.floor(lon) == w) & (np.ceil(lat) == n)
-            if not hit.any():
-                continue
-            raster = dem(work, f"n{n:02d}w{abs(w):03d}", fetch)
-            u, v = ~raster.transform * (lon[hit], lat[hit])
-            i, j = int(u.min()) - 1, int(v.min()) - 1
-            data = raster.read(1, window=((j, int(v.max()) + 2), (i, int(u.max()) + 2)))
-            z[hit] = ndimage.map_coordinates(data, [v - j - 0.5, u - i - 0.5], order=1)
+    tile = work / f"ridge-{x}-{y}.tif"
+    if tile.exists():
+        data = json.loads(tile.with_suffix(".meta").read_text())
+        if hashlib.sha256(tile.read_bytes()).hexdigest() != data["sha256"]:
+            raise ValueError("Invalid skyline data for " + key)
+        with rasterio.open(tile) as r:
+            if r.shape != (256, 256) or r.crs.to_epsg() != 3857:
+                raise ValueError(key)
+            z = r.read(1)
+    else:
+        offsets = (np.arange(256) + 0.5) / 16
+        lon, lat = ll(*np.meshgrid(16 * x + offsets, 16 * y + offsets))
+        z = np.zeros_like(lon)
+        for w in np.unique(np.floor(lon).astype(int)):
+            for n in np.unique(np.ceil(lat).astype(int)):
+                hit = (np.floor(lon) == w) & (np.ceil(lat) == n)
+                if not hit.any():
+                    continue
+                raster = dem(work, f"n{n:02d}w{abs(w):03d}", fetch)
+                u, v = ~raster.transform * (lon[hit], lat[hit])
+                i, j = int(u.min()) - 1, int(v.min()) - 1
+                data = raster.read(
+                    1, window=((j, int(v.max()) + 2), (i, int(u.max()) + 2))
+                )
+                z[hit] = ndimage.map_coordinates(
+                    data, [v - j - 0.5, u - i - 0.5], order=1
+                )
     z = np.where(np.isfinite(z) & (z > -80) & (z < 3200), z, 0)
     h = np.rint(z * 10).astype("<i2")
     return base64.b64encode(

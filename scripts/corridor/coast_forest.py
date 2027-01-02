@@ -174,11 +174,18 @@ def crowns(i, j, raw, communities):
             continue
         bins[m, k].append((a, b, h))
         lon, lat = ll(i + (a + 0.5) / 512, j + (b + 0.5) / 512)
-        out.append([round(lon, 7), round(float(lat), 7), min(h, 64), int(plant[n])])
+        out.append(
+            [
+                round(lon, 7),
+                round(float(lat), 7),
+                min(h, 100 if plant[n] in (13, 14) else 64),
+                int(plant[n]),
+            ]
+        )
     return out
 
 
-def build(work, source, target, national_only=False):
+def build(work, source, target, national_only=False, redwood=False):
     rows = {}
     atlas = json.loads((source / "corridors.json").read_text())
     packets = {}
@@ -198,6 +205,11 @@ def build(work, source, target, national_only=False):
     }
     habitats = Counter()
     local = None if national_only else vegcamp(work)
+    north = None
+    if redwood:
+        from north_forest import classifier
+
+        north = classifier(work / "north")
     for n, ((i, j), tile) in enumerate(raster_cells(work, rows)):
         if n % 100 == 0:
             print(n, "cells", flush=True)
@@ -217,6 +229,8 @@ def build(work, source, target, national_only=False):
         )
         if local:
             local(x, y, types)
+        if north:
+            north(x, y, types, classes)
         # Each byte retains both a community and canopy cover in sixteenths.
         share = (tile >= 4).reshape(16, 32, 16, 32).mean(axis=(1, 3))
         code = (np.rint(share * 15).astype("u1") << 4) | types
@@ -254,6 +268,10 @@ def build(work, source, target, national_only=False):
             "sha256": evt_hash,
             "vegcamp": [] if national_only else [2945, 3193],
         }
+        if north:
+            group["vegetation"].update(
+                northernCoast=3196, structure="08ac649ce6184e2ba74270a22b359f0f"
+            )
         data = gzip.compress(
             json.dumps(group, separators=(",", ":"), allow_nan=False).encode(),
             compresslevel=6,
@@ -277,5 +295,10 @@ if __name__ == "__main__":
         "--national-only",
         action="store_true",
         help="Use LANDFIRE instead of California vegetation polygons",
+    )
+    parser.add_argument(
+        "--redwood",
+        action="store_true",
+        help="Overlay prepared northern coast vegetation and redwood stand structure",
     )
     build(**vars(parser.parse_args()))

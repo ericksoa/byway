@@ -1,3 +1,4 @@
+import { redwoodBoards } from './redwood-guides.js'
 import { breezewoodBoards } from './breezewood-guides.js'
 import { cityBoards, mappedLines } from './distance-boards.js'
 import { signStandard } from './sign-standards.js'
@@ -6,7 +7,10 @@ import { normalizeRefs, routeMarkers } from './route-shields.js'
 // A real guide sign always takes priority over a simulated advance board.
 import { rowAt } from './profile.js'
 export const mile = 1609.344
-const through = (row) => row && !row.tunnel && /^(motorway|trunk)$/.test(row.highway)
+// The dedicated Golden Gate deck carries suspension cables and fixed
+// walkway rails. Keep guessed gantries off it. Retain mapped sign records.
+const clearOfStructure = (row) => !row?.tunnel && row?.name !== 'Golden Gate Bridge'
+const through = (row) => row && clearOfStructure(row) && /^(motorway|trunk)$/.test(row.highway)
 function connected(roads, start, end) {
   let covered = start
   for (const road of roads) {
@@ -112,18 +116,28 @@ function routeExits(events, route, tiles, roads) {
       rows.push({ ...entry, sources: [...entry.sources] })
       continue
     }
-    for (const key of ['exit', 'ref', 'refTo', 'dest', 'name', 'side']) match[key] ||= entry[key]
+    if (!match.numberSuppressed) match.exit ||= entry.exit
+    for (const key of ['ref', 'refTo', 'dest', 'name', 'side']) match[key] ||= entry[key]
     match.taken = true
     match.sources = [...new Set([...match.sources, ...entry.sources])]
   }
   for (const tile of tiles) {
     const road = rowAt(roads, tile.at - 3)
     if (road && !['motorway', 'trunk'].includes(road.highway)) continue
+    // A vector-tile exit point is directionless on a shared centerline.
+    if (
+      tile.point &&
+      road?.excludedJunctions?.some(
+        ([x, y]) => Math.abs(x - tile.point[0]) < 0.000015 && Math.abs(y - tile.point[1]) < 0.000015,
+      )
+    )
+      continue
     const near = rows.filter((e) => Math.abs(e.at - tile.at) < 12)
     if (!near.length) rows.push(tile)
     else if (
       near.length === 1 &&
       !near[0].exit &&
+      !near[0].numberSuppressed &&
       tile.exit &&
       !tile.exit.includes(';') &&
       Math.abs(near[0].at - tile.at) < 3
@@ -209,7 +223,7 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
       continue
     const pair = final.find((s) => Math.abs(s.junctionAt - e.at) < 4)
     const choices = [55, 38, 72, 25, 90, 18, 115].map((m) => Math.max(0, e.at - m))
-    const open = choices.filter((d) => !rowAt(roads, d)?.tunnel)
+    const open = choices.filter((d) => clearOfStructure(rowAt(roads, d)))
     const sites = open.length ? open : choices
     const at = pair?.at ?? sites.find((d) => clear(d, 36)) ?? sites.find((d) => clear(d, 12)) ?? sites[0]
     const site = localize({ ...e, point: undefined, at })
@@ -352,6 +366,7 @@ export function highwayPlan(events, roadside, localize, route, tiles = [], track
     prev = at
   }
   breezewoodBoards(boards, roads, track, localize)
+  redwoodBoards(boards, roads, track, localize)
   boards.push(...cityBoards(route, roads, boards, localize))
   return { boards: boards.sort((a, b) => a.at - b.at) }
 }

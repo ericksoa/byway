@@ -392,7 +392,7 @@ export function terrainPatch({ group, city, x, z, roadPoints, coastal, extra, lo
         const cover = kind === 3 ? 0.54 : kind === 2 ? 0.71 : 1
         const local = community
         const dryness =
-          local === 1 || local === 4
+          local === 1 || local === 4 || local === 13 || local === 14
             ? 0.14
             : local === 6 || local === 11
               ? 0.52

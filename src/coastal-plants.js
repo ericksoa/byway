@@ -14,9 +14,54 @@ export const forest = {
   marsh: 10,
   manzanita: 11,
   lupine: 12,
+  complexRedwood: 13,
+  secondRedwood: 14,
+}
+// Caltrans Richardson Grove EA supplement, Attachment B, 2013. The
+// 116 tree descriptions give DBH in inches, including multi-stem trees.
+// Use the middle 90% only as a stand-level scale for mature trunks.
+const diameter = [
+  [0, 36.25],
+  [0.1, 45],
+  [0.25, 65],
+  [0.5, 88.5],
+  [0.75, 121],
+  [0.9, 148],
+  [1, 158.25],
+]
+function matureRadius(height, seed) {
+  let j = 1
+  while (j < diameter.length - 1 && seed > diameter[j][0]) j++
+  const [a, u] = diameter[j - 1],
+    [b, v] = diameter[j]
+  return Math.min(1, height / 34) * 0.0127 * (u + ((v - u) * (seed - a)) / (b - a))
+}
+
+export function canopyLimit(plant) {
+  if (plant == null) return 39
+  return plant === forest.complexRedwood || plant === forest.secondRedwood ? 100 : 64
 }
 export function treeForm(community, height, seed, override) {
   const pick = (seed * 137.39) % 1
+  if (community === forest.complexRedwood || community === forest.secondRedwood) {
+    // Understory hardwoods and saplings share the mapped forest pixels.
+    // A forest structure class cannot tell us an individual tree's age.
+    const complex = community === forest.complexRedwood && height >= 22
+    if (height < 9 || (height < 22 && pick < 0.22))
+      return {
+        shape: 1,
+        radius: Math.min(5.2, height * 0.37),
+        form: pick > 0.48 ? 0 : 3,
+        tint: [0.54, 0.75, 0.41],
+      }
+    return {
+      shape: 2,
+      redwood: true,
+      complex,
+      bole: complex ? matureRadius(height, seed) : Math.min(0.74, height * (0.008 + 0.006 * seed)),
+      radius: Math.min(complex ? 8.4 : 5.9, height * ((complex ? 0.135 : 0.107) + 0.067 * seed)),
+    }
+  }
   if (community === forest.redwood && height >= 16 && (height > 28 || pick < 0.74))
     return { shape: 2, radius: Math.min(5.4, height * (0.098 + 0.042 * seed)), redwood: true }
   if (override === 2 || (community === forest.pine && (height > 14 || pick < 0.78)))
@@ -67,4 +112,6 @@ export const understory = {
   10: [0.27, 2.2, [0.65, 0.65, 0.41], 0.71],
   11: [1.47, 1.69, [0.55, 0.69, 0.51], 0.73],
   12: [0.76, 1.86, [0.61, 0.74, 0.59], 0.5],
+  13: [0.87, 1.55, [0.46, 0.75, 0.37], 0.65],
+  14: [0.68, 1.62, [0.51, 0.76, 0.41], 0.55],
 }

@@ -32,6 +32,7 @@ def pack(photo, output, region="coast"):
     x, y = map(int, photo.stem.split("-"))
     west, north, east, south = {
         "coast": (1320, 3197, 1350, 3239),
+        "redwood": (1268,3075,1311,3167),
         "breezewood": (2314, 3100, 2316, 3102),
     }[region]
     if not (west <= x <= east and north <= y <= south):
@@ -86,7 +87,7 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, default=3)
-    parser.add_argument("--region", choices=["coast", "breezewood"], default="coast")
+    parser.add_argument("--region", choices=["coast", "breezewood","redwood"], default="coast")
     args = parser.parse_args()
     photos = sorted(args.work.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9].jpg"))
     if not photos:

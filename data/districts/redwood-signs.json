@@ -1,0 +1,962 @@
+{
+  "source": "https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/exit/202412-calnexus-us-101-a11y.pdf",
+  "edition": "2024-12-20",
+  "description": "Cal-NExUS northbound column compared with specific OSM decision nodes and branches. Displayed and proposed numbers are distinct. See docs/field/redwood-signs.md.",
+  "mapCredit": "© OpenStreetMap contributors, ODbL 1.0",
+  "exits": [
+    {
+      "node": 2080819762,
+      "branch": 167952606,
+      "number": "437",
+      "status": "installed",
+      "page": 7
+    },
+    {
+      "node": 1792772984,
+      "branch": 167952612,
+      "number": "438",
+      "status": "installed",
+      "page": 7
+    },
+    {
+      "node": 295487932,
+      "branch": 8920235,
+      "number": "439",
+      "status": "installed",
+      "page": 6,
+      "conflict": "Lincoln Boulevard"
+    },
+    {
+      "node": 302388437,
+      "branch": 48037443,
+      "number": "441",
+      "status": "reference",
+      "page": 6
+    },
+    {
+      "node": 110372346,
+      "branch": 712900328,
+      "number": "442",
+      "status": "partial",
+      "page": 6
+    },
+    {
+      "node": 110394600,
+      "branch": 23781504,
+      "number": "443",
+      "status": "partial",
+      "page": 6,
+      "mappedUnsigned": true
+    },
+    {
+      "node": 110374250,
+      "branch": 12173812,
+      "number": "444",
+      "status": "proposed",
+      "page": 6
+    },
+    {
+      "node": 110345598,
+      "branch": 394152298,
+      "number": "445A",
+      "status": "partial",
+      "page": 6,
+      "mappedUnsigned": true
+    },
+    {
+      "node": 110394752,
+      "branch": 28971053,
+      "number": "445B",
+      "status": "installed",
+      "page": 6,
+      "ref": "CA-1 North",
+      "dest": "Mill Valley;Stinson Beach"
+    },
+    {
+      "node": 110461589,
+      "branch": 394465547,
+      "number": "446",
+      "status": "partial",
+      "page": 6
+    },
+    {
+      "node": 30033754,
+      "branch": 394150454,
+      "number": "447",
+      "status": "partial",
+      "page": 6,
+      "ref": "CA-131 East"
+    },
+    {
+      "node": 257876193,
+      "branch": 394150444,
+      "number": "449",
+      "status": "partial",
+      "page": 6
+    },
+    {
+      "node": 30033763,
+      "branch": 620200106,
+      "number": "450A",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110369270,
+      "branch": 24910138,
+      "number": "450B",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110354365,
+      "branch": 12171329,
+      "number": "451",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110461703,
+      "branch": 12173904,
+      "number": "452",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110364910,
+      "branch": 529955679,
+      "number": "454",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110370192,
+      "branch": 12173033,
+      "number": "455",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110355319,
+      "branch": 12171421,
+      "number": "456",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110354970,
+      "branch": 1083068647,
+      "number": "457",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110461861,
+      "branch": 620216015,
+      "number": "458",
+      "status": "partial",
+      "page": 6
+    },
+    {
+      "node": 110461908,
+      "branch": 394427807,
+      "number": "459",
+      "status": "installed",
+      "page": 6
+    },
+    {
+      "node": 110461918,
+      "branch": 48040774,
+      "number": "460A",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 110461933,
+      "branch": 12171545,
+      "number": "460B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 110355854,
+      "branch": 392640498,
+      "number": "462A",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 257876436,
+      "branch": 12171513,
+      "number": "462B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 339258407,
+      "branch": 12173147,
+      "number": "463",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 349900691,
+      "branch": 465533993,
+      "number": "467",
+      "status": "installed",
+      "page": 5,
+      "conflict": "San Antonio Road / Silveira Ranch Road"
+    },
+    {
+      "node": 3917405986,
+      "branch": 388550326,
+      "number": "472A",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 8811641859,
+      "branch": 7700762,
+      "number": "472B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55955752,
+      "branch": 7699808,
+      "number": "474",
+      "status": "partial",
+      "page": 5,
+      "dest": "East Washington Street;Central Petaluma"
+    },
+    {
+      "node": 1715473141,
+      "branch": 159431424,
+      "number": "476",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 56007135,
+      "branch": 7705955,
+      "number": "479",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55968196,
+      "branch": 7701666,
+      "number": "481A",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55973792,
+      "branch": 7702682,
+      "number": "481B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 339258651,
+      "branch": 7700564,
+      "number": "483",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55956284,
+      "branch": 7699876,
+      "number": "484",
+      "status": "installed",
+      "page": 5,
+      "proposed": "484A"
+    },
+    {
+      "node": 56026775,
+      "branch": 31452217,
+      "number": "484B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55991010,
+      "branch": 31661627,
+      "number": "485",
+      "status": "proposed",
+      "page": 5
+    },
+    {
+      "node": 55976827,
+      "branch": 7702975,
+      "number": "487",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 354739890,
+      "branch": 31706029,
+      "number": "488A",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55950498,
+      "branch": 620247522,
+      "number": "488B",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 354747424,
+      "branch": 31706151,
+      "number": "489",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55973174,
+      "branch": 7702543,
+      "number": "490",
+      "status": "installed",
+      "page": 5
+    },
+    {
+      "node": 55969408,
+      "branch": 7701835,
+      "number": "491",
+      "status": "installed",
+      "page": 5,
+      "proposed": "491A"
+    },
+    {
+      "node": 55986654,
+      "branch": 620247530,
+      "number": "491B",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 56028146,
+      "branch": 7715987,
+      "number": "492",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55961151,
+      "branch": 7706148,
+      "number": "494",
+      "status": "installed",
+      "page": 4,
+      "dest": "River Road"
+    },
+    {
+      "node": 55991045,
+      "branch": 496745016,
+      "number": "495",
+      "status": "installed",
+      "page": 4,
+      "mapped": "495B"
+    },
+    {
+      "node": 55989390,
+      "branch": 7703995,
+      "number": "496",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55997687,
+      "branch": 7705083,
+      "number": "498",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 339258771,
+      "branch": 31122892,
+      "number": "499",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55980580,
+      "branch": 7703271,
+      "number": "502",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 318293733,
+      "branch": 28949303,
+      "number": "503",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55993399,
+      "branch": 7704473,
+      "number": "505",
+      "status": "partial",
+      "page": 4
+    },
+    {
+      "node": 55976720,
+      "branch": 7702961,
+      "number": "507",
+      "status": "partial",
+      "page": 4,
+      "mappedUnsigned": true
+    },
+    {
+      "node": 56010086,
+      "branch": 7706210,
+      "number": "509",
+      "status": "partial",
+      "page": 4,
+      "mappedUnsigned": true
+    },
+    {
+      "node": 56028588,
+      "branch": 27129542,
+      "number": "510",
+      "status": "partial",
+      "page": 4
+    },
+    {
+      "node": 56000160,
+      "branch": 7705302,
+      "number": "512",
+      "status": "partial",
+      "page": 4,
+      "mappedUnsigned": true
+    },
+    {
+      "node": 297641384,
+      "branch": 7703742,
+      "number": "517",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55956028,
+      "branch": 7699845,
+      "number": "518",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 56028708,
+      "branch": 7704051,
+      "number": "519",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 55976761,
+      "branch": 25299826,
+      "number": "520",
+      "status": "partial",
+      "page": 4
+    },
+    {
+      "node": 275574140,
+      "branch": 25300205,
+      "number": "522",
+      "status": "partial",
+      "page": 4
+    },
+    {
+      "node": 86256118,
+      "branch": 25287687,
+      "number": "525",
+      "status": "partial",
+      "page": 4
+    },
+    {
+      "node": 86748972,
+      "branch": 155133668,
+      "number": "544",
+      "status": "installed",
+      "page": 4
+    },
+    {
+      "node": 86264913,
+      "branch": 10281133,
+      "number": "545",
+      "status": "installed",
+      "page": 4,
+      "conflict": "Rivino Ranch Road"
+    },
+    {
+      "node": 86416956,
+      "branch": 10290066,
+      "number": "546",
+      "status": "installed",
+      "page": 3,
+      "dest": "Boonville;Anderson Valley"
+    },
+    {
+      "node": 86233811,
+      "branch": 10280194,
+      "number": "548A",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86384108,
+      "branch": 10288150,
+      "number": "548B",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86558765,
+      "branch": 10295708,
+      "number": "549",
+      "status": "installed",
+      "page": 3,
+      "dest": "Perkins Street;Vichy Springs Road"
+    },
+    {
+      "node": 86698492,
+      "branch": 10300473,
+      "number": "551",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86562260,
+      "branch": 10295858,
+      "number": "552",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86240635,
+      "branch": 10280362,
+      "number": "555A",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86220920,
+      "branch": 10279966,
+      "number": "555B",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 87042792,
+      "branch": 26493550,
+      "number": "557",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86398256,
+      "branch": 10288863,
+      "number": "609",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86447002,
+      "branch": 10291205,
+      "number": "614",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 86421069,
+      "branch": 10290295,
+      "number": "625",
+      "status": "installed",
+      "page": 3,
+      "ref": "CA-271 North"
+    },
+    {
+      "node": 86507093,
+      "branch": 10293865,
+      "number": "627",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85545834,
+      "branch": 10261591,
+      "number": "636",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85784213,
+      "branch": 10269855,
+      "number": "639A",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85122184,
+      "branch": 10251966,
+      "number": "639B",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 368400879,
+      "branch": 41233489,
+      "number": "642",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 503871388,
+      "branch": 10252976,
+      "number": "645",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85602868,
+      "branch": 10263296,
+      "number": "650",
+      "status": "installed",
+      "page": 3,
+      "dest": "Miranda;Phillipsville"
+    },
+    {
+      "node": 436913905,
+      "branch": 37404185,
+      "number": "653",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 277363945,
+      "branch": 10259497,
+      "number": "656",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85571002,
+      "branch": 10255730,
+      "number": "661",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85785617,
+      "branch": 26466761,
+      "number": "663",
+      "status": "installed",
+      "page": 3
+    },
+    {
+      "node": 85785830,
+      "branch": 10251589,
+      "number": "667",
+      "status": "installed",
+      "page": 2,
+      "dest": "Redcrest;Holmes"
+    },
+    {
+      "node": 85785984,
+      "branch": 10255050,
+      "number": "671",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85483507,
+      "branch": 10259493,
+      "number": "674",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85315420,
+      "branch": 37126628,
+      "number": "676",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85786381,
+      "branch": 37062595,
+      "number": "679",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85616153,
+      "branch": 10263676,
+      "number": "680",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85631842,
+      "branch": 10264074,
+      "number": "681",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85786632,
+      "branch": 750927058,
+      "number": "685",
+      "status": "installed",
+      "page": 2,
+      "ref": "CA-36 East"
+    },
+    {
+      "node": 85254516,
+      "branch": 10254471,
+      "number": "687",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85564777,
+      "branch": 10262188,
+      "number": "688",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 4195942395,
+      "branch": 10266741,
+      "number": "689",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85786945,
+      "branch": 10277972,
+      "number": "690",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85787030,
+      "branch": 10279414,
+      "number": "691",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85619957,
+      "branch": 10263792,
+      "number": "692",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85522217,
+      "branch": 36942044,
+      "number": "694",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85456016,
+      "branch": 10269334,
+      "number": "696",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85037717,
+      "branch": 10250394,
+      "number": "698",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85236498,
+      "branch": 36837864,
+      "number": "699",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85604452,
+      "branch": 10263344,
+      "number": "700",
+      "status": "installed",
+      "page": 2
+    },
+    {
+      "node": 85450426,
+      "branch": 10258616,
+      "number": "701",
+      "status": "installed",
+      "page": 2,
+      "dest": "Humboldt Hill Road"
+    },
+    {
+      "node": 85340260,
+      "branch": 10256084,
+      "number": "702",
+      "status": "installed",
+      "page": 2
+    }
+  ],
+  "places": [
+    {
+      "id": 141026781,
+      "name": "Laytonville",
+      "point": [
+        -123.482794,
+        39.6882116
+      ]
+    },
+    {
+      "id": 141028168,
+      "name": "Loleta",
+      "point": [
+        -124.2244827,
+        40.6411711
+      ]
+    },
+    {
+      "id": 141028930,
+      "name": "Pepperwood",
+      "point": [
+        -123.9928219,
+        40.4459712
+      ]
+    },
+    {
+      "id": 141029612,
+      "name": "Scotia",
+      "point": [
+        -124.1015877,
+        40.4844868
+      ]
+    },
+    {
+      "id": 141030223,
+      "name": "Willits",
+      "point": [
+        -123.3555602,
+        39.4096043
+      ]
+    },
+    {
+      "id": 141031120,
+      "name": "Fortuna",
+      "point": [
+        -124.156034,
+        40.597407
+      ]
+    },
+    {
+      "id": 141031317,
+      "name": "Redcrest",
+      "point": [
+        -123.9500421,
+        40.4004168
+      ]
+    },
+    {
+      "id": 141031656,
+      "name": "Cloverdale",
+      "point": [
+        -123.0178759,
+        38.8064632
+      ]
+    },
+    {
+      "id": 141031870,
+      "name": "Hopland",
+      "point": [
+        -123.1163918,
+        38.9729542
+      ]
+    },
+    {
+      "id": 141034790,
+      "name": "Benbow",
+      "point": [
+        -123.7844721,
+        40.068479
+      ]
+    },
+    {
+      "id": 141041374,
+      "name": "Phillipsville",
+      "point": [
+        -123.785866,
+        40.2090317
+      ]
+    },
+    {
+      "id": 141042584,
+      "name": "Rio Dell",
+      "point": [
+        -124.106437,
+        40.499301
+      ]
+    },
+    {
+      "id": 141043166,
+      "name": "Leggett",
+      "point": [
+        -123.714188,
+        39.8657071
+      ]
+    },
+    {
+      "id": 141044275,
+      "name": "Weott",
+      "point": [
+        -123.9226034,
+        40.3214878
+      ]
+    },
+    {
+      "id": 141045026,
+      "name": "Myers Flat",
+      "point": [
+        -123.8703146,
+        40.2662524
+      ]
+    },
+    {
+      "id": 141045408,
+      "name": "Miranda",
+      "point": [
+        -123.8236457,
+        40.2345864
+      ]
+    },
+    {
+      "id": 150953250,
+      "name": "Healdsburg",
+      "point": [
+        -122.870138,
+        38.6106812
+      ]
+    },
+    {
+      "id": 150959136,
+      "name": "Geyserville",
+      "point": [
+        -122.902496,
+        38.707687
+      ]
+    },
+    {
+      "id": 4418246597,
+      "name": "Garberville",
+      "point": [
+        -123.796139,
+        40.100569
+      ]
+    }
+  ]
+}

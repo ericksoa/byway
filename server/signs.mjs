@@ -1,3 +1,4 @@
+import { redwoodDecision } from './redwood-signs.mjs'
 import { districtRoads } from './district-roads.mjs'
 import { normalizeRefs as ref } from '../src/route-shields.js'
 import { warningFromTags } from '../src/road-warnings.js'
@@ -69,6 +70,15 @@ export async function querySigns(route) {
   return response.json()
 }
 
+// A router may cut a segment at a pin. Require a strict interior point
+// within the same coordinate tolerance as a complete edge.
+function interior([x, y], a, b) {
+  const dx = b.lon - a.lon,
+    dy = b.lat - a.lat
+  const t = ((x - a.lon) * dx + (y - a.lat) * dy) / (dx * dx + dy * dy)
+  return t > 0 && t < 1 && same({ lon: x, lat: y }, [a.lon + dx * t, a.lat + dy * t])
+}
+
 // An approach matches only if two successive points match an actual drivable
 // OSM edge, in order. A nearby road, bridge or opposite carriageway won't do.
 function indexMap(elements) {
@@ -119,7 +129,30 @@ function indexMap(elements) {
       }
     return found
   }
-  return { nodes, touching, crossingWays, match }
+  // At an endpoint only one side of the pin is available. Require an
+  // exact adjoining edge on the same directed way and an unambiguous
+  // segment through the pin. Overlapping ways can have different lengths
+  // or node IDs, so check geometry rather than just the shared node ID.
+  function clipped(pin, anchor, adjacent, start) {
+    if (!adjacent || !publicBranch(adjacent.w.tags, adjacent.dir)) return
+    const { w, i, j } = adjacent
+    const near = start ? i : j
+    const far = start ? i - (j - i) : j + (j - i)
+    if (!w.geometry[far] || !interior(pin, w.geometry[near], w.geometry[far])) return
+    let found
+    for (const group of edges.values()) {
+      for (const edge of group) {
+        const a = edge.w.geometry[start ? edge.j : edge.i]
+        const b = edge.w.geometry[start ? edge.i : edge.j]
+        if (!same(a, anchor) || (!same(b, pin) && !interior(pin, a, b))) continue
+        if (found) return
+        found = edge
+      }
+    }
+    if (found?.w === w && found.dir === adjacent.dir && (start ? found.j : found.i) === near)
+      return found
+  }
+  return { nodes, touching, crossingWays, match, clipped }
 }
 
 function speed(tags, dir) {
@@ -293,7 +326,22 @@ function publicBranch(t, dir) {
   }
   return true
 }
-function exitsAt(node, ways, outgoing, approach) {
+// Both carriageways sometimes share one OSM centerline. A one-way ramp
+// heading back toward the driver's origin belongs to opposing traffic.
+// Do not apply this inference to a maneuver the route actually takes.
+function oppositeRamp(approach, ramp, backward) {
+  const a = approach.w.geometry[approach.i]
+  const b = approach.w.geometry[approach.j]
+  const c = backward ? ramp.geometry.at(-2) : ramp.geometry[1]
+  const x = Math.cos((b.lat * Math.PI) / 180)
+  const u = (b.lon - a.lon) * x,
+    v = b.lat - a.lat
+  const w = (c.lon - b.lon) * x,
+    h = c.lat - b.lat
+  return u * w + v * h < -0.75 * Math.hypot(u, v) * Math.hypot(w, h)
+}
+
+function exitsAt(node, ways, outgoing, approach, road) {
   const junction = node.tags?.highway === 'motorway_junction'
   const mainline = ['motorway', 'trunk'].includes(approach.w.tags.highway)
   if (!junction && (!mainline || !outgoing)) return []
@@ -319,7 +367,10 @@ function exitsAt(node, ways, outgoing, approach) {
     if (ramp) touchesRamp = true
     // One entrance can be legal from only one side of a divided approach.
     // Exclude the exact from/via/to movement, not the ramp itself.
-    if (approach.w.prohibitedTurns?.some((turn) => turn.via === node.id && turn.to === w.id)) continue
+    if (approach.w.prohibitedTurns?.some((turn) => turn.via === node.id && turn.to === w.id)) {
+      if (ramp) (road.excludedJunctions ??= []).push([node.lon, node.lat])
+      continue
+    }
     if (entering && !ramp) continue
     if (!ramp && (!junction || !['motorway', 'trunk'].includes(t.highway))) continue
     const backward = w.nodes.at(-1) === node.id
@@ -331,6 +382,20 @@ function exitsAt(node, ways, outgoing, approach) {
     if (!directed && one && !['no', 'false', '0'].includes(one)) continue
     const start = w.geometry[backward ? w.geometry.length - 1 : 0]
     if (!start || !same(start, [node.lon, node.lat]) || !publicBranch(t, dir)) continue
+    if (
+      mainline &&
+      ramp &&
+      directed &&
+      !approach.one &&
+      outgoing &&
+      w !== outgoing &&
+      oppositeRamp(approach, w, backward)
+    ) {
+      // A fallback vector tile can contain the same undirected junction.
+      // Record the map node on the approach so it cannot recreate the exit.
+      ;(road.excludedJunctions ??= []).push([node.lon, node.lat])
+      continue
+    }
     // A two-way link may carry a destination for the entrance direction.
     // Use directional tags only, unless the travel direction is explicit.
     const read = (key) => signText(t[key + ':' + dir] ?? (directed ? t[key] : undefined))
@@ -377,7 +442,8 @@ function exitsAt(node, ways, outgoing, approach) {
     const ramp = selected?.w
     const single = decisions.length === 1
     const name = selected?.name || (single ? nodeName : undefined)
-    const dest = selected?.dest || (single ? nodeDest : undefined)
+    const survey = redwoodDecision(node.id, ramp?.id, exit)
+    const dest = survey?.dest || selected?.dest || (single ? nodeDest : undefined)
     const ambiguous =
       dest &&
       branches.some(
@@ -390,11 +456,18 @@ function exitsAt(node, ways, outgoing, approach) {
         : undefined
     const sources = [url(node), ...(ramp ? [url(ramp)] : choices.map((c) => url(c.w)))]
     if (arrow || !junction) sources.push(url(approach.w))
+    if (survey) sources.push(survey.source)
     if (!exit && !dest && !selected?.ref && !selected?.refTo && !name) continue
     result.push({
       type: 'exit',
       exit,
-      ref: selected?.ref,
+      ...(survey?.mappedUnsigned ||
+      junctionTags['ref:signed'] === 'no' ||
+      junctionTags.noref === 'yes' ||
+      ramp?.tags['junction:ref:signed'] === 'no'
+        ? { numberSuppressed: true }
+        : {}),
+      ref: survey?.ref ?? selected?.ref,
       refTo: selected?.refTo,
       dest: dest || name || (!ramp && arrow?.dest) || undefined,
       side: arrow?.side,
@@ -486,9 +559,15 @@ export function extractSigns(route, osm) {
   ) {
     throw Error('Incomplete or unattributed Overpass response.')
   }
-  const offsets = distances(route)
-  const { nodes, touching, crossingWays, match } = indexMap(osm.elements)
-  const edges = route.coordinates.slice(1).map((c, i) => match(route.coordinates[i], c))
+  // Geographically indexed snapshots can span an entire long drive.
+  // Limit network queries in querySigns and signsAlong, not local parsing.
+  const offsets = distances(route, true)
+  const { nodes, touching, crossingWays, match, clipped } = indexMap(osm.elements)
+  const coords = route.coordinates
+  const edges = coords.slice(1).map((c, i) => match(coords[i], c))
+  const start = !edges[0] && clipped(coords[0], coords[1], edges[1], true)
+  if (!edges.at(-1)) edges[edges.length - 1] = clipped(coords.at(-1), coords.at(-2), edges.at(-2), false)
+  if (start) edges[0] = start
   // A router can insert a via pin inside one OSM segment. Require the
   // complete directed edge plus its two contiguous neighbors on the same
   // way. The pin itself is never a source of junctions or controls.
@@ -502,11 +581,7 @@ export function extractSigns(route, osm) {
     const whole = match(a, b)
     if (whole?.w !== prev.w || whole.i !== prev.j || whole.j !== next.i || whole.dir !== prev.dir)
       continue
-    const [x, y] = route.coordinates[i + 1]
-    const dx = b[0] - a[0],
-      dy = b[1] - a[1]
-    const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)
-    if (!(t > 0 && t < 1) || !same({ lon: x, lat: y }, [a[0] + dx * t, a[1] + dy * t])) continue
+    if (!interior(coords[i + 1], whole.w.geometry[whole.i], whole.w.geometry[whole.j])) continue
     edges[i] = edges[i + 1] = whole
   }
   const results = []
@@ -541,7 +616,8 @@ export function extractSigns(route, osm) {
         (t?.highway === 'motorway_junction' || (linked && ways.length > 1))
       ) {
         const anchor = node ?? { type: 'node', id: key, ...approach.w.geometry[approach.j] }
-        for (const record of exitsAt(anchor, ways, linked ? edge.w : null, approach)) add(record)
+        for (const record of exitsAt(anchor, ways, linked ? edge.w : null, approach, lastRoad))
+          add(record)
       }
       if (
         t &&
@@ -600,6 +676,8 @@ export function extractSigns(route, osm) {
     }
     if (lastRoad?.id !== edge.w.id || lastRoad.dir !== edge.dir) lastRoad = add(road(edge))
     lastRoad.until = offsets[i + 1]
+    // The clipped departure carries road geometry, never a sign location.
+    if (edge === start) continue
     const tags = edge.w.tags
     const limit = speed(tags, edge.dir)
     if (!limit) lastLimit = undefined
